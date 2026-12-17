@@ -1,12 +1,20 @@
 # realityviewrender
 
+把多路行车记录仪视频转换为车外跟车视角的离线实验。自车为程序化渲染，遮挡与视野空缺由生成模型补画。
+
+[![六路公开道路跟车视角](examples/chase.jpg)](examples/v5-da3.mp4)
+
+**[观看跟车样片](examples/v5-da3.mp4) · [上角修复](examples/v5-corners.mp4) · [DA3 与 MoGe-3](examples/v5-models.mp4) · [31.7 秒连续生成](examples/v4-rolling.mp4) · [全部 8 段样片](examples/README.md)**
+
+下载或克隆仓库后，在浏览器打开根目录的 `architecture.html`。请保留旁边的 `examples` 目录。播放公开样片无需 GPU 或模型。样片来自 cfahlgren1 的 [Tesla FSD Drive](https://huggingface.co/datasets/cfahlgren1/tesla-fsd-drive-5min)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经裁切、重投影、生成和合成。
+
 ## 多相机实验
 
-最新的 [V5 上角与深度对照](architecture.html#corners) 可以在本地切换两段视频、同一时刻的深度图、DA3、MoGe-3 和边缘细化版。播放器需要本地实验输出，Git 不包含这些文件。
+最新的 [V5 上角与深度对照](architecture.html#corners) 可切换同一时刻的深度图、DA3、MoGe-3 和边缘细化版。网页默认播放公开六路视频。在本机检测到额外的实验素材时，页面会显示四路对照和其他实验入口。
 
 V4 的 [31.7 秒连续测试](architecture.html#long) 和 [一步蒸馏、GenOne 与实时化路线](realtime.md) 记录了本机实测与限制。只提供离线可视化，物体可能消失或变形。
 
-[架构与实验记录](architecture.html) 可在浏览器本地打开。仓库只提供代码、文档和测试。视频、预览图、遥测、个人路径、第三方源码和模型大文件留在本地。页面中的媒体需要本地实验输出。
+[效果评估](architecture.html#evaluation) 给出了分区投影覆盖率和实时化目标。私人录像、遥测、个人路径、第三方源码和模型大文件留在本地。
 
 - `scene_features.py` 提取 Video Depth Anything Small 相对逆深度和 Mask R-CNN 分割轨迹，`da3_features.py` 使用 DA3-Large 估计短序列几何。
 - `road_cameras.py` 提供径向畸变估计和双目棋盘标定。外参候选需另行验收。`road_motion.py` 用静态特征、速度和可用航向建立平面自车运动。
