@@ -7,6 +7,7 @@ from numba import njit
 from road_cameras import radial_fit,radial_grid,rectify
 from road_motion import intrinsic,estimate,metric_depth,fit_scale,rolling_scale,history_poses
 from surround import associate,excluded,RearBlend,contact_depth
+from view_support import distant_fill,load_moge,moge_geometry,locked_motion,refine_boundaries
 
 H,W=368,640
 DST=np.array([[502.4,0,320],[0,502.4,184],[0,0,1]],'f')
@@ -133,13 +134,15 @@ def pillar_objects(camera,frames,layer,i,target,im,valid,motion,labels,links):
     im[use]=pix[use];valid[use]=True;motion[use]=True
     return int(use.sum())
 
-def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,complementary=False):
+def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,complementary=False,
+            frames_out=None,lock_to=None,edge_history=False):
     if rolling and not align:raise ValueError('--rolling requires --align')
     if complementary and not v4:raise ValueError('--complementary requires --v4')
     src=root.parent/'v2'/clip
     work=root/clip
     dest=work/(mode+('_aligned' if align else '')+('_v4' if v4 else '')+('_rolling' if rolling else '')
-               +('_both' if complementary else ''))
+               +('_both' if complementary else '')+('_v5' if edge_history else '')
+               +('_locked' if lock_to else '')+(f'_{frames_out}' if frames_out else ''))
     dest.mkdir(exist_ok=True,parents=True)
     cv2.setNumThreads(4);cv2.setRNGSeed(43)
     cams=['front','back','left_repeater','right_repeater']
@@ -151,6 +154,10 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
         if k.endswith('pillar'):
             path=work/(k+'_vda.npy')
             side_depth[k]=np.load(path if v4 and path.exists() else src/(k+'_depth.npy'),mmap_mode='r')
+    if frames_out is not None:
+        if frames_out>len(frames['front'])-18 or frames_out<17:raise ValueError('Invalid output length')
+        frames={k:v[:frames_out+18] for k,v in frames.items()}
+        labels={k:v[:frames_out+18] for k,v in labels.items()}
     video=frames['front']
     n=len(video)-18
     if n<17 or n%20!=17:raise ValueError('Expected 18 pre-roll frames and 17 + 20k output frames')
@@ -160,18 +167,24 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
     instances=labels['front'][:,:440]
     dyn=instances>0
     rad=radial_fit(video[::4])
+    if lock_to:
+        ref_info=json.loads((work/lock_to/'stats.json').read_text())
+        rad=ref_info['radial']
     f=490.
     if (work/'da3.npz').exists():
         da=np.load(work/'da3.npz')
         fx=np.median(da['K'][:,0,0])
         if 300<fx<1250:f=float(fx)
+    if lock_to:f=float(ref_info['focal'])
     K=intrinsic(f)
-    if mode=='da3':
-        inv=1./np.maximum(da['depth'],1.e-5)
+    if mode in ('da3','hybrid'):
+        inv=1./np.maximum(da['depth'][:len(video)],1.e-5)
+    elif mode=='moge':
+        inv=load_moge(work/'moge3.npz',len(video))
     elif mode=='vda':
-        inv=np.load(work/'front_vda.npy')
+        inv=np.load(work/'front_vda.npy',mmap_mode='r')[:len(video)]
     else:
-        inv=np.load(src/'depth.npy')
+        inv=np.load(src/'depth.npy',mmap_mode='r')[:len(video)]
     if rad['accepted']:
         maps=radial_grid(rad['k'])
         video=rectify(video,maps)
@@ -179,15 +192,27 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
         instances=rectify(instances,remap,True)
         dyn=instances>0
         inv=rectify(inv,remap)
-    depth=metric_depth(inv,dyn,K)
-    del inv
-    if mode=='da3':
-        # Reject windshield/sky depth failures only when the video estimator independently sees infinity.
-        vda=np.load(work/'front_vda.npy')
+    if mode in ('da3','moge','hybrid'):
+        vda=np.load(work/'front_vda.npy',mmap_mode='r')[:len(video)]
         if rad['accepted']:vda=rectify(vda,remap)
         far=metric_depth(vda,dyn,K)
+        if mode!='moge':
+            depth=metric_depth(inv,dyn,K)
+        if mode in ('moge','hybrid'):
+            if mode=='hybrid':
+                inv=load_moge(work/'moge3.npz',len(video))
+                if rad['accepted']:inv=rectify(inv,remap)
+            detail,moge_fraction=moge_geometry(inv,far,dyn,K)
+            if mode=='moge':depth=detail
+            else:
+                for j in range(len(depth)):
+                    depth[j]=refine_boundaries(depth[j],detail[j],inv[j]>0,dyn[j])
+            del detail
+        # Reject windshield/sky depth failures when the video estimator independently sees infinity.
         depth[:,:188]=np.where((far[:,:188]>120)&(~dyn[:,:188]),far[:,:188],depth[:,:188])
         del far,vda
+    else:depth=metric_depth(inv,dyn,K)
+    del inv
     for i,m in enumerate(instances):
         for key in np.unique(m):
             if not key:continue
@@ -196,7 +221,13 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
             if len(z)<18:continue
             med=np.median(z)
             depth[i][region]=np.clip(z,med*.88,med*1.12)
-    world,info,pnp=estimate(video,depth,K,dyn,src)
+    if lock_to:
+        world,pnp,local,ref=locked_motion(work/lock_to,clip,video)
+        info=dict(speed=ref['speed'],heading=ref['heading'],locked_to=lock_to)
+    else:
+        world,info,pnp=estimate(video,depth,K,dyn,src)
+        local=np.stack([chase(clip,(k%56)/56) for k in range(n)])
+    if mode in ('moge','hybrid'):info['moge_valid_fraction_before_sky']=moge_fraction
     info.update(clip=clip,mode=mode,focal=f,radial=rad)
     print(info)
     front=world@pose(0,1.37,.7)
@@ -209,18 +240,21 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
         info['meters_per_unit']=factor
         units[:,:3,3]/=factor
         if rolling:
-            scales=rolling_scale(pnp[:,0],np.diff(np.load(src/'travel2.npy')))
+            scales=rolling_scale(pnp[:,0],np.diff(np.load(src/'travel2.npy')[:len(video)]))
             info['rolling_range']=[float(scales.min()),float(scales.max())]
             units=history_poses(world,scales)
     visual_front=units@pose(0,1.37,.7)
     occ=np.stack([cv2.dilate(m.astype('uint8'),np.ones((47,25),'uint8'))>0 for m in dyn])
     Y=np.arange(440,dtype='f')[None,:,None]
     occ|=depth*(Y-240)<f*1.37*.81
-    local=np.stack([chase(clip,(k%56)/56) for k in range(n)])
     targets=world[18:]@local
     v,u=np.mgrid[:H,:W].astype('f')
     rays=np.stack([(u-320)/502.4,(v-184)/502.4,np.ones_like(u)],-1)
     result=[];masks=[];dynamics=[];hist=[];sides=[]
+    edge_stats=[]
+    if edge_history:
+        old_masks=np.array([cv2.dilate(m.astype('uint8'),np.ones((47,39),'uint8'))>0 for m in dyn])
+        old_depth=np.where((depth[:,:246]>6)&(~old_masks[:,:246]),depth[:,:246],0.)
     for k in (sorted({0,n//2,n-1}) if preview else range(n)):
         i=k+18
         target=local[k]
@@ -246,6 +280,24 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
                 close_holes(im,hit,3)
                 zb[hit&~initial]=375
         valid=zb<1e4
+        added=0
+        if edge_history:
+            # Older static evidence is restricted to off-axis background. Do not
+            # overwrite recent observations or the road near the moving car.
+            older=np.zeros_like(im)
+            age_z=np.full((H,W),1e6,'f')
+            static=np.zeros_like(motion)
+            for age in (6,7,8,9,10,12,14,16,18):
+                j=i-age
+                scatter(video[j],old_depth[j],old_masks[j],w2t@visual_front[j],
+                        K,older,age_z,static,age)
+            support=age_z<1e4
+            dense=cv2.boxFilter(support.astype('f'),-1,(5,5))>.42
+            use=support&dense&(~valid)&(v<136)&(abs(u-320)>118)
+            im[use]=older[use]
+            valid|=use
+            zb[use]=age_z[use]
+            added=int(use.sum())
         hist.append(float(((zb>399)&valid).mean()))
         close_holes(im,valid)
         motion=cv2.morphologyEx(motion.astype('uint8'),cv2.MORPH_CLOSE,np.ones((5,5),'uint8')).astype(bool)&valid
@@ -253,11 +305,8 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
         D=rays@target[:3,:3].T
         scale=-o[1]/np.maximum(.001,D[:,:,1])
         X=o[0]+scale*D[:,:,0];Z=o[2]+scale*D[:,:,2]
-        # Only use visible source sky. Missing appearance is left to the generative model.
-        sx=320+f*D[:,:,0]/D[:,:,2];sy=240+f*D[:,:,1]/D[:,:,2]
-        sky=cv2.remap(video[i],sx,sy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
-        gap=(~valid)&(v<76)&(sy>-36)
-        im[gap]=sky[gap];valid|=gap
+        sky_count,outside=distant_fill(im[:76],valid[:76],D[:76],video[i],depth[i],dyn[i],f)
+        edge_stats.append([added,sky_count,outside])
         region=(abs(X)<5.8)&(Z>-5.)&(Z<12.)&~motion
         if clip=='dawn':region&=X>-2.64
         m=np.linalg.inv(visual_front[i-18:i+1][::-1])@units[i]
@@ -284,6 +333,9 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
             cv2.imwrite(str(dest/f'motion{k}.jpg'),vis)
         result.append(im);masks.append(valid);dynamics.append(motion)
     if preview:return
+    info.update(edge_history=edge_history,upper_pixels_per_frame=dict(zip(
+        ['history','far','outside_front'],np.mean(edge_stats,0).astype(int).tolist())))
+    np.save(dest/'front_z.npy',depth)
     if v4:
         info.update(frames=n,links=links,complementary=complementary,overlap_count=len(blender.errors),
                     rear_error_before_after=np.mean(blender.errors,0).tolist() if blender.errors else None)
@@ -298,7 +350,10 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('clips',nargs='+')
-    p.add_argument('--depth',choices=['vda','da3','v2'],default='da3')
+    p.add_argument('--depth',choices=['vda','da3','v2','moge','hybrid'],default='da3')
+    p.add_argument('--frames',type=int,help='Only project the first 17 + 20k output frames')
+    p.add_argument('--lock-to',help='Existing scene directory name under each clip to reuse camera and odometry')
+    p.add_argument('--edge-history',action='store_true',help='Use longer static observations in the upper corners')
     p.add_argument('--preview',action='store_true')
     p.add_argument('--v4',action='store_true',help='Blend rear pavement and associate front/pillar vehicle tracks')
     p.add_argument('--rolling',action='store_true',help='Update scale from earlier speed and visual steps (requires --align)')
@@ -306,4 +361,6 @@ if __name__=='__main__':
     p.add_argument('--align',action='store_true',help='Fit world-to-history scale on the 18 pre-roll frames')
     p.add_argument('--root',type=Path,default=Path('tmp/tesla/v3'))
     a=p.parse_args()
-    for clip in a.clips:prepare(a.root,clip,a.depth,a.preview,a.align,a.v4,a.rolling,a.complementary)
+    for clip in a.clips:
+        prepare(a.root,clip,a.depth,a.preview,a.align,a.v4,a.rolling,a.complementary,
+                a.frames,a.lock_to,a.edge_history)

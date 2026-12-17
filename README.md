@@ -2,6 +2,8 @@
 
 ## 多相机实验
 
+最新的 [V5 上角与深度对照](architecture.html#corners) 可以在本地切换两段视频、同一时刻的深度图、DA3、MoGe-3 和边缘细化版。播放器需要本地实验输出，Git 不包含这些文件。
+
 V4 的 [31.7 秒连续测试](architecture.html#long) 和 [一步蒸馏、GenOne 与实时化路线](realtime.md) 记录了本机实测与限制。只提供离线可视化，物体可能消失或变形。
 
 [架构与实验记录](architecture.html) 可在浏览器本地打开。仓库只提供代码、文档和测试。视频、预览图、遥测、个人路径、第三方源码和模型大文件留在本地。页面中的媒体需要本地实验输出。
@@ -11,7 +13,33 @@ V4 的 [31.7 秒连续测试](architecture.html#long) 和 [一步蒸馏、GenOne
 - `road_view.py` 将这些观测投到目标视角，输出可由 `infer.py` 或 `stream_render.py` 读取的场景文件。内置机位近似参数仅适用于本地实验，不能当作通用标定。
 - `stream_render.py` 接收一个或多个已准备的 NPZ。模型在进程内复用，视频之间重置缓存。可用 `python stream_render.py first.npz second.npz --steps 2`。仅支持未分块的 Wan 2.1 VAE 和 diffusers 0.36.0；仍需离线准备输入。
 
-可选实验依赖包括 SciPy、Numba、torchvision、einops、omegaconf、addict 和 easydict。用 `python -m unittest -v test_geometry test_road test_stream test_surround` 测试。VAE 数值对照需有本地权重和 CUDA。
+可选实验依赖包括 SciPy、Numba、torchvision、einops、omegaconf、addict 和 easydict。用 `python -m unittest -v test_geometry test_road test_stream test_surround test_view_support` 测试。VAE 数值对照需有本地权重和 CUDA。
+
+### V5 可见性修复与 MoGe-3 对照
+
+原上角补图会从画面外镜像采样，并把未知的树木、路牌和车辆错误标成实拍。现在所有模式只在前摄画幅内、四邻域有远处静态深度时才按方向采样。`--edge-history` 会在上方两侧额外使用第 6～18 帧前的静态观测。它服从当前与近期观测优先的规则，未知区域留给生成器。旧版 V4 对照沿用修复前的本地结果，新运行不会再产生镜像。
+
+先按下面的长片流程准备前摄数组、车速、DA3、VDA 和运动掩码。另行配置 MoGe-3 环境，权重与 Windows 兼容记录在 [模型验证](realtime.md#本机的-moge-3-关键帧验证)。从项目目录运行以下 PowerShell 示例，假设本地权重放在 `models/moge-3-vitl/model.pt`。前 75 帧包含 18 帧预热。比较期间不更换录像、采样点或相机标定。
+
+```powershell
+$base = "tmp/tesla/long"
+$work = "$base/v3/public"
+python moge_probe.py models/moge-3-vitl/model.pt "$base/v2/public/front.npy" "$work/moge3.npz" --count 75
+$opts = @("public", "--root", "$base/v3", "--align", "--rolling", "--v4", "--complementary", "--edge-history", "--frames", "57")
+python road_view.py @opts --depth da3
+$ref = "da3_aligned_v4_rolling_both_v5_57"
+python road_view.py @opts --depth moge --lock-to $ref
+python road_view.py @opts --depth hybrid --lock-to $ref
+$a = "$work/$ref"
+$b = "$work/moge_aligned_v4_rolling_both_v5_locked_57"
+$c = "$work/hybrid_aligned_v4_rolling_both_v5_locked_57"
+python check_depth.py $a $b $c
+python stream_render.py "$a/scene.npz" "$b/scene.npz" "$c/scene.npz" --steps 2 --seed 42
+```
+
+- 如需与已生成的 V4 完全对齐，三次投影均使用 `--lock-to da3_aligned_v4_rolling_both`。此时 DA3 输出目录也以 `_v5_locked_57` 结尾。本轮六路用的是这个设置，四路使用 `express` 和 `da3_aligned_v4_rolling`，去掉 `--complementary`。锁定模式校验原始前摄 RGB 并复用参考轨迹、焦距、运镜、视觉里程结果和畸变参数。请保持车速文件和尺度开关一致。
+- `moge` 消费每帧前摄的 MoGe-3 深度。缺失像素和高置信度的极远天空用 VDA 补充，侧后摄处理不变。`hybrid` 只在静态深度边缘提取相对 DA3 的局部变化，抑制尺度偏差、离群值以及近处路面的改动。默认仍是 DA3。
+- `front_z.npy` 保存输入投影前、路面尺度归一后的前摄深度（含预热）。`check_depth.py` 在相同的前摄静态光流匹配上测量重投影误差，适用于没有执行径向矫正的滚动尺度样本。使用的运动尺度源于 DA3，结果用于判断现有流程下的匹配程度，不能作为各模型绝对深度精度的排名。
 
 ### V4 长片复测
 
@@ -38,7 +66,7 @@ python ego_overlay.py "$scene/scene_stream.mp4" "$scene/poses.npz" output/public
 - `--v4` 在后摄重叠区域进行颜色匹配，尝试关联前摄和 B 柱边缘的车辆。复测保留双路互补区域的方案可追加 `--complementary`，目录名再追加 `_both`。关联需要时间上的重叠，转到后侧镜头的车辆仍可能丢失。
 - `check_drive.py` 的黄线检测仅适用于本次公路和视角。里程误差对照使用相同的速度来源，不能推断绝对定位精度。`check_projection.py` 使用前摄下半画面的静态光流，当前仅支持没有执行径向矫正的样本。
 - `ego_overlay.py` 需要 FFmpeg，使用场景中的车外相机姿态渲染程序化车身，保留输入帧率。最后一步仅供展示，评测使用原始生成帧。
-- 可选的 `python moge_probe.py model.pt front.npy probe.npz` 需要独立准备 [MoGe-3 源码与依赖](https://github.com/microsoft/MoGe) 和 [ViT-L 权重](https://huggingface.co/microsoft/moge-3-vitl)。默认执行 3 轮稀疏细化，`--refine 0` 只测粗估计，单帧几何没有用于成片。
+- 可选的 `python moge_probe.py model.pt front.npy probe.npz` 需要独立准备 [MoGe-3 源码与依赖](https://github.com/microsoft/MoGe) 和 [ViT-L 权重](https://huggingface.co/microsoft/moge-3-vitl)。默认执行 3 轮稀疏细化，`--refine 0` 只测粗估计。V4 只做关键帧检查，V5 已支持将连续深度用于生成。
 
 本机 MoGe-3 兼容记录见 [实时化与模型验证](realtime.md#本机的-moge-3-关键帧验证)。
 

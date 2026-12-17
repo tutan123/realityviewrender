@@ -130,7 +130,7 @@ def estimate(video,z,K,dyn,src):
     turn=clean(1)
     if have_speed:
         # Speed controls the metric scale. VO supplies heading and bounded short-term residuals.
-        speed=np.diff(np.load(src/'travel2.npy'))
+        speed=np.diff(np.load(src/'travel2.npy')[:len(video)])
         w=np.minimum(1,tracks[:,2]/120)
         correction=(visual-gaussian_filter1d(visual,7)).clip(-.06,.06)
         ds=speed+.12*w*correction
@@ -139,7 +139,7 @@ def estimate(video,z,K,dyn,src):
         ds=visual
     yaw=np.r_[0,turn].cumsum()
     if have_heading:
-        compass=np.load(src/'yaw.npy')
+        compass=np.load(src/'yaw.npy')[:len(video)]
         yaw=compass+(yaw-gaussian_filter1d(yaw,4))*.30
     yaw-=yaw[18]
     steps=np.r_[0,ds]
