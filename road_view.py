@@ -1,0 +1,267 @@
+"""Compose projected driving views from per-camera BGR arrays and geometry passes."""
+from pathlib import Path
+import argparse, json
+import cv2
+import numpy as np
+from numba import njit
+from road_cameras import radial_fit,radial_grid,rectify
+from road_motion import intrinsic,estimate,metric_depth,fit_scale
+
+H,W=368,640
+DST=np.array([[502.4,0,320],[0,502.4,184],[0,0,1]],'f')
+def pose(x,h,z,yaw=0,pitch=0):
+    a,b=np.cos(yaw),np.sin(yaw)
+    c,s=np.cos(pitch),np.sin(pitch)
+    return np.array([[a,-b*s,b*c,x],[0,c,s,-h],[-b,-a*s,a*c,z],[0,0,0,1]],'f')
+
+def chase(name,t):
+    arc=np.deg2rad(12 if name=='public' else -8 if name=='dawn' else -12)*np.sin(np.pi*t)**2
+    return pose(10.55*np.sin(arc),4.12,-10.55*np.cos(arc),-.84*arc,.202)
+
+@njit(cache=True)
+def scatter(img,depth,dynamic,transform,K,out,zb,mask,age):
+    # Lexicographic z-buffer. Age wins over distance; moving points only from current frame.
+    f=K[0,0]
+    for y in range(depth.shape[0]):
+        for x in range(depth.shape[1]):
+            d=depth[y,x]
+            if not np.isfinite(d) or d<=0 or (age>0 and dynamic[y,x]):continue
+            a=(x-K[0,2])*d/f;b=(y-K[1,2])*d/K[1,1]
+            z=transform[2,0]*a+transform[2,1]*b+transform[2,2]*d+transform[2,3]
+            if z<1.5 or z>350:continue
+            u=(transform[0,0]*a+transform[0,1]*b+transform[0,2]*d+transform[0,3])*502.4/z+320
+            v=(transform[1,0]*a+transform[1,1]*b+transform[1,2]*d+transform[1,3])*502.4/z+184
+            if not (0<=u<639 and 0<=v<367):continue
+            j=int(u+.5);i=int(v+.5)
+            if z+age*400>=zb[i,j]:continue
+            zb[i,j]=z+age*400
+            mask[i,j]=dynamic[y,x]
+            for c in range(3):out[i,j,c]=img[y,x,c]
+
+def fade(x):return np.clip(x,0,1)
+
+def close_holes(im,hit,ks=5):
+    kernel=np.ones((ks,ks),'uint8')
+    small=(cv2.morphologyEx(hit.astype('uint8'),cv2.MORPH_CLOSE,kernel)>0)&~hit
+    density=cv2.GaussianBlur(hit.astype('f'),(7,7),1.4)
+    small&=density>.07
+    val=cv2.GaussianBlur(im,(7,7),1.4)/np.maximum(.001,density[...,None])
+    im[small]=val[small]
+    hit|=small
+
+@njit(cache=True)
+def ground(X,Z,video,obstacles,i,inverses,f,cy):
+    # Inverse-map the near ground plane through the actual relative vehicle transforms.
+    result=np.zeros((len(X),4),np.float32)
+    for k in range(len(X)):
+        for lag in range(len(inverses)):
+            m=inverses[lag]
+            z=m[2,0]*X[k]+m[2,2]*Z[k]+m[2,3]
+            if z<2:continue
+            x=m[0,0]*X[k]+m[0,2]*Z[k]+m[0,3]
+            u=320+f*x/z
+            v=cy+f*1.37/z
+            if not (7<u<632 and cy+24<v<416):continue
+            a=int(u);b=int(v)
+            if obstacles[i-lag,b,a]:continue
+            goal=max(f*1.37/106.,f*abs(x)/240.)
+            weight=np.exp(-((z-goal)/max(2.5,goal*.28))**2)
+            weight*=min(1.,(416-v)/36)*min(1.,(312-abs(u-320))/42)
+            for c in range(3):
+                row=video[i-lag,b,a,c]*(1-u+a)+video[i-lag,b,a+1,c]*(u-a)
+                nxt=video[i-lag,b+1,a,c]*(1-u+a)+video[i-lag,b+1,a+1,c]*(u-a)
+                result[k,c]+=weight*(row*(1-v+b)+nxt*(v-b))
+            result[k,3]+=weight
+    return result
+
+def fuse(camera,X,Z,valid,im,motion,frames,tracks,i):
+    # Approximate lens models for the specific resized TeslaCam fixture. Only fill gaps.
+    side=-1 if camera.startswith('left') else 1
+    if camera=='back':
+        theta=np.arctan2(X,-2.3-Z)
+        u=320-220*theta
+        v=92+235*np.arctan2(.98,np.hypot(X,Z+2.3))+60*theta**2
+        usable=(Z<-2.7)&(abs(X)<1.5)&(v<360)
+    elif camera.endswith('repeater'):
+        a=X*side-.9;b=1.35-Z
+        u=320-side*306*(np.arctan2(a,b)-.91)
+        v=246+308*np.arctan2(.8,np.hypot(a,b))
+        usable=(a>.12)&(Z<1.75)&(Z>-9)&(abs(X)<5.5)
+    else:
+        a=side*X-.91
+        co,si=float(np.cos(1.23)),float(np.sin(1.23))
+        s=np.maximum(.1,a*si+Z*co)
+        u=320+side*342*(a*co-Z*si)/s
+        v=194+342*1.28/s
+        usable=(a>1.2)&(Z>-.9)&(Z<14)&(abs(X)<11.)
+    usable&=(u>30)&(u<610)&(v>40)&(v<440)
+    sample=cv2.remap(frames[camera][i],u,v,cv2.INTER_LINEAR)
+    obj=cv2.remap(tracks[camera][i],u,v,cv2.INTER_NEAREST)>0
+    # Do not flatten vehicles onto asphalt.
+    use=usable&(~valid)&(~obj)&(~motion)
+    if camera=='back':
+        use|=usable&(~motion)&(~obj)&(Z<-3.1)&(abs(X)<1.12)
+    im[use]=sample[use];valid[use]=True
+    return use.sum()
+
+def pillar_objects(camera,frames,tracks,side_depth,i,target,im,valid,motion):
+    side=1 if camera.startswith('right') else -1
+    dp=side_depth[camera][i]
+    seg=tracks[camera][i,:440]>0
+    if seg.sum()<800:return 0
+    scale=np.median(dp[317:,380:610]/np.arange(123,246)[:,None])
+    inv=dp/max(scale,1.e-6)
+    fg=seg&(inv>85)
+    if fg.sum()<450:return 0
+    # Side cameras can see vehicles outside the forward field. Keep current-frame hits only.
+    z=np.where(fg,342*1.28/np.maximum(inv,1),0).astype('f')
+    view=pose(side*.91,1.28,0.,side*1.23)
+    hit=np.zeros_like(valid);pix=np.zeros_like(im)
+    zb=np.full(valid.shape,1.e5,'f')
+    scatter(frames[camera][i],z,fg,np.linalg.inv(target)@view,intrinsic(342,194),pix,zb,hit,0)
+    close_holes(pix,hit)
+    use=hit&~motion
+    im[use]=pix[use];valid[use]=True;motion[use]=True
+    return int(use.sum())
+
+def prepare(root,clip,mode,preview=False,align=False):
+    src=root.parent/'v2'/clip
+    work=root/clip
+    dest=work/(mode+'_aligned' if align else mode)
+    dest.mkdir(exist_ok=True,parents=True)
+    cv2.setNumThreads(4);cv2.setRNGSeed(43)
+    cams=['front','back','left_repeater','right_repeater']
+    if clip=='public':cams+=['left_pillar','right_pillar']
+    frames={k:np.load(src/(k+'.npy'),mmap_mode='r') for k in cams}
+    labels={k:np.load(work/(k+'_tracks.npy'),mmap_mode='r') for k in cams}
+    side_depth={k:np.load(src/(k+'_depth.npy'),mmap_mode='r') for k in cams if k.endswith('pillar')}
+    video=frames['front']
+    instances=labels['front'][:,:440]
+    dyn=instances>0
+    rad=radial_fit(video[::4])
+    f=490.
+    if (work/'da3.npz').exists():
+        da=np.load(work/'da3.npz')
+        fx=np.median(da['K'][:,0,0])
+        if 300<fx<1250:f=float(fx)
+    K=intrinsic(f)
+    if mode=='da3':
+        inv=1./np.maximum(da['depth'],1.e-5)
+    elif mode=='vda':
+        inv=np.load(work/'front_vda.npy')
+    else:
+        inv=np.load(src/'depth.npy')
+    if rad['accepted']:
+        maps=radial_grid(rad['k'])
+        video=rectify(video,maps)
+        remap=tuple(m[:440] for m in maps)
+        instances=rectify(instances,remap,True)
+        dyn=instances>0
+        inv=rectify(inv,remap)
+    depth=metric_depth(inv,dyn,K)
+    if mode=='da3':
+        # Reject windshield/sky depth failures only when the video estimator independently sees infinity.
+        vda=np.load(work/'front_vda.npy')
+        if rad['accepted']:vda=rectify(vda,remap)
+        far=metric_depth(vda,dyn,K)
+        depth[:,:188]=np.where((far[:,:188]>120)&(~dyn[:,:188]),far[:,:188],depth[:,:188])
+    for i,m in enumerate(instances):
+        for key in np.unique(m):
+            if not key:continue
+            region=m==key
+            z=depth[i][region]
+            if len(z)<18:continue
+            med=np.median(z)
+            depth[i][region]=np.clip(z,med*.88,med*1.12)
+    world,info,pnp=estimate(video,depth,K,dyn,src)
+    info.update(clip=clip,mode=mode,focal=f,radial=rad)
+    print(info)
+    front=world@pose(0,1.37,.7)
+    # Separate visual reconstruction units from metric poses passed to DriveRender.
+    # Use only pre-roll motion to estimate a similarity scale, never the rendered interval.
+    units=world.copy()
+    if align:
+        if not info['speed']:raise ValueError('Scale alignment requires wheel-speed integration')
+        factor=fit_scale(pnp[:17,0],np.diff(np.load(src/'travel2.npy'))[:17])
+        info['meters_per_unit']=factor
+        units[:,:3,3]/=factor
+    visual_front=units@pose(0,1.37,.7)
+    occ=np.stack([cv2.dilate(m.astype('uint8'),np.ones((47,25),'uint8'))>0 for m in dyn])
+    Y=np.arange(440)[None,:,None]
+    occ|=depth*(Y-240)<f*1.37*.81
+    local=np.stack([chase(clip,k/56) for k in range(57)])
+    targets=world[18:]@local
+    v,u=np.mgrid[:H,:W].astype('f')
+    rays=np.stack([(u-320)/502.4,(v-184)/502.4,np.ones_like(u)],-1)
+    result=[];masks=[];dynamics=[];hist=[];sides=[]
+    for k in ([0,28,56] if preview else range(57)):
+        i=k+18
+        target=local[k]
+        im=np.zeros((H,W,3),'f')
+        zb=np.full((H,W),1e6,'f')
+        motion=np.zeros((H,W),bool)
+        w2t=np.linalg.inv(units[i]@target)
+        for age in range(6):
+            j=i-age
+            scatter(video[j],depth[j],dyn[j] if not age else cv2.dilate(dyn[j].astype('uint8'),np.ones((45,25),'uint8'))>0,
+                    w2t@visual_front[j],K,im,zb,motion,age)
+            if age==0:
+                hit=zb<400
+                initial=hit.copy()
+                close_holes(im,hit,3)
+                zb[hit&~initial]=375
+        valid=zb<1e4
+        hist.append(float(((zb>399)&valid).mean()))
+        close_holes(im,valid)
+        motion=cv2.morphologyEx(motion.astype('uint8'),cv2.MORPH_CLOSE,np.ones((5,5),'uint8')).astype(bool)&valid
+        o=target[:3,3]
+        D=rays@target[:3,:3].T
+        scale=-o[1]/np.maximum(.001,D[:,:,1])
+        X=o[0]+scale*D[:,:,0];Z=o[2]+scale*D[:,:,2]
+        # Only use visible source sky. Missing appearance is left to the generative model.
+        sx=320+f*D[:,:,0]/D[:,:,2];sy=240+f*D[:,:,1]/D[:,:,2]
+        sky=cv2.remap(video[i],sx,sy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+        gap=(~valid)&(v<76)&(sy>-36)
+        im[gap]=sky[gap];valid|=gap
+        region=(abs(X)<5.8)&(Z>-5.)&(Z<12.)&~motion
+        if clip=='dawn':region&=X>-2.64
+        m=np.linalg.inv(visual_front[i-18:i+1][::-1])@units[i]
+        mix=ground(X[region],Z[region],video,occ,i,m,f,240.)
+        wt=mix[:,3];new=mix[:,:3]/np.maximum(.00001,wt[:,None])
+        a=fade(wt/.15)*fade((11-Z[region])/3)*fade((5.8-abs(X[region]))/1.55)
+        a[(zb[region]<scale[region]-1.2)]=0.
+        a[(~valid[region])&(a>.12)]=1.
+        im[region]+=(new-im[region])*a[:,None];valid[region]|=a>.65
+        obs=[]
+        for camera in cams[1:]:
+            count=fuse(camera,X,Z,valid,im,motion,frames,labels,i)
+            if camera in side_depth:
+                count+=pillar_objects(camera,frames,labels,side_depth,i,target,im,valid,motion)
+            obs.append(int(count))
+        sides.append(obs)
+        im[~valid]=0
+        close_holes(im,valid)
+        im=np.clip(im,0,255).astype('uint8')
+        if k%28==0:
+            cv2.imwrite(str(dest/f'warp{k}.jpg'),im)
+            vis=im.copy();vis[motion]=[40,100,255]
+            cv2.imwrite(str(dest/f'motion{k}.jpg'),vis)
+        result.append(im);masks.append(valid);dynamics.append(motion)
+    if preview:return
+    info.update(coverage=float(np.mean(masks)),motion=float(np.mean(dynamics)),history=float(np.mean(hist)),
+                side_pixels=dict(zip(cams[1:],np.mean(sides,0).astype(int).tolist())))
+    cropped=K.copy();cropped[1,2]-=56
+    np.savez(dest/'scene.npz',rgb=video[18:,56:424,:,::-1],warp=np.stack(result)[...,::-1],motion=dynamics,
+             valid=masks,K=cropped,target_K=DST,c2w=front[18:],target_c2w=targets)
+    np.savez(dest/'poses.npz',world=world,front=front,pnp=pnp,local=local)
+    (dest/'stats.json').write_text(json.dumps(info,indent=2))
+    print(info)
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('clips',nargs='+')
+    p.add_argument('--depth',choices=['vda','da3','v2'],default='da3')
+    p.add_argument('--preview',action='store_true')
+    p.add_argument('--align',action='store_true',help='Fit world-to-history scale on the 18 pre-roll frames')
+    p.add_argument('--root',type=Path,default=Path('tmp/tesla/v3'))
+    a=p.parse_args()
+    for clip in a.clips:prepare(a.root,clip,a.depth,a.preview,a.align)

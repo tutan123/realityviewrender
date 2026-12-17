@@ -17,3 +17,19 @@ python.local.txt
 .venv/
 .env
 wan.json
+# Local road data, previews, sidecars and external checkpoints
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.parquet
+*.pth
+*.pt
+*.onnx
+*.ckpt
+*.zip

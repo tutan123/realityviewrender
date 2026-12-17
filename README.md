@@ -1,5 +1,16 @@
 # realityviewrender
 
+## 多相机实验
+
+[架构与实验记录](architecture.html) 可在浏览器本地打开。仓库只提供代码、文档和测试。视频、预览图、遥测、个人路径、第三方源码和模型大文件留在本地。页面中的媒体需要本地实验输出。
+
+- `scene_features.py` 提取 Video Depth Anything Small 相对逆深度和 Mask R-CNN 分割轨迹，`da3_features.py` 使用 DA3-Large 估计短序列几何。
+- `road_cameras.py` 提供径向畸变估计和双目棋盘标定。外参候选需另行验收。`road_motion.py` 用静态特征、速度和可用航向建立平面自车运动。
+- `road_view.py` 将这些观测投到目标视角，输出可由 `infer.py` 或 `stream_render.py` 读取的场景文件。内置机位近似参数仅适用于本地实验，不能当作通用标定。
+- `stream_render.py` 接收一个或多个已准备的 NPZ。模型在进程内复用，视频之间重置缓存。可用 `python stream_render.py first.npz second.npz --steps 2`。仅支持未分块的 Wan 2.1 VAE 和 diffusers 0.36.0；仍需离线准备输入。
+
+可选实验依赖包括 SciPy、Numba、torchvision、einops、omegaconf、addict 和 easydict。用 `python -m unittest -v test_geometry test_road test_stream` 测试。VAE 数值对照需有本地权重和 CUDA。
+
 DriveRender 1.3B 非官方推理实现，支持 2 步和 4 步权重。
 
 这是根据 [论文](https://arxiv.org/pdf/2611.40556) 附录 B.1、B.2、C、公开权重和 [Wan2.1](https://github.com/Wan-Video/Wan2.1/blob/main/wan/modules/model.py) 写的独立实现。2026-12-17 检查时，[作者的仓库](https://github.com/XUjiayi777/DriveRender) 仅包含 README 和展示素材。此实现仅适合研究和离线试验，不能作为真实交通场景的测量结果。
