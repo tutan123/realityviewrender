@@ -81,10 +81,11 @@ def instances(net,frames):
 @torch.inference_mode()
 def run(a):
     root=a.root.resolve()
-    sys.path.insert(0,str(root/'deps'))
-    net=(video_model if a.task=='vda' else segment_model)(root)
+    models=(a.models or root).resolve()
+    sys.path.insert(0,str(models/'deps'))
+    net=(video_model if a.task=='vda' else segment_model)(models)
     for clip in a.clips:
-        (root/clip).mkdir(exist_ok=True)
+        (root/clip).mkdir(parents=True,exist_ok=True)
         for camera in a.cameras:
             frames=np.load(root.parent/'v2'/clip/(camera+'.npy'),mmap_mode='r')
             then=time.monotonic()
@@ -105,5 +106,6 @@ if __name__=='__main__':
     arg.add_argument('clips',nargs='+')
     arg.add_argument('--cameras',nargs='+',default=['front'])
     arg.add_argument('--size',type=int,default=308)
+    arg.add_argument('--models',type=Path,help='Reuse local checkpoints and dependencies')
     arg.add_argument('--root',type=Path,default=Path('tmp/tesla/v3'))
     run(arg.parse_args())

@@ -2,6 +2,8 @@
 
 ## 多相机实验
 
+V4 的 [31.7 秒连续测试](architecture.html#long) 和 [一步蒸馏、GenOne 与实时化路线](realtime.md) 记录了本机实测与限制。只提供离线可视化，物体可能消失或变形。
+
 [架构与实验记录](architecture.html) 可在浏览器本地打开。仓库只提供代码、文档和测试。视频、预览图、遥测、个人路径、第三方源码和模型大文件留在本地。页面中的媒体需要本地实验输出。
 
 - `scene_features.py` 提取 Video Depth Anything Small 相对逆深度和 Mask R-CNN 分割轨迹，`da3_features.py` 使用 DA3-Large 估计短序列几何。
@@ -9,7 +11,38 @@
 - `road_view.py` 将这些观测投到目标视角，输出可由 `infer.py` 或 `stream_render.py` 读取的场景文件。内置机位近似参数仅适用于本地实验，不能当作通用标定。
 - `stream_render.py` 接收一个或多个已准备的 NPZ。模型在进程内复用，视频之间重置缓存。可用 `python stream_render.py first.npz second.npz --steps 2`。仅支持未分块的 Wan 2.1 VAE 和 diffusers 0.36.0；仍需离线准备输入。
 
-可选实验依赖包括 SciPy、Numba、torchvision、einops、omegaconf、addict 和 easydict。用 `python -m unittest -v test_geometry test_road test_stream` 测试。VAE 数值对照需有本地权重和 CUDA。
+可选实验依赖包括 SciPy、Numba、torchvision、einops、omegaconf、addict 和 easydict。用 `python -m unittest -v test_geometry test_road test_stream test_surround` 测试。VAE 数值对照需有本地权重和 CUDA。
+
+### V4 长片复测
+
+以下命令以 [cfahlgren1 / Tesla FSD Drive](https://huggingface.co/datasets/cfahlgren1/tesla-fsd-drive-5min) 的本地导出为例。原始数据为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，实验做了抽帧、裁切、投影、生成及自车合成。目录 `data` 下放 `sync.csv`、`speed.csv` 和 `clip_02/<camera>.mp4`。CSV 列见 `sync_public.py`，相机名见下面的命令。数据预设为每秒 36 个共享帧号，输出 10 fps。选择空的输出目录。每段含 18 帧预热和 17 + 20k 帧输出。
+
+以下假设在 `tmp/tesla/v3` 备好了 DA3-Large 的 `config.json`、`model.safetensors`、`Depth-Anything-3-main/src`，Video Depth Anything 的 `Video-Depth-Anything-main`、`video_depth_anything_vits.pth` 和 torchvision 的 `maskrcnn_resnet50_fpn_coco-bf2d0c1e.pth`（本地命名 `mask.pth`）。额外依赖可放到该目录的 `deps`。各项目许可独立。生成阶段另需下文的 Wan VAE 和 DriveRender 权重。
+
+```powershell
+$base = "tmp/tesla/long"
+$models = "tmp/tesla/v3"
+python sync_public.py data "$base/v2/public" --start 139 --frames 317
+python scene_features.py tracks public --root "$base/v3" --models $models --cameras front left_pillar right_pillar left_repeater right_repeater back
+python scene_features.py vda public --root "$base/v3" --models $models --cameras front left_pillar right_pillar
+python da3_features.py public --root "$base/v3" --models $models
+python road_view.py public --root "$base/v3" --depth da3 --align --v4 --rolling
+$scene = "$base/v3/public/da3_aligned_v4_rolling"
+python stream_render.py "$scene/scene.npz" --steps 2
+python check_drive.py $scene --src "$base/v2/public"
+python check_projection.py "$base/v3" public da3_aligned_v4_rolling
+python ego_overlay.py "$scene/scene_stream.mp4" "$scene/poses.npz" output/public.mp4
+```
+
+- 去掉 `--rolling` 即可复测固定尺度版，目录名去掉 `_rolling`。车速可用时才使用 `--align`。滚动更新只缩放历史投影的相邻位移。整套前处理仍读取未来帧。
+- `--v4` 在后摄重叠区域进行颜色匹配，尝试关联前摄和 B 柱边缘的车辆。复测保留双路互补区域的方案可追加 `--complementary`，目录名再追加 `_both`。关联需要时间上的重叠，转到后侧镜头的车辆仍可能丢失。
+- `check_drive.py` 的黄线检测仅适用于本次公路和视角。里程误差对照使用相同的速度来源，不能推断绝对定位精度。`check_projection.py` 使用前摄下半画面的静态光流，当前仅支持没有执行径向矫正的样本。
+- `ego_overlay.py` 需要 FFmpeg，使用场景中的车外相机姿态渲染程序化车身，保留输入帧率。最后一步仅供展示，评测使用原始生成帧。
+- 可选的 `python moge_probe.py model.pt front.npy probe.npz` 需要独立准备 [MoGe-3 源码与依赖](https://github.com/microsoft/MoGe) 和 [ViT-L 权重](https://huggingface.co/microsoft/moge-3-vitl)。默认执行 3 轮稀疏细化，`--refine 0` 只测粗估计，单帧几何没有用于成片。
+
+本机 MoGe-3 兼容记录见 [实时化与模型验证](realtime.md#本机的-moge-3-关键帧验证)。
+
+## 单相机推理
 
 DriveRender 1.3B 非官方推理实现，支持 2 步和 4 步权重。
 
@@ -76,12 +109,12 @@ python geometry.py source.npz scene.npz
 
 例如将每帧目标相机沿局部右方向平移 1 米，可以设 `target_c2w = c2w.copy()`，再执行 `target_c2w[:, :3, 3] += c2w[:, :3, 0]`。这是虚拟相机轨迹，无需改变车辆的物理运动。
 
-`geometry.py` 将 RGB-D 反投影为点云，再投影到目标相机。先用当前帧，冲突处保留最近点，再用前五帧的静态点从近到远补洞。已有渲染结果可跳过这步，直接构造 `scene.npz`，保留 rgb、K、target_K、c2w、target_c2w，加入目标视角的 warp（RGB uint8）、valid 和 motion（均为 T,H,W 的 0/1 掩码）。本项目不含单目深度估计、相机跟踪或动态分割模型。
+`geometry.py` 将 RGB-D 反投影为点云，再投影到目标相机。先用当前帧，冲突处保留最近点，再用前五帧的静态点从近到远补洞。已有渲染结果可跳过这步，直接构造 `scene.npz`，保留 rgb、K、target_K、c2w、target_c2w，加入目标视角的 warp（RGB uint8）、valid 和 motion（均为 T,H,W 的 0/1 掩码）。这个单相机入口需要自备深度、位姿和掩码。上面的实验脚本可接入外部模型。
 
 ## 模型和假设
 
 - [DriveRender 两个模型](https://huggingface.co/jxugl777/DriveRender/tree/855676dfc9df14343b7d2b7de4f4a2a01607b078) 各自独立使用。BF16 严格加载，30 层、宽度 1536、12 头。每个窗口只更新 5 帧目标潜变量，条件为 3 帧历史、5 帧投影几何和 2 张单独编码的参考图。目标与几何共用时空 RoPE，参考图位置间隔按论文取 8、4。
-- 使用 [Wan2.1 的因果视频 VAE](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers/tree/main/vae) 和其配置中的归一化参数。先编码，再移到 CPU，去噪结束后释放 DiT，再解码。短片一次性编码和解码，保留跨窗口因果关系。长视频的内存占用会随帧数增加，未实现论文的在线 VAE 缓存。可用 `--tile` 减少高分辨率 VAE 占用。
+- 使用 [Wan2.1 的因果视频 VAE](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers/tree/main/vae) 和其配置中的归一化参数。先编码，再移到 CPU，去噪结束后释放 DiT，再解码。短片一次性编码和解码，保留跨窗口因果关系。长视频的内存占用会随帧数增加，这个入口未使用 VAE 缓存。需要按窗口生成时使用 `stream_render.py`。可用 `--tile` 减少高分辨率 VAE 占用。
 - 默认文本是空字符串。为节省下载与显存，从 [公开的 Wan umT5 缓存](https://huggingface.co/huiwon/wam_wan22_robocasa300_umt5_text_cache) 的空文本条目按字节范围取出有效的一个 BF16 token，经 CRC 校验后转存为 float32 NPY，再补零到 512。它来自 Wan2.2 所用的 umT5，未与作者编码逐值核对。需要自定义提示词时，可用本地 Wan2.1 Diffusers 的 tokenizer 和 text_encoder 目录运行 `python encode_prompt.py WAN目录 "A road in daylight" --out prompt.npy`，推理时传 `--text prompt.npy`。该可选脚本需在有 transformers 和 torch 的环境中运行。未另行下载大文本模型。
 - 论文没有给出蒸馏采样的确切 sigma 序列、相机投影层所在位置、射线六维顺序和掩码的打包顺序。可调参数有 `--shift` 或 `--sigmas 1,0.75,0`、`--camera pre|post|add|off`、`--direction-first`、`--mask-layout ct|tc`、`--swap-masks`、`--clean-context`、`--history noise|source|warp`。参考图选窗口首尾源帧，相机位姿以本窗口首个目标视角为基准，潜帧取每组末帧位姿。每步按预测速度进行 Euler 更新，无额外 CFG。
 - 输出质量和视角遵循程度需要在有真值的场景上核对。静态自重建误差只能用于排查明显错误，无法说明真实横移效果或复现论文指标。

@@ -47,6 +47,25 @@ def rectify(frames,maps,is_mask=False):
     return np.stack([cv2.remap(frame,*maps,cv2.INTER_NEAREST if is_mask else cv2.INTER_LINEAR,
                        borderMode=cv2.BORDER_CONSTANT) for frame in frames])
 
+def rig_yaw_check(names,yaw):
+    """Screen DA3 candidates for direction and repeatability. Never install them as calibration."""
+    limits={'front':(0,3),'back':(180,22),'left_pillar':(-70,30),'right_pillar':(70,30),
+            'left_repeater':(-142,30),'right_repeater':(142,30)}
+    yaw=np.asarray(yaw)
+    if yaw.ndim!=2 or yaw.shape[1]!=len(names):raise ValueError('Expected samples x cameras')
+    report={}
+    for name,values in zip(names,yaw.T):
+        if len(values)<5 or not np.isfinite(values).all():
+            report[str(name)]=dict(consistent=False,reason='Insufficient observations')
+            continue
+        ref,tol=limits[name]
+        error=(values-ref+180)%360-180
+        mid=float(np.median(error))
+        deviation=float(np.max(abs(error-mid)))
+        report[str(name)]=dict(consistent=abs(mid)<=tol and deviation<=8,
+                               yaw_deg=ref+mid,max_deviation_deg=deviation)
+    return report
+
 def board_pair(left,right,square,shape=(9,6)):
     if square<=0:raise ValueError('Square size must be in metres')
     obj=np.zeros((np.prod(shape),3),np.float32)

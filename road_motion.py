@@ -19,6 +19,40 @@ def fit_scale(visual_steps,metres,min_pairs=10):
         raise ValueError('Inconsistent warm-up scale')
     return float(median)
 
+def rolling_scale(visual,metres,warmup=17,window=25):
+    """Metres per scene unit for each displacement. Never fit on the step being predicted."""
+    visual=np.asarray(visual,dtype=float)
+    metres=np.asarray(metres,dtype=float)
+    if visual.shape!=metres.shape or visual.ndim!=1 or window<10 or warmup<10:
+        raise ValueError('Expected paired steps and at least 10 samples')
+    scale=fit_scale(visual[:warmup],metres[:warmup])
+    out=np.full(len(visual),scale)
+    for i in range(warmup,len(visual)):
+        v=visual[max(0,i-window):i]
+        d=metres[max(0,i-window):i]
+        try:
+            center=fit_scale(v,d)
+        except ValueError:
+            out[i]=scale
+            continue
+        good=(v>.25)&(d>.25)&(np.abs(v*center-d)<.28*d)
+        if good.sum()>=10:
+            ratio=d[good].sum()/v[good].sum()
+            scale+=np.clip(.25*(ratio-scale),-.02*scale,.02*scale)
+        out[i]=scale
+    return out
+
+def history_poses(world,scales,anchor=18):
+    """Rescale increments only. A changing scale must never multiply an absolute position."""
+    if len(scales)!=len(world)-1 or np.any(np.asarray(scales)<=0) or not np.isfinite(scales).all():
+        raise ValueError('Invalid translation scales')
+    out=world.copy()
+    deltas=np.diff(world[:,:3,3],axis=0)/np.asarray(scales)[:,None]
+    out[0,:3,3]=0
+    out[1:,:3,3]=np.cumsum(deltas,axis=0)
+    out[:,:3,3]-=out[anchor,:3,3].copy()
+    return out
+
 def vehicle_poses(steps,heading):
     """steps[k] covers k-1 -> k. Rotation about downward Y; right turn is positive."""
     steps=np.asarray(steps,dtype=np.float64)

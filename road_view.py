@@ -5,7 +5,8 @@ import cv2
 import numpy as np
 from numba import njit
 from road_cameras import radial_fit,radial_grid,rectify
-from road_motion import intrinsic,estimate,metric_depth,fit_scale
+from road_motion import intrinsic,estimate,metric_depth,fit_scale,rolling_scale,history_poses
+from surround import associate,excluded,RearBlend,contact_depth
 
 H,W=368,640
 DST=np.array([[502.4,0,320],[0,502.4,184],[0,0,1]],'f')
@@ -74,7 +75,7 @@ def ground(X,Z,video,obstacles,i,inverses,f,cy):
             result[k,3]+=weight
     return result
 
-def fuse(camera,X,Z,valid,im,motion,frames,tracks,i):
+def fuse(camera,X,Z,valid,im,motion,frames,tracks,i,blender=None):
     # Approximate lens models for the specific resized TeslaCam fixture. Only fill gaps.
     side=-1 if camera.startswith('left') else 1
     if camera=='back':
@@ -100,21 +101,29 @@ def fuse(camera,X,Z,valid,im,motion,frames,tracks,i):
     # Do not flatten vehicles onto asphalt.
     use=usable&(~valid)&(~obj)&(~motion)
     if camera=='back':
+        if blender is not None:return blender.apply(im,sample,valid,usable&~motion&~obj,X,Z)
         use|=usable&(~motion)&(~obj)&(Z<-3.1)&(abs(X)<1.12)
     im[use]=sample[use];valid[use]=True
     return use.sum()
 
-def pillar_objects(camera,frames,tracks,side_depth,i,target,im,valid,motion):
-    side=1 if camera.startswith('right') else -1
+def pillar_fg(camera,tracks,side_depth,i,links):
     dp=side_depth[camera][i]
     seg=tracks[camera][i,:440]>0
-    if seg.sum()<800:return 0
+    for key in excluded(links,i,camera):seg&=tracks[camera][i,:440]!=key
+    if seg.sum()<800:return None
     scale=np.median(dp[317:,380:610]/np.arange(123,246)[:,None])
     inv=dp/max(scale,1.e-6)
     fg=seg&(inv>85)
-    if fg.sum()<450:return 0
+    if fg.sum()<450:return None
+    return fg,inv
+
+def pillar_objects(camera,frames,layer,i,target,im,valid,motion,labels,links):
+    if layer is None:return 0
+    side=1 if camera.startswith('right') else -1
+    fg,inv=layer
     # Side cameras can see vehicles outside the forward field. Keep current-frame hits only.
     z=np.where(fg,342*1.28/np.maximum(inv,1),0).astype('f')
+    if links:contact_depth(z,labels[camera][i,:440],links,camera,i)
     view=pose(side*.91,1.28,0.,side*1.23)
     hit=np.zeros_like(valid);pix=np.zeros_like(im)
     zb=np.full(valid.shape,1.e5,'f')
@@ -124,18 +133,30 @@ def pillar_objects(camera,frames,tracks,side_depth,i,target,im,valid,motion):
     im[use]=pix[use];valid[use]=True;motion[use]=True
     return int(use.sum())
 
-def prepare(root,clip,mode,preview=False,align=False):
+def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,complementary=False):
+    if rolling and not align:raise ValueError('--rolling requires --align')
+    if complementary and not v4:raise ValueError('--complementary requires --v4')
     src=root.parent/'v2'/clip
     work=root/clip
-    dest=work/(mode+'_aligned' if align else mode)
+    dest=work/(mode+('_aligned' if align else '')+('_v4' if v4 else '')+('_rolling' if rolling else '')
+               +('_both' if complementary else ''))
     dest.mkdir(exist_ok=True,parents=True)
     cv2.setNumThreads(4);cv2.setRNGSeed(43)
     cams=['front','back','left_repeater','right_repeater']
     if clip=='public':cams+=['left_pillar','right_pillar']
     frames={k:np.load(src/(k+'.npy'),mmap_mode='r') for k in cams}
     labels={k:np.load(work/(k+'_tracks.npy'),mmap_mode='r') for k in cams}
-    side_depth={k:np.load(src/(k+'_depth.npy'),mmap_mode='r') for k in cams if k.endswith('pillar')}
+    side_depth={}
+    for k in cams:
+        if k.endswith('pillar'):
+            path=work/(k+'_vda.npy')
+            side_depth[k]=np.load(path if v4 and path.exists() else src/(k+'_depth.npy'),mmap_mode='r')
     video=frames['front']
+    n=len(video)-18
+    if n<17 or n%20!=17:raise ValueError('Expected 18 pre-roll frames and 17 + 20k output frames')
+    links=associate(frames,labels) if v4 else []
+    suppress=() if complementary else links
+    blender=RearBlend() if v4 else None
     instances=labels['front'][:,:440]
     dyn=instances>0
     rad=radial_fit(video[::4])
@@ -159,12 +180,14 @@ def prepare(root,clip,mode,preview=False,align=False):
         dyn=instances>0
         inv=rectify(inv,remap)
     depth=metric_depth(inv,dyn,K)
+    del inv
     if mode=='da3':
         # Reject windshield/sky depth failures only when the video estimator independently sees infinity.
         vda=np.load(work/'front_vda.npy')
         if rad['accepted']:vda=rectify(vda,remap)
         far=metric_depth(vda,dyn,K)
         depth[:,:188]=np.where((far[:,:188]>120)&(~dyn[:,:188]),far[:,:188],depth[:,:188])
+        del far,vda
     for i,m in enumerate(instances):
         for key in np.unique(m):
             if not key:continue
@@ -178,32 +201,44 @@ def prepare(root,clip,mode,preview=False,align=False):
     print(info)
     front=world@pose(0,1.37,.7)
     # Separate visual reconstruction units from metric poses passed to DriveRender.
-    # Use only pre-roll motion to estimate a similarity scale, never the rendered interval.
+    # Initialize on pre-roll. Optional rolling updates use only preceding step pairs.
     units=world.copy()
     if align:
         if not info['speed']:raise ValueError('Scale alignment requires wheel-speed integration')
         factor=fit_scale(pnp[:17,0],np.diff(np.load(src/'travel2.npy'))[:17])
         info['meters_per_unit']=factor
         units[:,:3,3]/=factor
+        if rolling:
+            scales=rolling_scale(pnp[:,0],np.diff(np.load(src/'travel2.npy')))
+            info['rolling_range']=[float(scales.min()),float(scales.max())]
+            units=history_poses(world,scales)
     visual_front=units@pose(0,1.37,.7)
     occ=np.stack([cv2.dilate(m.astype('uint8'),np.ones((47,25),'uint8'))>0 for m in dyn])
-    Y=np.arange(440)[None,:,None]
+    Y=np.arange(440,dtype='f')[None,:,None]
     occ|=depth*(Y-240)<f*1.37*.81
-    local=np.stack([chase(clip,k/56) for k in range(57)])
+    local=np.stack([chase(clip,(k%56)/56) for k in range(n)])
     targets=world[18:]@local
     v,u=np.mgrid[:H,:W].astype('f')
     rays=np.stack([(u-320)/502.4,(v-184)/502.4,np.ones_like(u)],-1)
     result=[];masks=[];dynamics=[];hist=[];sides=[]
-    for k in ([0,28,56] if preview else range(57)):
+    for k in (sorted({0,n//2,n-1}) if preview else range(n)):
         i=k+18
         target=local[k]
         im=np.zeros((H,W,3),'f')
         zb=np.full((H,W),1e6,'f')
         motion=np.zeros((H,W),bool)
         w2t=np.linalg.inv(units[i]@target)
+        layers={c:pillar_fg(c,labels,side_depth,i,suppress) for c in side_depth}
+        current=depth[i]
+        for link in suppress:
+            cam=link['camera']
+            if i not in link['overlap'] or i<link['switch'] or layers[cam] is None:continue
+            if (layers[cam][0]&(labels[cam][i,:440]==link['pillar'])).sum()>=450:
+                current=current.copy()
+                current[instances[i]==link['front']]=0
         for age in range(6):
             j=i-age
-            scatter(video[j],depth[j],dyn[j] if not age else cv2.dilate(dyn[j].astype('uint8'),np.ones((45,25),'uint8'))>0,
+            scatter(video[j],depth[j] if age else current,dyn[j] if not age else cv2.dilate(dyn[j].astype('uint8'),np.ones((45,25),'uint8'))>0,
                     w2t@visual_front[j],K,im,zb,motion,age)
             if age==0:
                 hit=zb<400
@@ -234,9 +269,10 @@ def prepare(root,clip,mode,preview=False,align=False):
         im[region]+=(new-im[region])*a[:,None];valid[region]|=a>.65
         obs=[]
         for camera in cams[1:]:
-            count=fuse(camera,X,Z,valid,im,motion,frames,labels,i)
+            count=fuse(camera,X,Z,valid,im,motion,frames,labels,i,blender)
             if camera in side_depth:
-                count+=pillar_objects(camera,frames,labels,side_depth,i,target,im,valid,motion)
+                count+=pillar_objects(camera,frames,layers[camera],i,target,im,valid,motion,
+                                      labels,links if complementary else ())
             obs.append(int(count))
         sides.append(obs)
         im[~valid]=0
@@ -248,6 +284,9 @@ def prepare(root,clip,mode,preview=False,align=False):
             cv2.imwrite(str(dest/f'motion{k}.jpg'),vis)
         result.append(im);masks.append(valid);dynamics.append(motion)
     if preview:return
+    if v4:
+        info.update(frames=n,links=links,complementary=complementary,overlap_count=len(blender.errors),
+                    rear_error_before_after=np.mean(blender.errors,0).tolist() if blender.errors else None)
     info.update(coverage=float(np.mean(masks)),motion=float(np.mean(dynamics)),history=float(np.mean(hist)),
                 side_pixels=dict(zip(cams[1:],np.mean(sides,0).astype(int).tolist())))
     cropped=K.copy();cropped[1,2]-=56
@@ -261,7 +300,10 @@ if __name__=='__main__':
     p.add_argument('clips',nargs='+')
     p.add_argument('--depth',choices=['vda','da3','v2'],default='da3')
     p.add_argument('--preview',action='store_true')
+    p.add_argument('--v4',action='store_true',help='Blend rear pavement and associate front/pillar vehicle tracks')
+    p.add_argument('--rolling',action='store_true',help='Update scale from earlier speed and visual steps (requires --align)')
+    p.add_argument('--complementary',action='store_true',help='Keep both cropped fragments during a V4 handoff')
     p.add_argument('--align',action='store_true',help='Fit world-to-history scale on the 18 pre-roll frames')
     p.add_argument('--root',type=Path,default=Path('tmp/tesla/v3'))
     a=p.parse_args()
-    for clip in a.clips:prepare(a.root,clip,a.depth,a.preview,a.align)
+    for clip in a.clips:prepare(a.root,clip,a.depth,a.preview,a.align,a.v4,a.rolling,a.complementary)

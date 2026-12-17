@@ -83,15 +83,18 @@ def clip_features(net,src,dest,chunk=10):
     np.savez(dest/'da3.npz',depth=pred/weights[:,None,None],conf=quality/weights[:,None,None],K=K,delta=rel)
 
 def rig_diagnostic(net,src,dest):
+    from road_cameras import rig_yaw_check
     names=['front','right_pillar','right_repeater','back','left_repeater','left_pillar']
     cams={k:np.load(src/(k+'.npy'),mmap_mode='r') for k in names if (src/(k+'.npy')).exists()}
     samples=[]
-    for i in [18,32,46,60,74]:
+    for i in np.linspace(18,min(map(len,cams.values()))-1,5,dtype=int):
         _,_,K,T=predict(net,[a[i] for a in cams.values()])
         samples.append((K,np.linalg.inv(T[0])@T))
     K,T=map(np.stack,zip(*samples))
     yaw=np.rad2deg(np.arctan2(T[:,:,0,2],T[:,:,2,2]))
     print('proposed rig yaw (degrees, check before use)',np.round(yaw,1))
+    report=rig_yaw_check(list(cams),yaw)
+    (dest/'rig_check.json').write_text(json.dumps(report,indent=2))
     np.savez(dest/'rig_candidates.npz',cameras=list(cams),K=K,relative=T,yaw=yaw)
 
 def main():
@@ -99,10 +102,11 @@ def main():
     ap.add_argument('clips',nargs='+')
     ap.add_argument('--root',type=Path,default=Path('tmp/tesla/v3'))
     ap.add_argument('--chunk',type=int,default=10)
+    ap.add_argument('--models',type=Path,help='Reuse local checkpoints and dependencies')
     a=ap.parse_args()
     if a.chunk<5:ap.error('chunk must be >=5')
     torch.manual_seed(42)
-    net=load(a.root.resolve())
+    net=load((a.models or a.root).resolve())
     for clip in a.clips:
         src=a.root.parent/'v2'/clip
         dest=a.root/clip
