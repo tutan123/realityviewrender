@@ -59,10 +59,10 @@ def rays(K, poses, height, width, reverse=False):
     return np.concatenate(pair,axis=-1).reshape(1,-1,6).astype(np.float32)
 
 
-def window_rays(data, start, ref_indices, reverse):
+def window_rays(data, start, ref_indices, reverse, length=5):
     n,h,w = data['valid'].shape
     # Last RGB frame in each causal latent group. Repeat first pose at startup.
-    target = np.arange(start,start+5)*4
+    target = np.arange(start,start+length)*4
     history = np.maximum(0, np.arange(start-3,start)*4)
     idx = np.concatenate([history,target,target])
     poses = np.concatenate([data['target_c2w'][idx],data['c2w'][ref_indices]])

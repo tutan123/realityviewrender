@@ -37,14 +37,16 @@ class Attention(nn.Module):
         self.norm_q = nn.RMSNorm(DIM, eps=1e-6)
         self.norm_k = nn.RMSNorm(DIM, eps=1e-6)
 
-    def forward(self, x, context, phase=None):
+    def forward(self, x, context, phase=None, query_slice=None):
         def norm(y, layer):
             return F.rms_norm(y.float(), (DIM,), layer.weight.float(), 1e-6).to(DTYPE)
-        q = norm(self.q(x), self.norm_q).unflatten(-1, (HEADS, HEAD_DIM))
+        query = x if query_slice is None else x[:,query_slice]
+        q = norm(self.q(query), self.norm_q).unflatten(-1, (HEADS, HEAD_DIM))
         k = norm(self.k(context), self.norm_k).unflatten(-1, (HEADS, HEAD_DIM))
         v = self.v(context).unflatten(-1, (HEADS, HEAD_DIM))
         if phase is not None:
-            q, k = rotate(q, phase), rotate(k, phase)
+            q = rotate(q, phase if query_slice is None else phase[query_slice])
+            k = rotate(k, phase)
         q, k, v = (z.transpose(1, 2) for z in (q, k, v))
         # Disable quadratic-memory math fallback on CUDA.
         with torch.nn.attention.sdpa_kernel([torch.nn.attention.SDPBackend.FLASH_ATTENTION,
@@ -70,11 +72,11 @@ class Block(nn.Module):
         self.ffn = nn.Sequential(nn.Linear(DIM, 8960), nn.GELU(approximate='tanh'),
                                  nn.Linear(8960, DIM))
 
-    def forward(self, x, mod, text, phase, rays, camera, target):
+    def forward(self, x, mod, text, phase, rays, camera, target, last=False):
         coeff = (mod + self.modulation.float()).unbind(1)
         # A second time embedding, if requested, is for clean context.
-        def parts(y):
-            if len(mod) == 1:
+        def parts(y, only_target=False):
+            if only_target or len(mod) == 1:
                 yield slice(None), y, [v[:1] for v in coeff]
             else:
                 for i, sl in [(1,slice(0,target.start)), (0,target), (1,slice(target.stop,None))]:
@@ -89,14 +91,18 @@ class Block(nn.Module):
                 a = a + self.projector(cam)
             elif camera == 'post':
                 a = a + cam
-        y = self.self_attn(a, a, phase)
+        # No later layer consumes condition outputs in the final block.
+        # All K/V and all camera projections still participate in attention.
+        y = self.self_attn(a, a, phase, target if last else None)
+        if last:
+            x = x[:,target]
         if camera == 'post':
             y = self.projector(y)
-        for sl, z, c in parts(y):
+        for sl, z, c in parts(y, last):
             x[:,sl].addcmul_(z.float(), c[2])
         del a, y
         x.add_(self.cross_attn(self.norm3(x.to(DTYPE)), text))
-        for sl, z, c in parts(x):
+        for sl, z, c in parts(x, last):
             for chunk in z.split(2048, dim=1):
                 chunk.addcmul_(self.ffn(modulate(chunk,c[3],c[4])).float(), c[5])
         return x
@@ -110,6 +116,17 @@ def patches(channels):
 
 def tokenize(layer, x):
     return layer(x.to(DTYPE)).flatten(2).transpose(1,2)
+
+
+def context_indices(nh, length, nr, h, w, device, thin_geometry=False):
+    """Alternating spatial checkerboard for conditions. Never prune denoising queries."""
+    t, y, x = torch.meshgrid(torch.arange(nh+2*length+nr),torch.arange(h),torch.arange(w),
+                             indexing='ij')
+    stop = nh+length if thin_geometry else nh+2*length
+    full = (t>=nh) & (t<stop)
+    keep = (full | ((x+y+t)%2==0)).flatten().nonzero().flatten()
+    start = int((keep < nh*h*w).sum())
+    return keep.to(device), slice(start,start+length*h*w)
 
 
 class Renderer(nn.Module):
@@ -150,12 +167,20 @@ class Renderer(nn.Module):
         e = self.time_embedding(torch.cat([phases.cos(),phases.sin()],1).float())
         return e[:1, None], self.time_projection(e).reshape(-1,6,DIM)
 
-    def sample(self, hist, z, geom, mask, refs, text, rays, sigmas, camera='post', clean=False):
+    def sample(self, hist, z, geom, mask, refs, text, rays, sigmas, camera='post', clean=False,
+               variant='baseline'):
         _, _, length, hh, ww = z.shape
         h, w, nh, nr = hh//2, ww//2, hist.shape[2], refs.shape[2]
         target = slice(nh*h*w, (nh+length)*h*w)
         times = list(range(nh)) + list(range(nh,nh+length))*2 + [nh+length+8+4*i for i in range(nr)]
         phase = grid_rope(times,h,w,z.device)
+        if variant not in ('baseline','last','thin','thin-all'):
+            raise ValueError(f'Unknown variant: {variant}')
+        keep = None
+        if variant.startswith('thin'):
+            keep,target = context_indices(nh,length,nr,h,w,z.device,variant=='thin-all')
+            phase = phase.index_select(0,keep)
+            rays = rays.index_select(1,keep)
         src = self.latent_encoder.source_patch_embedding.rgb_patchify.patch_embedding
         cloud = self.latent_encoder.point_cloud_patch_embedding
         history = tokenize(src,hist)
@@ -165,11 +190,15 @@ class Renderer(nn.Module):
         context = self.text_embedding(text.to(DTYPE))
         for sigma, nxt in zip(sigmas,sigmas[1:]):
             e, mod = self.time(sigma, clean)
-            x = torch.cat([history, tokenize(self.patch_embedding,z), geometry, reference],1).float()
-            for block in self.blocks:
-                x = block(x,mod,context,phase,rays,camera,target)
+            x = torch.cat([history, tokenize(self.patch_embedding,z), geometry, reference],1)
+            if keep is not None:
+                x = x.index_select(1,keep)
+            x = x.float()
+            for i,block in enumerate(self.blocks):
+                last = variant!='baseline' and i==len(self.blocks)-1
+                x = block(x,mod,context,phase,rays,camera,target,last)
             shift, scale = (self.head.modulation.float()+e).chunk(2,dim=1)
-            v = self.head.head(modulate(x[:,target],shift,scale))
+            v = self.head.head(modulate(x if last else x[:,target],shift,scale))
             v = v.reshape(1,length,h,w,2,2,16).permute(0,6,1,2,4,3,5).reshape_as(z)
             z = z + (nxt-sigma) * v.float()
             print(f'  sigma {sigma:.4f} -> {nxt:.4f}   latent std {z.std().item():.4f}')

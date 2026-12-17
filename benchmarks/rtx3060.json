@@ -1,0 +1,1428 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3060 12 GB",
+  "os": "Windows",
+  "torch": "2.8.0+cu128",
+  "diffusers": "0.36.0",
+  "renderer": "1.3b_2step",
+  "seed": 42,
+  "frames": 57,
+  "playback_fps": 10,
+  "timing": "Prepared arrays to closed MP4. Excludes model loading, preprocessing, resizing, validation and display.",
+  "comparison": "Same session, group, source and size. RGB 0-255 before compression. PSNR null if identical.",
+  "rows": [
+    {
+      "group": "pilot",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "chunk_ready_seconds": [
+        15.025,
+        30.276,
+        45.571
+      ],
+      "seconds": 45.5719,
+      "stage_totals": {
+        "warp_encode": 5.9736,
+        "masks": 0.0327,
+        "ref_encode": 0.7909,
+        "rays_noise": 0.003,
+        "dit": 29.0702,
+        "decode": 9.5608
+      },
+      "generated_fps": 1.2508,
+      "peak_mib": 6353,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "pilot",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "baseline",
+      "chunk_ready_seconds": [
+        9.701,
+        20.238,
+        30.762
+      ],
+      "seconds": 30.763,
+      "stage_totals": {
+        "warp_encode": 5.7388,
+        "masks": 0.0053,
+        "ref_encode": 0.7414,
+        "rays_noise": 0.001,
+        "dit": 14.6807,
+        "decode": 9.4938
+      },
+      "generated_fps": 1.8529,
+      "peak_mib": 6352,
+      "against_first_baseline": {
+        "mae": 11.0759,
+        "max_frame_mae": 12.7189,
+        "psnr_db": 23.005,
+        "exact": false
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "pilot",
+      "source": "public_six",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "chunk_ready_seconds": [
+        6.022,
+        12.593,
+        18.86
+      ],
+      "seconds": 18.8602,
+      "stage_totals": {
+        "warp_encode": 2.8351,
+        "masks": 0.0034,
+        "ref_encode": 0.3872,
+        "rays_noise": 0.001,
+        "dit": 10.931,
+        "decode": 4.6561
+      },
+      "generated_fps": 3.0222,
+      "peak_mib": 4709,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "pilot",
+      "source": "public_six",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "baseline",
+      "chunk_ready_seconds": [
+        4.056,
+        8.574,
+        13.036
+      ],
+      "seconds": 13.0367,
+      "stage_totals": {
+        "warp_encode": 2.8039,
+        "masks": 0.0054,
+        "ref_encode": 0.3696,
+        "rays_noise": 0.0008,
+        "dit": 5.2678,
+        "decode": 4.5412
+      },
+      "generated_fps": 4.3723,
+      "peak_mib": 4709,
+      "against_first_baseline": {
+        "mae": 11.9087,
+        "max_frame_mae": 14.0468,
+        "psnr_db": 22.701,
+        "exact": false
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "pilot",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "chunk_ready_seconds": [
+        3.045,
+        6.209,
+        9.37
+      ],
+      "seconds": 9.3705,
+      "stage_totals": {
+        "warp_encode": 1.4839,
+        "masks": 0.0031,
+        "ref_encode": 0.2093,
+        "rays_noise": 0.0008,
+        "dit": 5.1872,
+        "decode": 2.4594
+      },
+      "generated_fps": 6.0829,
+      "peak_mib": 3991,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "pilot",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "baseline",
+      "chunk_ready_seconds": [
+        2.139,
+        4.512,
+        6.798
+      ],
+      "seconds": 6.7986,
+      "stage_totals": {
+        "warp_encode": 1.5369,
+        "masks": 0.0025,
+        "ref_encode": 0.2241,
+        "rays_noise": 0.0009,
+        "dit": 2.5508,
+        "decode": 2.4562
+      },
+      "generated_fps": 8.384,
+      "peak_mib": 3991,
+      "against_first_baseline": {
+        "mae": 14.7279,
+        "max_frame_mae": 17.5365,
+        "psnr_db": 21.071,
+        "exact": false
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "context",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "chunk_ready_seconds": [
+        15.172,
+        30.538,
+        45.789
+      ],
+      "seconds": 45.7897,
+      "stage_totals": {
+        "warp_encode": 5.8685,
+        "masks": 0.0263,
+        "ref_encode": 0.7686,
+        "rays_noise": 0.0036,
+        "dit": 29.5331,
+        "decode": 9.4764
+      },
+      "generated_fps": 1.2448,
+      "peak_mib": 6353,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "context",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "last",
+      "chunk_ready_seconds": [
+        14.17,
+        29.374,
+        44.508
+      ],
+      "seconds": 44.5082,
+      "stage_totals": {
+        "warp_encode": 5.5813,
+        "masks": 0.0054,
+        "ref_encode": 0.7306,
+        "rays_noise": 0.001,
+        "dit": 28.5676,
+        "decode": 9.5205
+      },
+      "generated_fps": 1.2807,
+      "peak_mib": 6352,
+      "against_first_baseline": {
+        "mae": 0.4046,
+        "max_frame_mae": 0.5568,
+        "psnr_db": 47.911,
+        "exact": false
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "context",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "chunk_ready_seconds": [
+        12.328,
+        25.335,
+        38.12
+      ],
+      "seconds": 38.1203,
+      "stage_totals": {
+        "warp_encode": 5.5495,
+        "masks": 0.0053,
+        "ref_encode": 0.7437,
+        "rays_noise": 0.0011,
+        "dit": 22.0089,
+        "decode": 9.7118
+      },
+      "generated_fps": 1.4953,
+      "peak_mib": 6353,
+      "against_first_baseline": {
+        "mae": 4.3509,
+        "max_frame_mae": 7.1695,
+        "psnr_db": 28.34,
+        "exact": false
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "context",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin-all",
+      "chunk_ready_seconds": [
+        10.28,
+        21.284,
+        32.116
+      ],
+      "seconds": 32.1167,
+      "stage_totals": {
+        "warp_encode": 5.5906,
+        "masks": 0.0053,
+        "ref_encode": 0.7373,
+        "rays_noise": 0.0011,
+        "dit": 16.1879,
+        "decode": 9.4936
+      },
+      "generated_fps": 1.7748,
+      "peak_mib": 6353,
+      "against_first_baseline": {
+        "mae": 10.2691,
+        "max_frame_mae": 11.84,
+        "psnr_db": 22.88,
+        "exact": false
+      },
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "decoder",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "wan",
+      "chunk_ready_seconds": [
+        14.998,
+        30.529,
+        45.811
+      ],
+      "seconds": 45.8122,
+      "stage_totals": {
+        "warp_encode": 5.8991,
+        "masks": 0.0266,
+        "ref_encode": 0.7586,
+        "rays_noise": 0.0034,
+        "dit": 29.4762,
+        "decode": 9.5359
+      },
+      "generated_fps": 1.2442,
+      "peak_mib": 6378,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      },
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "decoder",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "decode",
+      "chunk_ready_seconds": [
+        13.102,
+        25.115,
+        37.127
+      ],
+      "seconds": 37.1276,
+      "stage_totals": {
+        "warp_encode": 5.6298,
+        "masks": 0.0051,
+        "ref_encode": 0.756,
+        "rays_noise": 0.0011,
+        "dit": 28.9888,
+        "decode": 1.6483
+      },
+      "generated_fps": 1.5352,
+      "peak_mib": 5186,
+      "against_first_baseline": {
+        "mae": 4.8784,
+        "max_frame_mae": 5.5986,
+        "psnr_db": 28.894,
+        "exact": false
+      },
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ]
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        3.426,
+        6.704,
+        9.942
+      ],
+      "seconds": 9.9427,
+      "stage_totals": {
+        "warp_encode": 1.7869,
+        "masks": 0.0093,
+        "ref_encode": 0.216,
+        "rays_noise": 0.001,
+        "dit": 5.3753,
+        "decode": 2.5267
+      },
+      "generated_fps": 5.7329,
+      "peak_mib": 4016,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        2.042,
+        3.886,
+        5.734
+      ],
+      "seconds": 5.735,
+      "stage_totals": {
+        "warp_encode": 0.2861,
+        "masks": 0.0073,
+        "ref_encode": 0.0452,
+        "rays_noise": 0.0008,
+        "dit": 5.2021,
+        "decode": 0.1655
+      },
+      "generated_fps": 9.939,
+      "peak_mib": 3327,
+      "against_first_baseline": {
+        "mae": 6.7563,
+        "max_frame_mae": 8.5513,
+        "psnr_db": 26.986,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        1.526,
+        3.024,
+        4.608
+      ],
+      "seconds": 4.6083,
+      "stage_totals": {
+        "warp_encode": 0.129,
+        "masks": 0.0034,
+        "ref_encode": 0.0343,
+        "rays_noise": 0.0003,
+        "dit": 4.2551,
+        "decode": 0.1576
+      },
+      "generated_fps": 12.369,
+      "peak_mib": 3321,
+      "against_first_baseline": {
+        "mae": 8.7749,
+        "max_frame_mae": 12.2405,
+        "psnr_db": 24.586,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        0.801,
+        1.612,
+        2.441
+      ],
+      "seconds": 2.4418,
+      "stage_totals": {
+        "warp_encode": 0.1272,
+        "masks": 0.0041,
+        "ref_encode": 0.0359,
+        "rays_noise": 0.0007,
+        "dit": 2.0939,
+        "decode": 0.1533
+      },
+      "generated_fps": 23.3437,
+      "peak_mib": 3321,
+      "against_first_baseline": {
+        "mae": 15.4483,
+        "max_frame_mae": 18.7892,
+        "psnr_db": 20.641,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin-all",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        0.711,
+        1.368,
+        2.03
+      ],
+      "seconds": 2.0304,
+      "stage_totals": {
+        "warp_encode": 0.1335,
+        "masks": 0.004,
+        "ref_encode": 0.0369,
+        "rays_noise": 0.0008,
+        "dit": 1.6731,
+        "decode": 0.1562
+      },
+      "generated_fps": 28.0727,
+      "peak_mib": 3321,
+      "against_first_baseline": {
+        "mae": 18.2392,
+        "max_frame_mae": 20.838,
+        "psnr_db": 19.58,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        14.708,
+        30.139,
+        45.194
+      ],
+      "seconds": 45.1945,
+      "stage_totals": {
+        "warp_encode": 5.7125,
+        "masks": 0.0056,
+        "ref_encode": 0.727,
+        "rays_noise": 0.001,
+        "dit": 29.2177,
+        "decode": 9.4229
+      },
+      "generated_fps": 1.2612,
+      "peak_mib": 6375,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        10.138,
+        20.259,
+        30.231
+      ],
+      "seconds": 30.2318,
+      "stage_totals": {
+        "warp_encode": 0.4219,
+        "masks": 0.0053,
+        "ref_encode": 0.1155,
+        "rays_noise": 0.003,
+        "dit": 29.0927,
+        "decode": 0.4975
+      },
+      "generated_fps": 1.8854,
+      "peak_mib": 3781,
+      "against_first_baseline": {
+        "mae": 5.7437,
+        "max_frame_mae": 6.9271,
+        "psnr_db": 27.631,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        7.817,
+        15.718,
+        23.479
+      ],
+      "seconds": 23.4796,
+      "stage_totals": {
+        "warp_encode": 0.4149,
+        "masks": 0.0051,
+        "ref_encode": 0.1161,
+        "rays_noise": 0.0013,
+        "dit": 22.3537,
+        "decode": 0.4895
+      },
+      "generated_fps": 2.4276,
+      "peak_mib": 3763,
+      "against_first_baseline": {
+        "mae": 6.9776,
+        "max_frame_mae": 8.8208,
+        "psnr_db": 25.861,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "codec": "decode",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        9.681,
+        19.48,
+        29.388
+      ],
+      "seconds": 29.3889,
+      "stage_totals": {
+        "warp_encode": 5.7247,
+        "masks": 0.0054,
+        "ref_encode": 0.7723,
+        "rays_noise": 0.0011,
+        "dit": 22.2142,
+        "decode": 0.4927
+      },
+      "generated_fps": 1.9395,
+      "peak_mib": 5185,
+      "against_first_baseline": {
+        "mae": 6.4537,
+        "max_frame_mae": 8.195,
+        "psnr_db": 26.346,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 640,
+      "height": 368,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        3.999,
+        8.013,
+        12.011
+      ],
+      "seconds": 12.0119,
+      "stage_totals": {
+        "warp_encode": 0.4145,
+        "masks": 0.0054,
+        "ref_encode": 0.1157,
+        "rays_noise": 0.001,
+        "dit": 10.8848,
+        "decode": 0.4941
+      },
+      "generated_fps": 4.7453,
+      "peak_mib": 3762,
+      "against_first_baseline": {
+        "mae": 12.0849,
+        "max_frame_mae": 13.6533,
+        "psnr_db": 22.289,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        6.074,
+        12.409,
+        18.657
+      ],
+      "seconds": 18.6571,
+      "stage_totals": {
+        "warp_encode": 2.7685,
+        "masks": 0.0034,
+        "ref_encode": 0.3857,
+        "rays_noise": 0.0009,
+        "dit": 10.8024,
+        "decode": 4.6497
+      },
+      "generated_fps": 3.0551,
+      "peak_mib": 4732,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        3.722,
+        7.451,
+        11.196
+      ],
+      "seconds": 11.1968,
+      "stage_totals": {
+        "warp_encode": 0.2236,
+        "masks": 0.0055,
+        "ref_encode": 0.059,
+        "rays_noise": 0.0024,
+        "dit": 10.615,
+        "decode": 0.245
+      },
+      "generated_fps": 5.0908,
+      "peak_mib": 3466,
+      "against_first_baseline": {
+        "mae": 5.7872,
+        "max_frame_mae": 6.8533,
+        "psnr_db": 28.187,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        2.94,
+        5.951,
+        8.972
+      ],
+      "seconds": 8.9724,
+      "stage_totals": {
+        "warp_encode": 0.2103,
+        "masks": 0.0064,
+        "ref_encode": 0.0563,
+        "rays_noise": 0.0014,
+        "dit": 8.4137,
+        "decode": 0.2366
+      },
+      "generated_fps": 6.3528,
+      "peak_mib": 3455,
+      "against_first_baseline": {
+        "mae": 7.2073,
+        "max_frame_mae": 10.3864,
+        "psnr_db": 26.152,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "public_six",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        1.58,
+        3.136,
+        4.73
+      ],
+      "seconds": 4.7309,
+      "stage_totals": {
+        "warp_encode": 0.2103,
+        "masks": 0.0069,
+        "ref_encode": 0.0562,
+        "rays_noise": 0.0013,
+        "dit": 4.1737,
+        "decode": 0.2361
+      },
+      "generated_fps": 12.0486,
+      "peak_mib": 3455,
+      "against_first_baseline": {
+        "mae": 12.6933,
+        "max_frame_mae": 14.1298,
+        "psnr_db": 22.128,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "four",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "wan",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        5.964,
+        12.309,
+        18.774
+      ],
+      "seconds": 18.9909,
+      "stage_totals": {
+        "warp_encode": 2.7187,
+        "masks": 0.0043,
+        "ref_encode": 0.3806,
+        "rays_noise": 0.001,
+        "dit": 11.0085,
+        "decode": 4.6137
+      },
+      "generated_fps": 3.0014,
+      "peak_mib": 4732,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "four",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        3.746,
+        7.434,
+        11.187
+      ],
+      "seconds": 11.1874,
+      "stage_totals": {
+        "warp_encode": 0.2149,
+        "masks": 0.006,
+        "ref_encode": 0.0574,
+        "rays_noise": 0.0012,
+        "dit": 10.6181,
+        "decode": 0.2411
+      },
+      "generated_fps": 5.095,
+      "peak_mib": 3466,
+      "against_first_baseline": {
+        "mae": 6.603,
+        "max_frame_mae": 7.9193,
+        "psnr_db": 26.55,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "four",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        2.968,
+        5.922,
+        8.877
+      ],
+      "seconds": 8.8776,
+      "stage_totals": {
+        "warp_encode": 0.2171,
+        "masks": 0.0063,
+        "ref_encode": 0.0584,
+        "rays_noise": 0.0014,
+        "dit": 8.2977,
+        "decode": 0.2473
+      },
+      "generated_fps": 6.4206,
+      "peak_mib": 3455,
+      "against_first_baseline": {
+        "mae": 9.171,
+        "max_frame_mae": 12.1334,
+        "psnr_db": 24.222,
+        "exact": false
+      }
+    },
+    {
+      "group": "aligned",
+      "source": "four",
+      "width": 448,
+      "height": 256,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        1.537,
+        3.13,
+        4.692
+      ],
+      "seconds": 4.6927,
+      "stage_totals": {
+        "warp_encode": 0.2102,
+        "masks": 0.0066,
+        "ref_encode": 0.0573,
+        "rays_noise": 0.0012,
+        "dit": 4.1317,
+        "decode": 0.2392
+      },
+      "generated_fps": 12.1465,
+      "peak_mib": 3455,
+      "against_first_baseline": {
+        "mae": 14.6628,
+        "max_frame_mae": 16.9398,
+        "psnr_db": 20.94,
+        "exact": false
+      }
+    },
+    {
+      "group": "short",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 1,
+      "chunk_frame_counts": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "chunk_ready_seconds": [
+        0.484,
+        0.983,
+        1.49,
+        1.98,
+        2.496,
+        3.014,
+        3.509,
+        4.004,
+        4.506,
+        5.008,
+        5.522,
+        6.034,
+        6.54,
+        7.025,
+        7.52
+      ],
+      "seconds": 7.5203,
+      "stage_totals": {
+        "warp_encode": 0.2033,
+        "masks": 0.0026,
+        "ref_encode": 0.1683,
+        "rays_noise": 0.0025,
+        "dit": 6.9521,
+        "decode": 0.1571
+      },
+      "generated_fps": 7.5795,
+      "peak_mib": 3325
+    },
+    {
+      "group": "short",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 1,
+      "chunk_frame_counts": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "chunk_ready_seconds": [
+        0.276,
+        0.551,
+        0.829,
+        1.106,
+        1.399,
+        1.683,
+        1.954,
+        2.214,
+        2.481,
+        2.745,
+        3.021,
+        3.303,
+        3.586,
+        3.861,
+        4.133
+      ],
+      "seconds": 4.134,
+      "stage_totals": {
+        "warp_encode": 0.2068,
+        "masks": 0.0026,
+        "ref_encode": 0.1707,
+        "rays_noise": 0.0028,
+        "dit": 3.5551,
+        "decode": 0.1633
+      },
+      "generated_fps": 13.7881,
+      "peak_mib": 3325
+    },
+    {
+      "group": "short",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 3,
+      "chunk_frame_counts": [
+        9,
+        12,
+        12,
+        12,
+        12
+      ],
+      "chunk_ready_seconds": [
+        0.941,
+        1.928,
+        2.883,
+        3.843,
+        4.825
+      ],
+      "seconds": 4.8253,
+      "stage_totals": {
+        "warp_encode": 0.1398,
+        "masks": 0.0043,
+        "ref_encode": 0.06,
+        "rays_noise": 0.0008,
+        "dit": 4.4351,
+        "decode": 0.155
+      },
+      "generated_fps": 11.8128,
+      "peak_mib": 3331
+    },
+    {
+      "group": "short",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        1.708,
+        3.187,
+        4.704
+      ],
+      "seconds": 4.7044,
+      "stage_totals": {
+        "warp_encode": 0.2859,
+        "masks": 0.0073,
+        "ref_encode": 0.0456,
+        "rays_noise": 0.0009,
+        "dit": 4.1682,
+        "decode": 0.1688
+      },
+      "generated_fps": 12.1162,
+      "peak_mib": 3336
+    },
+    {
+      "group": "short",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20
+      ],
+      "chunk_ready_seconds": [
+        0.926,
+        1.712,
+        2.531
+      ],
+      "seconds": 2.5318,
+      "stage_totals": {
+        "warp_encode": 0.13,
+        "masks": 0.0045,
+        "ref_encode": 0.0357,
+        "rays_noise": 0.0005,
+        "dit": 2.1776,
+        "decode": 0.1558
+      },
+      "generated_fps": 22.514,
+      "peak_mib": 3336
+    },
+    {
+      "group": "short_control",
+      "source": "public_six",
+      "width": 320,
+      "height": 192,
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "codec": "wan",
+      "window_latents": 1,
+      "chunk_frame_counts": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "chunk_ready_seconds": [
+        1.383,
+        2.48,
+        3.548,
+        4.644,
+        5.722,
+        6.775,
+        7.853,
+        8.925,
+        9.98,
+        11.062,
+        12.116,
+        13.162,
+        14.253,
+        15.302,
+        16.354
+      ],
+      "seconds": 16.3545,
+      "stage_totals": {
+        "warp_encode": 1.7459,
+        "masks": 0.0096,
+        "ref_encode": 1.0704,
+        "rays_noise": 0.0039,
+        "dit": 10.9405,
+        "decode": 2.549
+      },
+      "generated_fps": 3.4853,
+      "peak_mib": 3980,
+      "against_first_baseline": {
+        "mae": 0.0,
+        "max_frame_mae": 0.0,
+        "psnr_db": null,
+        "exact": true
+      }
+    }
+  ]
+}

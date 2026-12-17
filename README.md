@@ -4,13 +4,15 @@
 
 [![六路公开道路跟车视角](examples/chase.jpg)](examples/v5-da3.mp4)
 
-**[观看跟车样片](examples/v5-da3.mp4) · [上角修复](examples/v5-corners.mp4) · [DA3 与 MoGe-3](examples/v5-models.mp4) · [31.7 秒连续生成](examples/v4-rolling.mp4) · [全部 8 段样片](examples/README.md)**
+**[观看跟车样片](examples/v5-da3.mp4) · [上角修复](examples/v5-corners.mp4) · [DA3 与 MoGe-3](examples/v5-models.mp4) · [31.7 秒连续生成](examples/v4-rolling.mp4) · [全部 10 段样片](examples/README.md)**
 
 下载或克隆仓库后，在浏览器打开根目录的 `architecture.html`。请保留旁边的 `examples` 目录。播放公开样片无需 GPU 或模型。样片来自 cfahlgren1 的 [Tesla FSD Drive](https://huggingface.co/datasets/cfahlgren1/tesla-fsd-drive-5min)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经裁切、重投影、生成和合成。
 
 ## 多相机实验
 
-最新的 [V5 上角与深度对照](architecture.html#corners) 可切换同一时刻的深度图、DA3、MoGe-3 和边缘细化版。网页默认播放公开六路视频。在本机检测到额外的实验素材时，页面会显示四路对照和其他实验入口。
+[V6 速度与延迟实验](architecture.html#speed) 对比 640×368、448×256、320×192 的生成开销。查看[一步后训练与消费级实时路线](one_step.md)、[完整分辨率对照](examples/v6-speed.mp4)和[低分辨率与短窗失败案例](examples/v6-window.mp4)。原始两步推理仍为默认。
+
+[V5 上角与深度对照](architecture.html#corners) 可切换同一时刻的深度图、DA3、MoGe-3 和边缘细化版。网页默认播放公开六路视频。在本机检测到额外的实验素材时，页面会显示四路对照和其他实验入口。
 
 V4 的 [31.7 秒连续测试](architecture.html#long) 和 [一步蒸馏、GenOne 与实时化路线](realtime.md) 记录了本机实测与限制。只提供离线可视化，物体可能消失或变形。
 

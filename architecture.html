@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f5f3;color:#152828;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main,header,footer{width:min(1150px,92%);margin:auto}header,nav,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding:23px 0}nav a{color:#385456}a{color:#08675c;text-underline-offset:4px}header a{text-decoration:none}header strong{font-size:20px;letter-spacing:-.5px}strong i{display:inline-block;transform:skew(-24deg);width:9px;height:18px;margin-right:11px;background:#107763;box-shadow:5px 0 #88d0a9}small,.tag,button,nav,summary span{font-size:14px}.serif{font:600 12px/1.6 Consolas,monospace;letter-spacing:1.6px;color:#227360}.hero{background:#102e2c;color:white;display:grid;grid-template-columns:43% 57%;border-radius:20px;overflow:hidden}.hero>div{padding:clamp(22px,3.5vw,48px);align-self:center}.hero .serif{color:#8be2b6}.hero p{color:#d5e9e2}.hero img{width:100%;height:100%;object-fit:cover}.hero a{color:#aceecc}h1{font-size:clamp(30px,3.2vw,47px);letter-spacing:-1.4px;line-height:1.23;margin:14px 0}h2{font-size:28px;letter-spacing:-.5px;margin:6px 0 14px}h3{font-size:18px;margin:5px 0}p{margin:6px 0 14px}section{margin:54px 0;scroll-margin-top:24px}button,.tag{border:1px solid #c9d6d1;background:white;border-radius:24px;padding:7px 15px;color:#28544c;cursor:pointer}button[aria-pressed=true]{color:white;background:#116458;border-color:#116458}.strip,.flow,.twocol{display:grid;gap:13px}.strip{grid-template-columns:repeat(4,1fr);margin-top:14px}.flow{grid-template-columns:repeat(5,1fr);margin:15px 0}.twocol{grid-template-columns:1fr 1fr}.card,details{background:white;border:1px solid #dbe3df;border-radius:14px;padding:20px}.strip b{font:600 29px/1.5 Consolas,monospace;display:block}.card p,details p,small{color:#516963}.card p:last-child{margin-bottom:0}.flow .card{position:relative;font-size:14px}.flow .card:not(:last-child):after{content:"→";position:absolute;right:-15px;top:42%;z-index:1;border-radius:50%;padding:0 5px;background:#dcf1e4;color:#105d4b}.flow b{display:block;font-size:17px;margin:8px 0}.note{border-left:4px solid #339171;padding:14px 19px;background:#e2eee6;border-radius:0 9px 9px 0}summary{cursor:pointer;display:grid;grid-template-columns:37px 1fr auto 16px;align-items:center;gap:9px}summary:after{content:"＋"}details[open] summary:after{content:"−"}summary::-webkit-details-marker{display:none}details{margin:8px 0;padding:15px 20px}details p{margin:14px 28px 2px 46px}summary span{padding:2px 11px;border-radius:12px;color:#10674c;background:#dcf4e6}details[data-state="检验中"] span{color:#875119;background:#fff0cf}details[data-state="待做"] span{color:#45596b;background:#ecf0f5}code{overflow-wrap:anywhere;color:#185852}video,figure img{display:block;width:100%;border-radius:12px;background:#132323}figure{margin:12px 0}figcaption{margin-top:10px;font-size:14px;color:#516963}table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:11px 9px;border-bottom:1px solid #dbe3df}th{color:#426258;font-size:14px}.scroll{overflow:auto}.scroll table{min-width:585px}footer{border-top:1px solid #cad8d0;padding:20px 0 40px}.filters{display:flex;gap:6px;flex-wrap:wrap}.filters button{padding:6px 12px}a:hover{text-decoration:underline}button:focus-visible,summary:focus-visible{outline:3px solid #239b85}
 @media(max-width:850px){.hero,.twocol{grid-template-columns:1fr}.flow,.strip{grid-template-columns:repeat(2,1fr)}.flow .card:after{display:none}.hero img{max-height:320px}.card{padding:14px}summary{grid-template-columns:24px 1fr auto 12px;font-size:14px}summary span{font-size:12px;padding:2px 7px}details{padding:12px}details p{margin-left:0}.strip b{font-size:23px}section{margin:36px 0}nav{gap:12px}}@media print{.filters,nav,video{display:none}details,.card{break-inside:avoid}details p{display:block}}
 #long .card{margin-top:14px}#longclips{margin:20px 0}#long table{width:100%}#long td,#long th{font-variant-numeric:tabular-nums;padding:9px 5px}#long .line a{white-space:nowrap}#long article p{max-width:78ch}@media(max-width:650px){header,footer{flex-wrap:wrap}header nav{flex-wrap:wrap}#long .line{display:block}#long table{font-size:13px}code{overflow-wrap:anywhere}}
-#corners .card{margin:20px 0 10px}#corners table{width:100%}#corners td,#corners th{padding:7px 4px}#v5views{margin-bottom:14px}#v5player{max-height:76vh;object-fit:contain}#corners .line{flex-wrap:wrap}[hidden]{display:none!important}#evaluation table{width:100%}#evaluation th,#evaluation td{padding:7px 4px}#evaluation td:not(:first-child){font-variant-numeric:tabular-nums}#evaluation li{margin:8px 0}#evaluation .line{flex-wrap:wrap}nav{flex-wrap:wrap}</style><header><strong><i></i> RealityViewRender</strong><nav><a href="#corners">上角与深度</a><a href="#evaluation">效果评估</a><a href="#long">长片测试</a><a href="#architecture">架构</a><a href="#tasks">优化清单</a><a href="#results">实验</a><a href="#models">模型选择</a></nav></header>
+#corners .card{margin:20px 0 10px}#corners table{width:100%}#corners td,#corners th{padding:7px 4px}#v5views{margin-bottom:14px}#v5player{max-height:76vh;object-fit:contain}#corners .line{flex-wrap:wrap}[hidden]{display:none!important}#evaluation table{width:100%}#evaluation th,#evaluation td{padding:7px 4px}#evaluation td:not(:first-child){font-variant-numeric:tabular-nums}#evaluation li{margin:8px 0}#evaluation .line{flex-wrap:wrap}nav{flex-wrap:wrap}#speed select{font:inherit;max-width:100%;color:inherit;background:white;padding:6px 12px;border:1px solid #bdd1ca;border-radius:7px}#speed .card{margin-top:20px}#speed figure{min-width:0}#speed .strip b{font-size:clamp(18px,2vw,25px)}#speed-bars{display:flex;align-items:end;gap:2px;height:108px;margin:16px 0 4px}#speed-bars span{flex:1}#speed .note{margin-top:12px}</style><header><strong><i></i> RealityViewRender</strong><nav><a href="#speed">速度与延迟</a><a href="#corners">上角与深度</a><a href="#evaluation">效果评估</a><a href="#long">长片测试</a><a href="#architecture">架构</a><a href="#tasks">优化清单</a><a href="#results">实验</a><a href="#models">模型选择</a></nav></header>
 <main><div class="hero"><div><div class="serif">DRIVERENDER  /  05   ·   ROAD LAB</div><h1>从行车录像到<br>车外跟车视角</h1><p>怎样让车道线稳住，让旁车不再拖影？沿着一帧画面的生成过程，检查相机位置、深度与历史帧的用法。</p><a href="#corners">观看公开样片 ↓</a></div><img alt="公开六路样本的跟车视角" src="examples/chase.jpg"></div>
 <div class="strip"><div class="card"><small>已选测试输入</small><b>4 / 6 路</b>本车与公开样本</div><div class="card"><small>生成分辨率</small><b>640 × 368</b>57 / 317 帧</div><div class="card"><small>两步长片</small><b>1.29 FPS</b>仅计生成阶段</div><div class="card"><small>四步基线</small><b>0.73 FPS</b>RTX 3060 · 12 GB</div></div>
 <section id="corners">
@@ -64,6 +64,88 @@
  })
 })()
 </script>
+<section id="speed">
+<div class="serif">V6 / RTX 3060 · 12 GB</div>
+<div class="line"><h2>生成得快，第一帧还要等多久？</h2><a href="one_step.md">对照数据和一步训练方案 ↗</a></div>
+<p>固定同一段公开六路视频，测量从准备好的投影到 MP4 写入的时间。这里不计模型加载、深度、分割、投影和显示。两段对照都按 10 fps 同步播放，画面内是生成吞吐。点开全屏看车辆与车道线。</p>
+<div class="twocol">
+<figure><video controls playsinline preload="none" poster="examples/v6-speed.jpg" src="examples/v6-speed.mp4"></video><figcaption>640 × 368　右上保留完整几何。4.8 秒看左下方右车道的车，减掉几何信息会导致车身碎裂。</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="examples/v6-window.jpg" src="examples/v6-window.mp4"></video><figcaption>320 × 192　左上为两步预览，左下最高吞吐但漏车。右下把每窗缩成一组 latent，画面迅速失真。</figcaption></figure>
+</div>
+<article class="card">
+<div class="line"><h3>用实测窗口耗时模拟 57 帧连续输入</h3><div class="filters" id="rates" aria-label="输入帧率"><button aria-pressed="true" data-rate="10">10 fps</button><button aria-pressed="false" data-rate="24">24 fps</button><button aria-pressed="false" data-rate="30">30 fps</button></div></div>
+<p><label for="speed-mode">选择测试配置　</label><select id="speed-mode">
+<option>640 × 368　两步基线</option>
+<option selected>320 × 192　两步预览</option>
+<option>320 × 192　直接跳步</option>
+<option>320 × 192　两步缩至 3 组</option>
+<option>320 × 192　两步缩至 1 组</option>
+<option>320 × 192　跳步缩至 1 组</option>
+<option>320 × 192　跳步再减少几何</option>
+</select></p>
+<div class="strip" id="latency-estimates" aria-live="polite">
+<div><small>实测生成吞吐</small><b id="speed-fps"></b></div>
+<div><small>首窗收集时间</small><b id="speed-collect"></b></div>
+<div><small>首帧就绪时间</small><b id="speed-first"></b></div>
+<div><small>逐帧 P95 就绪延迟</small><b id="speed-p95"></b></div>
+</div>
+<div id="speed-bars" aria-hidden="true"></div>
+<small>每根柱代表一帧从采集到生成完成的模拟延迟。浅色是等待同窗其余帧的时间，深色是排队和计算时间。各配置按自身最高延迟缩放。</small>
+<p class="note" id="speed-note"></p>
+<small>假设按固定速率输入，串行执行，不丢帧，整窗同时交付。结果用一次实测时间序列推算，未包含上游、刷新等待或真实采集抖动。短窗和直接跳步均为未训练的诊断配置。</small>
+</article>
+</section>
+<script>
+(()=>{
+ const samples=[[5,2,1.2448,[15.172,30.538,45.789]],[5,2,12.1162,[1.708,3.187,4.704]],[5,1,22.514,[0.926,1.712,2.531]],[3,2,11.8128,[0.941,1.928,2.883,3.843,4.825]],[1,2,7.5795,[0.484,0.983,1.49,1.98,2.496,3.014,3.509,4.004,4.506,5.008,5.522,6.034,6.54,7.025,7.52]],[1,1,13.7881,[0.276,0.551,0.829,1.106,1.399,1.683,1.954,2.214,2.481,2.745,3.021,3.303,3.586,3.861,4.133]],[5,1,28.0727,[0.711,1.368,2.03]]]
+ const byId=id=>document.getElementById(id)
+ const mode=byId('speed-mode'), buttons=[...document.querySelectorAll('#rates button')]
+ let rate=10
+ const ms=t=>Math.round(t*1000).toLocaleString('zh-CN')+' ms'
+ function simulate(){
+   const [length,nfe,fps,ends]=samples[mode.selectedIndex]
+   let ready=0,previous=0,first=0
+   const wait=[],latency=[]
+   for(const [i,stamp] of ends.entries()){
+     const stop=(i+1)*length*4-3
+     const capture=(stop-1)/rate
+     ready=Math.max(ready,capture)+stamp-previous
+     for(let j=first;j<stop;j++){
+       wait.push(capture-j/rate)
+       latency.push(ready-j/rate)
+     }
+     first=stop
+     previous=stamp
+   }
+   const sorted=latency.slice().sort((a,b)=>a-b)
+   byId('speed-fps').textContent=fps.toFixed(2)+' FPS'
+   byId('speed-collect').textContent=ms((4*length-4)/rate)
+   byId('speed-first').textContent=ms(latency[0])
+   byId('speed-p95').textContent=ms(sorted[Math.ceil(.95*sorted.length)-1])
+   const bars=byId('speed-bars')
+   bars.replaceChildren()
+   latency.forEach((value,i)=>{
+     const col=document.createElement('span'),fill=100*wait[i]/value
+     col.style.height=(100*value/sorted[sorted.length-1])+'%'
+     col.style.background='linear-gradient(to top,#8fd8b5 '+fill+'%,#126456 '+fill+'%)'
+     col.title='第 '+(i+1)+' 帧　'+ms(value)
+     bars.appendChild(col)
+   })
+   let label='首窗 '+(4*length-3)+' 帧，之后每窗 '+(4*length)+' 帧。'
+   label+=fps<rate?'生成吞吐低于输入速度，连续运行会积压。':'平均吞吐达到输入速度，交付仍受分组等待影响。'
+   if(length<5) label+='缩短窗口后出现严重失真。'
+   if(nfe===1) label+='跳步使用两步权重，未做一步蒸馏。'
+   byId('speed-note').textContent=label
+ }
+ buttons.forEach(button=>button.onclick=()=>{
+   rate=Number(button.dataset.rate)
+   buttons.forEach(b=>b.setAttribute('aria-pressed',b===button))
+   simulate()
+ })
+ mode.onchange=simulate
+ simulate()
+})()
+</script>
 <section id="evaluation">
 <div class="serif">V5 / PERFORMANCE</div>
 <div class="line"><h2>中央稳定，侧面还缺什么？</h2><a href="realtime.md">查看实时化路线 ↗</a></div>
@@ -102,6 +184,9 @@
 <details data-state="已验证"><summary><b class="serif">12</b><b>减少后摄地面矩形接缝</b><span>已验证</span></summary><p>在有效重叠区取颜色差中位数并平滑补偿，用车身坐标计算渐变权重。六路固定尺度 316 帧中，校色前后的每帧通道绝对差中位数取平均，从 11.77 降至 2.75。数值只衡量投影重叠区，车尾接缝对照片另见长片测试。</p></details>
 <details data-state="已验证"><summary><b class="serif">13</b><b>连续 317 帧与滚动尺度校正</b><span>已验证</span></summary><p>已完成一次约 891 米的六路试验，并用四路快速路验证静态点。滚动尺度只用于历史投影，计量单位为米的生成相机轨迹保持原样。<br><code>check_drive.py · check_projection.py</code></p></details>
 <details data-state="待验证"><summary><b class="serif">14</b><b>长弯、盲区与实车标定</b><span>待验证</span></summary><p>需要同步的多机位标定数据和含转向的 60 秒留出片段。先核实相机帧号、时间差和畸变，再测护栏、旁车轨迹、坡度及视野之外的漏车。DA3 在公开路段开头的五组后摄相对航向中，最大圆周偏差约 135°，已排除这组外参。</p></details>
+<details data-state="已验证"><summary><b class="serif">15</b><b>按阶段计时与轻量编解码</b><span>已验证</span></summary><p>分开记录实际去噪、编解码和写入。已验证 TAEW2.1 的分段缓存与时间对齐，保留原始模型为默认。<a href="#speed">查看测速与画质对照</a>。</p></details>
+<details data-state="检验中"><summary><b class="serif">16</b><b>缩短生成窗口与移除未来条件</b><span>检验中</span></summary><p>直接缩窗会破坏画面。下一步按短历史重新训练条件、缓存和时域压缩，端到端记录 P95 和积压。</p></details>
+<details data-state="待验证"><summary><b class="serif">17</b><b>两步教师蒸馏到一步</b><span>待验证</span></summary><p>可导出端点训练对，已用三个窗口验证教师重放。尚未训练新权重。先测端点损失和学生历史回放，再引入连续时间教师与 DMD。<a href="one_step.md">训练计划</a></p></details>
 </div></section>
 <section id="long"><div class="serif">V4 / ROAD TEST</div><div class="line"><h2>连续 31.7 秒，画面会越跑越偏吗？</h2><a href="realtime.md">一步与实时化评估 ↗</a></div>
 <div class="note">这段公路以直行为主，航向总变化范围约 0.66°。一次生成 317 帧，跨过 15 个窗口边界，未重置缓存。虚拟相机每 5.6 秒重复一次侧移。测量在叠加三维自车前完成，下面的成片按原生 10 帧/秒播放。</div>
