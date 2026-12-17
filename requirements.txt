@@ -1,0 +1,7 @@
+# Install a CUDA build of torch first. Tested with torch 2.8.0+cu128.
+torch>=2.8
+diffusers==0.36.0
+safetensors==0.6.2
+numpy==2.2.6
+opencv-python-headless==4.12.0.88
+transformers==4.55.2
