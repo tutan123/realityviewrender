@@ -1,0 +1,1245 @@
+{
+  "hardware": "GeForce RTX 3060 12GB",
+  "training": {
+    "v9": {
+      "config": {
+        "version": "v9",
+        "drop": [],
+        "base": "1.3b_2step",
+        "camera": "post",
+        "variant": "last",
+        "codec": "wan",
+        "window_latents": 5
+      },
+      "seed": 1729,
+      "rank": 16,
+      "lr": 0.0005,
+      "ridge": 1.0,
+      "train_scenes": {
+        "0061": 6,
+        "0553": 6,
+        "0655": 6,
+        "0757": 6,
+        "0796": 6,
+        "1077": 6,
+        "1094": 6,
+        "1100": 6,
+        "public_train": 12
+      },
+      "windows": 60,
+      "tokens": 72000,
+      "train_mse": [
+        0.03778072235484918,
+        0.03652079425131281,
+        0.035840318196763594,
+        0.0355153726413846,
+        0.03525250839690367,
+        0.03501148552944263,
+        0.03477179541562994,
+        0.03459007302299142
+      ],
+      "recovery_mse": [
+        0.04427018236989776,
+        0.043993133259937166,
+        0.04384058332070708
+      ],
+      "optimizer_steps": 840,
+      "trainable": 266304,
+      "active_dit": 1493491264,
+      "lora_norm": 11.007411003112793,
+      "peak_mib": 3097,
+      "seconds": 114.446
+    },
+    "v10": {
+      "config": {
+        "version": "v10",
+        "drop": [],
+        "base": "1.3b_2step",
+        "camera": "post",
+        "variant": "thin",
+        "codec": "tiny",
+        "window_latents": 5
+      },
+      "seed": 1729,
+      "rank": 16,
+      "lr": 0.0005,
+      "ridge": 1.0,
+      "train_scenes": {
+        "0061": 6,
+        "0553": 6,
+        "0655": 6,
+        "0757": 6,
+        "0796": 6,
+        "1077": 6,
+        "1094": 6,
+        "1100": 6,
+        "public_train": 12
+      },
+      "windows": 60,
+      "tokens": 72000,
+      "train_mse": [
+        0.05201953239738941,
+        0.05084342270468672,
+        0.049985681350032486,
+        0.04965336198608081,
+        0.04934281489501397,
+        0.04912503253047665,
+        0.048883689536402625,
+        0.04876785169666012
+      ],
+      "recovery_mse": [
+        0.05549047246264915,
+        0.055294217510769766,
+        0.05515356701798737
+      ],
+      "optimizer_steps": 840,
+      "trainable": 266304,
+      "active_dit": 1255395904,
+      "lora_norm": 9.698561668395996,
+      "peak_mib": 2939,
+      "seconds": 101.285
+    }
+  },
+  "weights": {
+    "v9": {
+      "sha256": "6627b3d618abf1d38f9cec88f3ffa760cfa1efd8fb16ec023d9358b7d0c3d784",
+      "bytes": 1065712
+    },
+    "v10": {
+      "sha256": "f445974b9c161fc5b54d175df64834d49a9609067468bda41bf1788dfcd06b19",
+      "bytes": 1065712
+    },
+    "DriveRender-v10": {
+      "sha256": "536df6828ab714dfa852e7d52d90e270e82a67f6f12162e22ebe7d00ee754e0c",
+      "bytes": 2513505944
+    }
+  },
+  "mini": [
+    {
+      "scene": "0061",
+      "frames": 117,
+      "split": "train",
+      "coverage": 0.7692,
+      "initial_coverage": 0.6343,
+      "motion": 0.0831,
+      "sensor_pixels": {
+        "CAM_FRONT": 1133832,
+        "CAM_FRONT_LEFT": 596180,
+        "CAM_FRONT_RIGHT": 727296,
+        "CAM_BACK_LEFT": 281986,
+        "CAM_BACK_RIGHT": 247004,
+        "CAM_BACK": 864305
+      },
+      "max_skew_ms": 37.789,
+      "max_gap_ms": 300.003,
+      "duration_s": 11.9
+    },
+    {
+      "scene": "0553",
+      "frames": 117,
+      "split": "train",
+      "coverage": 0.6759,
+      "initial_coverage": 0.6758,
+      "motion": 0.1729,
+      "sensor_pixels": {
+        "CAM_FRONT": 1208510,
+        "CAM_FRONT_LEFT": 570225,
+        "CAM_FRONT_RIGHT": 698038,
+        "CAM_BACK_LEFT": 101257,
+        "CAM_BACK_RIGHT": 244740,
+        "CAM_BACK": 1214567
+      },
+      "max_skew_ms": 39.117,
+      "max_gap_ms": 200.0,
+      "duration_s": 10.15
+    },
+    {
+      "scene": "0655",
+      "frames": 117,
+      "split": "train",
+      "coverage": 0.8391,
+      "initial_coverage": 0.6456,
+      "motion": 0.0955,
+      "sensor_pixels": {
+        "CAM_FRONT": 1200397,
+        "CAM_FRONT_LEFT": 690103,
+        "CAM_FRONT_RIGHT": 647035,
+        "CAM_BACK_LEFT": 278248,
+        "CAM_BACK_RIGHT": 259442,
+        "CAM_BACK": 855628
+      },
+      "max_skew_ms": 37.593,
+      "max_gap_ms": 200.0,
+      "duration_s": 10.3
+    },
+    {
+      "scene": "0757",
+      "frames": 117,
+      "split": "train",
+      "coverage": 0.641,
+      "initial_coverage": 0.6104,
+      "motion": 0.1267,
+      "sensor_pixels": {
+        "CAM_FRONT": 1181559,
+        "CAM_FRONT_LEFT": 596372,
+        "CAM_FRONT_RIGHT": 714443,
+        "CAM_BACK_LEFT": 145521,
+        "CAM_BACK_RIGHT": 287798,
+        "CAM_BACK": 908014
+      },
+      "max_skew_ms": 42.395,
+      "max_gap_ms": 150.0,
+      "duration_s": 9.85
+    },
+    {
+      "scene": "0796",
+      "frames": 117,
+      "split": "train",
+      "coverage": 0.8205,
+      "initial_coverage": 0.6417,
+      "motion": 0.0283,
+      "sensor_pixels": {
+        "CAM_FRONT": 1132605,
+        "CAM_FRONT_LEFT": 541389,
+        "CAM_FRONT_RIGHT": 743080,
+        "CAM_BACK_LEFT": 343789,
+        "CAM_BACK_RIGHT": 228042,
+        "CAM_BACK": 863990
+      },
+      "max_skew_ms": 34.984,
+      "max_gap_ms": 200.0,
+      "duration_s": 10.0
+    },
+    {
+      "scene": "1077",
+      "frames": 117,
+      "split": "train",
+      "coverage": 0.8116,
+      "initial_coverage": 0.6316,
+      "motion": 0.0221,
+      "sensor_pixels": {
+        "CAM_FRONT": 1069258,
+        "CAM_FRONT_LEFT": 463793,
+        "CAM_FRONT_RIGHT": 784575,
+        "CAM_BACK_LEFT": 289459,
+        "CAM_BACK_RIGHT": 223041,
+        "CAM_BACK": 994625
+      },
+      "max_skew_ms": 34.984,
+      "max_gap_ms": 250.0,
+      "duration_s": 10.35
+    },
+    {
+      "scene": "1094",
+      "frames": 117,
+      "split": "train",
+      "coverage": 0.7806,
+      "initial_coverage": 0.6519,
+      "motion": 0.0577,
+      "sensor_pixels": {
+        "CAM_FRONT": 1252264,
+        "CAM_FRONT_LEFT": 619149,
+        "CAM_FRONT_RIGHT": 752296,
+        "CAM_BACK_LEFT": 289486,
+        "CAM_BACK_RIGHT": 237906,
+        "CAM_BACK": 803142
+      },
+      "max_skew_ms": 42.384,
+      "max_gap_ms": 200.0,
+      "duration_s": 10.5
+    },
+    {
+      "scene": "1100",
+      "frames": 117,
+      "split": "train",
+      "coverage": 0.7101,
+      "initial_coverage": 0.6986,
+      "motion": 0.1289,
+      "sensor_pixels": {
+        "CAM_FRONT": 1268205,
+        "CAM_FRONT_LEFT": 825030,
+        "CAM_FRONT_RIGHT": 725678,
+        "CAM_BACK_LEFT": 263063,
+        "CAM_BACK_RIGHT": 196297,
+        "CAM_BACK": 996648
+      },
+      "max_skew_ms": 42.384,
+      "max_gap_ms": 200.0,
+      "duration_s": 10.05
+    },
+    {
+      "scene": "0103",
+      "frames": 117,
+      "split": "valid",
+      "coverage": 0.8188,
+      "initial_coverage": 0.6894,
+      "motion": 0.0854,
+      "sensor_pixels": {
+        "CAM_FRONT": 1271901,
+        "CAM_FRONT_LEFT": 799786,
+        "CAM_FRONT_RIGHT": 793544,
+        "CAM_BACK_LEFT": 203024,
+        "CAM_BACK_RIGHT": 247384,
+        "CAM_BACK": 877749
+      },
+      "max_skew_ms": 42.395,
+      "max_gap_ms": 200.0,
+      "duration_s": 10.7
+    },
+    {
+      "scene": "0916",
+      "frames": 117,
+      "split": "valid",
+      "coverage": 0.754,
+      "initial_coverage": 0.6319,
+      "motion": 0.1599,
+      "sensor_pixels": {
+        "CAM_FRONT": 1143775,
+        "CAM_FRONT_LEFT": 701207,
+        "CAM_FRONT_RIGHT": 626866,
+        "CAM_BACK_LEFT": 290495,
+        "CAM_BACK_RIGHT": 232799,
+        "CAM_BACK": 828004
+      },
+      "max_skew_ms": 34.976,
+      "max_gap_ms": 200.0,
+      "duration_s": 9.85
+    }
+  ],
+  "metrics": {
+    "0103-v8": {
+      "scene": "0103",
+      "version": "v8",
+      "seed": 17009,
+      "frames": 117,
+      "parameters": {
+        "dit": 1493491264,
+        "codec": 126892531,
+        "buffers": 0
+      },
+      "seconds": 14.5863,
+      "fps": 8.0212,
+      "peak_mib": 3997,
+      "ready_s": [
+        2.591,
+        4.989,
+        7.359,
+        9.731,
+        12.11,
+        14.586
+      ],
+      "latent_mse": 0.06047342841823896,
+      "window_mse": [
+        0.04410932958126068,
+        0.04968111217021942,
+        0.061311811208724976,
+        0.07332789152860641,
+        0.07097064703702927,
+        0.06343977898359299
+      ],
+      "stages_s": {
+        "warp_encode": 3.49915,
+        "masks": 0.0105,
+        "ref_encode": 0.45013,
+        "rays_noise": 0.00145,
+        "dit": 5.24863,
+        "decode": 5.32255
+      },
+      "mae": 13.5235595703125,
+      "upper_corner_mae": 16.235958099365234,
+      "temporal_delta_mae": 10.968430519104004,
+      "boundary_delta_mae": 12.706214904785156,
+      "lpips_squeeze": 0.14942312240600586
+    },
+    "0916-v8": {
+      "scene": "0916",
+      "version": "v8",
+      "seed": 17010,
+      "frames": 117,
+      "parameters": {
+        "dit": 1493491264,
+        "codec": 126892531,
+        "buffers": 0
+      },
+      "seconds": 13.7635,
+      "fps": 8.5008,
+      "peak_mib": 3998,
+      "ready_s": [
+        2.163,
+        4.441,
+        6.764,
+        9.075,
+        11.4,
+        13.763
+      ],
+      "latent_mse": 0.0757419504225254,
+      "window_mse": [
+        0.05304881930351257,
+        0.0749545767903328,
+        0.07725057005882263,
+        0.08020246028900146,
+        0.08649134635925293,
+        0.08250392973423004
+      ],
+      "stages_s": {
+        "warp_encode": 3.0728,
+        "masks": 0.00458,
+        "ref_encode": 0.43411,
+        "rays_noise": 0.00124,
+        "dit": 5.06607,
+        "decode": 5.1258
+      },
+      "mae": 18.21807861328125,
+      "upper_corner_mae": 29.848299026489258,
+      "temporal_delta_mae": 17.728517532348633,
+      "boundary_delta_mae": 20.15216064453125,
+      "lpips_squeeze": 0.22425684332847595
+    },
+    "public-v8": {
+      "scene": "public",
+      "version": "v8",
+      "seed": 42,
+      "frames": 57,
+      "parameters": {
+        "dit": 1493491264,
+        "codec": 126892531,
+        "buffers": 0
+      },
+      "seconds": 6.8043,
+      "fps": 8.377,
+      "peak_mib": 3997,
+      "ready_s": [
+        2.085,
+        4.53,
+        6.804
+      ],
+      "latent_mse": 0.03838099725544453,
+      "window_mse": [
+        0.029546471312642097,
+        0.04691450297832489,
+        0.03868201747536659
+      ],
+      "stages_s": {
+        "warp_encode": 1.51472,
+        "masks": 0.00197,
+        "ref_encode": 0.22223,
+        "rays_noise": 0.00085,
+        "dit": 2.56917,
+        "decode": 2.46784
+      },
+      "mae": 9.6939115524292,
+      "upper_corner_mae": 16.257204055786133,
+      "temporal_delta_mae": 9.611720085144043,
+      "boundary_delta_mae": 11.986520767211914,
+      "lpips_squeeze": 0.11821992695331573
+    },
+    "0103-v9": {
+      "scene": "0103",
+      "version": "v9",
+      "seed": 17009,
+      "frames": 117,
+      "parameters": {
+        "dit": 1493491264,
+        "codec": 126892531,
+        "buffers": 0
+      },
+      "seconds": 13.6803,
+      "fps": 8.5524,
+      "peak_mib": 3997,
+      "ready_s": [
+        2.143,
+        4.424,
+        6.748,
+        9.088,
+        11.414,
+        13.68
+      ],
+      "latent_mse": 0.04931062956651052,
+      "window_mse": [
+        0.03755165636539459,
+        0.042192645370960236,
+        0.050160378217697144,
+        0.05828414857387543,
+        0.057793132960796356,
+        0.049881815910339355
+      ],
+      "stages_s": {
+        "warp_encode": 3.13515,
+        "masks": 0.00642,
+        "ref_encode": 0.41754,
+        "rays_noise": 0.00183,
+        "dit": 4.95922,
+        "decode": 5.10523
+      },
+      "mae": 12.221732139587402,
+      "upper_corner_mae": 14.753988265991211,
+      "temporal_delta_mae": 10.653306007385254,
+      "boundary_delta_mae": 12.368288040161133,
+      "lpips_squeeze": 0.12954890727996826
+    },
+    "0916-v9": {
+      "scene": "0916",
+      "version": "v9",
+      "seed": 17010,
+      "frames": 117,
+      "parameters": {
+        "dit": 1493491264,
+        "codec": 126892531,
+        "buffers": 0
+      },
+      "seconds": 13.6539,
+      "fps": 8.569,
+      "peak_mib": 3997,
+      "ready_s": [
+        2.159,
+        4.451,
+        6.733,
+        9.044,
+        11.354,
+        13.653
+      ],
+      "latent_mse": 0.05755039428671201,
+      "window_mse": [
+        0.04220261424779892,
+        0.05732288211584091,
+        0.05749928951263428,
+        0.05842693895101547,
+        0.06544424593448639,
+        0.0644063949584961
+      ],
+      "stages_s": {
+        "warp_encode": 3.07304,
+        "masks": 0.00463,
+        "ref_encode": 0.41995,
+        "rays_noise": 0.00147,
+        "dit": 4.98055,
+        "decode": 5.11476
+      },
+      "mae": 16.231155395507812,
+      "upper_corner_mae": 25.929697036743164,
+      "temporal_delta_mae": 16.503053665161133,
+      "boundary_delta_mae": 18.739791870117188,
+      "lpips_squeeze": 0.17205308377742767
+    },
+    "public-v9": {
+      "scene": "public",
+      "version": "v9",
+      "seed": 42,
+      "frames": 57,
+      "parameters": {
+        "dit": 1493491264,
+        "codec": 126892531,
+        "buffers": 0
+      },
+      "seconds": 6.6861,
+      "fps": 8.5251,
+      "peak_mib": 3996,
+      "ready_s": [
+        2.111,
+        4.381,
+        6.686
+      ],
+      "latent_mse": 0.03299813034633795,
+      "window_mse": [
+        0.028053702786564827,
+        0.037217456847429276,
+        0.03372323140501976
+      ],
+      "stages_s": {
+        "warp_encode": 1.4971,
+        "masks": 0.00193,
+        "ref_encode": 0.2108,
+        "rays_noise": 0.00078,
+        "dit": 2.46288,
+        "decode": 2.48562
+      },
+      "mae": 9.338974952697754,
+      "upper_corner_mae": 14.653815269470215,
+      "temporal_delta_mae": 9.496357917785645,
+      "boundary_delta_mae": 11.594919204711914,
+      "lpips_squeeze": 0.10108136385679245
+    },
+    "0103-v10": {
+      "scene": "0103",
+      "version": "v10",
+      "seed": 17009,
+      "frames": 117,
+      "parameters": {
+        "dit": 1255395904,
+        "codec": 11315539,
+        "buffers": 659968
+      },
+      "seconds": 5.0372,
+      "fps": 23.2274,
+      "peak_mib": 2597,
+      "ready_s": [
+        1.107,
+        1.85,
+        2.594,
+        3.471,
+        4.253,
+        5.037
+      ],
+      "latent_mse": 0.06078772681454817,
+      "window_mse": [
+        0.04312926530838013,
+        0.05875297635793686,
+        0.06635739654302597,
+        0.0713348388671875,
+        0.06671412289142609,
+        0.058437760919332504
+      ],
+      "stages_s": {
+        "warp_encode": 0.43561,
+        "masks": 0.00868,
+        "ref_encode": 0.0891,
+        "rays_noise": 0.00166,
+        "dit": 4.09475,
+        "decode": 0.35254
+      },
+      "mae": 14.361137390136719,
+      "upper_corner_mae": 17.689119338989258,
+      "temporal_delta_mae": 11.829547882080078,
+      "boundary_delta_mae": 14.197595596313477,
+      "lpips_squeeze": 0.15986110270023346
+    },
+    "0916-v10": {
+      "scene": "0916",
+      "version": "v10",
+      "seed": 17010,
+      "frames": 117,
+      "parameters": {
+        "dit": 1255395904,
+        "codec": 11315539,
+        "buffers": 659968
+      },
+      "seconds": 4.6491,
+      "fps": 25.1664,
+      "peak_mib": 2597,
+      "ready_s": [
+        0.764,
+        1.581,
+        2.412,
+        3.157,
+        3.903,
+        4.649
+      ],
+      "latent_mse": 0.07235396032532056,
+      "window_mse": [
+        0.047295473515987396,
+        0.07465548813343048,
+        0.07901686429977417,
+        0.07516233623027802,
+        0.08042661845684052,
+        0.07756698131561279
+      ],
+      "stages_s": {
+        "warp_encode": 0.25969,
+        "masks": 0.00798,
+        "ref_encode": 0.06707,
+        "rays_noise": 0.00116,
+        "dit": 3.95326,
+        "decode": 0.30113
+      },
+      "mae": 18.84217643737793,
+      "upper_corner_mae": 29.648801803588867,
+      "temporal_delta_mae": 18.744173049926758,
+      "boundary_delta_mae": 21.93120574951172,
+      "lpips_squeeze": 0.2137501984834671
+    },
+    "public-v10": {
+      "scene": "public",
+      "version": "v10",
+      "seed": 42,
+      "frames": 57,
+      "parameters": {
+        "dit": 1255395904,
+        "codec": 11315539,
+        "buffers": 659968
+      },
+      "seconds": 2.2833,
+      "fps": 24.9635,
+      "peak_mib": 2596,
+      "ready_s": [
+        0.735,
+        1.525,
+        2.283
+      ],
+      "latent_mse": 0.04122390535970529,
+      "window_mse": [
+        0.031038539484143257,
+        0.04824308305978775,
+        0.04439009353518486
+      ],
+      "stages_s": {
+        "warp_encode": 0.12648,
+        "masks": 0.00398,
+        "ref_encode": 0.03387,
+        "rays_noise": 0.00057,
+        "dit": 1.93946,
+        "decode": 0.15123
+      },
+      "mae": 10.341175079345703,
+      "upper_corner_mae": 16.38176155090332,
+      "temporal_delta_mae": 10.555681228637695,
+      "boundary_delta_mae": 13.092765808105469,
+      "lpips_squeeze": 0.1212644875049591
+    }
+  },
+  "condition_fold": {
+    "bf16_fold_mse": 8.53715609991923e-05,
+    "bf16_fold_mae": 0.0038799720350652933,
+    "reload_max": 0.0
+  },
+  "pilot_probe": {
+    "windows": 6,
+    "one_minus_cosine": [
+      0.6364719271659851,
+      0.0708722397685051,
+      0.08768383413553238,
+      0.06590931862592697,
+      0.07069236785173416,
+      0.06718283891677856,
+      0.06737849861383438,
+      0.08638214319944382,
+      0.07076787948608398,
+      0.06656522303819656,
+      0.05257490277290344,
+      0.05075867101550102,
+      0.05878191068768501,
+      0.050589483231306076,
+      0.06335734575986862,
+      0.08597162365913391,
+      0.04290768504142761,
+      0.10197474807500839,
+      0.07736418396234512,
+      0.0671389102935791,
+      0.04888167977333069,
+      0.07710307091474533,
+      0.06168109178543091,
+      0.07616201788187027,
+      0.06105155870318413,
+      0.0847754180431366,
+      0.1105341911315918,
+      0.11306881904602051,
+      0.12612752616405487,
+      0.3811725676059723
+    ],
+    "drop": [
+      11,
+      13,
+      16,
+      20,
+      24
+    ]
+  },
+  "public640": {
+    "v8": {
+      "fps": 1.8883,
+      "peak_mib": 6351,
+      "seconds": 30.186,
+      "ready": [
+        9.559,
+        19.843,
+        30.185
+      ],
+      "mae": 7.581355094909668,
+      "upper_corner_mae": 11.806456565856934,
+      "temporal_delta_mae": 8.396162986755371,
+      "boundary_delta_mae": 9.06427001953125,
+      "lpips_squeeze": 0.11216022819280624
+    },
+    "v9": {
+      "fps": 1.88,
+      "peak_mib": 6353,
+      "seconds": 30.3197,
+      "ready": [
+        9.737,
+        19.836,
+        30.319
+      ],
+      "mae": 8.34024715423584,
+      "upper_corner_mae": 12.641763687133789,
+      "temporal_delta_mae": 8.789995193481445,
+      "boundary_delta_mae": 9.636283874511719,
+      "lpips_squeeze": 0.10942474752664566
+    },
+    "v10": {
+      "fps": 4.3549,
+      "peak_mib": 3034,
+      "seconds": 13.0887,
+      "ready": [
+        5.176,
+        9.108,
+        13.088
+      ],
+      "mae": 9.260212898254395,
+      "upper_corner_mae": 14.730147361755371,
+      "temporal_delta_mae": 9.900580406188965,
+      "boundary_delta_mae": 11.160062789916992,
+      "lpips_squeeze": 0.136109858751297
+    }
+  },
+  "heldout": {
+    "v8": {
+      "latent_mse": 0.06810768942038219,
+      "mae": 15.870819091796875,
+      "lpips_squeeze": 0.1868399828672409,
+      "temporal_delta_mae": 14.348474025726318,
+      "boundary_delta_mae": 16.429187774658203,
+      "upper_corner_mae": 23.042128562927246,
+      "fps": 8.254026483431982,
+      "first_s": 2.377,
+      "peak_mib": 3998,
+      "stages_s": {
+        "warp_encode": 6.57195,
+        "masks": 0.01508,
+        "ref_encode": 0.8842399999999999,
+        "rays_noise": 0.0026899999999999997,
+        "dit": 10.3147,
+        "decode": 10.44835
+      }
+    },
+    "v9": {
+      "latent_mse": 0.05343051192661127,
+      "mae": 14.226443767547607,
+      "lpips_squeeze": 0.15080099552869797,
+      "temporal_delta_mae": 13.578179836273193,
+      "boundary_delta_mae": 15.55403995513916,
+      "upper_corner_mae": 20.341842651367188,
+      "fps": 8.56070417279452,
+      "first_s": 2.151,
+      "peak_mib": 3997,
+      "stages_s": {
+        "warp_encode": 6.20819,
+        "masks": 0.01105,
+        "ref_encode": 0.8374900000000001,
+        "rays_noise": 0.0033,
+        "dit": 9.93977,
+        "decode": 10.21999
+      }
+    },
+    "v10": {
+      "latent_mse": 0.06657084356993437,
+      "mae": 16.601656913757324,
+      "lpips_squeeze": 0.18680565059185028,
+      "temporal_delta_mae": 15.286860466003418,
+      "boundary_delta_mae": 18.064400672912598,
+      "upper_corner_mae": 23.668960571289062,
+      "fps": 24.157831163602204,
+      "first_s": 0.9355,
+      "peak_mib": 2597,
+      "stages_s": {
+        "warp_encode": 0.6953,
+        "masks": 0.01666,
+        "ref_encode": 0.15617,
+        "rays_noise": 0.00282,
+        "dit": 8.048010000000001,
+        "decode": 0.65367
+      }
+    }
+  },
+  "teacher_export": {
+    "0103": {
+      "steps": 2,
+      "seed": 17009,
+      "frames": 117,
+      "fps": 10,
+      "load_seconds": 7.893603099975735,
+      "chunk_ready_seconds": [
+        2.978,
+        6.282,
+        9.523,
+        12.696,
+        16.032,
+        19.258
+      ],
+      "peak_mib": 3994,
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "width": 320,
+      "height": 192,
+      "variant": "baseline",
+      "codec": "wan",
+      "teacher_export": true,
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "sigmas": [
+        1.0,
+        0.75,
+        0.0
+      ],
+      "nfe": 2,
+      "seconds": 19.2586,
+      "generated_fps": 6.0752,
+      "stage_seconds": {
+        "warp_encode": [
+          0.44282,
+          0.51469,
+          0.5186,
+          0.51465,
+          0.53013,
+          0.54013
+        ],
+        "masks": [
+          0.00052,
+          0.00106,
+          0.00049,
+          0.00052,
+          0.0006,
+          0.00057
+        ],
+        "ref_encode": [
+          0.06908,
+          0.06947,
+          0.06989,
+          0.06883,
+          0.08456,
+          0.07296
+        ],
+        "rays_noise": [
+          0.00029,
+          0.00019,
+          0.00029,
+          0.00027,
+          0.00031,
+          0.00029
+        ],
+        "dit": [
+          1.70856,
+          1.79939,
+          1.77294,
+          1.71289,
+          1.79742,
+          1.72397
+        ],
+        "export": [
+          0.01066,
+          0.00428,
+          0.0043,
+          0.00433,
+          0.00451,
+          0.00429
+        ],
+        "decode": [
+          0.73844,
+          0.90438,
+          0.8665,
+          0.86143,
+          0.90776,
+          0.87463
+        ]
+      },
+      "stage_totals": {
+        "warp_encode": 3.061,
+        "masks": 0.0038,
+        "ref_encode": 0.4348,
+        "rays_noise": 0.0016,
+        "dit": 10.5152,
+        "export": 0.0324,
+        "decode": 5.1531
+      }
+    },
+    "0916": {
+      "steps": 2,
+      "seed": 17010,
+      "frames": 117,
+      "fps": 10,
+      "load_seconds": 7.893603099975735,
+      "chunk_ready_seconds": [
+        2.937,
+        6.436,
+        9.706,
+        13.005,
+        16.196,
+        19.366
+      ],
+      "peak_mib": 3994,
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "width": 320,
+      "height": 192,
+      "variant": "baseline",
+      "codec": "wan",
+      "teacher_export": true,
+      "window_latents": 5,
+      "chunk_frame_counts": [
+        17,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "sigmas": [
+        1.0,
+        0.75,
+        0.0
+      ],
+      "nfe": 2,
+      "seconds": 19.3661,
+      "generated_fps": 6.0415,
+      "stage_seconds": {
+        "warp_encode": [
+          0.44198,
+          0.53629,
+          0.54109,
+          0.55949,
+          0.51865,
+          0.51377
+        ],
+        "masks": [
+          0.00053,
+          0.00109,
+          0.00053,
+          0.00054,
+          0.00055,
+          0.00052
+        ],
+        "ref_encode": [
+          0.06834,
+          0.08324,
+          0.07265,
+          0.07373,
+          0.06929,
+          0.06935
+        ],
+        "rays_noise": [
+          0.00035,
+          0.00061,
+          0.00029,
+          0.00027,
+          0.00031,
+          0.0002
+        ],
+        "dit": [
+          1.66774,
+          1.70067,
+          1.67819,
+          1.71282,
+          1.69107,
+          1.6826
+        ],
+        "export": [
+          0.01103,
+          0.30564,
+          0.00472,
+          0.00441,
+          0.00478,
+          0.00403
+        ],
+        "decode": [
+          0.73934,
+          0.86064,
+          0.96157,
+          0.93755,
+          0.89556,
+          0.88964
+        ]
+      },
+      "stage_totals": {
+        "warp_encode": 3.1113,
+        "masks": 0.0038,
+        "ref_encode": 0.4366,
+        "rays_noise": 0.002,
+        "dit": 10.1331,
+        "export": 0.3346,
+        "decode": 5.2843
+      }
+    }
+  },
+  "stress_public_train_overlap": {
+    "steps": 2,
+    "seed": 918,
+    "frames": 317,
+    "fps": 10,
+    "load_seconds": 3.3012900999747217,
+    "chunk_ready_seconds": [
+      1.602,
+      2.366,
+      3.189,
+      3.989,
+      4.795,
+      5.606,
+      6.381,
+      7.193,
+      7.939,
+      8.688,
+      9.564,
+      10.381,
+      11.146,
+      11.922,
+      12.699,
+      13.446
+    ],
+    "peak_mib": 2592,
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "width": 320,
+    "height": 192,
+    "variant": "thin",
+    "codec": "tiny",
+    "teacher_export": false,
+    "window_latents": 5,
+    "chunk_frame_counts": [
+      17,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "sigmas": [
+      1.0,
+      0.0
+    ],
+    "nfe": 1,
+    "seconds": 13.4464,
+    "generated_fps": 23.575,
+    "student": "DriveRender-v10.safetensors",
+    "student_config": {
+      "version": "v10",
+      "drop": [],
+      "base": "1.3b_2step",
+      "camera": "post",
+      "variant": "thin",
+      "codec": "tiny",
+      "window_latents": 5
+    },
+    "active_dit_parameters": 1255395904,
+    "active_dit_buffers": 659968,
+    "active_codec_parameters": 11315539,
+    "stage_seconds": {
+      "warp_encode": [
+        0.62632,
+        0.04503,
+        0.0476,
+        0.04576,
+        0.04877,
+        0.04589,
+        0.04699,
+        0.04464,
+        0.04468,
+        0.04513,
+        0.05513,
+        0.0506,
+        0.04406,
+        0.05296,
+        0.04676,
+        0.04493
+      ],
+      "masks": [
+        0.00417,
+        0.00156,
+        0.00064,
+        0.00159,
+        0.00067,
+        0.00156,
+        0.00057,
+        0.00162,
+        0.00061,
+        0.00176,
+        0.00057,
+        0.00166,
+        0.00057,
+        0.00171,
+        0.00052,
+        0.00179
+      ],
+      "ref_encode": [
+        0.02606,
+        0.01094,
+        0.01154,
+        0.01217,
+        0.0118,
+        0.01117,
+        0.01122,
+        0.01094,
+        0.0116,
+        0.01064,
+        0.01423,
+        0.01275,
+        0.01067,
+        0.01343,
+        0.01194,
+        0.01114
+      ],
+      "rays_noise": [
+        0.00076,
+        0.00015,
+        0.0002,
+        0.00022,
+        0.00019,
+        0.00012,
+        0.00015,
+        0.00026,
+        0.00021,
+        0.00023,
+        0.00022,
+        0.00029,
+        0.00011,
+        0.00024,
+        0.00012,
+        0.00019
+      ],
+      "dit": [
+        0.86021,
+        0.64323,
+        0.70094,
+        0.67022,
+        0.68367,
+        0.6903,
+        0.6576,
+        0.69536,
+        0.62951,
+        0.63282,
+        0.73629,
+        0.69328,
+        0.63956,
+        0.6459,
+        0.65718,
+        0.6305
+      ],
+      "decode": [
+        0.07523,
+        0.05318,
+        0.05187,
+        0.06014,
+        0.05056,
+        0.05185,
+        0.04804,
+        0.0498,
+        0.04936,
+        0.04913,
+        0.05862,
+        0.0493,
+        0.05953,
+        0.05158,
+        0.05007,
+        0.04894
+      ]
+    },
+    "stage_totals": {
+      "warp_encode": 1.3353,
+      "masks": 0.0216,
+      "ref_encode": 0.2022,
+      "rays_noise": 0.0037,
+      "dit": 10.8666,
+      "decode": 0.8572
+    }
+  }
+}

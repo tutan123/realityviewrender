@@ -1,5 +1,7 @@
 # realityviewrender
 
+**[V9 与 V10 训练、复现和局限](V9-V10.md)** · [离线对比报告](reports/03-students.html) · [逐窗指标](benchmarks/v9-v10.json)
+
 把多路行车记录仪视频转换为车外跟车视角的离线实验。自车为程序化渲染，遮挡与视野空缺由生成模型补画。
 
 **[V8 画质与一步后训练](V8.md)** · [两组对比视频](examples/v8-compare.mp4) · [几何评测](benchmarks/v8-geometry.html) · [训练记录](benchmarks/v8-head.json)
