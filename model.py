@@ -161,6 +161,9 @@ class Renderer(nn.Module):
         return net.eval()
 
     def time(self, sigma, clean):
+        if hasattr(self,'fixed_e'):
+            if sigma!=1. or clean:raise ValueError('Fixed student only supports sigma=1 without clean context')
+            return self.fixed_e,self.fixed_mod
         times = torch.tensor([sigma*1000] + ([0.] if clean else []),
                              device='cuda', dtype=torch.float64)
         phases = times[:,None] * 10000.**(-torch.arange(128,device='cuda',dtype=torch.float64)/128)

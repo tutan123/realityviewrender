@@ -33,3 +33,6 @@ wan.json
 *.onnx
 *.ckpt
 *.zip
+*.tgz
+*.tar.gz
+v1.0-mini/

@@ -81,9 +81,10 @@ class CausalVideo:
         return ((f.clamp(-1,1)+1)*127.5).round().byte().permute(1,2,3,0).cpu().numpy()
 
 class Session:
-    def __init__(self,steps,tiny_root=None,tiny_only=False):
+    def __init__(self,steps,tiny_root=None,tiny_only=False,compact=None):
         start=time.perf_counter()
         self.opts=parser().parse_args(['--steps',str(steps)])
+        if compact and (steps!=2 or not tiny_only):raise ValueError('Packed V10 requires a tiny-only session')
         if tiny_only and not tiny_root:
             raise ValueError('Specify the TAEW2.1 directory')
         self.vae=None if tiny_only else load_vae()
@@ -92,14 +93,23 @@ class Session:
             from tiny_wan import load_tiny
             self.tiny=load_tiny(tiny_root)
         self.text=get_text(self.opts.text)
-        self.net=Renderer.load(ROOT/f'1.3b_{steps}step.safetensors')
+        if compact:
+            from pack_student import load_compact
+            self.net=load_compact(compact)
+            self.student=Path(compact).name
+        else:self.net=Renderer.load(ROOT/f'1.3b_{steps}step.safetensors')
         self.loads=time.perf_counter()-start
         print('resident load',round(self.loads,3))
 
     @torch.inference_mode()
     def render(self,src,dst,seed=42,*,size=None,one_pass=False,profile=False,
-               variant='baseline',on_chunk=None,codec_mode='wan',teacher_out=None,length=5):
+               variant='baseline',on_chunk=None,codec_mode='wan',teacher_out=None,length=5,on_latent=None):
         opts=self.opts
+        if hasattr(self,'student'):
+            cfg=self.net.student_config
+            if (not one_pass or length!=5 or variant!=cfg['variant'] or codec_mode!=cfg['codec']
+                    or teacher_out is not None):
+                raise ValueError('Run the installed student with its declared one-step configuration')
         opts.scene=Path(src)
         d=resize_scene(get_data(opts),size)
         n,h,w=d['valid'].shape
@@ -159,6 +169,7 @@ class Session:
                 mark('rays_noise')
                 z=self.net.sample(hist,noise,geo,mask,refs,self.text,rays,sigmas,opts.camera,False,variant)
                 mark('dit')
+                if on_latent is not None:on_latent(z)
                 if teacher_out is not None:
                     pairs.write(i,hist,noise,geo,mask,refs,self.text,rays,z)
                     mark('export')
@@ -192,6 +203,12 @@ class Session:
                      sigmas=sigmas,nfe=len(sigmas)-1,seconds=round(seconds,4),
                      generated_fps=round(n/seconds,4))
         if hasattr(self,'endpoint_head'):stats['endpoint_head']=self.endpoint_head
+        if hasattr(self,'student'):
+            stats.update(student=self.student,student_config=self.net.student_config,
+                         active_dit_parameters=sum(p.numel() for p in self.net.parameters()),
+                         active_dit_buffers=sum(t.numel() for t in self.net.buffers()),
+                         active_codec_parameters=sum(p.numel() for p in
+                            (self.tiny if codec_mode=='tiny' else self.vae).parameters()))
         if profile:
             torch.cuda.synchronize()
             stages={}
@@ -214,6 +231,8 @@ if __name__=='__main__':
     cli.add_argument('--profile',action='store_true')
     cli.add_argument('--one-pass',action='store_true',help='Diagnostic only. Skip remaining steps of the selected checkpoint')
     cli.add_argument('--endpoint-head',type=Path,help='Apply a fitted output layer from fit_endpoint.py to the one-step experiment')
+    cli.add_argument('--student',type=Path,help='V9/V10 adapter. Selects its trained sampler, codec and token layout')
+    cli.add_argument('--compact',type=Path,help='Packed V10, no base DiT or Wan VAE required')
     cli.add_argument('--variant',choices=['baseline','last','thin','thin-all'],default='baseline')
     cli.add_argument('--codec',choices=['wan','decode','tiny'],default='wan')
     cli.add_argument('--tiny-root',type=Path)
@@ -221,6 +240,16 @@ if __name__=='__main__':
     cli.add_argument('--window-latents',type=int,choices=[1,3,5],default=5,
                      help='Experimental shorter output blocks. Must divide the clip latent count')
     a=cli.parse_args()
+    if a.student or a.compact:
+        from student import metadata,attach,config
+        if a.student and a.compact:cli.error('Pick just one checkpoint type')
+        cfg=metadata(a.student) if a.student else config('v10')
+        if (a.steps!=2 or a.endpoint_head or a.teacher_out or a.variant!='baseline'
+                or a.codec!='wan' or a.window_latents!=5):
+            cli.error('Use --student by itself with the two-step base and default layout')
+        a.one_pass=True
+        a.variant=cfg['variant']
+        a.codec=cfg['codec']
     if a.endpoint_head:
         if a.steps!=2 or a.variant!='baseline' or a.codec!='wan' or a.window_latents!=5:
             cli.error('The fitted head requires two-step weights, baseline, Wan and five latent frames')
@@ -235,7 +264,9 @@ if __name__=='__main__':
             tags.append(a.variant)
         if a.window_latents!=5:
             tags.append(f'w{a.window_latents}')
-        if a.endpoint_head:
+        if a.student or a.compact:
+            tags.append(cfg['version'])
+        elif a.endpoint_head:
             tags.append('fitted')
         elif a.one_pass:
             tags.append('direct')
@@ -247,7 +278,8 @@ if __name__=='__main__':
         cli.error('--tiny-root is required with decode/tiny')
     if a.teacher_out and (len(a.scenes)!=1 or a.one_pass or a.variant!='baseline' or a.codec!='wan' or a.window_latents!=5):
         cli.error('Teacher export requires one scene and the unmodified multi-step Wan baseline')
-    session=Session(a.steps,a.tiny_root,a.codec=='tiny')
+    session=Session(a.steps,a.tiny_root,a.codec=='tiny',a.compact)
+    if a.student:attach(session,a.student)
     if a.endpoint_head:
         from fit_endpoint import install_head
         install_head(session.net,a.endpoint_head)
