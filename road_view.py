@@ -76,7 +76,7 @@ def ground(X,Z,video,obstacles,i,inverses,f,cy):
             result[k,3]+=weight
     return result
 
-def fuse(camera,X,Z,valid,im,motion,frames,tracks,i,blender=None):
+def fuse(camera,X,Z,valid,im,motion,frames,tracks,i,blender=None,road=None):
     # Approximate lens models for the specific resized TeslaCam fixture. Only fill gaps.
     side=-1 if camera.startswith('left') else 1
     if camera=='back':
@@ -97,6 +97,8 @@ def fuse(camera,X,Z,valid,im,motion,frames,tracks,i,blender=None):
         v=194+342*1.28/s
         usable=(a>1.2)&(Z>-.9)&(Z<14)&(abs(X)<11.)
     usable&=(u>30)&(u<610)&(v>40)&(v<440)
+    if road is not None:
+        usable&=cv2.remap(road.astype('f'),u,v,cv2.INTER_LINEAR)>.999
     sample=cv2.remap(frames[camera][i],u,v,cv2.INTER_LINEAR)
     obj=cv2.remap(tracks[camera][i],u,v,cv2.INTER_NEAREST)>0
     # Do not flatten vehicles onto asphalt.
@@ -146,7 +148,12 @@ def pillar_objects(camera,frames,layer,i,target,im,valid,motion,labels,links,upd
     return int(use.sum())
 
 def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,complementary=False,
-            frames_out=None,lock_to=None,edge_history=False,no_pillars=False,handoff=False):
+            frames_out=None,lock_to=None,edge_history=False,no_pillars=False,handoff=False,
+            side_depth_fill=False,single_surface=False,wide_history=False):
+    if wide_history and not edge_history:raise ValueError('--wide-history requires --edge-history')
+    if side_depth_fill and (clip!='public' or no_pillars or not v4):
+        raise ValueError('--side-depth-fill requires public with --v4 and both pillars')
+    if single_surface and not handoff:raise ValueError('--single-surface requires --handoff')
     if no_pillars and clip!='public':raise ValueError('Only the public six-camera rig has pillars')
     if handoff and (clip!='public' or not complementary or no_pillars):
         raise ValueError('--handoff requires public, --v4, --complementary and both pillars')
@@ -157,7 +164,9 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
     dest=work/(mode+('_aligned' if align else '')+('_v4' if v4 else '')+('_rolling' if rolling else '')
                +('_both' if complementary else '')+('_v5' if edge_history else '')
                +('_locked' if lock_to else '')+(f'_{frames_out}' if frames_out else '')
-               +('_four' if no_pillars else '')+('_handoff' if handoff else ''))
+               +('_four' if no_pillars else '')+('_handoff' if handoff else '')
+               +('_side' if side_depth_fill else '')+('_single' if single_surface else '')
+               +('_wide' if wide_history else ''))
     dest.mkdir(exist_ok=True,parents=True)
     cv2.setNumThreads(4);cv2.setRNGSeed(43)
     cams=['front','back','left_repeater','right_repeater']
@@ -165,9 +174,13 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
     frames={k:np.load(src/(k+'.npy'),mmap_mode='r') for k in cams}
     labels={k:np.load(work/(k+'_tracks.npy'),mmap_mode='r') for k in cams}
     side_depth={}
+    if side_depth_fill:
+        from side_geometry import side_geometry,project_static
+        lifted_counts=[]
     for k in cams:
         if k.endswith('pillar'):
             path=work/(k+'_vda.npy')
+            if side_depth_fill and not path.exists():raise FileNotFoundError(path)
             side_depth[k]=np.load(path if v4 and path.exists() else src/(k+'_depth.npy'),mmap_mode='r')
     if frames_out is not None:
         if frames_out>len(frames['front'])-18 or frames_out<17:raise ValueError('Invalid output length')
@@ -277,7 +290,8 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
     edge_stats=[]
     if edge_history:
         old_masks=np.array([cv2.dilate(m.astype('uint8'),np.ones((47,39),'uint8'))>0 for m in dyn])
-        old_depth=np.where((depth[:,:246]>6)&(~old_masks[:,:246]),depth[:,:246],0.)
+        rows=340 if wide_history else 246
+        old_depth=np.where((depth[:,:rows]>6)&(~old_masks[:,:rows]),depth[:,:rows],0.)
     for k in (sorted({0,n//2,n-1}) if preview else range(n)):
         i=k+18
         target=local[k]
@@ -316,7 +330,12 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
                         K,older,age_z,static,age)
             support=age_z<1e4
             dense=cv2.boxFilter(support.astype('f'),-1,(5,5))>.42
-            use=support&dense&(~valid)&(v<136)&(abs(u-320)>118)
+            side_band=(abs(u-320)>118)&(v<136)
+            if wide_history:
+                # Carry earlier front observations down to the shoulders.
+                # Avoid the immediate footprint of the car and the center lanes.
+                side_band|=(v>=136)&(v<256)&(abs(u-320)>132+.42*(v-136))
+            use=support&dense&(~valid)&side_band
             im[use]=older[use]
             valid|=use
             zb[use]=age_z[use]
@@ -349,8 +368,19 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
                                         w2t@visual_front[i],K,zb,scatter)
                 updates.append((surface,delta,visible&motion))
         obs=[]
+        roads={}
+        if side_depth_fill:
+            lifted=[]
+            for camera,depth_seq in side_depth.items():
+                z,road=side_geometry(depth_seq[i],labels[camera][i,:440])
+                roads[camera]=road
+                sign=1 if camera=='right_pillar' else -1
+                matrix=np.linalg.inv(target)@pose(sign*.91,1.28,0.,sign*1.23)
+                lifted.append(project_static(frames[camera][i],z,matrix,intrinsic(342,194),
+                                               im,valid,motion,scatter,close_holes))
+            lifted_counts.append(lifted)
         for camera in cams[1:]:
-            count=fuse(camera,X,Z,valid,im,motion,frames,labels,i,blender)
+            count=fuse(camera,X,Z,valid,im,motion,frames,labels,i,blender,roads.get(camera))
             if camera in side_depth:
                 count+=pillar_objects(camera,frames,layers[camera],i,target,im,valid,motion,
                                       labels,links if complementary else (),updates)
@@ -360,7 +390,7 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
             reused.append(np.zeros_like(motion))
             for surface,delta,same in updates:
                 fill_surface(surface,delta,w2t@visual_front[i],im,valid,motion,zb,scatter,close_holes,
-                             same,reused[-1])
+                             same,reused[-1],single_surface)
         im[~valid]=0
         close_holes(im,valid)
         im=np.clip(im,0,255).astype('uint8')
@@ -373,6 +403,9 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
     info.update(edge_history=edge_history,upper_pixels_per_frame=dict(zip(
         ['history','far','outside_front'],np.mean(edge_stats,0).astype(int).tolist())))
     np.save(dest/'front_z.npy',depth)
+    if side_depth_fill:info['side_lifted_pixels']=dict(zip(side_depth,np.mean(lifted_counts,0).tolist()))
+    if single_surface:info['single_surface']=True
+    if wide_history:info['wide_history']=True
     if handoff:
         np.save(dest/'reused.npy',np.stack(reused))
         info['reused_pixels']=[int(m.sum()) for m in reused]
@@ -396,6 +429,9 @@ if __name__=='__main__':
     p.add_argument('--edge-history',action='store_true',help='Use longer static observations in the upper corners')
     p.add_argument('--no-pillars',action='store_true',help='Remove B pillars on the same public clip for a paired control')
     p.add_argument('--handoff',action='store_true',help='Offline experimental moving surface for linked front/pillar tracks')
+    p.add_argument('--side-depth-fill',action='store_true',help='Separate B-pillar road and lifted static points using VDA')
+    p.add_argument('--single-surface',action='store_true',help='Reject secondary same-track silhouettes during --handoff')
+    p.add_argument('--wide-history',action='store_true',help='Extend --edge-history to missing static road shoulders')
     p.add_argument('--preview',action='store_true')
     p.add_argument('--v4',action='store_true',help='Blend rear pavement and associate front/pillar vehicle tracks')
     p.add_argument('--rolling',action='store_true',help='Update scale from earlier speed and visual steps (requires --align)')
@@ -405,4 +441,5 @@ if __name__=='__main__':
     a=p.parse_args()
     for clip in a.clips:
         prepare(a.root,clip,a.depth,a.preview,a.align,a.v4,a.rolling,a.complementary,
-                a.frames,a.lock_to,a.edge_history,a.no_pillars,a.handoff)
+                a.frames,a.lock_to,a.edge_history,a.no_pillars,a.handoff,a.side_depth_fill,a.single_surface,
+                a.wide_history)

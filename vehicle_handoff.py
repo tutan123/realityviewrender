@@ -141,14 +141,20 @@ def estimate_surface(link,instances,video,depth,K):
     return Surface(link,a,x0,z0,vx,vz,float(np.median(w)),video[a][roi].copy(),zmap,crop)
 
 
-def fill_surface(surface,delta,front_to_target,im,valid,motion,observed_z,scatter,close,same,reused):
+def fill_surface(surface,delta,front_to_target,im,valid,motion,observed_z,scatter,close,same,reused,
+                 single_surface=False):
     if delta is None:return 0
     shift=np.eye(4,dtype='f')
     shift[0,3],shift[2,3]=delta
     tex=np.zeros_like(im)
     hit=np.zeros_like(motion)
     z=np.full_like(observed_z,1e6)
-    scatter(surface.image,surface.depth,surface.depth>0,front_to_target@shift,
+    depth=surface.depth
+    if single_surface:
+        # Reduce parallax within the observed rear face. A noisy disparity
+        # jump tends to split the body into two as it approaches the lens.
+        depth=np.where(depth>0,surface.z+.25*(depth-surface.z),0).astype('f')
+    scatter(surface.image,depth,depth>0,front_to_target@shift,
             surface.K,tex,z,hit,0)
     if not hit.any():return 0
     near=cv2.erode(z,np.ones((5,5),'uint8'))
@@ -162,7 +168,18 @@ def fill_surface(surface,delta,front_to_target,im,valid,motion,observed_z,scatte
     # car. Mark only a narrow, mostly overlapping same-ID fringe as unknown.
     # Leave large disjoint observations and unrelated tracks untouched.
     fringe=same&~hit&~reused
-    if fringe.any() and (same&hit).sum()>.60*same.sum() and fringe.sum()<.28*hit.sum():
+    if single_surface and fringe.any():
+        # A fragment can contain a few outliers far from its main cluster.
+        # Decide by distance per pixel and only on verified same-ID pixels.
+        width=np.count_nonzero(hit.any(axis=0))
+        distance=cv2.distanceTransform((~hit).astype('uint8'),cv2.DIST_L2,5)
+        overlap=(same&hit).sum()
+        if overlap>.45*same.sum() and fringe.sum()<.45*hit.sum():
+            drop=fringe&(distance<.32*width)
+            valid[drop]=False
+            motion[drop]=False
+            im[drop]=0
+    elif fringe.any() and (same&hit).sum()>.60*same.sum() and fringe.sum()<.28*hit.sum():
         width=np.count_nonzero(hit.any(axis=0))
         distance=cv2.distanceTransform((~hit).astype('uint8'),cv2.DIST_L2,5)
         if distance[fringe].max()<.22*width:

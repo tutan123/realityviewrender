@@ -244,6 +244,9 @@ def report(result,out):
     labels=['覆盖率 %','静态重映射误差','窗口边界误差','相邻帧 LPIPS','黄线偏差 px','未检出帧','多检出帧',
             '相邻框 IoU','位姿误差 m','延迟 P95 ms','生成 FPS','首批等待 s','显存 MiB']
     def name(scene):
+        if scene.endswith('_handoff_single'):return 'V8 车尾'
+        if scene.endswith('_handoff_side_single'):return 'V8 车尾与侧摄深度'
+        if scene.endswith('_handoff_side_single_wide'):return 'V8 加宽历史投影'
         if scene.endswith('_handoff'):return 'V7 六路交接'
         if scene.endswith('_four'):return '四路对照'
         if scene+'_handoff' in [r['scene'] for r in result['rows']]:return '六路基线'

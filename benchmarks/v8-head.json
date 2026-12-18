@@ -1,0 +1,225 @@
+{
+  "train_windows": 12,
+  "train_tokens": 14400,
+  "validation_windows": 3,
+  "ridge": 1.0,
+  "base": "1.3b_2step",
+  "one_step": {
+    "rollout": [
+      {
+        "mse": 0.06912834942340851,
+        "mae": 0.19038358330726624
+      },
+      {
+        "mse": 0.11700721085071564,
+        "mae": 0.24647484719753265
+      },
+      {
+        "mse": 0.1068083718419075,
+        "mae": 0.23706406354904175
+      }
+    ],
+    "mean_mse": 0.09764797737201054,
+    "mean_mae": 0.2246408313512802
+  },
+  "one_step_fitted": {
+    "rollout": [
+      {
+        "mse": 0.029546471312642097,
+        "mae": 0.12510879337787628
+      },
+      {
+        "mse": 0.04691450297832489,
+        "mae": 0.1523873209953308
+      },
+      {
+        "mse": 0.038682013750076294,
+        "mae": 0.1390036791563034
+      }
+    ],
+    "mean_mse": 0.03838099601368109,
+    "mean_mae": 0.13883326450983682
+  },
+  "order": [
+    "teacher",
+    "direct",
+    "fitted"
+  ],
+  "public320": [
+    {
+      "fps": 5.738,
+      "peak": 3993,
+      "seconds": 9.9338,
+      "dit": 5.3584,
+      "mae": 0.0
+    },
+    {
+      "fps": 7.7065,
+      "peak": 3993,
+      "seconds": 7.3963,
+      "dit": 2.7545,
+      "mae": 14.9824
+    },
+    {
+      "fps": 7.8861,
+      "peak": 3993,
+      "seconds": 7.2279,
+      "dit": 2.6789,
+      "mae": 9.6939
+    }
+  ],
+  "public640": [
+    {
+      "fps": 1.2415,
+      "peak": 6354,
+      "seconds": 45.9113,
+      "dit": 29.5103,
+      "mae": 0.0,
+      "lpips_squeeze_to_teacher": 0.0,
+      "vehicles": {
+        "frames": 20,
+        "no_detection": 0,
+        "multiple": 0,
+        "multiple_nested": 0,
+        "width_px": {
+          "count": 20,
+          "total": 20,
+          "median": 67.00229,
+          "p95": 92.07855
+        },
+        "consecutive_box_iou": {
+          "count": 19,
+          "total": 19,
+          "median": 0.8546,
+          "p95": 0.93694
+        },
+        "counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "fps": 1.8502,
+      "peak": 6351,
+      "seconds": 30.8078,
+      "dit": 14.5789,
+      "mae": 11.1309,
+      "lpips_squeeze_to_teacher": 0.15394,
+      "vehicles": {
+        "frames": 20,
+        "no_detection": 0,
+        "multiple": 0,
+        "multiple_nested": 0,
+        "width_px": {
+          "count": 20,
+          "total": 20,
+          "median": 67.49361,
+          "p95": 91.35543
+        },
+        "consecutive_box_iou": {
+          "count": 19,
+          "total": 19,
+          "median": 0.87422,
+          "p95": 0.94582
+        },
+        "counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "fps": 1.8883,
+      "peak": 6351,
+      "seconds": 30.186,
+      "dit": 14.3981,
+      "mae": 7.5813,
+      "lpips_squeeze_to_teacher": 0.11216,
+      "vehicles": {
+        "frames": 20,
+        "no_detection": 0,
+        "multiple": 2,
+        "multiple_nested": 1,
+        "width_px": {
+          "count": 18,
+          "total": 18,
+          "median": 68.01926,
+          "p95": 87.01032
+        },
+        "consecutive_box_iou": {
+          "count": 16,
+          "total": 16,
+          "median": 0.84773,
+          "p95": 0.92683
+        },
+        "counts": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      }
+    }
+  ],
+  "roi": [
+    37,
+    57,
+    357,
+    135,
+    525,
+    278
+  ]
+}

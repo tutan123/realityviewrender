@@ -191,6 +191,7 @@ class Session:
                      chunk_frame_counts=[stop-first for _,first,stop in segments],
                      sigmas=sigmas,nfe=len(sigmas)-1,seconds=round(seconds,4),
                      generated_fps=round(n/seconds,4))
+        if hasattr(self,'endpoint_head'):stats['endpoint_head']=self.endpoint_head
         if profile:
             torch.cuda.synchronize()
             stages={}
@@ -212,6 +213,7 @@ if __name__=='__main__':
     cli.add_argument('--size',nargs=2,type=int,metavar=('W','H'))
     cli.add_argument('--profile',action='store_true')
     cli.add_argument('--one-pass',action='store_true',help='Diagnostic only. Skip remaining steps of the selected checkpoint')
+    cli.add_argument('--endpoint-head',type=Path,help='Apply a fitted output layer from fit_endpoint.py to the one-step experiment')
     cli.add_argument('--variant',choices=['baseline','last','thin','thin-all'],default='baseline')
     cli.add_argument('--codec',choices=['wan','decode','tiny'],default='wan')
     cli.add_argument('--tiny-root',type=Path)
@@ -219,6 +221,10 @@ if __name__=='__main__':
     cli.add_argument('--window-latents',type=int,choices=[1,3,5],default=5,
                      help='Experimental shorter output blocks. Must divide the clip latent count')
     a=cli.parse_args()
+    if a.endpoint_head:
+        if a.steps!=2 or a.variant!='baseline' or a.codec!='wan' or a.window_latents!=5:
+            cli.error('The fitted head requires two-step weights, baseline, Wan and five latent frames')
+        a.one_pass=True
     if a.name is None:
         tags=['stream']
         if a.size:
@@ -229,7 +235,9 @@ if __name__=='__main__':
             tags.append(a.variant)
         if a.window_latents!=5:
             tags.append(f'w{a.window_latents}')
-        if a.one_pass:
+        if a.endpoint_head:
+            tags.append('fitted')
+        elif a.one_pass:
             tags.append('direct')
         a.name='_'.join(tags)
     outputs=[s.with_name(s.stem+'_'+a.name+'.mp4') for s in a.scenes]
@@ -240,6 +248,10 @@ if __name__=='__main__':
     if a.teacher_out and (len(a.scenes)!=1 or a.one_pass or a.variant!='baseline' or a.codec!='wan' or a.window_latents!=5):
         cli.error('Teacher export requires one scene and the unmodified multi-step Wan baseline')
     session=Session(a.steps,a.tiny_root,a.codec=='tiny')
+    if a.endpoint_head:
+        from fit_endpoint import install_head
+        install_head(session.net,a.endpoint_head)
+        session.endpoint_head=a.endpoint_head.name
     for s,out in zip(a.scenes,outputs):
         session.render(s,out,a.seed,size=tuple(a.size) if a.size else None,profile=a.profile,
                        one_pass=a.one_pass,variant=a.variant,codec_mode=a.codec,teacher_out=a.teacher_out,
