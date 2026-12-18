@@ -80,10 +80,10 @@ def sync(streams,n,max_skew=50000):
 
 
 class Index:
-    def __init__(self,root):
+    def __init__(self,root,version='v1.0-mini',extra=()):
         self.root=root.resolve()
         def rows(name):
-            return json.loads((root/'v1.0-mini'/(name+'.json')).read_text('utf8'))
+            return json.loads((root/version/(name+'.json')).read_text('utf8'))
         def index(name):return {r['token']:r for r in rows(name)}
         self.cal=index('calibrated_sensor')
         self.ego=index('ego_pose')
@@ -95,7 +95,7 @@ class Index:
         self.frames=defaultdict(list)
         for r in rows('sample_data'):
             chan=sensors[self.cal[r['calibrated_sensor_token']]['sensor_token']]['channel']
-            if chan in CHANNELS:
+            if chan in CHANNELS+tuple(extra):
                 key=keys[r['sample_token']]['scene_token']
                 self.frames[key,chan].append(r)
         for seq in self.frames.values():seq.sort(key=lambda a:a['timestamp'])
@@ -104,7 +104,8 @@ class Index:
         objects=index('instance')
         for b in rows('sample_annotation'):
             group=cat[objects[b['instance_token']]['category_token']]['name']
-            if group.startswith(('vehicle.','human.','animal')):
+            if group.startswith(('vehicle.','human.','animal')) or group in {
+                    'Car','Bus','Bicycle','Motorcycle','Kickscooter','Pedestrian','Large Vehicle'}:
                 self.boxes[b['sample_token']].append(b)
 
     def bundle(self,name,n):
@@ -186,10 +187,10 @@ def splat(rgb,z,K,cam_ego,cam_target,TK,out,zbuf,owner,channel):
             for c in range(3):out[i,j,c]=rgb[y,x,c]
 
 
-def frame(db,name,group,w,h,TK):
+def frame(db,name,group,w,h,TK,*,points=None,target_pose=None):
     front=group[0]
-    target=pose(db.ego[front['ego_pose_token']])@chase()
-    raw=np.fromfile(db.path(group[-1]),dtype='<f4').reshape(-1,5)[:,:3]
+    target=pose(db.ego[front['ego_pose_token']])@chase() if target_pose is None else target_pose
+    raw=np.fromfile(db.path(group[-1]),dtype='<f4').reshape(-1,5)[:,:3] if points is None else points
     lidar=db.sensor(group[-1])
     image=np.zeros((h,w,3),np.uint8)
     zbuf=np.full((h,w),1e6,'f')

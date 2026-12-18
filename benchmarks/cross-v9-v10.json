@@ -1,0 +1,1216 @@
+{
+  "device": "RTX 3060 12GB",
+  "resolution": [
+    320,
+    192
+  ],
+  "precompression_rgb": true,
+  "groups": {
+    "tokyo": {
+      "teacher": {
+        "fps": 5.661156814043748,
+        "first": 3.2609999999999997,
+        "peak_mib": 3993,
+        "dit_fraction": 0.551167167330535
+      },
+      "v9": {
+        "fps": 8.045285535156447,
+        "first": 2.216666666666667,
+        "peak_mib": 3992,
+        "dit_fraction": 0.3778819879828077,
+        "mae": 15.194662094116211,
+        "delta": 15.473740259806315,
+        "corners": 18.898075103759766,
+        "boundary": 17.382423718770344,
+        "lpips": 0.14963280657927194
+      },
+      "v10": {
+        "fps": 22.46918078581405,
+        "first": 0.8766666666666668,
+        "peak_mib": 2593,
+        "dit_fraction": 0.8102062711281148,
+        "mae": 17.163860321044922,
+        "delta": 17.429930051167805,
+        "corners": 21.673030853271484,
+        "boundary": 19.82398859659831,
+        "lpips": 0.19900542497634888
+      }
+    },
+    "sim": {
+      "teacher": {
+        "fps": 5.488067162075972,
+        "first": 3.37,
+        "peak_mib": 3992,
+        "dit_fraction": 0.5343745828327326
+      },
+      "v9": {
+        "fps": 8.076310217623819,
+        "first": 2.226,
+        "peak_mib": 3992,
+        "dit_fraction": 0.36797415580730364,
+        "mae": 12.73822021484375,
+        "delta": 11.72675895690918,
+        "corners": 21.487567901611328,
+        "boundary": 16.65758514404297,
+        "lpips": 0.11453497409820557
+      },
+      "v10": {
+        "fps": 19.93856765640998,
+        "first": 1.068,
+        "peak_mib": 2593,
+        "dit_fraction": 0.7485046074257693,
+        "mae": 14.396872520446777,
+        "delta": 13.359834671020508,
+        "corners": 24.974369049072266,
+        "boundary": 19.01427459716797,
+        "lpips": 0.14809152483940125
+      }
+    },
+    "mini": {
+      "teacher": {
+        "fps": 5.881090703902978,
+        "first": 3.106,
+        "peak_mib": 3993,
+        "dit_fraction": 0.5505773800535656
+      },
+      "v9": {
+        "fps": 8.319982010849706,
+        "first": 2.13775,
+        "peak_mib": 3992,
+        "dit_fraction": 0.37511875649998594,
+        "mae": 13.407084465026855,
+        "delta": 13.060362577438354,
+        "corners": 19.696385860443115,
+        "boundary": 15.87645959854126,
+        "lpips": 0.14837650209665298
+      },
+      "v10": {
+        "fps": 21.865350805915465,
+        "first": 0.8255000000000001,
+        "peak_mib": 2593,
+        "dit_fraction": 0.7726594471611978,
+        "mae": 15.189361810684204,
+        "delta": 14.85873794555664,
+        "corners": 22.181180953979492,
+        "boundary": 17.949439525604248,
+        "lpips": 0.18832551315426826
+      }
+    },
+    "front": {
+      "teacher": {
+        "fps": 5.842812550993015,
+        "first": 3.058666666666667,
+        "peak_mib": 3993,
+        "dit_fraction": 0.5519404980602916,
+        "mae": 22.28985850016276,
+        "delta": 18.45164903004964,
+        "corners": 23.74536387125651,
+        "boundary": 21.098419189453125,
+        "lpips": 0.23509323596954346
+      },
+      "v9": {
+        "fps": 8.340158237596832,
+        "first": 2.1323333333333334,
+        "peak_mib": 3992,
+        "dit_fraction": 0.3736691436686177,
+        "mae": 22.034748713175457,
+        "delta": 18.273165702819824,
+        "corners": 23.132293701171875,
+        "boundary": 20.744059244791668,
+        "lpips": 0.22627082963784537
+      },
+      "v10": {
+        "fps": 24.10685199261592,
+        "first": 0.7680000000000001,
+        "peak_mib": 2593,
+        "dit_fraction": 0.8499728526441526,
+        "mae": 23.81059964497884,
+        "delta": 18.212175051371258,
+        "corners": 25.038925170898438,
+        "boundary": 20.32900619506836,
+        "lpips": 0.25456979870796204
+      },
+      "rotated_wide": {
+        "mae": 14.26209799448649,
+        "delta": 11.307902177174887,
+        "corners": 15.022510210673014,
+        "boundary": 11.747124671936035,
+        "lpips": 0.21294512848059335
+      },
+      "mix_v9": {
+        "mae": 14.612173398335775,
+        "delta": 11.484769185384115,
+        "corners": 15.374589920043945,
+        "boundary": 12.166500091552734,
+        "lpips": 0.20979217191537222
+      },
+      "mix_v10": {
+        "mae": 15.162806828816732,
+        "delta": 11.514840126037598,
+        "corners": 16.06623935699463,
+        "boundary": 12.178254763285318,
+        "lpips": 0.21700046956539154
+      },
+      "projection": {
+        "mae": 20.438772201538086,
+        "delta": 15.938572565714518,
+        "corners": 18.69410514831543,
+        "boundary": 16.25863552093506,
+        "lpips": 0.3749666114648183
+      }
+    }
+  },
+  "cases": {
+    "jp15367": {
+      "info": {
+        "scene": "15367",
+        "mode": "chase",
+        "frames": 37,
+        "max_skew_ms": 33.339,
+        "initial_coverage": 0.5810137774493244,
+        "coverage": 0.7577702702702702,
+        "duration_s": 3.599064,
+        "sensor_pixels": {
+          "CAM_FRONT": 279125,
+          "CAM_FRONT_LEFT": 315525,
+          "CAM_FRONT_RIGHT": 285012,
+          "CAM_BACK_LEFT": 112651,
+          "CAM_BACK_RIGHT": 100719,
+          "CAM_BACK": 14921
+        },
+        "motion": 0.0011138091216216215
+      },
+      "seed": 72367,
+      "teacher": {
+        "seconds": 6.8642,
+        "fps": 5.3903,
+        "first": 3.528,
+        "mib": 3992,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 1.3509,
+          "masks": 0.01,
+          "ref_encode": 0.1536,
+          "rays_noise": 0.0005,
+          "dit": 3.6046,
+          "decode": 1.7236
+        }
+      },
+      "v9": {
+        "seconds": 4.6212,
+        "fps": 8.0065,
+        "first": 2.248,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 1.0735,
+          "masks": 0.0011,
+          "ref_encode": 0.1438,
+          "rays_noise": 0.0005,
+          "dit": 1.6942,
+          "decode": 1.6865
+        },
+        "vs_teacher": {
+          "mae": 14.667410850524902,
+          "delta": 15.886483192443848,
+          "corners": 18.400930404663086,
+          "boundary": 15.751730918884277,
+          "lpips": 0.14721180498600006
+        }
+      },
+      "v10": {
+        "seconds": 1.8564,
+        "fps": 19.9314,
+        "first": 1.08,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.2915,
+          "masks": 0.0038,
+          "ref_encode": 0.0368,
+          "rays_noise": 0.0008,
+          "dit": 1.383,
+          "decode": 0.1191
+        },
+        "vs_teacher": {
+          "mae": 16.76752281188965,
+          "delta": 18.115772247314453,
+          "corners": 21.380929946899414,
+          "boundary": 18.322818756103516,
+          "lpips": 0.20052959024906158
+        }
+      }
+    },
+    "jp2144": {
+      "info": {
+        "scene": "2144",
+        "mode": "chase",
+        "frames": 37,
+        "max_skew_ms": 33.334,
+        "initial_coverage": 0.6066837345157657,
+        "coverage": 0.7587265976914415,
+        "duration_s": 3.59848,
+        "sensor_pixels": {
+          "CAM_FRONT": 333867,
+          "CAM_FRONT_LEFT": 252996,
+          "CAM_FRONT_RIGHT": 251724,
+          "CAM_BACK_LEFT": 139091,
+          "CAM_BACK_RIGHT": 100077,
+          "CAM_BACK": 41650
+        },
+        "motion": 0.16497175886824325
+      },
+      "seed": 59144,
+      "teacher": {
+        "seconds": 6.2901,
+        "fps": 5.8822,
+        "first": 3.036,
+        "mib": 3993,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 0.9833,
+          "masks": 0.0011,
+          "ref_encode": 0.1396,
+          "rays_noise": 0.0008,
+          "dit": 3.5279,
+          "decode": 1.6175
+        }
+      },
+      "v9": {
+        "seconds": 4.5653,
+        "fps": 8.1045,
+        "first": 2.165,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 1.0056,
+          "masks": 0.0011,
+          "ref_encode": 0.1479,
+          "rays_noise": 0.0004,
+          "dit": 1.7302,
+          "decode": 1.6498
+        },
+        "vs_teacher": {
+          "mae": 15.43648910522461,
+          "delta": 14.671778678894043,
+          "corners": 20.48725700378418,
+          "boundary": 17.201204299926758,
+          "lpips": 0.1526082456111908
+        }
+      },
+      "v10": {
+        "seconds": 1.5299,
+        "fps": 24.184,
+        "first": 0.781,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.0856,
+          "masks": 0.0019,
+          "ref_encode": 0.0233,
+          "rays_noise": 0.0003,
+          "dit": 1.2998,
+          "decode": 0.0983
+        },
+        "vs_teacher": {
+          "mae": 17.087953567504883,
+          "delta": 15.970269203186035,
+          "corners": 23.13797950744629,
+          "boundary": 19.3605899810791,
+          "lpips": 0.19102513790130615
+        }
+      }
+    },
+    "jp1341": {
+      "info": {
+        "scene": "1341",
+        "mode": "chase",
+        "frames": 37,
+        "max_skew_ms": 37.573,
+        "initial_coverage": 0.5863848711993244,
+        "coverage": 0.7846833650056306,
+        "duration_s": 3.598541,
+        "sensor_pixels": {
+          "CAM_FRONT": 280314,
+          "CAM_FRONT_LEFT": 275809,
+          "CAM_FRONT_RIGHT": 244070,
+          "CAM_BACK_LEFT": 196202,
+          "CAM_BACK_RIGHT": 92218,
+          "CAM_BACK": 31812
+        },
+        "motion": 0.07989161036036035
+      },
+      "seed": 58341,
+      "teacher": {
+        "seconds": 6.453,
+        "fps": 5.7338,
+        "first": 3.219,
+        "mib": 3993,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 1.0065,
+          "masks": 0.0012,
+          "ref_encode": 0.1463,
+          "rays_noise": 0.0006,
+          "dit": 3.6744,
+          "decode": 1.6035
+        }
+      },
+      "v9": {
+        "seconds": 4.6104,
+        "fps": 8.0253,
+        "first": 2.237,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.9748,
+          "masks": 0.0021,
+          "ref_encode": 0.1438,
+          "rays_noise": 0.0005,
+          "dit": 1.7892,
+          "decode": 1.6788
+        },
+        "vs_teacher": {
+          "mae": 15.480086326599121,
+          "delta": 15.862958908081055,
+          "corners": 17.80603790283203,
+          "boundary": 19.1943359375,
+          "lpips": 0.149078369140625
+        }
+      },
+      "v10": {
+        "seconds": 1.5538,
+        "fps": 23.8123,
+        "first": 0.769,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.0853,
+          "masks": 0.0018,
+          "ref_encode": 0.0228,
+          "rays_noise": 0.0003,
+          "dit": 1.3197,
+          "decode": 0.1034
+        },
+        "vs_teacher": {
+          "mae": 17.636104583740234,
+          "delta": 18.20374870300293,
+          "corners": 20.50018310546875,
+          "boundary": 21.788557052612305,
+          "lpips": 0.2054615467786789
+        }
+      }
+    },
+    "jp15367-front": {
+      "info": {
+        "scene": "15367",
+        "mode": "front",
+        "frames": 37,
+        "max_skew_ms": 33.339,
+        "initial_coverage": 0.9702425570101352,
+        "coverage": 0.9702425570101352,
+        "duration_s": 3.599064,
+        "sensor_pixels": {
+          "CAM_FRONT_WIDE": 494118,
+          "CAM_FRONT_LEFT": 317197,
+          "CAM_FRONT_RIGHT": 332423,
+          "CAM_BACK_LEFT": 0,
+          "CAM_BACK_RIGHT": 0,
+          "CAM_BACK": 0
+        },
+        "motion": 0.0014617644988738738
+      },
+      "seed": 72367,
+      "teacher": {
+        "seconds": 6.2216,
+        "fps": 5.947,
+        "first": 2.97,
+        "mib": 3993,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 0.9567,
+          "masks": 0.0011,
+          "ref_encode": 0.1384,
+          "rays_noise": 0.0006,
+          "dit": 3.4925,
+          "decode": 1.6137
+        },
+        "vs_real": {
+          "mae": 21.165298461914062,
+          "delta": 20.408414840698242,
+          "corners": 20.055017471313477,
+          "boundary": 23.580257415771484,
+          "lpips": 0.24319493770599365
+        }
+      },
+      "v9": {
+        "seconds": 4.4127,
+        "fps": 8.3848,
+        "first": 2.092,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.991,
+          "masks": 0.0011,
+          "ref_encode": 0.1416,
+          "rays_noise": 0.0007,
+          "dit": 1.6589,
+          "decode": 1.5993
+        },
+        "vs_teacher": {
+          "mae": 10.101907730102539,
+          "delta": 12.031001091003418,
+          "corners": 9.923511505126953,
+          "boundary": 14.41247844696045,
+          "lpips": 0.1003442257642746
+        },
+        "vs_real": {
+          "mae": 21.053714752197266,
+          "delta": 20.231237411499023,
+          "corners": 20.256916046142578,
+          "boundary": 23.680681228637695,
+          "lpips": 0.2506285607814789
+        }
+      },
+      "v10": {
+        "seconds": 1.5079,
+        "fps": 24.5382,
+        "first": 0.755,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.0811,
+          "masks": 0.0019,
+          "ref_encode": 0.0219,
+          "rays_noise": 0.0003,
+          "dit": 1.2853,
+          "decode": 0.0985
+        },
+        "vs_teacher": {
+          "mae": 13.12764835357666,
+          "delta": 15.257123947143555,
+          "corners": 13.575885772705078,
+          "boundary": 17.97249984741211,
+          "lpips": 0.16313010454177856
+        },
+        "vs_real": {
+          "mae": 21.866361618041992,
+          "delta": 20.269018173217773,
+          "corners": 22.797998428344727,
+          "boundary": 22.518457412719727,
+          "lpips": 0.2946520149707794
+        }
+      },
+      "projection": {
+        "vs_real": {
+          "mae": 18.99186897277832,
+          "delta": 18.283315658569336,
+          "corners": 16.222576141357422,
+          "boundary": 18.541650772094727,
+          "lpips": 0.3558487296104431
+        }
+      },
+      "rotated_wide": {
+        "vs_real": {
+          "mae": 15.112043380737305,
+          "delta": 15.860207557678223,
+          "corners": 15.445208549499512,
+          "boundary": 17.699745178222656,
+          "lpips": 0.20201531052589417
+        }
+      },
+      "mix_v9": {
+        "vs_real": {
+          "mae": 14.618840217590332,
+          "delta": 14.808249473571777,
+          "corners": 14.7084321975708,
+          "boundary": 16.864696502685547,
+          "lpips": 0.21273955702781677
+        }
+      },
+      "mix_v10": {
+        "vs_real": {
+          "mae": 14.879461288452148,
+          "delta": 14.858040809631348,
+          "corners": 15.419214248657227,
+          "boundary": 16.71695327758789,
+          "lpips": 0.2226247489452362
+        }
+      }
+    },
+    "jp2144-front": {
+      "info": {
+        "scene": "2144",
+        "mode": "front",
+        "frames": 37,
+        "max_skew_ms": 33.334,
+        "initial_coverage": 0.9500813802083333,
+        "coverage": 0.9500813802083333,
+        "duration_s": 3.59848,
+        "sensor_pixels": {
+          "CAM_FRONT_WIDE": 448224,
+          "CAM_FRONT_LEFT": 305269,
+          "CAM_FRONT_RIGHT": 328925,
+          "CAM_BACK_LEFT": 0,
+          "CAM_BACK_RIGHT": 0,
+          "CAM_BACK": 0
+        },
+        "motion": 0.16160569749436937
+      },
+      "seed": 59144,
+      "teacher": {
+        "seconds": 6.4981,
+        "fps": 5.694,
+        "first": 3.223,
+        "mib": 3993,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 1.0072,
+          "masks": 0.0011,
+          "ref_encode": 0.1382,
+          "rays_noise": 0.0006,
+          "dit": 3.5742,
+          "decode": 1.7571
+        },
+        "vs_real": {
+          "mae": 24.152801513671875,
+          "delta": 14.840018272399902,
+          "corners": 27.21086311340332,
+          "boundary": 17.676372528076172,
+          "lpips": 0.22669647634029388
+        }
+      },
+      "v9": {
+        "seconds": 4.5186,
+        "fps": 8.1884,
+        "first": 2.214,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.9561,
+          "masks": 0.0011,
+          "ref_encode": 0.1428,
+          "rays_noise": 0.0005,
+          "dit": 1.6835,
+          "decode": 1.7157
+        },
+        "vs_teacher": {
+          "mae": 11.24149227142334,
+          "delta": 10.300650596618652,
+          "corners": 14.101640701293945,
+          "boundary": 13.250548362731934,
+          "lpips": 0.10545922070741653
+        },
+        "vs_real": {
+          "mae": 23.58502197265625,
+          "delta": 14.796046257019043,
+          "corners": 25.773574829101562,
+          "boundary": 17.41297721862793,
+          "lpips": 0.1991014927625656
+        }
+      },
+      "v10": {
+        "seconds": 1.5666,
+        "fps": 23.6187,
+        "first": 0.791,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.0865,
+          "masks": 0.0019,
+          "ref_encode": 0.0226,
+          "rays_noise": 0.0003,
+          "dit": 1.3318,
+          "decode": 0.1041
+        },
+        "vs_teacher": {
+          "mae": 13.354013442993164,
+          "delta": 11.834207534790039,
+          "corners": 15.44369888305664,
+          "boundary": 14.321577072143555,
+          "lpips": 0.14027659595012665
+        },
+        "vs_real": {
+          "mae": 27.348377227783203,
+          "delta": 14.382590293884277,
+          "corners": 27.85531997680664,
+          "boundary": 16.768186569213867,
+          "lpips": 0.2188343107700348
+        }
+      },
+      "projection": {
+        "vs_real": {
+          "mae": 23.018421173095703,
+          "delta": 11.261688232421875,
+          "corners": 21.252716064453125,
+          "boundary": 11.380187034606934,
+          "lpips": 0.402266263961792
+        }
+      },
+      "rotated_wide": {
+        "vs_real": {
+          "mae": 16.70850372314453,
+          "delta": 6.9837327003479,
+          "corners": 17.366600036621094,
+          "boundary": 6.74693489074707,
+          "lpips": 0.208836168050766
+        }
+      },
+      "mix_v9": {
+        "vs_real": {
+          "mae": 17.366382598876953,
+          "delta": 7.912041664123535,
+          "corners": 17.904878616333008,
+          "boundary": 8.253070831298828,
+          "lpips": 0.18524162471294403
+        }
+      },
+      "mix_v10": {
+        "vs_real": {
+          "mae": 18.569250106811523,
+          "delta": 7.87686824798584,
+          "corners": 18.981714248657227,
+          "boundary": 8.170496940612793,
+          "lpips": 0.19298256933689117
+        }
+      }
+    },
+    "jp1341-front": {
+      "info": {
+        "scene": "1341",
+        "mode": "front",
+        "frames": 37,
+        "max_skew_ms": 37.573,
+        "initial_coverage": 0.9521607545045045,
+        "coverage": 0.9521607545045045,
+        "duration_s": 3.598541,
+        "sensor_pixels": {
+          "CAM_FRONT_WIDE": 456457,
+          "CAM_FRONT_LEFT": 304146,
+          "CAM_FRONT_RIGHT": 326782,
+          "CAM_BACK_LEFT": 0,
+          "CAM_BACK_RIGHT": 0,
+          "CAM_BACK": 0
+        },
+        "motion": 0.04906478744369369
+      },
+      "seed": 58341,
+      "teacher": {
+        "seconds": 6.278,
+        "fps": 5.8936,
+        "first": 2.983,
+        "mib": 3993,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 1.024,
+          "masks": 0.0011,
+          "ref_encode": 0.1466,
+          "rays_noise": 0.0005,
+          "dit": 3.4189,
+          "decode": 1.6675
+        },
+        "vs_real": {
+          "mae": 21.551475524902344,
+          "delta": 20.10651397705078,
+          "corners": 23.970211029052734,
+          "boundary": 22.03862762451172,
+          "lpips": 0.23538829386234283
+        }
+      },
+      "v9": {
+        "seconds": 4.3778,
+        "fps": 8.4517,
+        "first": 2.091,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.9806,
+          "masks": 0.0011,
+          "ref_encode": 0.1376,
+          "rays_noise": 0.0005,
+          "dit": 1.6308,
+          "decode": 1.6079
+        },
+        "vs_teacher": {
+          "mae": 11.42995834350586,
+          "delta": 11.992349624633789,
+          "corners": 11.946429252624512,
+          "boundary": 13.617859840393066,
+          "lpips": 0.11282717436552048
+        },
+        "vs_real": {
+          "mae": 21.46550941467285,
+          "delta": 19.792213439941406,
+          "corners": 23.366390228271484,
+          "boundary": 21.138519287109375,
+          "lpips": 0.22908243536949158
+        }
+      },
+      "v10": {
+        "seconds": 1.53,
+        "fps": 24.1831,
+        "first": 0.758,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.0828,
+          "masks": 0.0019,
+          "ref_encode": 0.0233,
+          "rays_noise": 0.0003,
+          "dit": 1.2966,
+          "decode": 0.1038
+        },
+        "vs_teacher": {
+          "mae": 13.670467376708984,
+          "delta": 14.40152645111084,
+          "corners": 14.24831771850586,
+          "boundary": 16.923648834228516,
+          "lpips": 0.16224849224090576
+        },
+        "vs_real": {
+          "mae": 22.217060089111328,
+          "delta": 19.98491668701172,
+          "corners": 24.463457107543945,
+          "boundary": 21.700374603271484,
+          "lpips": 0.2502230703830719
+        }
+      },
+      "projection": {
+        "vs_real": {
+          "mae": 19.306026458740234,
+          "delta": 18.270713806152344,
+          "corners": 18.607023239135742,
+          "boundary": 18.854068756103516,
+          "lpips": 0.36678484082221985
+        }
+      },
+      "rotated_wide": {
+        "vs_real": {
+          "mae": 10.965746879577637,
+          "delta": 11.079766273498535,
+          "corners": 12.255722045898438,
+          "boundary": 10.794693946838379,
+          "lpips": 0.22798390686511993
+        }
+      },
+      "mix_v9": {
+        "vs_real": {
+          "mae": 11.851297378540039,
+          "delta": 11.734016418457031,
+          "corners": 13.510458946228027,
+          "boundary": 11.381732940673828,
+          "lpips": 0.23139533400535583
+        }
+      },
+      "mix_v10": {
+        "vs_real": {
+          "mae": 12.039709091186523,
+          "delta": 11.809611320495605,
+          "corners": 13.797789573669434,
+          "boundary": 11.647314071655273,
+          "lpips": 0.23539409041404724
+        }
+      }
+    },
+    "sim018": {
+      "info": {
+        "scene": "018",
+        "mode": "chase",
+        "frames": 37,
+        "max_skew_ms": 16.667,
+        "initial_coverage": 0.6866012985641892,
+        "coverage": 0.8154877533783784,
+        "duration_s": 3.0,
+        "sensor_pixels": {
+          "CAM_FRONT": 404524,
+          "CAM_FRONT_LEFT": 217118,
+          "CAM_FRONT_RIGHT": 220724,
+          "CAM_BACK_LEFT": 112137,
+          "CAM_BACK_RIGHT": 100054,
+          "CAM_BACK": 302373
+        },
+        "motion": 0.0697731911599099
+      },
+      "seed": 57018,
+      "teacher": {
+        "seconds": 6.7419,
+        "fps": 5.488,
+        "first": 3.37,
+        "mib": 3992,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 1.2678,
+          "masks": 0.0085,
+          "ref_encode": 0.15,
+          "rays_noise": 0.0006,
+          "dit": 3.6027,
+          "decode": 1.6925
+        }
+      },
+      "v9": {
+        "seconds": 4.5813,
+        "fps": 8.0763,
+        "first": 2.226,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 1.043,
+          "masks": 0.0011,
+          "ref_encode": 0.1386,
+          "rays_noise": 0.0007,
+          "dit": 1.6858,
+          "decode": 1.6923
+        },
+        "vs_teacher": {
+          "mae": 12.73822021484375,
+          "delta": 11.72675895690918,
+          "corners": 21.487567901611328,
+          "boundary": 16.65758514404297,
+          "lpips": 0.11453497409820557
+        }
+      },
+      "v10": {
+        "seconds": 1.8557,
+        "fps": 19.9389,
+        "first": 1.068,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.2835,
+          "masks": 0.0033,
+          "ref_encode": 0.0389,
+          "rays_noise": 0.0007,
+          "dit": 1.389,
+          "decode": 0.1205
+        },
+        "vs_teacher": {
+          "mae": 14.396872520446777,
+          "delta": 13.359834671020508,
+          "corners": 24.974369049072266,
+          "boundary": 19.01427459716797,
+          "lpips": 0.14809152483940125
+        }
+      }
+    },
+    "nu0103-start": {
+      "info": {
+        "scene": "0103",
+        "mode": "chase",
+        "frames": 37,
+        "max_skew_ms": 35.096,
+        "initial_coverage": 0.678687623170045,
+        "coverage": 0.7844207488738739,
+        "duration_s": 3.1,
+        "sensor_pixels": {
+          "CAM_FRONT": 397314,
+          "CAM_FRONT_LEFT": 249346,
+          "CAM_FRONT_RIGHT": 227724,
+          "CAM_BACK_LEFT": 72032,
+          "CAM_BACK_RIGHT": 86742,
+          "CAM_BACK": 278240
+        },
+        "motion": 0.05637053068693694
+      },
+      "seed": 57103,
+      "teacher": {
+        "seconds": 6.5156,
+        "fps": 5.6786,
+        "first": 3.319,
+        "mib": 3992,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 1.1884,
+          "masks": 0.0084,
+          "ref_encode": 0.1376,
+          "rays_noise": 0.0004,
+          "dit": 3.5372,
+          "decode": 1.6237
+        }
+      },
+      "v9": {
+        "seconds": 4.4931,
+        "fps": 8.2349,
+        "first": 2.205,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 1.0317,
+          "masks": 0.0011,
+          "ref_encode": 0.138,
+          "rays_noise": 0.0003,
+          "dit": 1.6513,
+          "decode": 1.6505
+        },
+        "vs_teacher": {
+          "mae": 14.326319694519043,
+          "delta": 14.86228084564209,
+          "corners": 20.66968536376953,
+          "boundary": 17.765148162841797,
+          "lpips": 0.127674400806427
+        }
+      },
+      "v10": {
+        "seconds": 2.1649,
+        "fps": 17.0906,
+        "first": 0.996,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.2603,
+          "masks": 0.002,
+          "ref_encode": 0.0393,
+          "rays_noise": 0.0006,
+          "dit": 1.313,
+          "decode": 0.1139
+        },
+        "vs_teacher": {
+          "mae": 16.266206741333008,
+          "delta": 17.07760238647461,
+          "corners": 22.48088264465332,
+          "boundary": 19.975324630737305,
+          "lpips": 0.16467823088169098
+        }
+      }
+    },
+    "nu0103-end": {
+      "info": {
+        "scene": "0103",
+        "mode": "chase",
+        "frames": 37,
+        "max_skew_ms": 35.28,
+        "initial_coverage": 0.652463840793919,
+        "coverage": 0.7923163886542792,
+        "duration_s": 3.35,
+        "sensor_pixels": {
+          "CAM_FRONT": 391966,
+          "CAM_FRONT_LEFT": 240599,
+          "CAM_FRONT_RIGHT": 188767,
+          "CAM_BACK_LEFT": 66542,
+          "CAM_BACK_RIGHT": 83325,
+          "CAM_BACK": 282326
+        },
+        "motion": 0.10547622818130631
+      },
+      "seed": 57103,
+      "teacher": {
+        "seconds": 6.2044,
+        "fps": 5.9635,
+        "first": 3.073,
+        "mib": 3993,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 1.0027,
+          "masks": 0.0013,
+          "ref_encode": 0.142,
+          "rays_noise": 0.0005,
+          "dit": 3.437,
+          "decode": 1.6016
+        }
+      },
+      "v9": {
+        "seconds": 4.4363,
+        "fps": 8.3403,
+        "first": 2.111,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.9817,
+          "masks": 0.0011,
+          "ref_encode": 0.1455,
+          "rays_noise": 0.0006,
+          "dit": 1.6844,
+          "decode": 1.6048
+        },
+        "vs_teacher": {
+          "mae": 13.583490371704102,
+          "delta": 12.142078399658203,
+          "corners": 19.458478927612305,
+          "boundary": 16.63938331604004,
+          "lpips": 0.1391027867794037
+        }
+      },
+      "v10": {
+        "seconds": 1.4875,
+        "fps": 24.8745,
+        "first": 0.738,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.0809,
+          "masks": 0.0017,
+          "ref_encode": 0.0217,
+          "rays_noise": 0.0003,
+          "dit": 1.2662,
+          "decode": 0.0985
+        },
+        "vs_teacher": {
+          "mae": 15.338753700256348,
+          "delta": 13.866958618164062,
+          "corners": 22.242015838623047,
+          "boundary": 18.82863998413086,
+          "lpips": 0.17437809705734253
+        }
+      }
+    },
+    "nu0916-start": {
+      "info": {
+        "scene": "0916",
+        "mode": "chase",
+        "frames": 37,
+        "max_skew_ms": 34.963,
+        "initial_coverage": 0.6783321896114864,
+        "coverage": 0.7970821896114865,
+        "duration_s": 3.1,
+        "sensor_pixels": {
+          "CAM_FRONT": 394982,
+          "CAM_FRONT_LEFT": 234965,
+          "CAM_FRONT_RIGHT": 246975,
+          "CAM_BACK_LEFT": 80681,
+          "CAM_BACK_RIGHT": 70951,
+          "CAM_BACK": 257620
+        },
+        "motion": 0.04694318341779279
+      },
+      "seed": 57916,
+      "teacher": {
+        "seconds": 6.2973,
+        "fps": 5.8755,
+        "first": 3.097,
+        "mib": 3993,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 1.0152,
+          "masks": 0.0011,
+          "ref_encode": 0.1421,
+          "rays_noise": 0.0005,
+          "dit": 3.4953,
+          "decode": 1.6253
+        }
+      },
+      "v9": {
+        "seconds": 4.4331,
+        "fps": 8.3464,
+        "first": 2.133,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.957,
+          "masks": 0.0011,
+          "ref_encode": 0.1385,
+          "rays_noise": 0.0006,
+          "dit": 1.6649,
+          "decode": 1.6523
+        },
+        "vs_teacher": {
+          "mae": 12.591089248657227,
+          "delta": 12.225701332092285,
+          "corners": 20.055036544799805,
+          "boundary": 13.541498184204102,
+          "lpips": 0.15807023644447327
+        }
+      },
+      "v10": {
+        "seconds": 1.5342,
+        "fps": 24.1166,
+        "first": 0.772,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.0819,
+          "masks": 0.0018,
+          "ref_encode": 0.0221,
+          "rays_noise": 0.0002,
+          "dit": 1.3078,
+          "decode": 0.0995
+        },
+        "vs_teacher": {
+          "mae": 14.59667682647705,
+          "delta": 13.84738540649414,
+          "corners": 22.771018981933594,
+          "boundary": 15.726118087768555,
+          "lpips": 0.19766473770141602
+        }
+      }
+    },
+    "nu0916-end": {
+      "info": {
+        "scene": "0916",
+        "mode": "chase",
+        "frames": 37,
+        "max_skew_ms": 34.964,
+        "initial_coverage": 0.6636067708333333,
+        "coverage": 0.7316507425394144,
+        "duration_s": 3.05,
+        "sensor_pixels": {
+          "CAM_FRONT": 387628,
+          "CAM_FRONT_LEFT": 228858,
+          "CAM_FRONT_RIGHT": 226601,
+          "CAM_BACK_LEFT": 93441,
+          "CAM_BACK_RIGHT": 71549,
+          "CAM_BACK": 271111
+        },
+        "motion": 0.10495495495495495
+      },
+      "seed": 57916,
+      "teacher": {
+        "seconds": 6.1481,
+        "fps": 6.0181,
+        "first": 2.935,
+        "mib": 3993,
+        "nfe": 2,
+        "stages": {
+          "warp_encode": 0.9977,
+          "masks": 0.0011,
+          "ref_encode": 0.1393,
+          "rays_noise": 0.0005,
+          "dit": 3.386,
+          "decode": 1.603
+        }
+      },
+      "v9": {
+        "seconds": 4.426,
+        "fps": 8.3597,
+        "first": 2.102,
+        "mib": 3992,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.9894,
+          "masks": 0.0011,
+          "ref_encode": 0.1436,
+          "rays_noise": 0.0006,
+          "dit": 1.6722,
+          "decode": 1.601
+        },
+        "vs_teacher": {
+          "mae": 13.12743854522705,
+          "delta": 13.01138973236084,
+          "corners": 18.60234260559082,
+          "boundary": 15.559808731079102,
+          "lpips": 0.16865858435630798
+        }
+      },
+      "v10": {
+        "seconds": 1.5821,
+        "fps": 23.3868,
+        "first": 0.796,
+        "mib": 2593,
+        "nfe": 1,
+        "stages": {
+          "warp_encode": 0.0839,
+          "masks": 0.0017,
+          "ref_encode": 0.0216,
+          "rays_noise": 0.0002,
+          "dit": 1.3429,
+          "decode": 0.1128
+        },
+        "vs_teacher": {
+          "mae": 14.55580997467041,
+          "delta": 14.64300537109375,
+          "corners": 21.230806350708008,
+          "boundary": 17.267675399780273,
+          "lpips": 0.21658098697662354
+        }
+      }
+    }
+  }
+}
