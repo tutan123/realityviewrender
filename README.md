@@ -1,5 +1,7 @@
 # realityviewrender
 
+**[V12 四路遮挡与新路线实测](reports/05-v12.html)** · [DMD、深度对照与复现](V12.md) · [实验数据](benchmarks/v12-next.json)
+
 **[官方源码审计与 V1–V12 复盘](reports/04-official.html)** · [本机推理网页与 V11、V12 运行说明](V11-V12.md) · [V11 指标](benchmarks/v11.json) · [V12 控制实验](benchmarks/v12.json)
 
 **[东京七摄样本、nuScenes 追加回放和实拍对照](Cross-eval.md)** · [逐段指标](benchmarks/cross-v9-v10.json)
@@ -14,12 +16,15 @@
 
 ## 离线阅读
 
-克隆后打开 `reports` 目录，双击下面任一 HTML。各自内嵌图片、公开样片和交互组件，单独复制到另一台电脑也能阅读。网页右上角可放大文字。GitHub 对大文件可能只显示下载入口。
+克隆后打开 `reports` 目录，双击任一 HTML 即可离线阅读。早期报告含公开样片。V12 的私人对照视频只嵌入本机导出的报告。GitHub 对大文件可能只显示下载入口。
 
 | 文件 | 内容 |
 | --- | --- |
 | [01-realtime.html](reports/01-realtime.html) · 约 7.4 MB | RTX 3060 实测、延迟模拟、一步后训练、论文对照、数据要求、参数预算和运行命令 |
 | [02-progress.html](reports/02-progress.html) · 约 35.2 MB | V1 到 V6 的迭代回顾、长片与深度对照、遗留问题、17 项开发记录和下一轮验收计划 |
+| [03-students.html](reports/03-students.html) | V9、V10 一步训练和独立回放 |
+| [04-official.html](reports/04-official.html) | 官方代码与 V1–V12 实现对照 |
+| [05-v12.html](reports/05-v12.html) | 四路遮挡、东京新路线、三种深度模型、DMD 和两步生成速度 |
 
 ## 跟车样片
 

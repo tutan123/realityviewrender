@@ -76,7 +76,7 @@ def ground(X,Z,video,obstacles,i,inverses,f,cy):
             result[k,3]+=weight
     return result
 
-def fuse(camera,X,Z,valid,im,motion,frames,tracks,i,blender=None,road=None):
+def fuse(camera,X,Z,valid,im,motion,frames,tracks,i,blender=None,road=None,geometry=None):
     # Approximate lens models for the specific resized TeslaCam fixture. Only fill gaps.
     side=-1 if camera.startswith('left') else 1
     if camera=='back':
@@ -101,6 +101,9 @@ def fuse(camera,X,Z,valid,im,motion,frames,tracks,i,blender=None,road=None):
         usable&=cv2.remap(road.astype('f'),u,v,cv2.INTER_LINEAR)>.999
     sample=cv2.remap(frames[camera][i],u,v,cv2.INTER_LINEAR)
     obj=cv2.remap(tracks[camera][i],u,v,cv2.INTER_NEAREST)>0
+    if geometry is not None:
+        overlap=usable&valid&~motion&~obj&(np.abs(X)<5.5)&(Z<10)
+        sample=geometry.balance(camera,im,sample,overlap)
     # Do not flatten vehicles onto asphalt.
     use=usable&(~valid)&(~obj)&(~motion)
     if camera=='back':
@@ -149,7 +152,11 @@ def pillar_objects(camera,frames,layer,i,target,im,valid,motion,labels,links,upd
 
 def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,complementary=False,
             frames_out=None,lock_to=None,edge_history=False,no_pillars=False,handoff=False,
-            side_depth_fill=False,single_surface=False,wide_history=False):
+            side_depth_fill=False,single_surface=False,wide_history=False,v12=(),out=None):
+    geometry=None
+    if v12:
+        from geometry_v12 import Geometry,gaps,supported,observed_depth
+        geometry=Geometry(v12)
     if wide_history and not edge_history:raise ValueError('--wide-history requires --edge-history')
     if side_depth_fill and (clip!='public' or no_pillars or not v4):
         raise ValueError('--side-depth-fill requires public with --v4 and both pillars')
@@ -167,6 +174,10 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
                +('_four' if no_pillars else '')+('_handoff' if handoff else '')
                +('_side' if side_depth_fill else '')+('_single' if single_surface else '')
                +('_wide' if wide_history else ''))
+    if out is not None:dest=Path(out)
+    elif geometry:dest=dest.with_name(dest.name+'_v12_'+'_'.join(sorted(geometry.options)))
+    if lock_to and dest.resolve()==(work/lock_to).resolve():
+        raise ValueError('Do not overwrite the locked reference scene')
     dest.mkdir(exist_ok=True,parents=True)
     cv2.setNumThreads(4);cv2.setRNGSeed(43)
     cams=['front','back','left_repeater','right_repeater']
@@ -272,6 +283,17 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
             info['rolling_range']=[float(scales.min()),float(scales.max())]
             units=history_poses(world,scales)
     visual_front=units@pose(0,1.37,.7)
+    if 'filter' in v12:
+        for j,z in enumerate(depth):
+            keep=supported(z,dyn[j])
+            geometry.values['filtered_pixels'].append(int(((z>0)&~keep).sum()))
+            z[~keep]=0
+    if geometry and geometry.options.intersection(('guard','proxy')):
+        # Initialize the track only with the two real observations before the clip.
+        blank=np.zeros((H,W),bool)
+        for j in (16,17):
+            geometry.protect(j,instances[j],depth[j],K,np.linalg.inv(local[0])@pose(0,1.37,.7),
+                             DST,np.zeros((H,W),'f'),blank,blank)
     surfaces=[]
     if handoff:
         from vehicle_handoff import estimate_surface,fill_surface
@@ -316,6 +338,12 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
                 initial=hit.copy()
                 close_holes(im,hit,3)
                 zb[hit&~initial]=375
+                if 'gaps' in v12:eligible=gaps(hit)
+        if 'gaps' in v12:
+            rejected=(zb>=400)&(zb<1e4)&~eligible
+            im[rejected]=0
+            zb[rejected]=1e6
+            geometry.values['rejected_history'].append(int(rejected.sum()))
         valid=zb<1e4
         added=0
         if edge_history:
@@ -336,6 +364,7 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
                 # Avoid the immediate footprint of the car and the center lanes.
                 side_band|=(v>=136)&(v<256)&(abs(u-320)>132+.42*(v-136))
             use=support&dense&(~valid)&side_band
+            if 'gaps' in v12:use&=eligible
             im[use]=older[use]
             valid|=use
             zb[use]=age_z[use]
@@ -358,6 +387,12 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
         a[(zb[region]<scale[region]-1.2)]=0.
         a[(~valid[region])&(a>.12)]=1.
         im[region]+=(new-im[region])*a[:,None];valid[region]|=a>.65
+        if geometry:
+            measured=observed_depth(zb)
+            road_idx=np.where(region)
+            replace=(road_idx[0][a>.65],road_idx[1][a>.65])
+            measured[replace]=scale[replace]
+            original_motion=motion.copy()
         updates=[]
         for surface in surfaces:
             rel=units[surface.anchor,:3,:3].T@units[i,:3,:3]
@@ -380,7 +415,7 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
                                                im,valid,motion,scatter,close_holes))
             lifted_counts.append(lifted)
         for camera in cams[1:]:
-            count=fuse(camera,X,Z,valid,im,motion,frames,labels,i,blender,roads.get(camera))
+            count=fuse(camera,X,Z,valid,im,motion,frames,labels,i,blender,roads.get(camera),geometry)
             if camera in side_depth:
                 count+=pillar_objects(camera,frames,layers[camera],i,target,im,valid,motion,
                                       labels,links if complementary else (),updates)
@@ -393,6 +428,10 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
                              same,reused[-1],single_surface)
         im[~valid]=0
         close_holes(im,valid)
+        if geometry:
+            measured[motion&~original_motion]=0
+            geometry.finish(i,im,valid,motion,measured,target,instances[i],current,K,
+                            w2t@visual_front[i],DST)
         im=np.clip(im,0,255).astype('uint8')
         if k%28==0:
             cv2.imwrite(str(dest/f'warp{k}.jpg'),im)
@@ -415,8 +454,9 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
     info.update(coverage=float(np.mean(masks)),motion=float(np.mean(dynamics)),history=float(np.mean(hist)),
                 side_pixels=dict(zip(cams[1:],np.mean(sides,0).astype(int).tolist())))
     cropped=K.copy();cropped[1,2]-=56
+    extra={'target_depth':geometry.export(dest,info)} if geometry else {}
     np.savez(dest/'scene.npz',rgb=video[18:,56:424,:,::-1],warp=np.stack(result)[...,::-1],motion=dynamics,
-             valid=masks,K=cropped,target_K=DST,c2w=front[18:],target_c2w=targets)
+             valid=masks,K=cropped,target_K=DST,c2w=front[18:],target_c2w=targets,**extra)
     np.savez(dest/'poses.npz',world=world,front=front,pnp=pnp,local=local)
     (dest/'stats.json').write_text(json.dumps(info,indent=2))
     print(info)
@@ -438,8 +478,12 @@ if __name__=='__main__':
     p.add_argument('--complementary',action='store_true',help='Keep both cropped fragments during a V4 handoff')
     p.add_argument('--align',action='store_true',help='Fit world-to-history scale on the 18 pre-roll frames')
     p.add_argument('--root',type=Path,default=Path('tmp/tesla/v3'))
+    from geometry_v12 import OPTIONS
+    p.add_argument('--v12',nargs='+',default=[],choices=OPTIONS)
+    p.add_argument('--out',type=Path,help='Output directory for one clip')
     a=p.parse_args()
+    if a.out and len(a.clips)!=1:p.error('--out requires a single clip')
     for clip in a.clips:
         prepare(a.root,clip,a.depth,a.preview,a.align,a.v4,a.rolling,a.complementary,
                 a.frames,a.lock_to,a.edge_history,a.no_pillars,a.handoff,a.side_depth_fill,a.single_surface,
-                a.wide_history)
+                a.wide_history,a.v12,a.out)

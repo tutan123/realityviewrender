@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V12 · 哪些画面值得教给一步模型</title>
+<style>
+:root{color-scheme:light;--ink:#112d35;--blue:#066b71;--line:#d4e1de;--paper:#f4f7f5;--orange:#984019}
+*{box-sizing:border-box}
+html{font:18px/1.75 system-ui,"Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);scroll-padding-top:5rem}
+body{margin:0}main,nav>div{max-width:1030px;margin:auto;padding:0 5%}nav{position:sticky;top:0;z-index:1;background:#112d35;box-shadow:0 1px 6px #0002}
+nav>div{display:flex;align-items:center;gap:1.4rem;overflow:auto;white-space:nowrap;padding-block:.72rem;font-size:.86rem}
+nav a{color:#e5f3f1;text-decoration:none}nav b{color:#8ee9d0;margin-right:auto;letter-spacing:.1em}
+h1,h2,h3,p,figure{margin:0 0 1rem}header{padding:3rem 0 1.2rem}h1{font-size:clamp(2rem,4.7vw,2.9rem);line-height:1.25;letter-spacing:-.035em}
+h2{font-size:1.6rem;line-height:1.4}h3{font-size:1.12rem;margin-top:1.6rem}
+section{border-top:1px solid var(--line);padding:2.1rem 0 1.6rem}
+.kicker{font:700 .85rem/2 ui-monospace,monospace;letter-spacing:.09em;color:var(--blue);margin-bottom:.55rem}
+a{color:var(--blue);text-underline-offset:.22rem}p{max-width:48em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.3rem 0}
+.stats div{background:#fff;border:1px solid var(--line);padding:.9rem 1.1rem;border-radius:.55rem}
+.stats b{display:block;font-variant-numeric:tabular-nums;font-size:1.65rem;color:var(--blue)}
+.stats div,figcaption,.note,footer{font-size:.88rem;color:#426167}
+.notice{margin:1rem 0 1.4rem;padding:.75rem 1rem;border-left:4px solid #d78c36;background:#fff2de;color:#773812}
+.wrap{overflow:auto;margin:1.2rem 0}table{background:white;border-collapse:collapse;width:100%;white-space:nowrap;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:.58rem .72rem;border-bottom:1px solid var(--line);text-align:right}th{background:#e2efec}td:first-child,th:first-child{text-align:left}
+td.best{color:#00655a;font-weight:bold;background:#e4f8f0}figure{max-width:850px;margin:1.5rem auto;background:#10272c;border-radius:.7rem;overflow:hidden}
+video{display:block;width:100%;max-height:65vh}figcaption{padding:.8rem 1rem;color:#e0eeeb}
+button{color:var(--ink);border:1px solid #95b6b0;background:white;padding:.4rem .85rem;border-radius:2rem;cursor:pointer;font:inherit;font-size:.83rem}
+button[aria-pressed=true]{color:white;background:var(--blue)}nav button{padding:.1rem .5rem}code{font:95% ui-monospace,monospace;overflow-wrap:anywhere}
+.call{font-weight:bold;color:var(--orange)}footer{padding:1rem 0 3.5rem}li{margin:.4rem 0}
+@media(max-width:680px){.stats{gap:.35rem}.stats div{padding:.5rem;font-size:.76rem}.stats b{font-size:1.1rem}nav>div{gap:.85rem}header{padding-top:2rem}}
+</style>
+<nav><div><b>RV / 12</b><a href="#car">旁车</a><a href="#teacher">教师</a><a href="#depth">深度</a><a href="#dmd">DMD</a><a href="#stream">速度</a><button id="zoom" aria-pressed="false">大字</button></div></nav>
+<main>
+<!--PRIVATE-->
+<header>
+<div class="kicker">REALITY VIEW RENDER &nbsp; / &nbsp; 05 &nbsp; · &nbsp; RTX 3060</div>
+<h1>哪些画面值得教给一步模型？</h1>
+<p>这轮把官方两步生成器接到本地投影上，用两段新的东京实拍检查画质，再用四路和六路回放观察遮挡。前摄参考能改善感知质量，边角和旁车还会出错。保留原两步教师与 V10 一步学生，V12 独立运行。</p>
+<div class="stats"><div><b>6.57 FPS</b>两步生成吞吐</div><div><b>0.232</b>新路线前摄 LPIPS</div><div><b>317 帧</b>16 个连续窗口</div></div>
+<!--DEMO-->
+</header>
+<section id="car">
+<div class="kicker">01 / OCCLUSION</div><h2>白车的车尾从哪里来</h2>
+<p>四路前摄只看见左侧车辆的一部分。直接投影时，缺口里会出现不该露出的路面。只撤回可疑路面，生成器依然可能画出一块断开的车身。</p>
+<p>实验开关 <code>proxy</code> 要求同一辆车在裁切边缘连续出现三次。依据可见车侧、深度和颜色放入乘用车轮廓，保留已测动态区域并检查前方遮挡。轮廓和撤回区域各存一张掩码，方便检查来源。</p>
+<div class="notice"><strong>估算有风险。</strong> 形状、距离与车型可能出错。开启后白车在这段里更完整，不能据此认定还原了真实车尾。右边彩块随随机种子变化，树木和围栏仍有拉伸。估算默认关闭。</div>
+<!--SIDE-->
+<!--MASK-->
+<h3>几何改动能否稳定画面</h3>
+<p>自车进入生成前的条件图，按深度决定遮挡。其余三项可分别开关，包括剔除孤立静态深度点、限制历史补洞和校正侧摄曝光。下面比较同一片段中各方案都覆盖的静态区域。</p>
+<div class="wrap"><table><thead><tr><th>片段与条件</th><th>静态误差 ↓</th><th>跨窗误差 ↓</th><th>条件覆盖率</th></tr></thead><tbody>
+<tr><td>四路快速路 · 只加自车</td><td>8.00</td><td>11.01</td><td>76.1%</td></tr>
+<tr><td>四路 · 再加三项</td><td>7.98</td><td>10.30</td><td>75.3%</td></tr>
+<tr><td>四路 · 再估算旁车</td><td>7.92</td><td>10.34</td><td>75.3%</td></tr>
+<tr><td>六路 · 只加自车</td><td>5.07</td><td>7.75</td><td>88.4%</td></tr>
+<tr><td>六路 · 再加三项</td><td>5.03</td><td>7.63</td><td>88.1%</td></tr>
+<tr><td>四路晨间 · 原条件</td><td>5.31</td><td>6.91</td><td>73.9%</td></tr>
+<tr><td>四路晨间 · 综合方案</td><td>5.43</td><td>6.90</td><td>73.2%</td></tr>
+</tbody></table></div>
+<p class="note">每段 57 帧，种子 42。静态误差是用第一种投影估算光流后，对齐相邻生成帧得到的 RGB 平均绝对差，再取时间中位数。跨窗取两处接缝的均值。覆盖率包括估算区域。静态分数无法评价运动旁车的真实性，也不代表以米计的累计漂移。</p>
+<details><summary>拆开看过滤、历史补洞与曝光</summary>
+<p>另在四路快速路关闭前置自车，重新计算共同静态区域。静态误差从原来的 7.886 变为仅过滤 7.894、仅限制补洞 7.888、仅调曝光 8.091。三项一起开为 8.226。曝光改善了重叠路面的颜色匹配，整段稳定性没有随之提高。保留逐项开关。</p></details>
+<!--OTHER-->
+</section>
+<section id="teacher">
+<div class="kicker">02 / HELD-OUT CAMERA</div><h2>实拍前摄给出两种答案</h2>
+<p>从 Japan Open Driving Dataset Sample 另取夜间直行与白天弯道各 37 帧。输入使用广角前摄，普通前摄只用于评分。V12 混合版额外编码每个窗口广角输入的首尾帧。下表均为误差，越低越好。</p>
+<div id="tabs" role="group" aria-label="路线"><button aria-pressed="true">两段均值</button> <button aria-pressed="false">夜间 4651</button> <button aria-pressed="false">弯道 1987</button></div>
+<div class="wrap"><table><thead><tr><th>两步教师</th><th>LPIPS</th><th>像素 MAE</th><th>上角 MAE</th><th>跨窗帧差</th></tr></thead>
+<tbody id="scores"><tr><td>旧教师</td><td>0.2486</td><td>21.66</td><td>27.18</td><td>14.64</td></tr>
+<tr><td>V12 无参考</td><td>0.2685</td><td>23.98</td><td>32.62</td><td>14.02</td></tr>
+<tr><td>V12 加参考</td><td>0.2319</td><td>22.36</td><td>29.53</td><td>13.45</td></tr></tbody></table></div>
+<p>在两段实拍中，V12 加参考的感知误差和跨窗帧差均最低，旧教师的像素与上角误差均最低。跨窗帧差衡量输出误差在窗口交界处的变化，每段只有一个交界。这里的真值只适用于前摄视角。</p>
+<!--JAPAN-->
+<p class="note">再把输入和目标错开约 2 秒，进行每段 17 帧的视点变化测试。旧教师与混合版的 LPIPS 为 0.3273 和 0.3153，像素 MAE 为 27.73 和 28.93。两次观测之间车辆会移动，不能代替同一时刻的跟车视角真值。</p>
+</section>
+<section id="depth">
+<div class="kicker">03 / DEPTH</div><h2>哪种深度适合现有摄像头</h2>
+<p>nuScenes mini 的 0103、0916 场景各取六组同步观测。只在前摄静态区域计分，用 16 像素方块留出约五分之一的雷达点。其余共同可见点用于尺度拟合。表中比较相同留出点上的平均绝对相对误差。</p>
+<div class="wrap"><table><thead><tr><th>前摄评分</th><th>全局尺度 ↓</th><th>局部校正 ↓</th><th>耗时 / 组</th></tr></thead>
+<tbody><tr><td>DA3-Large · 六路</td><td>9.22%</td><td>3.73%</td><td>0.60 秒</td></tr>
+<tr><td>MoGe-3 · 单路</td><td>8.12%</td><td>3.81%</td><td>0.85 秒</td></tr>
+<tr><td>Pi3X · 六路加标定</td><td>7.94%</td><td>3.73%</td><td>1.13 秒</td></tr></tbody></table></div>
+<p><strong>这批数据里，局部校正带来的改善大于更换深度模型。</strong> 在 5,687 个共同留出点上，DA3 和 Pi3X 校正后仅相差约 0.003 个百分点。分场景看，0103 是 Pi3X 更好，0916 是 DA3 更好。</p>
+<p class="note">两列都用雷达拟合，左列仅校正全局尺度，右列用<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/preprocessing/alignment.py#L47">官方局部逆深度拟合</a>。Pi3X 使用相机内参与相对位姿，DA3 未给标定，MoGe-3 只用前摄。耗时为去掉首次推理后的中位数，排除校正。不同输入下的结果不能视为统一模型排名。四路录像缺少同样的雷达观测。</p>
+<p>在自己的四路片段中，固定相机和撤回规则，DA3 与 MoGe-3 的静态光流误差为 8.12 与 7.72。这个测试还用了 VDA 和路面约束。没有实测深度可供核对，暂不切换默认模型。</p>
+<!--MOGE-->
+</section>
+<section id="dmd">
+<div class="kicker">04 / DISTILLATION</div><h2>我们用到 DMD 了吗？</h2>
+<p><strong>论文用了，我们自己的后训练还没有用。</strong> 作者在蒸馏后期让学生用自己的输出续写，抽三段相邻窗口，加噪后交给冻结的双向教师和另训的辅助去噪器。两者的预测差构成分布匹配蒸馏的更新方向。论文附录式 (10) 最终也用 MSE，关键在于监督目标如何产生。</p>
+<p>本地 V8–V10 学习两步教师的终点，后期加入学生历史回放。V11 做输出增强。V12 沿用作者发布的 1.3B 两步权重，本轮没有更新权重。公开推理配置不能单独证明每份权重的训练经历。</p>
+<h3>换采样器有什么用</h3>
+<p>官方 1.3B 两步配置默认 Euler，14B 配置提供 DMD 采样。一步时两者都直接返回干净估计，同样的噪声和速度预测，在 FP32 和 BF16 对照中差值为零。两步时 DMD 分支会重新加噪，本次同种子实现恰好复用了与初始噪声相同的随机数，换实现或种子后不保证相同。</p>
+<div class="wrap"><table><thead><tr><th>三段旧东京片段</th><th>LPIPS ↓</th><th>像素 MAE ↓</th><th>跨窗帧差 ↓</th></tr></thead>
+<tbody><tr><td>两步 Euler</td><td>0.22267</td><td>22.428</td><td>20.559</td></tr><tr><td>两步 DMD 采样</td><td>0.22268</td><td>22.438</td><td>20.570</td></tr></tbody></table></div>
+<p>只切换采样分支没有带来可见的总体收益。这组对照没有检验 DMD 训练效果。下一轮先固定可靠教师，为因果一步学生建立回归基线，另做带辅助去噪器的对照。两者都看长段、转弯与旁车误差。</p>
+</section>
+<section id="stream">
+<div class="kicker">05 / LATENCY</div><h2>3060 还差多少</h2>
+<p>六路回放的 317 帧在 48.28 秒内完成。320 × 192，1.3B 两步 Euler，带前摄参考，PyTorch 峰值分配约 4043 MiB。10 Hz 输入对应 31.7 秒，生成用时约为片长的 1.52 倍。</p>
+<p class="call">距离 10 Hz 实时还有差距。</p>
+<p>计时覆盖预制投影之后的窗口生成与编解码，排除载入权重、深度、投影、视频写盘和显示。首窗要 17 帧，后续每窗 20 帧，额外参考还会读取窗尾。即使提高吞吐，仍需缩短窗口并移除未来帧依赖。</p>
+<!--LONG-->
+<p class="note">长段沿用已有路线与旧投影，未加入自车。这里只检查连续运行和吞吐，路线曾用于学生实验。边缘彩块在长段中持续出现，尚未得到可量化的长期位姿真值。</p>
+</section>
+<footer>
+<strong>核对来源</strong>　<a href="https://arxiv.org/pdf/2611.40556">DriveRender 论文</a> · <a href="https://arxiv.org/abs/2311.18828">DMD</a> · <a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/diffusion/flow_match.py">官方采样器</a> · <a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/configs/models.json">模型配置</a> · <a href="https://github.com/tutan123/realityviewrender/blob/main/V12.md">实验命令和限制</a><br>
+数据来自 <a href="https://huggingface.co/datasets/turing-motors/Japan-Open-Driving-Dataset-Sample">JODD Sample</a>、<a href="https://www.nuscenes.org/nuscenes">nuScenes mini</a>、<a href="https://huggingface.co/datasets/cfahlgren1/tesla-fsd-drive-5min">cfahlgren1 六路行车片段</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，经投影与生成）及本地四路片段。仅研究使用。
+</footer></main>
+<script>
+const zoom=document.getElementById('zoom')
+zoom.onclick=()=>{const large=zoom.getAttribute('aria-pressed')==='false';document.documentElement.style.fontSize=large?'22px':'';zoom.setAttribute('aria-pressed',String(large))}
+const rows=[...document.querySelectorAll('#scores tr')]
+const data=[rows.map(r=>[...r.cells].slice(1).map(c=>+c.textContent)),[[.2616,20.64,28.75,12.79],[.2746,23.26,34.71,12.78],[.2347,21.13,30.96,11.88]],[[.2356,22.69,25.62,16.48],[.2625,24.71,30.52,15.26],[.2292,23.60,28.10,15.02]]]
+const tabs=[...document.querySelectorAll('#tabs button')]
+function show(i){
+  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  data[i].forEach((r,j)=>r.forEach((v,k)=>{
+    const cell=rows[j].cells[k+1]
+    cell.textContent=v.toFixed(k===0?4:2)
+    cell.classList.toggle('best',v===Math.min(...data[i].map(line=>line[k])))
+  }))
+}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0)
+document.querySelectorAll('video').forEach(v=>v.onplay=()=>document.querySelectorAll('video').forEach(w=>{if(w!==v)w.pause()}))
+</script>
+</html>

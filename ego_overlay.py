@@ -154,7 +154,7 @@ def paint(tris,uv,depth,colors,frame,buf):
                 buf[y,x]=d
                 for ch in range(3):frame[y,x,ch]=colors[i,ch]*a+colors[j,ch]*b+colors[k,ch]*c
                 frame[y,x,3]=255
-def shade(x,n,k,o):
+def shade(x,n,k,o,body_color=None):
     v=o-x;v/=np.linalg.norm(v,axis=1,keepdims=True)
     cos=np.sum(v*n,1,keepdims=True)
     n=np.where(cos<0,-n,n);cos=np.abs(cos)
@@ -168,20 +168,21 @@ def shade(x,n,k,o):
     diffuse=.24+.65*np.clip(n@np.array([-.38,.79,-.32]),0,1)[:,None]+.16*np.clip(n[:,1:2],0,1)
     base=np.array([[16,61,57],[12,17,23],[14,17,20],[146,8,12],[255,21,11],[21,23,24],[167,171,175],[122,204,161]])
     base=np.vstack([base, [84,90,97]])
+    if body_color is not None:base[0]=np.clip(body_color,0,255)
     factor=np.array([1.34,1.96,.3,.58,.18,.12,.57,.3,.21])
     col=base[k]*diffuse+242*env*fres*factor[k,None]
     col[k==4]=[255,43,25];col[k==3]+=np.array([49,2,0]);col[k==7]=[123,181,153]
     return np.clip(col,0,255)
-def draw(data,pose,scale=4):
+def draw(data,pose,scale=4,*,with_depth=False,body_color=None):
     x,n,tris,k=data
     org=pose[:3,3].copy();org[1]*=-1
     a=((x-org)*np.array([1,-1,1]))@pose[:3,:3]
     uv=(a[:,:2]/a[:,2:]*W*.785+[W/2,H/2])*scale
     rgba=np.zeros((H*scale,W*scale,4),np.uint8)
     depth=np.full((H*scale,W*scale),1e4,np.float32)
-    col=shade(x,n,k,org)
+    col=shade(x,n,k,org,body_color)
     paint(tris,uv,a[:,2],col,rgba,depth)
-    return rgba
+    return (rgba,depth) if with_depth else rgba
 
 def plane(im,pose):
     # Ground-plane shadow in world coordinates. Ambient occlusion and softer cast shadow.

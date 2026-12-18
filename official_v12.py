@@ -167,7 +167,7 @@ def run(a):
         refs,ref_camera=(encode_front(pipe,codec.vae,src,lo,hi,n,h,w)
                          if a.front_references else (None,None))
         z=pipe(points=points,alpha=alpha,motion=motion,history=history,camera=camera,
-               references=refs,reference_camera=ref_camera,text_kv=context,seed=a.seed,steps=2,sampler='euler')
+               references=refs,reference_camera=ref_camera,text_kv=context,seed=a.seed,steps=2,sampler=a.sampler)
         history=z[:,:,-3:].contiguous()
         valid=min(n,hi)-lo
         groups=(valid+(3 if lo==0 else 0)+3)//4
@@ -179,8 +179,8 @@ def run(a):
     if len(output)!=n:raise RuntimeError('Missing output frames')
     stats=dict(frames=n,width=w,height=h,seconds=elapsed,fps=n/elapsed,seed=a.seed,
                peak_MiB=round(torch.cuda.max_memory_allocated()/2**20),windows=len(plan),
-               prompt_cache=a.text.name,front_references=a.front_references,codec='local Diffusers Wan',sampler='euler',
-               sigmas=FlowMatchScheduler(2,'euler',a.seed).sigmas.tolist(),checks=checks)
+               prompt_cache=a.text.name,front_references=a.front_references,codec='local Diffusers Wan',sampler=a.sampler,
+               sigmas=FlowMatchScheduler(2,a.sampler,a.seed).sigmas.tolist(),checks=checks)
     a.out.parent.mkdir(parents=True,exist_ok=True)
     video=cv2.VideoWriter(str(a.out.with_suffix('.mp4')),cv2.VideoWriter_fourcc(*'mp4v'),a.fps,(w,h))
     if not video.isOpened():raise OSError(a.out)
@@ -205,6 +205,8 @@ if __name__=='__main__':
     p.add_argument('--fps',type=float,default=10)
     p.add_argument('--text',type=Path,default=ROOT/'empty_umt5.npy')
     p.add_argument('--audit',action='store_true')
+    p.add_argument('--sampler',choices=['euler','dmd'],default='euler',
+                   help='Keep Euler for 1.3B. DMD is a re-noising control, not distillation.')
     p.add_argument('--front-references',action='store_true',help='Hybrid only: feed window endpoints from source RGB')
     a=p.parse_args()
     if a.frames<0 or a.fps<=0:p.error('Check frames and fps')
