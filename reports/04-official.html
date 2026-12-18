@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveRender 开源审计 · 从 V1 到 V12</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f3a;--dim:#506976;--green:#006b58;--blue:#275988;--rule:#d1ddd9;--paper:#f4f6f2}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.75 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+main,header>div,nav div{width:min(1120px,92%);margin:auto}
+header{background:#0d2934;color:#f6f8f1;padding:46px 0 32px}
+.kicker,h2 small{display:block;font:600 14px/1.6 Consolas,monospace;letter-spacing:.09em}
+header .kicker{color:#98dfcb}h1{font-weight:720;font-size:clamp(30px,5vw,52px);letter-spacing:-.04em;line-height:1.22;margin:15px 0}
+header p{max-width:915px;color:#dcf0ee;margin-top:0}header a{color:#b3eee0}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--rule)}
+nav div{display:flex;align-items:center;gap:22px;overflow:auto;padding:13px 0}
+nav a,button{white-space:nowrap;font-size:16px;font-weight:600}
+button{background:#edf6f3;border:1px solid #bdd7cd;border-radius:6px;color:var(--green);cursor:pointer;padding:5px 12px}
+button:first-of-type{margin-left:auto}
+a{color:var(--green);text-decoration:underline;text-underline-offset:.21em;text-decoration-thickness:1px}
+nav a{text-decoration:none}a:hover{text-decoration:underline}
+section{scroll-margin-top:80px;margin:42px 0;padding-bottom:26px;border-bottom:1px solid var(--rule)}
+h2{font-size:1.67em;line-height:1.4;letter-spacing:-.02em;margin:10px 0 14px}
+h2 small{color:var(--green);margin-bottom:9px}
+h3{font-size:1.18em;margin:1.45em 0 .35em}p{margin:.45em 0 1em}
+strong{color:var(--green)}.dim,figcaption{font-size:.89em;color:var(--dim)}
+.cards,.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{padding:18px 22px;border-radius:10px;background:white;border:1px solid var(--rule)}
+.card b{display:block;color:var(--green);font-size:1.83em;line-height:1.35;letter-spacing:-.04em}
+.card span{display:block;margin-bottom:5px;font-size:.87em;color:var(--dim)}
+.note{border-left:4px solid #c9822c;background:#fff5e3;padding:16px 22px;margin:18px 0}
+.box{overflow-x:auto;border-radius:9px;border:1px solid var(--rule);margin:16px 0}
+table{border-collapse:collapse;background:#fff;width:100%;font-size:.93em;line-height:1.65;min-width:690px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:12px 15px;vertical-align:top;border-bottom:1px solid #e3eae5}
+th{background:#e2ede8;font-weight:650;white-space:nowrap}
+td:first-child{font-weight:650;color:var(--blue);min-width:120px}
+tr:last-child td{border:none}tr:hover td{background:#f1faf6}
+.better{background:#eef8f2}.versions td:first-child{min-width:145px}.versions td:nth-child(2){width:36%}
+code,pre{font: .9em/1.7 Consolas,monospace;overflow-wrap:anywhere}
+pre{overflow:auto;border-radius:9px;background:#102c36;color:#e2f5f0;padding:18px}
+figure{margin:26px 0}figure img{display:block;width:100%;border-radius:8px}ul,ol{padding-left:24px}li{margin-bottom:9px}
+.timeline{display:flex;gap:6px;color:white;margin:8px 0;font-size:.89em;line-height:1.5}
+.timeline div{flex:20;background:#176653;border-radius:6px;padding:12px}.timeline div:first-child{flex:17;background:#275988}.timeline div:last-child{background:repeating-linear-gradient(135deg,#72532d 0 10px,#805c33 10px 20px)}
+summary{cursor:pointer;font-weight:650;color:var(--green)}details{padding:10px 0}
+footer{color:var(--dim);padding:0 0 45px;font-size:.88em}body.big{font-size:22px}
+@media(max-width:780px){.cards,.flow{grid-template-columns:1fr}body{font-size:16px}header{padding:30px 0 20px}section{margin:30px 0}.timeline div{padding:8px}nav div{gap:14px}}
+@media print{body{font-size:10pt}nav{display:none}header{background:white;color:var(--ink);padding:0}header p,header a,header .kicker{color:var(--ink)}.card,tr,figure,pre{break-inside:avoid}.box,pre{overflow:visible}pre{white-space:pre-wrap}table{min-width:0}section{margin:13px 0}.timeline{color:black}}
+</style>
+<header><div><div class="kicker">REALITY VIEW RENDER　 /　 04　 /　 2026.12.19</div>
+<h1>开源后，重新检查 DriveRender</h1>
+<p>V1 到 V10 的主干值得保留。需要重做验证的部分集中在相机条件、参考帧、噪声和训练目标。先保留 V10 的速度，用 V11 验证画质，让 V12 单独跑作者的两步路径。</p>
+<div class="kicker"><a href="https://github.com/XUjiayi777/DriveRender/tree/5606c4dc33fd4ea7671cb765049fb8624f28efdc">XUjiayi777 / DriveRender · 5606c4d</a>　 ×　 <a href="https://github.com/tutan123/realityviewrender/tree/dd42a46">本项目 · dd42a46</a>　 /　 RTX 3060 12 GB</div>
+</div></header>
+<nav><div><a href="#release">发布范围</a><a href="#diff">推理差异</a><a href="#history">逐版复盘</a><a href="#test">实测</a><a href="#todo">合并顺序</a><a href="#run">复现</a><button onclick="document.body.classList.toggle('big')">字号 ±</button><button onclick="window.print()">打印</button></div></nav>
+<main>
+<section id="release"><h2><small>01　RELEASE</small>这次可以直接用什么</h2>
+<div class="cards"><div class="card"><span>可严格加载的同一份权重</span><b>951 个张量</b>本机 1.3B 两步模型的 SHA-256 与现版作者文件相同。</div>
+<div class="card"><span>共同张量下的速度向量余弦</span><b>≥ 0.9987</b>四种合成输入组合，验证主干计算方向。精度并非逐值相同。</div>
+<div class="card"><span>作者的推理样例</span><b>4 / 4</b>全部通过输入校验。另取 AV2 161 的 38 帧运行两步生成。</div></div>
+<p class="dim">作者 README 标注 12 月 19 日首发。Git 提交时间为北京时间 12 月 18 日 21:23。本文按具体提交审阅，避免因网页缓存或后续更新混淆版本。</p>
+<div class="box"><table><thead><tr><th>模块</th><th>当前交付</th><th>对本项目的意义</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/README.md">模型</a></td><td>1.3B 两步用 Euler。14B 一、二、四步默认 DMD 采样。<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/configs/models.json">配置表</a>仍列 1.3B 四步，<a href="https://huggingface.co/jxugl777/DriveRender/tree/2bf753832547b2f66eebcdae7bf3099f6dc4fbe8">当前权重清单</a>只列 1.3B 两步和三个 14B。</td><td>旧版四步保留作历史对照。1.3B 没有现成官方一步权重，14B 一步单文件约 30.7 GB。改步数不会把两步权重变成一步学生。</td></tr>
+<tr><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/rollout.py">通用推理</a></td><td>车道偏移、预制投影、相机轨迹、可选源参考、掩码及连续窗口。另有 Waymo 变道样例入口。</td><td>区分变道和车外环视的输入契约。模型直接读取的是目标视角的投影视频与条件，并不固定接六路原始视频。</td></tr>
+<tr><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/inference.py">RealityView</a></td><td>跟车与环绕两条轨迹。AV2 161、353，nuScenes 000，PandaSet 001 已打包投影、掩码和位姿。分别有 159、156、196、80 帧，分辨率 832×480。</td><td>可跳过原始重建检查生成器。官方标注这部分仍属早期预览，尚未大规模针对该任务训练。</td></tr>
+<tr><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/preprocess/preprocessing.md">数据预处理</a></td><td>Argoverse 2、nuScenes、PandaSet、Waymo 的转换工具和划分清单。RealityView 提供前三者的专用配置，另有现成样例配置。</td><td>可用于检查采集时间、标定及投影。四路 Tesla 和东京七摄仍需我们的适配器。清单里的 train、val 仅表示数据划分。</td></tr>
+<tr><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/README.md">训练</a></td><td>作者将训练代码和进一步的数据集构建工具列入后续发布。本次目录未见训练入口、损失实现和优化更新循环。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/diffusion/flow_match.py">DMD 分支</a>对中间干净样本重新加噪。它没有教师、学生和分布匹配损失的训练流程。保留自己的后训练工具。</td></tr>
+<tr><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/evaluate.py#L17">评估</a></td><td>在每帧每相机的静态 LiDAR 锚点中先随机留出约 20%，其余用于拟合。按保留点数加权比较原始与局部深度的 AbsRel，默认种子 772。</td><td>可验证深度校正。尚不能直接衡量画质、绝对漂移或物体是否消失。继续用保留镜头、光流、跨窗和车辆评测。</td></tr>
+</tbody></table></div>
+<h3>两条几何路径要分开读</h3>
+<div class="flow">
+<div class="card"><strong>离线重建</strong><p><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/preprocessing/pi3x.py">Pi3X</a> 利用相机基线恢复尺度。<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/config/nuscenes.yaml">nuScenes 配置</a>采用 24 帧窗口、12 帧重叠、GMOS-S 掩码和 10 帧过去静态观测。深度窗口本身仍可看到后面的帧。</p></div>
+<div class="card"><strong>流式重建</strong><p><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/streaming/__main__.py#L71">入口关闭历史补洞</a>，按独立时间戳做多视角重建。<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/streaming/reconstruction.py#L46">只标可见自车为动态</a>。CPU 并行投影、窗口缓存、单卡或双卡流水。生成端仍保留历史。</p></div>
+<div class="card"><strong>投影与车身</strong><p><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/render.py#L154">深度遮挡合成</a>在生成前将黑色车辆网格及阴影放进投影，更新可见与动态掩码。<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/trajectory.py#L18">跟车默认</a>后移 7.6 m、高 6.1 m、俯角 27°。我们的白色或深色自车通常最后叠加。</p></div>
+</div>
+<p>值得优先借鉴的是<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/preprocessing/alignment.py#L47">按连通表面局部拟合逆深度</a>。先用锚点比例中位数恢复全局尺度，再找最多 12 个近邻，拒绝跨深度边缘的点。还可独立试验<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/preprocessing/filtering.py">飞点筛除</a>、<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/preprocessing/exposure.py">相机间曝光校正</a>与<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/render.py#L97">按连通空洞大小决定历史补点</a>。无 LiDAR 的 Tesla 录像无法直接套用激光校正。</p>
+</section>
+<section id="diff"><h2><small>02　INFERENCE</small>当初猜对的部分，和需要改的部分</h2>
+<div class="box"><table><thead><tr><th>条件</th><th>V1 起的本地基线</th><th>作者 1.3B 与影响</th></tr></thead><tbody>
+<tr><td>DiT 结构</td><td>30 层，宽 1536，12 头，2×2 潜空间补丁；历史、目标、投影、参考依次拼接。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/configs/model_configs.py">规格相同</a>。1.3B 是型号，本地实际计数 1,493,491,264 个参数。</td></tr>
+<tr><td>相机注入</td><td>默认 post。调制之后加相机嵌入，自注意力之后过 projector，再乘门控写回。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/models/wan_video_dit.py#L197">一致</a>。共享当前时间调制。保留 pre 等旧选项仅供消融。数值精度和残差路径仍有差别。</td></tr>
+<tr><td>掩码打包</td><td>有效、动态两通道；时间 4，纵横各 8，共 512；只为第一帧预补三次。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/pipelines/wan_video_driverender.py#L11">一致</a>。后续本地多取前一帧再切最后 5 组，与官方只取当前 20 帧相同。掩码内容仍取决于上游。</td></tr>
+<tr><td>RoPE 与射线</td><td>目标与几何共享时间，参考第 16、20 位。按 16 像素补丁中心取样，力矩在前、方向在后。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/utils/geometry/camera.py#L6">射线定义</a>、<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/models/wan_video_dit.py#L231">位置表</a>一致。首窗取第 0、4、8、12、16 帧，续窗取第 20、24、28、32、36 帧。</td></tr>
+<tr><td>坐标基准</td><td>按窗口首个潜帧目标机位重置。历史三个位置也有相机射线。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/dataset.py#L164">整段首帧固定</a>，<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/models/wan_video_dit.py#L362">历史射线填零</a>。长序列位置范围不同，先独立检查跨窗跳变。</td></tr>
+<tr><td>前摄参考</td><td>每窗首尾各一张，按来源内参和位姿编码。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/dataset.py#L185">RealityView 不给额外参考</a>。<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/rollout.py#L32">通用变道</a>有源视频时按种子抽取至多两张，参考射线使用目标内参和源位姿。无参考仍需要整窗投影。</td></tr>
+<tr><td>噪声与时间</td><td>CUDA 随机数生成器连续取样，先生成历史。Euler 的 shift=3，中间 σ=0.75。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/pipelines/wan_video_driverender.py#L85">每窗重建同种子的 CPU 生成器</a>，首窗第二份噪声的前三个潜帧作历史。<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/diffusion/flow_match.py#L5">shift=5</a>，中间 σ=5/6。同种子不保证两条管线的噪声相同。</td></tr>
+<tr><td>文本与编解码</td><td>空 UMT5 缓存。V9 用 Wan，V10 用 TAEW2.1，固定文本和单步时间条件被折叠。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/realityview/__init__.py">固定黑色轿车提示</a>，默认 Wan 2.1，可选 <a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/loading.py#L25">LightVAE</a> 全替换或只换解码器。V10 的折叠依赖一个有效 token，换提示必须重新构建。</td></tr>
+<tr><td>缓存与加速</td><td>常驻模型、连续 VAE、末层仅保留目标查询；V10 再稀疏采样历史和参考。</td><td><a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/driverender/models/wan_video_dit.py#L331">整段文本 K/V 缓存</a>、窗内条件嵌入复用、末层只保留目标查询参与注意力、预取投影、可选编译和图捕获。未见 V10 的棋盘稀疏化。</td></tr>
+</tbody></table></div>
+<h3>为什么流式生成仍有明显等待</h3>
+<div class="timeline"><div>首窗 17 帧<br>0 – 16</div><div>次窗 20 帧<br>17 – 36</div><div>后续每窗 20 帧<br>… 137 – 156</div><div>末窗 2 + 18<br>157 – 158</div></div>
+<p>官方 AV2 161 的 159 帧计划共 9 窗，Euler 无参考路径用最后一帧补齐尾部，解码时裁掉补帧。每窗沿用上次的 3 个输出潜帧。源为 10 Hz 时，第一帧到第 17 帧至少等 1.6 秒，后续每窗约 2 秒采集一批。去掉首尾参考也消除不了这部分等待。双卡可让重建和生成并行，单帧延迟需要改采集、因果窗口及训练。</p>
+</section>
+<section id="history"><h2><small>03　RETROSPECTIVE</small>V1 到 V10 逐版判断</h2>
+<p>版本按实验阶段划分。左列链接回到当时记录。结论区分源码能证明的机制、仅有局部实测支持的选择和仍需验证的假设。</p>
+<div class="box"><table class="versions"><thead><tr><th>阶段</th><th>原来做了什么</th><th>复盘与下一步</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/reports/02-progress.html">V1　单相机</a></td><td>从论文和权重还原网络、掩码、射线、采样。单帧原地右转 5°。</td><td><strong>保留主干。</strong>相机注入、位置编码与打包被证实。采样时间、随机数、历史射线及参考策略分出 V12。高覆盖的原地转向不能验证大幅平移。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/reports/02-progress.html">V2　多路</a></td><td>从四路、六路视频构造同步点云，投到跟车或绕行机位。</td><td><strong>方向正确。</strong>官方也先重投影。估算内外参和时间偏差会污染全部后续结果。先用有标定的数据检验，再迁回四路。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/reports/02-progress.html">V3　尺度</a></td><td>融合车速和视觉运动，用 DA3、VDA、分割、常驻模型和 VAE 缓存。</td><td><strong>保留无雷达路线。</strong>官方假定相机标定、位姿可用，Pi3X 以基线定尺度。我们仍需要运动估计。新增静态锚点留出评估，分别测深度和位姿。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/reports/02-progress.html">V4　长片</a></td><td>31.7 秒、317 帧、15 次窗口交界。周期侧移检查持续生成。</td><td><strong>压力测试有效。</strong>通过说明能连续生成，不能证明无漂移。加入固定全段原点、零历史射线和 60 秒转弯，分开量化窗口边界与累计误差。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/reports/02-progress.html">V5　边角</a></td><td>修复画外镜像，限制远处投影和静态历史，比较 DA3 与 MoGe-3。</td><td><strong>保留边界修复。</strong>与官方限制历史补点的目标一致。下一步按空洞连通域、飞点和曝光分别消融。官方使用 Pi3X，仍需同路线比较深度。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/one_step.md">V6　吞吐</a></td><td>测量编码、去噪和解码。精简末层查询，尝试轻量 VAE、短窗和直接跳步。</td><td><strong>多数机制获印证。</strong>官方也保留全部键值并裁末层查询。LightVAE 和 TAEW 不同，需测纹理和边界。官方没有给 1.3B 一步训练捷径。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/TODO.md">V7　旁车交接</a></td><td>前摄和 B 柱关联，在观测足够时从历史重投影车尾，拒绝边界标定解。</td><td><strong>有独立价值。</strong>官方流式只标可见自车，不能替代旁车关联。原方法会看后续帧，部署前改成只用过去，统计重复车和漏车。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/V8.md">V8　一步起点</a></td><td>统一车尾、修正侧摄深度，拟合一步输出层。部分实验提高覆盖，却增加抖动。</td><td><strong>拆分保留。</strong>硬几何与学习分别评估。单段多检出从 6 降至 0 时静态误差从 4.817 升至 5.153。新增真实监督，保留失败案例。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/V9-V10.md">V9　小样本后训练</a></td><td>末层 FFN 秩 16 LoRA 和读出层，共 266,304 个可训练参数。加入一次学生历史回放。</td><td><strong>保留画质基线。</strong>两段 mini 相对旧教师 LPIPS 从 V8 的 0.1868 降至 0.1508。它衡量模仿教师的程度。新条件要重新生成教师对和学生历史。</td></tr>
+<tr><td><a href="https://github.com/tutan123/realityviewrender/blob/main/V9-V10.md">V10　消费卡</a></td><td>保留 30 层，历史和参考棋盘稀疏化，固定空提示与时间折叠，TAEW2.1 一步生成。</td><td><strong>保留实时演示。</strong>生成器与编解码器加常量约 12.67 亿标量。mini 约 24.16 FPS，主要收益来自编解码。官方普通检查点不能代替压缩包，吞吐不等于相机到屏幕的延迟。</td></tr>
+</tbody></table></div></section><section id="test"><h2><small>04　EXPERIMENTS</small>同一块 3060 上，哪种组合值得继续</h2>
+<h3>一、先单独核对推理网络</h3>
+<p>用同一份权重、输入张量与空提示，给双方相同的历史、掩码、几何和相机条件。测量一次速度预测，不经过视频编码、采样轨迹或屏幕显示。种子 42，随机潜变量尺寸 1×16×5×12×20，每种条件一组。旧版本增加了支持 0 张参考的分支。</p>
+<div class="box"><table><thead><tr><th>额外参考</th><th>σ</th><th>方向余弦 ↑</th><th>相对 L2 ↓</th><th>平均绝对差 ↓</th></tr></thead><tbody>
+<tr><td>无</td><td>1</td><td>0.999613</td><td>2.79%</td><td>0.02084</td></tr>
+<tr><td>无</td><td>5/6</td><td>0.998735</td><td>5.07%</td><td>0.03769</td></tr>
+<tr><td>两张</td><td>1</td><td>0.999503</td><td>3.16%</td><td>0.02350</td></tr>
+<tr><td>两张</td><td>5/6</td><td>0.998910</td><td>4.72%</td><td>0.03536</td></tr></tbody></table></div>
+<p>方向相近，仍有可测的数值偏差。本地部分残差、时间嵌入用 FP32，官方网络主要为 BF16，5/6 的时间点也会取整。未逐层隔离归因。AV2 161 另用 38 帧做首窗、续窗和极短尾窗检查。三窗打包逐值相同；相同基准下的射线最大绝对差 7.63×10⁻⁶，位置表最大差 4.96×10⁻⁷。最后一窗补 19 帧，结果恰好输出 38 帧。</p>
+<!--AV-->
+<h3>二、V12 只改两项，比较四种组合</h3>
+<p>东京白天、转弯、夜间三段各 37 帧。用广角替代普通前摄，保留普通前摄实拍评分。每段种子为 57000 加场景编号。控制组共用作者的 DiT、整段坐标、零历史射线、噪声、Wan 编解码和文本，逐项改变中间 σ 和参考图。每组按自身输出滚动历史。所有指标越低越好。</p>
+<div class="box"><table><thead><tr><th>两步配置</th><th>中间 σ</th><th>参考</th><th>像素 MAE</th><th>LPIPS</th><th>帧差误差</th><th>跨窗误差</th></tr></thead><tbody>
+<tr><td>作者网络</td><td>0.750</td><td>无</td><td>25.33</td><td>0.2804</td><td>19.59</td><td>22.50</td></tr>
+<tr><td>V12 无参考</td><td>0.833</td><td>无</td><td>24.01</td><td>0.2513</td><td>18.86</td><td>21.48</td></tr>
+<tr><td>作者网络</td><td>0.750</td><td>首尾</td><td>23.52</td><td>0.2509</td><td>18.88</td><td>21.56</td></tr>
+<tr class="better"><td>V12 混合条件</td><td>0.833</td><td>首尾</td><td>22.43</td><td><strong>0.2227</strong></td><td><strong>18.26</strong></td><td><strong>20.56</strong></td></tr>
+<tr><td>旧两步 · 额外对照</td><td>0.750</td><td>首尾</td><td><strong>22.29</strong></td><td>0.2351</td><td>18.45</td><td>21.10</td></tr>
+</tbody></table></div>
+<p>在这个小样本里，固定有无参考时，换成 5/6 都有帮助。固定采样时间时，加入两张广角实拍都能改善均值。混合版本相较无参考版本 LPIPS 降低约 11.4%，相较旧两步降低约 5.3%，像素 MAE 比旧两步高约 0.14。旧两步还改变了坐标系、噪声和计算精度，因此单列。每段只有一个跨窗点。</p>
+<div class="note"><b>这里对照的是生成器的输入策略。</b> V12 直接调用作者网络、掩码、相机工具、窗口规划和采样器，使用本机 Diffusers Wan VAE、空 UMT5 缓存、320×192 和 SDPA。未运行完整 Pi3X、GMOS-S、官方固定黑车提示和原生 832×480 管线。东京与 Tesla 测试使用原来准备的投影，未在投影中加入官方车模。不能把这一行当成作者发布的性能。</div>
+<!--JP-->
+<h3>三、V11 用可信实拍约束单步结果</h3>
+<p>沿用 V10 权重，在解码后增强。相机相距不足 0.2 m 时，用相对旋转和可用目标深度将源图反投影，边缘降低权重。大视差时缩小有效静态区域，依据颜色分歧、可选深度跳变、光流回投和前帧误差决定融合强度。只缓存一帧，不改变送回模型的潜变量。网页的 Tesla 场景没有目标深度缓存，使用静态掩码、颜色与光流。</p>
+<div class="box"><table><thead><tr><th>实拍检验</th><th>处理</th><th>MAE ↓</th><th>LPIPS ↓</th><th>帧差误差 ↓</th><th>缺图区 MAE ↓</th></tr></thead><tbody>
+<tr><td>近机位 · 3 段</td><td>原 V10</td><td>25.90</td><td>0.2558</td><td>18.33</td><td>25.79</td></tr>
+<tr><td>近机位</td><td>仅旋转广角</td><td>14.26</td><td>0.2129</td><td>11.31</td><td>13.16</td></tr>
+<tr class="better"><td>近机位</td><td>V11</td><td>13.78</td><td>0.2097</td><td>10.14</td><td>13.49</td></tr>
+<tr><td>时移 · 8 段</td><td>原 V10</td><td>29.04</td><td>0.3131</td><td>20.13</td><td>26.83</td></tr>
+<tr><td>时移</td><td>硬覆盖可见静态区</td><td><strong>26.85</strong></td><td>0.3074</td><td>20.29</td><td>26.83</td></tr>
+<tr class="better"><td>时移</td><td>V11</td><td>28.07</td><td><strong>0.3017</strong></td><td><strong>19.55</strong></td><td>26.83</td></tr>
+</tbody></table></div>
+<p>这组固定种子 42，与上表种子不同。近机位 111 帧，大部分收益来自实拍对齐。时移组用东京 3 段、nuScenes mini 4 段和一段合成数据，每段用第 20–36 组相机观测，投到第 0–16 组前摄位置，平均间距 11.06 m。对应图像文件没有重复，但时间不同，移动车辆会影响数值。按段等权，MAE 范围 0–255，LPIPS 用 SqueezeNet。帧差误差为逐帧预测误差再作相邻差的平均绝对值。</p>
+<p>大视差下，8 段的 MAE 都下降，其中 7 段 LPIPS 改善，东京夜间时移例外，0.3082 升至 0.3240。硬覆盖的像素误差更小，但感知和时序代价更大。V11 保持大视差动态掩码和无效区域的 V10 输出不变。这里用过的场景也参与了阈值开发，需要用新路线验证。不能将这些数值解释为真实跟车漂移或驾驶安全结论。</p>
+<!--CAR-->
+<h3>四、速度与延迟要分开</h3>
+<p>320×192 下，V10 网页 317 帧一轮约 24.3 生成 FPS、20.1 画布 FPS。V10 / V11 同帧对照一轮约 21.1 生成 FPS、11.6 画布 FPS，首次可见 1.83 秒，浏览器处于刷新受限状态。另测 V11 单独运行四路 57 帧，生成 22.03 FPS，含车身、传输及测试客户端解码约 16.19 FPS。两次浏览器状态不同，不能把画布差值全算作 V11 开销。V12 东京三段合计无参考 6.93 FPS，混合版 6.12 FPS。V12 统计从窗口编码到解码，含参考编码，排除载入与写文件。网页另需叠车、JPEG 和传输。所有数字都排除了采集和几何准备。</p>
+</section>
+<section id="todo"><h2><small>05　NEXT STEPS</small>更新的顺序</h2>
+<ol>
+<li><strong>已完成 · 并行保留两套推理。</strong> V10 保留现有参数和打包格式，V11 通过网页可切换。V12 作为可复现的两步对照，提供官方条件和加入源相机参考两种模式。没有重新训练或改写旧权重。</li>
+<li><strong>优先修几何。</strong> 本机四路左侧白车只看到局部，混合路径仍有截断与右侧彩色块。先把自车放入带深度测试的条件图，切换前后合成并检查遮挡。另做飞点、曝光和连通域补洞的独立开关。以边缘重影、静态误差、旁车重复和漏检共同判定。</li>
+<li><strong>再筛教师。</strong> 独立新路线覆盖夜间、急转弯、临近车辆和 30–60 秒长段。固定几何与种子，分别改变射线原点、噪声、参考张数及固定提示。用时序和实拍误差共同淘汰，不在同一批东京样本上反复选最终方案。</li>
+<li><strong>最后启动后训练。</strong> 为入选教师另建缓存，键包含权重、提示、几何、参考策略、噪声、采样时间和编解码版本。先复用 V9 的读出层与 LoRA，再对比一步终点蒸馏、带学生历史回放的因果短窗。输入限制为过去和当前观测。增加可见静态区、动态边缘与跨窗实拍监督。DMD 或 MeanFlow 是另外的训练实验。</li>
+<li><strong>实时验收。</strong> 比较 1 或 3 个潜帧和滚动编码，记录采集到实际显示的 p50、p95、峰值、排队和丢帧。旧模型只缩短窗口或直接跳步不作为上线方案。按当前约定先不做 CUDA 内核调优。</li>
+</ol></section>
+<section id="run"><h2><small>06　REPRODUCE</small>本地复现和检查边界</h2>
+<p>下列命令从本项目根目录执行。指定可信的作者检出目录，必须同时包含 driverender 与 realityview。桥接会导入该目录里的 Python 代码。模型文件、编码器和数据需在本机单独准备。</p>
+<pre># PowerShell
+$up = "../driverender_github/DriveRender-official/DriveRender"
+git -C $up rev-parse HEAD
+python audit_dit.py --official $up
+python official_v12.py --official $up --case "$up/realityview/examples/argoverse2/161" --frames 38 --size 320 192 --audit --out output/v12/av161
+python official_v12.py --official $up --scene tmp/cross/scenes/jp1341-front/scene.npz --seed 58341 --front-references --out output/v12/jp1341-front-hybrid
+python ablate_v12.py --official $up --lpips
+python -m unittest discover -v
+python live_view.py --port 8765</pre>
+<p>官方四组样例通过 dry-run，159 帧的流式计划也已核对。Windows 环境运行上游测试 35 项，记录到 5 个与 Triton 缺失相关的错误、1 个正反斜杠断言失败、1 项跳过。上游测试包含子测试，错误数不能直接换算为通过数。桥接使用原生 SDPA，未修改官方源文件。当前项目的测试结果见交接文档。</p>
+<details open><summary>可核查的版本与源文件</summary>
+<p>作者提交 <a href="https://github.com/XUjiayi777/DriveRender/tree/5606c4dc33fd4ea7671cb765049fb8624f28efdc"><code>5606c4dc33fd4ea7671cb765049fb8624f28efdc</code></a>。权重版本 <a href="https://huggingface.co/jxugl777/DriveRender/tree/2bf753832547b2f66eebcdae7bf3099f6dc4fbe8">2bf7538</a>。1.3B 两步 SHA-256 为 <code>7fdeb3f7041f98e84a84e15bbe27d1f6c5b0028d2ad2ee5a85b2497c708fad24</code>。作者分别列出<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/LICENSE">源码许可</a>和<a href="https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/THIRD_PARTY_NOTICES.md">第三方素材说明</a>，模型、车模和数据需按各自条款使用。</p>
+<p>本项目的<a href="https://github.com/tutan123/realityviewrender/blob/main/V11-V12.md">运行说明</a>、<a href="https://github.com/tutan123/realityviewrender/blob/main/benchmarks/v11.json">逐段 V11 指标</a>、<a href="https://github.com/tutan123/realityviewrender/blob/main/benchmarks/v12.json">逐段 V12 实验</a>及<a href="https://github.com/tutan123/realityviewrender/blob/main/Cross-eval.md">数据来源和原验证设计</a>。页面自身无需联网；外部链接仅供核查。</p></details>
+</section><footer>Reality View Render　·　仅供研究，补画可能遗漏或虚构车辆。测量与源码版本以本页日期为准。</footer></main></html>

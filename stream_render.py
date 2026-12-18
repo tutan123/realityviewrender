@@ -28,6 +28,9 @@ def resize_scene(d, size):
         return cv2.resize(x,size,interpolation=cv2.INTER_AREA)
     result=dict(d)
     result['rgb']=np.stack([area(im) for im in d['rgb']])
+    if 'target_depth' in d:
+        result['target_depth']=np.stack([cv2.resize(z,size,interpolation=cv2.INTER_NEAREST)
+                                         for z in d['target_depth']])
     for k in ('K','target_K'):
         result[k]=np.diag([width/w,height/h,1]).astype('f') @ d[k]
     warp,valid,motion=[],[],[]

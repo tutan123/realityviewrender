@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Reality View · 实时推理台</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0a1015;--line:#25323b;--mint:#6ce2be;--dim:#94a9b7}
+body{background:var(--bg);color:#edf4f5;margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1410px,96%);margin:auto;padding:16px 0 32px}
+header,.row,.control,.inline,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:0 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px}h1{font-size:21px;font-weight:600;letter-spacing:.01em;margin:0}
+small,.muted,footer{color:var(--dim);font-size:13px}.brand{display:flex;align-items:center;gap:12px}.brand svg{color:var(--mint)}
+#status{font-size:14px;color:var(--mint);display:inline-flex;align-items:center;gap:8px}#status:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+#status[data-on="1"]:before{box-shadow:0 0 0 5px #76ffc91e;animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.45}}
+.control{flex-wrap:wrap;justify-content:flex-start;margin-bottom:16px}
+select,input,button{font:inherit;color:#ecf4f5;background:#14212b;border:1px solid #354653;padding:9px 11px;border-radius:8px;outline-offset:4px;min-height:43px}
+input{width:90px}button,select,input[type=checkbox]{cursor:pointer}button:hover,select:hover{border-color:var(--mint)}
+button.primary{background:var(--mint);color:#0b2620;font-weight:650;border-color:transparent;min-width:110px}
+button:disabled{opacity:.42;cursor:default}
+label.field{display:grid;gap:4px;font-size:13px;color:var(--dim)}.field select,.field input{font-size:15px}.control{align-items:end}.switch{display:flex;align-items:center;gap:7px;min-height:43px;white-space:nowrap}.control .actions{margin-left:auto;display:flex;gap:8px}
+input[type=checkbox]{accent-color:var(--mint);width:16px;min-height:16px;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(235px,1fr);gap:16px}.views{display:flex;gap:12px;flex-direction:column}
+.card,.mainview{position:relative;overflow:hidden;background:#101b23;border:1px solid var(--line);border-radius:12px}
+.mainview{display:flex;flex-direction:column;justify-content:center;min-width:0}
+canvas{width:100%;height:auto;display:block;object-fit:contain;background:#060d12;image-rendering:auto}#image{aspect-ratio:5/3;max-height:64vh}
+.views canvas{max-height:28.4vh}
+.caption{position:absolute;top:12px;left:12px;font-size:13px;font-weight:600;letter-spacing:.02em;background:#061016cb;padding:4px 10px;border-radius:6px;pointer-events:none;backdrop-filter:blur(8px)}
+#rightLabel{left:auto;right:12px}.mainview .caption{color:#9bffde}
+#empty{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#173b3b,#0f1c24 68%);display:flex;justify-content:center;align-items:center;flex-direction:column;text-align:center;padding:20px;color:#b4c8d0}
+#empty b{font-size:21px;color:#effffa;margin:6px 0}
+[hidden]{display:none!important}
+#slide{position:absolute;top:5%;bottom:5%;left:50%;background:#ffffffd9;width:2px;pointer-events:none}
+#slide:after{content:"‹ ›";position:absolute;top:50%;left:0;transform:translate(-50%,-50%);border-radius:20px;padding:4px 9px;color:#17232c;background:white;font:bold 18px system-ui;white-space:nowrap}
+.mainview.split{cursor:ew-resize;touch-action:pan-y}
+.progress{position:relative;height:5px;background:#24323b;overflow:hidden;border-radius:6px;margin:15px 0 7px}.progress i{position:absolute;left:0;height:100%;width:0;background:#405762}#play{background:var(--mint)}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.metric{background:#111c24;border:1px solid var(--line);padding:12px 17px;border-radius:10px}
+.metric span{display:block;color:var(--dim);font-size:13px}
+.metric b{font:600 clamp(22px,2vw,31px)/1.4 ui-monospace,Consolas,monospace}.metric:first-child b{color:var(--mint)}
+footer{margin-top:15px;align-items:flex-start}.note{max-width:935px}#gpu{white-space:nowrap}
+#zoom{position:absolute;bottom:10px;right:10px;padding:5px 10px;background:#07141cb5;min-height:30px;font-size:13px}
+@media(max-width:1040px){.grid{grid-template-columns:minmax(0,2.2fr) minmax(180px,1fr)}.control .actions{margin-left:0}.metric{padding:10px}.control{gap:8px}}
+@media(max-width:760px){main{padding-top:10px}.grid{display:block}.views{flex-direction:row;margin-top:10px}.views>*{flex:1;min-width:0}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric:last-child{grid-column:span 2}footer{display:block}.brand small{display:none}h1{font-size:18px}.caption{font-size:11px;left:6px;top:6px}.row{font-size:12px}.control>*{flex-grow:1}.control .actions button{flex:1}}
+#mainView:fullscreen #image{max-height:100vh;height:100%;width:100%;object-fit:contain}
+</style>
+<main>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M4 30 13 6h10l9 24H4Z"/><path d="M18 9v5m0 4v7"/></svg><h1>Reality View</h1><small>本机推理台</small></div><span id="status">正在连接</span></header>
+<div class="control">
+<label class="field">输入场景<select id="scene"></select></label>
+<label class="field">渲染版本<select id="mode"><option value="v10">V10 · 单步</option></select></label>
+<label class="field">分辨率<select id="size"><option value="320">320 × 192</option><option value="640">640 × 368</option></select></label>
+<label class="field">显示节奏<select id="pace"><option value="22">22 FPS</option><option value="src">原片速度</option><option value="max">生成后立即显示</option></select></label>
+<label class="field">随机种子<input type="number" id="seed" min="0" max="2147483647" value="42"></label>
+<label class="switch"><input type="checkbox" id="car" checked>自车</label>
+<label class="switch"><input type="checkbox" id="loop">循环推理</label>
+<div class="actions"><button id="stop" disabled>停止</button><button class="primary" id="go" disabled>开始推理</button></div>
+</div>
+<div class="grid">
+<section class="mainview" id="mainView">
+<canvas id="image" width="640" height="384"></canvas>
+<div class="caption" id="label">V10 · 生成画面</div><div class="caption" id="rightLabel" hidden>V11</div><i id="slide" hidden></i>
+<div id="empty"><b id="headline">准备就绪</b><span id="tip">从输入场景开始一轮 GPU 推理</span></div>
+<button id="zoom" title="切换全屏">全屏 ⛶</button>
+</section>
+<div class="views">
+<section class="card"><canvas id="front" width="320" height="192"></canvas><div class="caption">同步前摄</div></section>
+<section class="card"><canvas id="warp" width="320" height="192"></canvas><div class="caption">多路投影 · 黑区待补</div></section>
+</div></div>
+<div class="progress"><i id="made"></i><i id="play"></i></div>
+<div class="row muted"><span id="counter">等待推理</span><span id="buffer">首窗 17 帧 · 后续每窗 20 帧</span></div>
+<div class="metrics">
+<div class="metric"><span>推理生成 · FPS</span><b id="fps">—</b></div>
+<div class="metric"><span>画布更新 · FPS</span><b id="shown">—</b></div>
+<div class="metric"><span>首次可见 · 秒</span><b id="latency">—</b></div>
+<div class="metric"><span>最近一窗生成 · 毫秒</span><b id="ms">—</b></div>
+<div class="metric"><span>显存峰值 · GiB</span><b id="peak">—</b></div>
+</div>
+<footer><span class="note" id="note">每次开始都在 GPU 上重新生成。输入来自提前同步、投影的录像，未连接实时车机。生成速度含 VAE 和所选增强，自车叠加和传输计入显示过程。画布更新不等于远程桌面的可见帧率。22 FPS 会加快低帧率素材的播放。仅供离线研究。</span><div><span id="gpu">本机 · CUDA</span><br><span id="clock"></span></div></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), qs=new URLSearchParams(location.search);
+let config,run=null,serial=0,split=.5,current=null;
+function status(t,active=false){$('status').textContent=t;$('status').dataset.on=active?'1':'0'}
+function allowed(){
+ const scene=config.scenes[$('scene').value],high=scene.ego;
+ $('size').options[1].disabled=!high;if(!high)$('size').value='320';
+ $('car').disabled=!high; $('pace').options[1].textContent='原速 · '+scene.hz+' FPS';
+}
+function cleanup(){
+ if(!run)return;
+ const r=run;run=null;serial++;r.ws.close();cancelAnimationFrame(r.anim);clearTimeout(r.timer);
+ for(const b of r.queue)if(!current||b.bmp!==current.bmp)b.bmp.close();
+ $('stop').disabled=true;$('go').textContent='重新推理'
+}
+function fail(message){cleanup();status('连接中断');$('empty').hidden=false;$('headline').textContent=message;$('tip').textContent='确认本机推理服务仍在运行，然后重新推理。'}
+function paint(){
+ if(!current)return;
+ const {bmp,w,h,index,cols}=current,y=h*index,ctx=$('image').getContext('2d');
+ ctx.drawImage(bmp,0,y,w,h,0,0,w,h);
+ if(cols===4){
+  let p=Math.round(w*split);
+  ctx.drawImage(bmp,w+p,y,w-p,h,p,0,w-p,h);
+ }
+ for(let [id,x] of [['front',cols-2],['warp',cols-1]])$(id).getContext('2d').drawImage(bmp,x*w,y,w,h,0,0,w,h);
+ $('slide').style.left=split*100+'%';
+}
+function start(){
+ cleanup();if(current)current.bmp.close();current=null;
+ const id=++serial, key=$('scene').value,mode=$('mode').value,car=$('car').checked&&!$('car').disabled;
+ const seed=Number($('seed').value);if(!Number.isInteger(seed)||seed<0||seed>=2147483648){$('seed').focus();return}
+ const ws=new WebSocket('ws://'+location.host+'/live');
+ const r=run={id,ws,queue:[],waiting:false,received:0,count:0,totalMs:0,begin:performance.now(),started:0,next:0,lastUpdate:0,hz:config.scenes[key].hz};
+ let pending;
+ const msg={scene:key,mode,car,seed,size:Number($('size').value)};
+ $('stop').disabled=false;$('go').textContent='重新推理';
+ $('empty').hidden=false;$('headline').textContent='正在准备 '+mode.toUpperCase()+' 推理';$('tip').textContent='加载输入，重置历史与编码缓存';
+ $('label').textContent=mode==='compare'?'V10 · 拖动分界线':mode.toUpperCase()+' · 生成画面';
+ $('rightLabel').hidden=$('slide').hidden=mode!=='compare';$('mainView').classList.toggle('split',mode==='compare');
+ for(const k of ['fps','shown','ms','latency','peak'])$(k).textContent='—';
+ for(const k of ['image','front','warp'])$(k).width=$(k).width;
+ $('play').style.width=$('made').style.width='0%';$('counter').textContent='准备中';$('buffer').textContent='';status('连接 GPU',true);
+ ws.onopen=()=>{if(run===r)ws.send(JSON.stringify(msg))};
+ function request(){
+  if(run===r&&!r.done&&!r.waiting&&ws.readyState===WebSocket.OPEN&&r.received-r.count<21){
+   r.waiting=true;ws.send('{"next":true}')
+  }
+ }
+ function schedule(){
+  if(run!==r)return;
+  r.anim=requestAnimationFrame(t=>{
+   clearTimeout(r.timer);
+   if(run!==r)return;
+   r.throttled=!!r.throttled&&(!r.lastRaf||t-r.lastRaf>120);r.lastRaf=t;
+   if(!r.throttled)$('clock').textContent='';
+   tick(t)
+  });
+  // Windows Remote Desktop sometimes throttles rAF to 1 Hz while the
+  // tab is visible. Continue submitting canvas frames, flag the limitation.
+  function fallback(){
+   if(run!==r)return;
+   if(!document.hidden){
+    r.throttled=true;
+    $('clock').textContent='浏览器刷新受限 · 按计时器绘制';
+    tick(performance.now(),true);
+   }
+   if(run===r)r.timer=setTimeout(fallback,document.hidden?250:Math.max(8,Math.min(45,r.next-performance.now())));
+  }
+  r.timer=setTimeout(fallback,r.throttled?45:160)
+ }
+ function tick(t,timer=false){
+  if(run!==r)return;
+  const pace=$('pace').value,limit=pace==='src'?r.hz:pace==='max'?0:Number(pace);
+  if(r.queue.length&&t>=r.next-2){
+   let b=r.queue[0];
+   if(current&&current.bmp!==b.bmp)current.bmp.close();
+   current={bmp:b.bmp,w:r.w,h:r.h,index:b.index++,cols:b.cols};
+   paint();$('empty').hidden=true;
+   if(!r.started){r.started=performance.now();$('latency').textContent=((r.started-r.begin)/1000).toFixed(2);r.next=t}
+   r.count++;
+   if(b.index===b.n)r.queue.shift();
+   r.next=limit?Math.max(t-15,r.next)+1000/limit:t;
+   $('play').style.width=(r.count/r.n*100)+'%';
+   $('counter').textContent=keyName(key)+'　'+r.count+' / '+r.n+' 帧';
+   $('buffer').textContent='已生成 '+r.received+' 帧　·　缓冲 '+(r.received-r.count)+' 帧';
+   const rate=(r.count-1)*1000/Math.max(1,performance.now()-r.started);
+   if(r.count>3)$('shown').textContent=rate.toFixed(1);
+   if(r.count===r.n){
+    cleanup();status('本轮推理完成');
+    if($('loop').checked&&!document.hidden){const tag=serial;setTimeout(()=>{if(tag===serial&&$('loop').checked&&!document.hidden)start()},180)}
+    return;
+   }
+   status(r.done?'显示剩余帧':'推理中',!r.done);request();
+  }else if(!r.queue.length&&r.started&&!r.done)status('等待下一窗',true);
+  if(!timer)schedule()
+ }
+ ws.onmessage=async ev=>{
+  if(run!==r)return;
+  try{
+   if(typeof ev.data==='string'){
+    const v=JSON.parse(ev.data);
+    if(v.event==='error'){fail(v.message);return}
+    if(v.event==='ready'){
+     r.w=v.width;r.h=v.height;r.n=v.frames;
+     for(const k of ['image','front','warp']){$(k).width=r.w;$(k).height=r.h;$(k).style.aspectRatio=r.w+'/'+r.h}
+     $('gpu').textContent=v.gpu;$('headline').textContent='正在生成前 17 帧';$('tip').textContent='首次运行可能需要预热';
+     status('GPU 推理中',true);request();schedule();
+    }else{pending=v;if(v.last)r.ending=true}
+    return;
+   }
+   const v=pending;const bmp=await createImageBitmap(ev.data);
+   if(run!==r){bmp.close();return}
+   if(v.first!==r.received||bmp.width!==v.columns*r.w||bmp.height!==(v.stop-v.first)*r.h)throw Error('frame count');
+   r.queue.push({bmp,index:0,n:v.stop-v.first,cols:v.columns});
+   r.received=v.stop;r.totalMs+=v.gen_ms;r.done=v.last;r.waiting=false;
+   $('fps').textContent=(r.received*1000/r.totalMs).toFixed(1);$('ms').textContent=Math.round(v.gen_ms);
+   $('peak').textContent=(v.peak/1024).toFixed(2);$('made').style.width=(r.received/r.n*100)+'%';request()
+  }catch(e){fail('画面解码失败')}
+ };
+ ws.onerror=()=>{if(run===r)fail('无法连接推理服务')};
+ ws.onclose=()=>{if(run===r&&!r.ending&&!r.done)fail('本轮推理已中断')};
+}
+function keyName(k){return config.scenes[k].name}
+$('stop').onclick=()=>{cleanup();status('已停止');if(!current){$('headline').textContent='已停止';$('tip').textContent='可重新开始推理'}};
+$('go').onclick=start;
+for(const id of ['scene','mode','car','size'])$(id).onchange=()=>{allowed();if(run||current)start()};
+$('mainView').onpointermove=e=>{
+ if(!current||current.cols!==4||!e.buttons)return;
+ const b=$('image').getBoundingClientRect(),w=Math.min(b.width,b.height*current.w/current.h);
+ split=Math.max(.01,Math.min(.99,(e.clientX-b.left-(b.width-w)/2)/w));paint()
+};
+$('zoom').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('mainView').requestFullscreen();
+(async()=>{
+ try{
+  config=await (await fetch('/config')).json();
+  for(const [k,v] of Object.entries(config.scenes))$('scene').add(new Option(v.name,k));
+  if(!Object.keys(config.scenes).length)throw Error('No scenes');
+  if(config.v11){$('mode').add(new Option('V11 · 保真增强','v11'));$('mode').add(new Option('V10 / V11 对照','compare'))}
+  for(const k of ['scene','mode','size','pace'])if([...$(k).options].some(o=>o.value===qs.get(k)))$(k).value=qs.get(k);
+  allowed();$('go').disabled=false;status('服务就绪');
+  if(qs.get('run')==='1')start();
+ }catch(e){fail('服务未就绪')}
+})();
+</script>
+</html>

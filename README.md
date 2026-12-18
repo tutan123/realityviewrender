@@ -1,5 +1,7 @@
 # realityviewrender
 
+**[官方源码审计与 V1–V12 复盘](reports/04-official.html)** · [本机推理网页与 V11、V12 运行说明](V11-V12.md) · [V11 指标](benchmarks/v11.json) · [V12 控制实验](benchmarks/v12.json)
+
 **[东京七摄样本、nuScenes 追加回放和实拍对照](Cross-eval.md)** · [逐段指标](benchmarks/cross-v9-v10.json)
 
 **[V9 与 V10 训练、复现和局限](V9-V10.md)** · [离线对比报告](reports/03-students.html) · [逐窗指标](benchmarks/v9-v10.json)
@@ -103,7 +105,7 @@ python ego_overlay.py "$scene/scene_stream.mp4" "$scene/poses.npz" output/public
 
 DriveRender 1.3B 非官方推理实现，支持 2 步和 4 步权重。
 
-这是根据 [论文](https://arxiv.org/pdf/2611.40556) 附录 B.1、B.2、C、公开权重和 [Wan2.1](https://github.com/Wan-Video/Wan2.1/blob/main/wan/modules/model.py) 写的独立实现。2026-12-17 检查时，[作者的仓库](https://github.com/XUjiayi777/DriveRender) 仅包含 README 和展示素材。此实现仅适合研究和离线试验，不能作为真实交通场景的测量结果。
+这是根据 [论文](https://arxiv.org/pdf/2611.40556) 附录 B.1、B.2、C、公开权重和 [Wan2.1](https://github.com/Wan-Video/Wan2.1/blob/main/wan/modules/model.py) 写的独立实现。最初开发时作者尚未发布源码。2026-12-19 已核对[官方首版](https://github.com/XUjiayi777/DriveRender/tree/5606c4dc33fd4ea7671cb765049fb8624f28efdc)，另提供可选的 V12 桥接，V1–V10 仍保留原始实验条件。此实现仅适合研究和离线试验，不能作为真实交通场景的测量结果。
 
 ## RTX 3060 12 GB 实测
 
@@ -173,7 +175,7 @@ python geometry.py source.npz scene.npz
 - [DriveRender 两个模型](https://huggingface.co/jxugl777/DriveRender/tree/855676dfc9df14343b7d2b7de4f4a2a01607b078) 各自独立使用。BF16 严格加载，30 层、宽度 1536、12 头。每个窗口只更新 5 帧目标潜变量，条件为 3 帧历史、5 帧投影几何和 2 张单独编码的参考图。目标与几何共用时空 RoPE，参考图位置间隔按论文取 8、4。
 - 使用 [Wan2.1 的因果视频 VAE](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers/tree/main/vae) 和其配置中的归一化参数。先编码，再移到 CPU，去噪结束后释放 DiT，再解码。短片一次性编码和解码，保留跨窗口因果关系。长视频的内存占用会随帧数增加，这个入口未使用 VAE 缓存。需要按窗口生成时使用 `stream_render.py`。可用 `--tile` 减少高分辨率 VAE 占用。
 - 默认文本是空字符串。为节省下载与显存，从 [公开的 Wan umT5 缓存](https://huggingface.co/huiwon/wam_wan22_robocasa300_umt5_text_cache) 的空文本条目按字节范围取出有效的一个 BF16 token，经 CRC 校验后转存为 float32 NPY，再补零到 512。它来自 Wan2.2 所用的 umT5，未与作者编码逐值核对。需要自定义提示词时，可用本地 Wan2.1 Diffusers 的 tokenizer 和 text_encoder 目录运行 `python encode_prompt.py WAN目录 "A road in daylight" --out prompt.npy`，推理时传 `--text prompt.npy`。该可选脚本需在有 transformers 和 torch 的环境中运行。未另行下载大文本模型。
-- 论文没有给出蒸馏采样的确切 sigma 序列、相机投影层所在位置、射线六维顺序和掩码的打包顺序。可调参数有 `--shift` 或 `--sigmas 1,0.75,0`、`--camera pre|post|add|off`、`--direction-first`、`--mask-layout ct|tc`、`--swap-masks`、`--clean-context`、`--history noise|source|warp`。参考图选窗口首尾源帧，相机位姿以本窗口首个目标视角为基准，潜帧取每组末帧位姿。每步按预测速度进行 Euler 更新，无额外 CFG。
+- 以下为旧基线。作者源码确认了默认 post、力矩在前和 ct 掩码顺序。官方 1.3B 两步使用 shift=5、整段首帧为坐标原点、历史射线填零，RealityView 不额外输入首尾帧。仅调整 shift 无法复现整条路径。可调参数有 `--shift` 或 `--sigmas 1,0.75,0`、`--camera pre|post|add|off`、`--direction-first`、`--mask-layout ct|tc`、`--swap-masks`、`--clean-context`、`--history noise|source|warp`。参考图选窗口首尾源帧，相机位姿以本窗口首个目标视角为基准，潜帧取每组末帧位姿。每步按预测速度进行 Euler 更新，无额外 CFG。
 - 输出质量和视角遵循程度需要在有真值的场景上核对。静态自重建误差只能用于排查明显错误，无法说明真实横移效果或复现论文指标。
 
 ## 本地复核

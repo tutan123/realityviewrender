@@ -1,7 +1,7 @@
 """Experimental DriveRender 1.3B forward, based on paper B.1 and Wan2.1.
 
-Only the weights are from the authors. Camera injection and the timestep
-assigned to conditioning tokens are hypotheses, exposed by the CLI.
+The upstream 1.3B release confirms post-attention projection and a shared
+timestep. Keep the historical CLI options for controlled comparisons.
 """
 import torch
 from torch import nn
@@ -189,7 +189,7 @@ class Renderer(nn.Module):
         history = tokenize(src,hist)
         geometry = (tokenize(cloud.rgb_patchify.patch_embedding, geom)
                     + tokenize(cloud.mask_patchify.patch_embedding, mask))
-        reference = tokenize(src, refs)
+        reference = tokenize(src, refs) if nr else history[:,:0]
         context = self.text_embedding(text.to(DTYPE))
         for sigma, nxt in zip(sigmas,sigmas[1:]):
             e, mod = self.time(sigma, clean)
