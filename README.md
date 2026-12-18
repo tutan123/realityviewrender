@@ -2,6 +2,17 @@
 
 把多路行车记录仪视频转换为车外跟车视角的离线实验。自车为程序化渲染，遮挡与视野空缺由生成模型补画。
 
+## 离线阅读
+
+克隆后打开 `reports` 目录，双击下面任一 HTML。各自内嵌图片、公开样片和交互组件，单独复制到另一台电脑也能阅读。网页右上角可放大文字。GitHub 对大文件可能只显示下载入口。
+
+| 文件 | 内容 |
+| --- | --- |
+| [01-realtime.html](reports/01-realtime.html) · 约 7.4 MB | RTX 3060 实测、延迟模拟、一步后训练、论文对照、数据要求、参数预算和运行命令 |
+| [02-progress.html](reports/02-progress.html) · 约 35.2 MB | V1 到 V6 的迭代回顾、长片与深度对照、遗留问题、17 项开发记录和下一轮验收计划 |
+
+## 跟车样片
+
 [![六路公开道路跟车视角](examples/chase.jpg)](examples/v5-da3.mp4)
 
 **[观看跟车样片](examples/v5-da3.mp4) · [上角修复](examples/v5-corners.mp4) · [DA3 与 MoGe-3](examples/v5-models.mp4) · [31.7 秒连续生成](examples/v4-rolling.mp4) · [全部 10 段样片](examples/README.md)**
