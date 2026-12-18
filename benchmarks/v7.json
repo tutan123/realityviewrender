@@ -1,0 +1,472 @@
+{
+  "reference": "da3_aligned_v4_rolling_both_v5_locked_57",
+  "roi": [
+    37,
+    57,
+    357,
+    135,
+    525,
+    278
+  ],
+  "static_pixels_per_pair": {
+    "count": 56,
+    "total": 56,
+    "median": 104998.0,
+    "p95": 116592.25
+  },
+  "rows": [
+    {
+      "scene": "da3_aligned_v4_rolling_both_v5_locked_57",
+      "frames": 57,
+      "coverage_pct": 83.969,
+      "sides_pct": [
+        44.672,
+        62.734
+      ],
+      "steps": 2,
+      "seed": 42,
+      "generation_fps": 1.259,
+      "seconds": 45.2563,
+      "first_chunk_s": 14.77,
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "peak_mib": 6354,
+      "stage_totals": {
+        "warp_encode": 5.8526,
+        "masks": 0.0265,
+        "ref_encode": 0.7443,
+        "rays_noise": 0.0035,
+        "dit": 29.0754,
+        "decode": 9.4384
+      },
+      "variant": "baseline",
+      "codec": "wan",
+      "nfe": 2,
+      "adjacent_lpips_squeeze": {
+        "all": {
+          "count": 56,
+          "total": 56,
+          "median": 0.08381,
+          "p95": 0.11062
+        },
+        "boundary": {
+          "count": 2,
+          "total": 2,
+          "median": 0.09701,
+          "p95": 0.09931
+        },
+        "interior": {
+          "count": 54,
+          "total": 54,
+          "median": 0.08308,
+          "p95": 0.11064
+        }
+      },
+      "vehicles": {
+        "frames": 20,
+        "no_detection": 8,
+        "multiple": 1,
+        "multiple_nested": 1,
+        "width_px": {
+          "count": 11,
+          "total": 11,
+          "median": 43.30569,
+          "p95": 57.41295
+        },
+        "consecutive_box_iou": {
+          "count": 9,
+          "total": 9,
+          "median": 0.83886,
+          "p95": 0.90532
+        },
+        "counts": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "yellow_px": {
+        "offset_px": {
+          "valid": 57,
+          "count": 57,
+          "signed_median": -1.775008664146526,
+          "abs_median": 1.775008664146526,
+          "abs_p90": 2.196992336979463,
+          "abs_max": 2.4512824189891376
+        },
+        "intervals_10s": [
+          {
+            "valid": 57,
+            "count": 57,
+            "signed_median": -1.775008664146526,
+            "abs_median": 1.775008664146526,
+            "abs_p90": 2.196992336979463,
+            "abs_max": 2.4512824189891376
+          }
+        ],
+        "window_change_px": {
+          "valid": 2,
+          "count": 2,
+          "signed_median": -0.07859882460422796,
+          "abs_median": 0.07859882460422796,
+          "abs_p90": 0.127589173869751,
+          "abs_max": 0.13983676118613175
+        },
+        "interior_change_px": {
+          "valid": 54,
+          "count": 54,
+          "signed_median": 0.012099389229376811,
+          "abs_median": 0.142308786522932,
+          "abs_p90": 0.38499556385316397,
+          "abs_max": 0.47211434376970374
+        },
+        "adjacent_change_px": {
+          "valid": 56,
+          "count": 56,
+          "signed_median": 0.00447619312126335,
+          "abs_median": 0.14068752112470406,
+          "abs_p90": 0.38234819966598366,
+          "abs_max": 0.47211434376970374
+        }
+      },
+      "static_warp_l1": {
+        "all": {
+          "count": 56,
+          "total": 56,
+          "median": 4.73818,
+          "p95": 5.85028
+        },
+        "boundary": {
+          "count": 2,
+          "total": 2,
+          "median": 6.01235,
+          "p95": 6.17912
+        },
+        "interior": {
+          "count": 54,
+          "total": 54,
+          "median": 4.72169,
+          "p95": 5.75933
+        }
+      }
+    },
+    {
+      "scene": "da3_aligned_v4_rolling_both_v5_locked_57_four",
+      "frames": 57,
+      "coverage_pct": 73.305,
+      "sides_pct": [
+        5.589,
+        18.903
+      ],
+      "steps": 2,
+      "seed": 42,
+      "generation_fps": 1.168,
+      "seconds": 48.784,
+      "first_chunk_s": 16.667,
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "peak_mib": 6354,
+      "stage_totals": {
+        "warp_encode": 6.5217,
+        "masks": 0.0317,
+        "ref_encode": 0.7902,
+        "rays_noise": 0.0024,
+        "dit": 31.566,
+        "decode": 9.7292
+      },
+      "variant": "baseline",
+      "codec": "wan",
+      "nfe": 2,
+      "adjacent_lpips_squeeze": {
+        "all": {
+          "count": 56,
+          "total": 56,
+          "median": 0.09485,
+          "p95": 0.12081
+        },
+        "boundary": {
+          "count": 2,
+          "total": 2,
+          "median": 0.11111,
+          "p95": 0.11139
+        },
+        "interior": {
+          "count": 54,
+          "total": 54,
+          "median": 0.09414,
+          "p95": 0.12086
+        }
+      },
+      "vehicles": {
+        "frames": 20,
+        "no_detection": 17,
+        "multiple": 0,
+        "multiple_nested": 0,
+        "width_px": {
+          "count": 3,
+          "total": 3,
+          "median": 57.33725,
+          "p95": 58.29015
+        },
+        "consecutive_box_iou": {
+          "count": 2,
+          "total": 2,
+          "median": 0.88877,
+          "p95": 0.90803
+        },
+        "counts": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "yellow_px": {
+        "offset_px": {
+          "valid": 57,
+          "count": 57,
+          "signed_median": -1.7327418395887548,
+          "abs_median": 1.7327418395887548,
+          "abs_p90": 2.189032428873861,
+          "abs_max": 2.3495533026344333
+        },
+        "intervals_10s": [
+          {
+            "valid": 57,
+            "count": 57,
+            "signed_median": -1.7327418395887548,
+            "abs_median": 1.7327418395887548,
+            "abs_p90": 2.189032428873861,
+            "abs_max": 2.3495533026344333
+          }
+        ],
+        "window_change_px": {
+          "valid": 2,
+          "count": 2,
+          "signed_median": -0.06918764641793018,
+          "abs_median": 0.07081076880243131,
+          "abs_p90": 0.12616088593677546,
+          "abs_max": 0.1399984152203615
+        },
+        "interior_change_px": {
+          "valid": 54,
+          "count": 54,
+          "signed_median": 0.02143686921687049,
+          "abs_median": 0.11060067145763242,
+          "abs_p90": 0.39424100577705307,
+          "abs_max": 0.514875394366868
+        },
+        "adjacent_change_px": {
+          "valid": 56,
+          "count": 56,
+          "signed_median": 0.011637564139135748,
+          "abs_median": 0.11060067145763242,
+          "abs_p90": 0.391861679936369,
+          "abs_max": 0.514875394366868
+        }
+      },
+      "static_warp_l1": {
+        "all": {
+          "count": 56,
+          "total": 56,
+          "median": 4.83931,
+          "p95": 5.81489
+        },
+        "boundary": {
+          "count": 2,
+          "total": 2,
+          "median": 6.1054,
+          "p95": 6.24519
+        },
+        "interior": {
+          "count": 54,
+          "total": 54,
+          "median": 4.82397,
+          "p95": 5.64916
+        }
+      }
+    },
+    {
+      "scene": "da3_aligned_v4_rolling_both_v5_locked_57_handoff",
+      "frames": 57,
+      "coverage_pct": 83.997,
+      "sides_pct": [
+        44.672,
+        62.72
+      ],
+      "steps": 2,
+      "seed": 42,
+      "generation_fps": 1.266,
+      "seconds": 45.0153,
+      "first_chunk_s": 14.76,
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "peak_mib": 6354,
+      "stage_totals": {
+        "warp_encode": 5.8357,
+        "masks": 0.0265,
+        "ref_encode": 0.7428,
+        "rays_noise": 0.0034,
+        "dit": 28.9262,
+        "decode": 9.37
+      },
+      "variant": "baseline",
+      "codec": "wan",
+      "nfe": 2,
+      "adjacent_lpips_squeeze": {
+        "all": {
+          "count": 56,
+          "total": 56,
+          "median": 0.08442,
+          "p95": 0.11013
+        },
+        "boundary": {
+          "count": 2,
+          "total": 2,
+          "median": 0.09508,
+          "p95": 0.09855
+        },
+        "interior": {
+          "count": 54,
+          "total": 54,
+          "median": 0.08378,
+          "p95": 0.11039
+        }
+      },
+      "vehicles": {
+        "frames": 20,
+        "no_detection": 0,
+        "multiple": 6,
+        "multiple_nested": 3,
+        "width_px": {
+          "count": 14,
+          "total": 14,
+          "median": 68.40567,
+          "p95": 94.66958
+        },
+        "consecutive_box_iou": {
+          "count": 12,
+          "total": 12,
+          "median": 0.84065,
+          "p95": 0.92856
+        },
+        "counts": [
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1
+        ]
+      },
+      "yellow_px": {
+        "offset_px": {
+          "valid": 57,
+          "count": 57,
+          "signed_median": -1.7729015330001516,
+          "abs_median": 1.7729015330001516,
+          "abs_p90": 2.175989312380864,
+          "abs_max": 2.3203358210791407
+        },
+        "intervals_10s": [
+          {
+            "valid": 57,
+            "count": 57,
+            "signed_median": -1.7729015330001516,
+            "abs_median": 1.7729015330001516,
+            "abs_p90": 2.175989312380864,
+            "abs_max": 2.3203358210791407
+          }
+        ],
+        "window_change_px": {
+          "valid": 2,
+          "count": 2,
+          "signed_median": -0.08274853981259866,
+          "abs_median": 0.0917950418466944,
+          "abs_p90": 0.15799387369677334,
+          "abs_max": 0.17454358165929307
+        },
+        "interior_change_px": {
+          "valid": 54,
+          "count": 54,
+          "signed_median": -0.0016652008536084395,
+          "abs_median": 0.12316014298869504,
+          "abs_p90": 0.35758986786024716,
+          "abs_max": 0.5288039914661908
+        },
+        "adjacent_change_px": {
+          "valid": 56,
+          "count": 56,
+          "signed_median": -0.0016652008536084395,
+          "abs_median": 0.12316014298869504,
+          "abs_p90": 0.35100865809420156,
+          "abs_max": 0.5288039914661908
+        }
+      },
+      "static_warp_l1": {
+        "all": {
+          "count": 56,
+          "total": 56,
+          "median": 4.70919,
+          "p95": 5.83848
+        },
+        "boundary": {
+          "count": 2,
+          "total": 2,
+          "median": 6.0045,
+          "p95": 6.18737
+        },
+        "interior": {
+          "count": 54,
+          "total": 54,
+          "median": 4.70086,
+          "p95": 5.74096
+        }
+      }
+    }
+  ]
+}

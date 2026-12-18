@@ -118,35 +118,50 @@ def pillar_fg(camera,tracks,side_depth,i,links):
     if fg.sum()<450:return None
     return fg,inv
 
-def pillar_objects(camera,frames,layer,i,target,im,valid,motion,labels,links):
+def pillar_objects(camera,frames,layer,i,target,im,valid,motion,labels,links,updates=()):
     if layer is None:return 0
     side=1 if camera.startswith('right') else -1
     fg,inv=layer
     # Side cameras can see vehicles outside the forward field. Keep current-frame hits only.
     z=np.where(fg,342*1.28/np.maximum(inv,1),0).astype('f')
     if links:contact_depth(z,labels[camera][i,:440],links,camera,i)
+    for surface,delta,same in updates:
+        if camera==surface.link['camera']:
+            surface.pillar_depth(delta,labels[camera][i,:440],z)
     view=pose(side*.91,1.28,0.,side*1.23)
     hit=np.zeros_like(valid);pix=np.zeros_like(im)
     zb=np.full(valid.shape,1.e5,'f')
     scatter(frames[camera][i],z,fg,np.linalg.inv(target)@view,intrinsic(342,194),pix,zb,hit,0)
     close_holes(pix,hit)
     use=hit&~motion
+    for surface,delta,same in updates:
+        if camera!=surface.link['camera']:continue
+        own=labels[camera][i,:440]==surface.link['pillar']
+        if np.all(own[z>0]):same|=use
+        else:
+            visible=surface.visible(frames[camera][i],z,own,np.linalg.inv(target)@view,
+                                    intrinsic(342,194),zb,scatter)
+            same|=use&visible
     im[use]=pix[use];valid[use]=True;motion[use]=True
     return int(use.sum())
 
 def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,complementary=False,
-            frames_out=None,lock_to=None,edge_history=False):
+            frames_out=None,lock_to=None,edge_history=False,no_pillars=False,handoff=False):
+    if no_pillars and clip!='public':raise ValueError('Only the public six-camera rig has pillars')
+    if handoff and (clip!='public' or not complementary or no_pillars):
+        raise ValueError('--handoff requires public, --v4, --complementary and both pillars')
     if rolling and not align:raise ValueError('--rolling requires --align')
     if complementary and not v4:raise ValueError('--complementary requires --v4')
     src=root.parent/'v2'/clip
     work=root/clip
     dest=work/(mode+('_aligned' if align else '')+('_v4' if v4 else '')+('_rolling' if rolling else '')
                +('_both' if complementary else '')+('_v5' if edge_history else '')
-               +('_locked' if lock_to else '')+(f'_{frames_out}' if frames_out else ''))
+               +('_locked' if lock_to else '')+(f'_{frames_out}' if frames_out else '')
+               +('_four' if no_pillars else '')+('_handoff' if handoff else ''))
     dest.mkdir(exist_ok=True,parents=True)
     cv2.setNumThreads(4);cv2.setRNGSeed(43)
     cams=['front','back','left_repeater','right_repeater']
-    if clip=='public':cams+=['left_pillar','right_pillar']
+    if clip=='public' and not no_pillars:cams+=['left_pillar','right_pillar']
     frames={k:np.load(src/(k+'.npy'),mmap_mode='r') for k in cams}
     labels={k:np.load(work/(k+'_tracks.npy'),mmap_mode='r') for k in cams}
     side_depth={}
@@ -228,7 +243,7 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
         world,info,pnp=estimate(video,depth,K,dyn,src)
         local=np.stack([chase(clip,(k%56)/56) for k in range(n)])
     if mode in ('moge','hybrid'):info['moge_valid_fraction_before_sky']=moge_fraction
-    info.update(clip=clip,mode=mode,focal=f,radial=rad)
+    info.update(clip=clip,mode=mode,focal=f,radial=rad,cameras=cams)
     print(info)
     front=world@pose(0,1.37,.7)
     # Separate visual reconstruction units from metric poses passed to DriveRender.
@@ -244,6 +259,14 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
             info['rolling_range']=[float(scales.min()),float(scales.max())]
             units=history_poses(world,scales)
     visual_front=units@pose(0,1.37,.7)
+    surfaces=[]
+    if handoff:
+        from vehicle_handoff import estimate_surface,fill_surface
+        for link in links:
+            surface=estimate_surface(link,instances,video,depth,K)
+            if surface is not None:surfaces.append(surface)
+        info['tracked_surfaces']=len(surfaces)
+        reused=[]
     occ=np.stack([cv2.dilate(m.astype('uint8'),np.ones((47,25),'uint8'))>0 for m in dyn])
     Y=np.arange(440,dtype='f')[None,:,None]
     occ|=depth*(Y-240)<f*1.37*.81
@@ -316,14 +339,28 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
         a[(zb[region]<scale[region]-1.2)]=0.
         a[(~valid[region])&(a>.12)]=1.
         im[region]+=(new-im[region])*a[:,None];valid[region]|=a>.65
+        updates=[]
+        for surface in surfaces:
+            rel=units[surface.anchor,:3,:3].T@units[i,:3,:3]
+            side=labels[surface.link['camera']][i]
+            delta=surface.translation(i,instances[i],side,np.arctan2(rel[0,2],rel[2,2]))
+            if delta is not None:
+                visible=surface.visible(video[i],current,instances[i]==surface.link['front'],
+                                        w2t@visual_front[i],K,zb,scatter)
+                updates.append((surface,delta,visible&motion))
         obs=[]
         for camera in cams[1:]:
             count=fuse(camera,X,Z,valid,im,motion,frames,labels,i,blender)
             if camera in side_depth:
                 count+=pillar_objects(camera,frames,layers[camera],i,target,im,valid,motion,
-                                      labels,links if complementary else ())
+                                      labels,links if complementary else (),updates)
             obs.append(int(count))
         sides.append(obs)
+        if handoff:
+            reused.append(np.zeros_like(motion))
+            for surface,delta,same in updates:
+                fill_surface(surface,delta,w2t@visual_front[i],im,valid,motion,zb,scatter,close_holes,
+                             same,reused[-1])
         im[~valid]=0
         close_holes(im,valid)
         im=np.clip(im,0,255).astype('uint8')
@@ -336,6 +373,9 @@ def prepare(root,clip,mode,preview=False,align=False,v4=False,rolling=False,comp
     info.update(edge_history=edge_history,upper_pixels_per_frame=dict(zip(
         ['history','far','outside_front'],np.mean(edge_stats,0).astype(int).tolist())))
     np.save(dest/'front_z.npy',depth)
+    if handoff:
+        np.save(dest/'reused.npy',np.stack(reused))
+        info['reused_pixels']=[int(m.sum()) for m in reused]
     if v4:
         info.update(frames=n,links=links,complementary=complementary,overlap_count=len(blender.errors),
                     rear_error_before_after=np.mean(blender.errors,0).tolist() if blender.errors else None)
@@ -354,6 +394,8 @@ if __name__=='__main__':
     p.add_argument('--frames',type=int,help='Only project the first 17 + 20k output frames')
     p.add_argument('--lock-to',help='Existing scene directory name under each clip to reuse camera and odometry')
     p.add_argument('--edge-history',action='store_true',help='Use longer static observations in the upper corners')
+    p.add_argument('--no-pillars',action='store_true',help='Remove B pillars on the same public clip for a paired control')
+    p.add_argument('--handoff',action='store_true',help='Offline experimental moving surface for linked front/pillar tracks')
     p.add_argument('--preview',action='store_true')
     p.add_argument('--v4',action='store_true',help='Blend rear pavement and associate front/pillar vehicle tracks')
     p.add_argument('--rolling',action='store_true',help='Update scale from earlier speed and visual steps (requires --align)')
@@ -363,4 +405,4 @@ if __name__=='__main__':
     a=p.parse_args()
     for clip in a.clips:
         prepare(a.root,clip,a.depth,a.preview,a.align,a.v4,a.rolling,a.complementary,
-                a.frames,a.lock_to,a.edge_history)
+                a.frames,a.lock_to,a.edge_history,a.no_pillars,a.handoff)

@@ -2,6 +2,8 @@
 
 把多路行车记录仪视频转换为车外跟车视角的离线实验。自车为程序化渲染，遮挡与视野空缺由生成模型补画。
 
+**[V7 结果、复现命令与下一台机器的 TODO](TODO.md)** · [旁车交接对比视频](examples/v7-handoff.mp4) · [逐项指标](benchmarks/v7.json)
+
 ## 离线阅读
 
 克隆后打开 `reports` 目录，双击下面任一 HTML。各自内嵌图片、公开样片和交互组件，单独复制到另一台电脑也能阅读。网页右上角可放大文字。GitHub 对大文件可能只显示下载入口。
@@ -15,7 +17,7 @@
 
 [![六路公开道路跟车视角](examples/chase.jpg)](examples/v5-da3.mp4)
 
-**[观看跟车样片](examples/v5-da3.mp4) · [上角修复](examples/v5-corners.mp4) · [DA3 与 MoGe-3](examples/v5-models.mp4) · [31.7 秒连续生成](examples/v4-rolling.mp4) · [全部 10 段样片](examples/README.md)**
+**[观看跟车样片](examples/v5-da3.mp4) · [上角修复](examples/v5-corners.mp4) · [DA3 与 MoGe-3](examples/v5-models.mp4) · [31.7 秒连续生成](examples/v4-rolling.mp4) · [全部 11 段样片](examples/README.md)**
 
 下载或克隆仓库后，在浏览器打开根目录的 `architecture.html`。请保留旁边的 `examples` 目录。播放公开样片无需 GPU 或模型。样片来自 cfahlgren1 的 [Tesla FSD Drive](https://huggingface.co/datasets/cfahlgren1/tesla-fsd-drive-5min)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经裁切、重投影、生成和合成。
 
@@ -34,7 +36,7 @@ V4 的 [31.7 秒连续测试](architecture.html#long) 和 [一步蒸馏、GenOne
 - `road_view.py` 将这些观测投到目标视角，输出可由 `infer.py` 或 `stream_render.py` 读取的场景文件。内置机位近似参数仅适用于本地实验，不能当作通用标定。
 - `stream_render.py` 接收一个或多个已准备的 NPZ。模型在进程内复用，视频之间重置缓存。可用 `python stream_render.py first.npz second.npz --steps 2`。仅支持未分块的 Wan 2.1 VAE 和 diffusers 0.36.0；仍需离线准备输入。
 
-可选实验依赖包括 SciPy、Numba、torchvision、einops、omegaconf、addict 和 easydict。用 `python -m unittest -v test_geometry test_road test_stream test_surround test_view_support` 测试。VAE 数值对照需有本地权重和 CUDA。
+可选实验依赖包括 SciPy、Numba、torchvision、einops、omegaconf、addict 和 easydict。用 `python -m unittest -v test_geometry test_road test_stream test_surround test_view_support test_v7` 测试。VAE 数值对照需有本地权重和 CUDA。
 
 ### V5 可见性修复与 MoGe-3 对照
 

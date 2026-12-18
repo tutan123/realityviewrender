@@ -1,0 +1,480 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+    <title>V7 画质对照</title><style>body{max-width:1120px;margin:3% auto;padding:18px;color:#163d3c;font:19px/1.7 system-ui}
+    table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border-bottom:1px solid #cbded6;padding:12px;text-align:left;overflow-wrap:anywhere}
+    tr:first-child{background:#e3f3ea}pre{white-space:pre-wrap;overflow-wrap:anywhere}div{overflow:auto}table{min-width:660px}</style>
+    <h1>V7 画质对照</h1><p>首列场景的投影作为共同参照。静态区域取各组交集。表中误差和 IoU 取中位数。空项表示无有效观测或未启用。</p>
+    <div><table><tr><th>指标</th><th>六路基线</th><th>四路对照</th><th>V7 六路交接</th></tr><tr><th>覆盖率 %</th><td>83.9690</td><td>73.3050</td><td>83.9970</td></tr><tr><th>静态重映射误差</th><td>4.7382</td><td>4.8393</td><td>4.7092</td></tr><tr><th>窗口边界误差</th><td>6.0123</td><td>6.1054</td><td>6.0045</td></tr><tr><th>相邻帧 LPIPS</th><td>0.0838</td><td>0.0949</td><td>0.0844</td></tr><tr><th>黄线偏差 px</th><td>1.7750</td><td>1.7327</td><td>1.7729</td></tr><tr><th>未检出帧</th><td>8</td><td>17</td><td>0</td></tr><tr><th>多检出帧</th><td>1</td><td>0</td><td>6</td></tr><tr><th>相邻框 IoU</th><td>0.8389</td><td>0.8888</td><td>0.8407</td></tr><tr><th>位姿误差 m</th><td>—</td><td>—</td><td>—</td></tr><tr><th>延迟 P95 ms</th><td>—</td><td>—</td><td>—</td></tr><tr><th>生成 FPS</th><td>1.2590</td><td>1.1680</td><td>1.2660</td></tr><tr><th>首批等待 s</th><td>14.7700</td><td>16.6670</td><td>14.7600</td></tr><tr><th>显存 MiB</th><td>6354</td><td>6354</td><td>6354</td></tr></table></div>
+    <p>静态误差为光流补偿后的通道绝对差，范围 0–255。相邻帧 LPIPS 包含真实运动。车辆计数来自指定时段和区域的检测器，无法单独证明漏车。
+    生成 FPS 不含上游。位姿与端到端延迟需要额外的参考轨迹和实测时间戳。</p>
+    <details><summary>全部数据与样本数</summary><pre>{
+  &quot;reference&quot;: &quot;da3_aligned_v4_rolling_both_v5_locked_57&quot;,
+  &quot;roi&quot;: [
+    37,
+    57,
+    357,
+    135,
+    525,
+    278
+  ],
+  &quot;static_pixels_per_pair&quot;: {
+    &quot;count&quot;: 56,
+    &quot;total&quot;: 56,
+    &quot;median&quot;: 104998.0,
+    &quot;p95&quot;: 116592.25
+  },
+  &quot;rows&quot;: [
+    {
+      &quot;scene&quot;: &quot;da3_aligned_v4_rolling_both_v5_locked_57&quot;,
+      &quot;frames&quot;: 57,
+      &quot;coverage_pct&quot;: 83.969,
+      &quot;sides_pct&quot;: [
+        44.672,
+        62.734
+      ],
+      &quot;steps&quot;: 2,
+      &quot;seed&quot;: 42,
+      &quot;generation_fps&quot;: 1.259,
+      &quot;seconds&quot;: 45.2563,
+      &quot;first_chunk_s&quot;: 14.77,
+      &quot;gpu&quot;: &quot;NVIDIA GeForce RTX 3060&quot;,
+      &quot;peak_mib&quot;: 6354,
+      &quot;stage_totals&quot;: {
+        &quot;warp_encode&quot;: 5.8526,
+        &quot;masks&quot;: 0.0265,
+        &quot;ref_encode&quot;: 0.7443,
+        &quot;rays_noise&quot;: 0.0035,
+        &quot;dit&quot;: 29.0754,
+        &quot;decode&quot;: 9.4384
+      },
+      &quot;variant&quot;: &quot;baseline&quot;,
+      &quot;codec&quot;: &quot;wan&quot;,
+      &quot;nfe&quot;: 2,
+      &quot;adjacent_lpips_squeeze&quot;: {
+        &quot;all&quot;: {
+          &quot;count&quot;: 56,
+          &quot;total&quot;: 56,
+          &quot;median&quot;: 0.08381,
+          &quot;p95&quot;: 0.11062
+        },
+        &quot;boundary&quot;: {
+          &quot;count&quot;: 2,
+          &quot;total&quot;: 2,
+          &quot;median&quot;: 0.09701,
+          &quot;p95&quot;: 0.09931
+        },
+        &quot;interior&quot;: {
+          &quot;count&quot;: 54,
+          &quot;total&quot;: 54,
+          &quot;median&quot;: 0.08308,
+          &quot;p95&quot;: 0.11064
+        }
+      },
+      &quot;vehicles&quot;: {
+        &quot;frames&quot;: 20,
+        &quot;no_detection&quot;: 8,
+        &quot;multiple&quot;: 1,
+        &quot;multiple_nested&quot;: 1,
+        &quot;width_px&quot;: {
+          &quot;count&quot;: 11,
+          &quot;total&quot;: 11,
+          &quot;median&quot;: 43.30569,
+          &quot;p95&quot;: 57.41295
+        },
+        &quot;consecutive_box_iou&quot;: {
+          &quot;count&quot;: 9,
+          &quot;total&quot;: 9,
+          &quot;median&quot;: 0.83886,
+          &quot;p95&quot;: 0.90532
+        },
+        &quot;counts&quot;: [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      &quot;yellow_px&quot;: {
+        &quot;offset_px&quot;: {
+          &quot;valid&quot;: 57,
+          &quot;count&quot;: 57,
+          &quot;signed_median&quot;: -1.775008664146526,
+          &quot;abs_median&quot;: 1.775008664146526,
+          &quot;abs_p90&quot;: 2.196992336979463,
+          &quot;abs_max&quot;: 2.4512824189891376
+        },
+        &quot;intervals_10s&quot;: [
+          {
+            &quot;valid&quot;: 57,
+            &quot;count&quot;: 57,
+            &quot;signed_median&quot;: -1.775008664146526,
+            &quot;abs_median&quot;: 1.775008664146526,
+            &quot;abs_p90&quot;: 2.196992336979463,
+            &quot;abs_max&quot;: 2.4512824189891376
+          }
+        ],
+        &quot;window_change_px&quot;: {
+          &quot;valid&quot;: 2,
+          &quot;count&quot;: 2,
+          &quot;signed_median&quot;: -0.07859882460422796,
+          &quot;abs_median&quot;: 0.07859882460422796,
+          &quot;abs_p90&quot;: 0.127589173869751,
+          &quot;abs_max&quot;: 0.13983676118613175
+        },
+        &quot;interior_change_px&quot;: {
+          &quot;valid&quot;: 54,
+          &quot;count&quot;: 54,
+          &quot;signed_median&quot;: 0.012099389229376811,
+          &quot;abs_median&quot;: 0.142308786522932,
+          &quot;abs_p90&quot;: 0.38499556385316397,
+          &quot;abs_max&quot;: 0.47211434376970374
+        },
+        &quot;adjacent_change_px&quot;: {
+          &quot;valid&quot;: 56,
+          &quot;count&quot;: 56,
+          &quot;signed_median&quot;: 0.00447619312126335,
+          &quot;abs_median&quot;: 0.14068752112470406,
+          &quot;abs_p90&quot;: 0.38234819966598366,
+          &quot;abs_max&quot;: 0.47211434376970374
+        }
+      },
+      &quot;static_warp_l1&quot;: {
+        &quot;all&quot;: {
+          &quot;count&quot;: 56,
+          &quot;total&quot;: 56,
+          &quot;median&quot;: 4.73818,
+          &quot;p95&quot;: 5.85028
+        },
+        &quot;boundary&quot;: {
+          &quot;count&quot;: 2,
+          &quot;total&quot;: 2,
+          &quot;median&quot;: 6.01235,
+          &quot;p95&quot;: 6.17912
+        },
+        &quot;interior&quot;: {
+          &quot;count&quot;: 54,
+          &quot;total&quot;: 54,
+          &quot;median&quot;: 4.72169,
+          &quot;p95&quot;: 5.75933
+        }
+      }
+    },
+    {
+      &quot;scene&quot;: &quot;da3_aligned_v4_rolling_both_v5_locked_57_four&quot;,
+      &quot;frames&quot;: 57,
+      &quot;coverage_pct&quot;: 73.305,
+      &quot;sides_pct&quot;: [
+        5.589,
+        18.903
+      ],
+      &quot;steps&quot;: 2,
+      &quot;seed&quot;: 42,
+      &quot;generation_fps&quot;: 1.168,
+      &quot;seconds&quot;: 48.784,
+      &quot;first_chunk_s&quot;: 16.667,
+      &quot;gpu&quot;: &quot;NVIDIA GeForce RTX 3060&quot;,
+      &quot;peak_mib&quot;: 6354,
+      &quot;stage_totals&quot;: {
+        &quot;warp_encode&quot;: 6.5217,
+        &quot;masks&quot;: 0.0317,
+        &quot;ref_encode&quot;: 0.7902,
+        &quot;rays_noise&quot;: 0.0024,
+        &quot;dit&quot;: 31.566,
+        &quot;decode&quot;: 9.7292
+      },
+      &quot;variant&quot;: &quot;baseline&quot;,
+      &quot;codec&quot;: &quot;wan&quot;,
+      &quot;nfe&quot;: 2,
+      &quot;adjacent_lpips_squeeze&quot;: {
+        &quot;all&quot;: {
+          &quot;count&quot;: 56,
+          &quot;total&quot;: 56,
+          &quot;median&quot;: 0.09485,
+          &quot;p95&quot;: 0.12081
+        },
+        &quot;boundary&quot;: {
+          &quot;count&quot;: 2,
+          &quot;total&quot;: 2,
+          &quot;median&quot;: 0.11111,
+          &quot;p95&quot;: 0.11139
+        },
+        &quot;interior&quot;: {
+          &quot;count&quot;: 54,
+          &quot;total&quot;: 54,
+          &quot;median&quot;: 0.09414,
+          &quot;p95&quot;: 0.12086
+        }
+      },
+      &quot;vehicles&quot;: {
+        &quot;frames&quot;: 20,
+        &quot;no_detection&quot;: 17,
+        &quot;multiple&quot;: 0,
+        &quot;multiple_nested&quot;: 0,
+        &quot;width_px&quot;: {
+          &quot;count&quot;: 3,
+          &quot;total&quot;: 3,
+          &quot;median&quot;: 57.33725,
+          &quot;p95&quot;: 58.29015
+        },
+        &quot;consecutive_box_iou&quot;: {
+          &quot;count&quot;: 2,
+          &quot;total&quot;: 2,
+          &quot;median&quot;: 0.88877,
+          &quot;p95&quot;: 0.90803
+        },
+        &quot;counts&quot;: [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      &quot;yellow_px&quot;: {
+        &quot;offset_px&quot;: {
+          &quot;valid&quot;: 57,
+          &quot;count&quot;: 57,
+          &quot;signed_median&quot;: -1.7327418395887548,
+          &quot;abs_median&quot;: 1.7327418395887548,
+          &quot;abs_p90&quot;: 2.189032428873861,
+          &quot;abs_max&quot;: 2.3495533026344333
+        },
+        &quot;intervals_10s&quot;: [
+          {
+            &quot;valid&quot;: 57,
+            &quot;count&quot;: 57,
+            &quot;signed_median&quot;: -1.7327418395887548,
+            &quot;abs_median&quot;: 1.7327418395887548,
+            &quot;abs_p90&quot;: 2.189032428873861,
+            &quot;abs_max&quot;: 2.3495533026344333
+          }
+        ],
+        &quot;window_change_px&quot;: {
+          &quot;valid&quot;: 2,
+          &quot;count&quot;: 2,
+          &quot;signed_median&quot;: -0.06918764641793018,
+          &quot;abs_median&quot;: 0.07081076880243131,
+          &quot;abs_p90&quot;: 0.12616088593677546,
+          &quot;abs_max&quot;: 0.1399984152203615
+        },
+        &quot;interior_change_px&quot;: {
+          &quot;valid&quot;: 54,
+          &quot;count&quot;: 54,
+          &quot;signed_median&quot;: 0.02143686921687049,
+          &quot;abs_median&quot;: 0.11060067145763242,
+          &quot;abs_p90&quot;: 0.39424100577705307,
+          &quot;abs_max&quot;: 0.514875394366868
+        },
+        &quot;adjacent_change_px&quot;: {
+          &quot;valid&quot;: 56,
+          &quot;count&quot;: 56,
+          &quot;signed_median&quot;: 0.011637564139135748,
+          &quot;abs_median&quot;: 0.11060067145763242,
+          &quot;abs_p90&quot;: 0.391861679936369,
+          &quot;abs_max&quot;: 0.514875394366868
+        }
+      },
+      &quot;static_warp_l1&quot;: {
+        &quot;all&quot;: {
+          &quot;count&quot;: 56,
+          &quot;total&quot;: 56,
+          &quot;median&quot;: 4.83931,
+          &quot;p95&quot;: 5.81489
+        },
+        &quot;boundary&quot;: {
+          &quot;count&quot;: 2,
+          &quot;total&quot;: 2,
+          &quot;median&quot;: 6.1054,
+          &quot;p95&quot;: 6.24519
+        },
+        &quot;interior&quot;: {
+          &quot;count&quot;: 54,
+          &quot;total&quot;: 54,
+          &quot;median&quot;: 4.82397,
+          &quot;p95&quot;: 5.64916
+        }
+      }
+    },
+    {
+      &quot;scene&quot;: &quot;da3_aligned_v4_rolling_both_v5_locked_57_handoff&quot;,
+      &quot;frames&quot;: 57,
+      &quot;coverage_pct&quot;: 83.997,
+      &quot;sides_pct&quot;: [
+        44.672,
+        62.72
+      ],
+      &quot;steps&quot;: 2,
+      &quot;seed&quot;: 42,
+      &quot;generation_fps&quot;: 1.266,
+      &quot;seconds&quot;: 45.0153,
+      &quot;first_chunk_s&quot;: 14.76,
+      &quot;gpu&quot;: &quot;NVIDIA GeForce RTX 3060&quot;,
+      &quot;peak_mib&quot;: 6354,
+      &quot;stage_totals&quot;: {
+        &quot;warp_encode&quot;: 5.8357,
+        &quot;masks&quot;: 0.0265,
+        &quot;ref_encode&quot;: 0.7428,
+        &quot;rays_noise&quot;: 0.0034,
+        &quot;dit&quot;: 28.9262,
+        &quot;decode&quot;: 9.37
+      },
+      &quot;variant&quot;: &quot;baseline&quot;,
+      &quot;codec&quot;: &quot;wan&quot;,
+      &quot;nfe&quot;: 2,
+      &quot;adjacent_lpips_squeeze&quot;: {
+        &quot;all&quot;: {
+          &quot;count&quot;: 56,
+          &quot;total&quot;: 56,
+          &quot;median&quot;: 0.08442,
+          &quot;p95&quot;: 0.11013
+        },
+        &quot;boundary&quot;: {
+          &quot;count&quot;: 2,
+          &quot;total&quot;: 2,
+          &quot;median&quot;: 0.09508,
+          &quot;p95&quot;: 0.09855
+        },
+        &quot;interior&quot;: {
+          &quot;count&quot;: 54,
+          &quot;total&quot;: 54,
+          &quot;median&quot;: 0.08378,
+          &quot;p95&quot;: 0.11039
+        }
+      },
+      &quot;vehicles&quot;: {
+        &quot;frames&quot;: 20,
+        &quot;no_detection&quot;: 0,
+        &quot;multiple&quot;: 6,
+        &quot;multiple_nested&quot;: 3,
+        &quot;width_px&quot;: {
+          &quot;count&quot;: 14,
+          &quot;total&quot;: 14,
+          &quot;median&quot;: 68.40567,
+          &quot;p95&quot;: 94.66958
+        },
+        &quot;consecutive_box_iou&quot;: {
+          &quot;count&quot;: 12,
+          &quot;total&quot;: 12,
+          &quot;median&quot;: 0.84065,
+          &quot;p95&quot;: 0.92856
+        },
+        &quot;counts&quot;: [
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1
+        ]
+      },
+      &quot;yellow_px&quot;: {
+        &quot;offset_px&quot;: {
+          &quot;valid&quot;: 57,
+          &quot;count&quot;: 57,
+          &quot;signed_median&quot;: -1.7729015330001516,
+          &quot;abs_median&quot;: 1.7729015330001516,
+          &quot;abs_p90&quot;: 2.175989312380864,
+          &quot;abs_max&quot;: 2.3203358210791407
+        },
+        &quot;intervals_10s&quot;: [
+          {
+            &quot;valid&quot;: 57,
+            &quot;count&quot;: 57,
+            &quot;signed_median&quot;: -1.7729015330001516,
+            &quot;abs_median&quot;: 1.7729015330001516,
+            &quot;abs_p90&quot;: 2.175989312380864,
+            &quot;abs_max&quot;: 2.3203358210791407
+          }
+        ],
+        &quot;window_change_px&quot;: {
+          &quot;valid&quot;: 2,
+          &quot;count&quot;: 2,
+          &quot;signed_median&quot;: -0.08274853981259866,
+          &quot;abs_median&quot;: 0.0917950418466944,
+          &quot;abs_p90&quot;: 0.15799387369677334,
+          &quot;abs_max&quot;: 0.17454358165929307
+        },
+        &quot;interior_change_px&quot;: {
+          &quot;valid&quot;: 54,
+          &quot;count&quot;: 54,
+          &quot;signed_median&quot;: -0.0016652008536084395,
+          &quot;abs_median&quot;: 0.12316014298869504,
+          &quot;abs_p90&quot;: 0.35758986786024716,
+          &quot;abs_max&quot;: 0.5288039914661908
+        },
+        &quot;adjacent_change_px&quot;: {
+          &quot;valid&quot;: 56,
+          &quot;count&quot;: 56,
+          &quot;signed_median&quot;: -0.0016652008536084395,
+          &quot;abs_median&quot;: 0.12316014298869504,
+          &quot;abs_p90&quot;: 0.35100865809420156,
+          &quot;abs_max&quot;: 0.5288039914661908
+        }
+      },
+      &quot;static_warp_l1&quot;: {
+        &quot;all&quot;: {
+          &quot;count&quot;: 56,
+          &quot;total&quot;: 56,
+          &quot;median&quot;: 4.70919,
+          &quot;p95&quot;: 5.83848
+        },
+        &quot;boundary&quot;: {
+          &quot;count&quot;: 2,
+          &quot;total&quot;: 2,
+          &quot;median&quot;: 6.0045,
+          &quot;p95&quot;: 6.18737
+        },
+        &quot;interior&quot;: {
+          &quot;count&quot;: 54,
+          &quot;total&quot;: 54,
+          &quot;median&quot;: 4.70086,
+          &quot;p95&quot;: 5.74096
+        }
+      }
+    }
+  ]
+}</pre></details></html>
