@@ -50,7 +50,7 @@ def prepare(root,out):
                      lidar=z,train=static&~test,test=test)
 
 
-def load(a):
+def load(a,*,all_views=False):
     import torch
     if a.mode=='pi3x':
         root=a.pi3_root.resolve()
@@ -89,7 +89,7 @@ def load(a):
             # Pi3X pins bf16 attention to Flash, absent in Windows torch builds.
             # Limit the fallback to the Pi3 attention module and this call.
             if torch.backends.cuda.is_flash_attention_available():
-                z,conf,_=predict(model,d['rgb'],d['poses'],d['K'])
+                z,conf,k=predict(model,d['rgb'],d['poses'],d['K'])
             else:
                 from types import SimpleNamespace
                 from unittest.mock import patch
@@ -98,7 +98,8 @@ def load(a):
                 backends=SimpleNamespace(MATH=B.MATH,EFFICIENT_ATTENTION=B.EFFICIENT_ATTENTION,
                                          FLASH_ATTENTION=[B.EFFICIENT_ATTENTION,B.MATH])
                 with patch.object(attention,'SDPBackend',backends):
-                    z,conf,_=predict(model,d['rgb'],d['poses'],d['K'])
+                    z,conf,k=predict(model,d['rgb'],d['poses'],d['K'])
+            if all_views:return z,conf,k
             return np.where(conf[0]>.1,z[0],0)
     elif a.mode=='da3':
         from da3_features import load as load_da
@@ -173,9 +174,10 @@ def assess(out):
     if not rows:raise ValueError('No prepared cases to assess')
     report=dict(frames=rows,models={})
     for k in names:
+        timings=out/(k+'.json')
         report['models'][k]=dict(**{m:float(np.average([r[k][m] for r in rows],
                                    weights=[r['held'] for r in rows])) for m in ['scaled','knn']},
-                                  **json.loads((out/(k+'.json')).read_text()))
+                                  **(json.loads(timings.read_text()) if timings.exists() else {}))
     print({k:(v['scaled'],v['knn']) for k,v in report['models'].items()})
     (out/'metrics.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
 

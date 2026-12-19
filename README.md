@@ -1,5 +1,9 @@
 # realityviewrender
 
+**[V15 · 为什么作者的画面更清楚](reports/09-base.html)** · [逐项指标](benchmarks/base15.json) · [两段新日志](benchmarks/base15-holdout.json) · [复现实验](reports/README.md)
+
+学习页按七组 52 项核对作者实现与项目分支。新增日本六路 Pi3X、激光雷达局部校正、可选分割和静态历史实验。保留原始两步为对照，带输入参考的版本继续作为离线教师候选。含视频的本机版在 `output/base15/study.html`。
+
 **[V15 · 作者推理对齐与一步、两步对照](V15.md)** · [原生入口](v15.py) · [六路几何](japan_geometry_v15.py) · [分路线实测](benchmarks/v15.json)
 
 高画质回放用 V15 加原始两步权重。V10、V13 继续使用训练时的一步设置。旧东京表的“官方”组使用空提示，V15 按作者的 RealityView 固定提示单列对照。

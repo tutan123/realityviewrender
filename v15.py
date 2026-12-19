@@ -25,7 +25,11 @@ def scene_data(scene):
             d['target_c2w'][:,3,:],[0,0,0,1],atol=1e-5,rtol=0):
         raise ValueError('Expected one homogeneous pose per frame')
     for k in ('valid','motion'):
-        if not np.isin(d[k],[0,1]).all():raise ValueError(f'Nonbinary mask {k}')
+        mask=d[k]
+        if mask.shape!=(n,h,w):raise ValueError(f'Misaligned mask {k}')
+        # Avoid a full-video int64 temporary while the native pipeline is resident.
+        if mask.dtype!=np.bool_ and any(not ((plane==0)|(plane==1)).all() for plane in mask):
+            raise ValueError(f'Nonbinary mask {k}')
     return resize(from_scene(d),None),d
 
 
