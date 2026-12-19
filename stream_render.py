@@ -110,6 +110,8 @@ class Session:
         opts=self.opts
         if hasattr(self,'student'):
             cfg=self.net.student_config
+            if cfg['window_latents']!=5:
+                raise ValueError('For a V14 causal adapter use short_window.Predictor')
             if (not one_pass or length!=5 or variant!=cfg['variant'] or codec_mode!=cfg['codec']
                     or teacher_out is not None):
                 raise ValueError('Run the installed student with its declared one-step configuration')

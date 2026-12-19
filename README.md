@@ -1,5 +1,7 @@
 # realityviewrender
 
+**[V14 · 四路到浏览器连续 62 秒](reports/07-causal.html)** · [短窗训练、两步教师和实测边界](V14.md) · [逐次延迟与指标](benchmarks/v14.json)
+
 **[V13 · 3060 上的一步 DMD 实验](reports/06-dmd.html)** · [训练方法、显存和复现](V13.md) · [训练与评测数据](benchmarks/v13.json)
 
 **[V12 四路遮挡与新路线实测](reports/05-v12.html)** · [DMD、深度对照与复现](V12.md) · [实验数据](benchmarks/v12-next.json)
@@ -18,7 +20,7 @@
 
 ## 离线阅读
 
-克隆后打开 `reports` 目录，双击任一 HTML 即可离线阅读。早期报告含公开样片。V12 与 V13 的私人对照视频只嵌入本机导出的报告。GitHub 对大文件可能只显示下载入口。
+克隆后打开 `reports` 目录，双击任一 HTML 即可离线阅读。早期报告含公开样片。V12 至 V14 的私人对照视频只嵌入本机导出的报告。GitHub 对大文件可能只显示下载入口。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -28,6 +30,7 @@
 | [04-official.html](reports/04-official.html) | 官方代码与 V1–V12 实现对照 |
 | [05-v12.html](reports/05-v12.html) | 四路遮挡、东京新路线、三种深度模型、DMD 和两步生成速度 |
 | [06-dmd.html](reports/06-dmd.html) | 3060 共享主干训练、分布匹配与终点回归对照、跨路线实拍评分 |
+| [07-causal.html](reports/07-causal.html) | 仅看历史与当前输入的短窗、四路回放帧率与浏览器延迟 |
 
 ## 跟车样片
 

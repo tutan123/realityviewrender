@@ -9,12 +9,12 @@ import cv2
 import numpy as np
 
 
-def clip(out, tag, frames, caption):
+def clip(out, tag, frames, caption, fps=10):
     n,h,w,c=frames.shape
     if c!=3 or frames.dtype!=np.uint8:raise ValueError(tag)
     path=out/(tag+'.mp4')
     subprocess.run(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24',
-                    '-s',f'{w}x{h}','-framerate','10','-i','pipe:0','-an','-vcodec','libx264',
+                    '-s',f'{w}x{h}','-framerate',str(fps),'-i','pipe:0','-an','-vcodec','libx264',
                     '-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-movflags','+faststart',
                     str(path)],input=np.ascontiguousarray(frames).tobytes(),check=True)
     cap=cv2.VideoCapture(str(path))
