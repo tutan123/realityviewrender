@@ -1,5 +1,9 @@
 # realityviewrender
 
+**[V15 · 作者推理对齐与一步、两步对照](V15.md)** · [原生入口](v15.py) · [六路几何](japan_geometry_v15.py) · [分路线实测](benchmarks/v15.json)
+
+高画质回放用 V15 加原始两步权重。V10、V13 继续使用训练时的一步设置。旧东京表的“官方”组使用空提示，V15 按作者的 RealityView 固定提示单列对照。
+
 **[东京六路 · 原版与 V9–V14 对比](reports/08-japan.html)** · [推理、训练与画质取舍](Tokyo.md) · [按场景查看数据](benchmarks/japan-v14.json) · [V15–V17 路线图](TODO.md)
 
 **[V14 · 四路到浏览器连续 62 秒](reports/07-causal.html)** · [短窗训练、两步教师和实测边界](V14.md) · [逐次延迟与指标](benchmarks/v14.json)

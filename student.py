@@ -48,8 +48,11 @@ def prepare(net,cfg):
 
 
 @torch.no_grad()
-def install(net,path):
+def install(net,path,*,weights_only=False):
+    """Merge the readout. V15 probes keep the upstream text/time modules intact."""
     cfg=metadata(path)
+    if weights_only and (cfg['drop'] or cfg['window_latents']!=5 or len(net.blocks)!=30):
+        raise ValueError('Use a full-depth five-latent adapter for the upstream probe')
     if getattr(net,'student_config',None) is not None:raise ValueError('Adapter already installed')
     fc=net.blocks[-1].ffn[2]
     head=net.head.head
@@ -60,7 +63,7 @@ def install(net,path):
             or b.shape!=(fc.out_features,a.shape[0]) or head.weight.shape!=w.shape
             or head.bias.shape!=z.shape or any(not torch.isfinite(t).all() for t in tensors.values())):
         raise ValueError('Invalid tensor in adapter')
-    prepare(net,cfg)
+    if not weights_only:prepare(net,cfg)
     update=b.to(fc.weight.device)@a.to(fc.weight.device)
     fc.weight.copy_(fc.weight.float()+update)
     head.weight.copy_(w)

@@ -53,12 +53,12 @@ def front_refs(pipe,d,lo,hi):
     return torch.cat(rgb,dim=2),camera_tokens(pipe,k,poses,h,w,pipe.device)
 
 
-def adapted(pipe,sample,d,steps,seed,writer,refs):
+def adapted(pipe,sample,d,steps,seed,writer,refs,*,prompt=''):
     from driverender.rollout import window_plan,prepared_window,camera_tokens
     from driverender.streaming import video_tensor,video_frames
     n,h,w=d['valid'].shape
     windows=window_plan(n,pad_last_window=True)
-    context=pipe.encode_prompt('')
+    context=pipe.encode_prompt(prompt)
     references=[front_refs(pipe,d,lo,hi) if refs else (None,None) for _,_,lo,hi in windows]
     text=pipe.dit.prepare_text(context)
     pipe.vae.clear_cache()

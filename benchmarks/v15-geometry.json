@@ -1,0 +1,843 @@
+{
+  "upstream": "5606c4dc33fd4ea7671cb765049fb8624f28efdc",
+  "verify_prompt": "empty",
+  "verified": {
+    "jp1341": {
+      "seconds": 5.247895599983167,
+      "frames": 37,
+      "first": 2.6335142999887466,
+      "seed": 58341,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 3983.76611328125,
+      "oracle_mae": 0.0,
+      "max_error": 0,
+      "different_values": 0,
+      "weights": "base"
+    },
+    "jp1341-front": {
+      "seconds": 5.410128100018483,
+      "frames": 37,
+      "first": 2.79591420001816,
+      "seed": 58341,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 3983.76611328125,
+      "oracle_mae": 0.0,
+      "max_error": 0,
+      "different_values": 0,
+      "weights": "base"
+    },
+    "jp15367": {
+      "seconds": 17.727581300016027,
+      "frames": 37,
+      "first": 15.111845300009008,
+      "seed": 72367,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 3985.79345703125,
+      "oracle_mae": 0.0,
+      "max_error": 0,
+      "different_values": 0,
+      "weights": "base"
+    },
+    "jp15367-front": {
+      "seconds": 5.250189299986232,
+      "frames": 37,
+      "first": 2.647593699977733,
+      "seed": 72367,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 3983.76611328125,
+      "oracle_mae": 0.0,
+      "max_error": 0,
+      "different_values": 0,
+      "weights": "base"
+    },
+    "jp2144": {
+      "seconds": 5.310254400013946,
+      "frames": 37,
+      "first": 2.733786199998576,
+      "seed": 59144,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 3983.76611328125,
+      "oracle_mae": 0.0,
+      "max_error": 0,
+      "different_values": 0,
+      "weights": "base"
+    },
+    "jp2144-front": {
+      "seconds": 5.2695963000296615,
+      "frames": 37,
+      "first": 2.629976299998816,
+      "seed": 59144,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 3983.76611328125,
+      "oracle_mae": 0.0,
+      "max_error": 0,
+      "different_values": 0,
+      "weights": "base"
+    },
+    "native-1341": {
+      "seconds": 53.91838139999891,
+      "frames": 37,
+      "first": 29.31096809997689,
+      "seed": 58341,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": true,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        832,
+        480
+      ],
+      "peak_mib": 8229.31005859375,
+      "oracle_mae": 0.0,
+      "max_error": 0,
+      "different_values": 0,
+      "weights": "base"
+    },
+    "argoverse2-353-small": {
+      "seconds": 5.252336299978197,
+      "frames": 29,
+      "first": 3.0020058999652974,
+      "seed": 0,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 3984.65673828125
+    },
+    "nuscenes-000-small": {
+      "seconds": 4.855178800004069,
+      "frames": 29,
+      "first": 2.6006898999912664,
+      "seed": 0,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 3983.80517578125
+    },
+    "pandaset-001-native": {
+      "seconds": 45.66599339997629,
+      "frames": 29,
+      "first": 23.293150799989235,
+      "seed": 0,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": true,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        832,
+        480
+      ],
+      "peak_mib": 8231.04443359375,
+      "oracle_mae": 0.0,
+      "max_error": 0,
+      "different_values": 0
+    },
+    "pandaset-001-small": {
+      "seconds": 4.692889099998865,
+      "frames": 29,
+      "first": 2.436895999999251,
+      "seed": 0,
+      "steps": 2,
+      "sigmas": [
+        1.0,
+        0.8333333134651184,
+        0.0
+      ],
+      "sampler": "euler",
+      "checkpoint": "1.3b_2step",
+      "native": false,
+      "front_references": false,
+      "prompt": "",
+      "adapter": null,
+      "resolution": [
+        320,
+        192
+      ],
+      "peak_mib": 4000.98486328125
+    }
+  },
+  "geometry_labels": {
+    "empty": "unweighted area RGB, nearest masks, empty",
+    "masked": "valid pixels only, empty",
+    "fixed": "valid pixels only, RealityView prompt"
+  },
+  "geometry": {
+    "empty": {
+      "jp15367": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.53901309997309,
+          "first": 2.937283299979754,
+          "seed": 72367,
+          "peak_mib": 3987.427734375
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 5.04215320001822,
+          "first": 2.4399977000430226,
+          "seed": 72367,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 44.68411636352539,
+            "delta": 26.69938850402832,
+            "corners": 39.7534294128418,
+            "boundary": 31.314329147338867,
+            "lpips": 0.47339537739753723
+          }
+        }
+      },
+      "jp1341": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.23093910003081,
+          "first": 2.6239858000189997,
+          "seed": 58341,
+          "peak_mib": 3986.576171875
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 5.237677900004201,
+          "first": 2.62062269996386,
+          "seed": 58341,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 49.93523025512695,
+            "delta": 28.97031021118164,
+            "corners": 50.91109085083008,
+            "boundary": 34.7741584777832,
+            "lpips": 0.4777010381221771
+          }
+        }
+      },
+      "jp2144": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.160456400015391,
+          "first": 2.5558110999991186,
+          "seed": 59144,
+          "peak_mib": 3986.576171875
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 5.228994500008412,
+          "first": 2.6160500000114553,
+          "seed": 59144,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 28.409494400024414,
+            "delta": 17.30139923095703,
+            "corners": 25.707130432128906,
+            "boundary": 21.353424072265625,
+            "lpips": 0.49837636947631836
+          }
+        }
+      },
+      "mean_front": {
+        "mae": 41.00961367289225,
+        "delta": 24.323699315388996,
+        "corners": 38.790550231933594,
+        "boundary": 29.14730389912923,
+        "lpips": 0.48315759499867755
+      }
+    },
+    "masked": {
+      "jp15367": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.226244600024074,
+          "first": 2.762179000012111,
+          "seed": 72367,
+          "peak_mib": 3987.427734375,
+          "input_coverage": 0.7558567356418919
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 4.798950799973682,
+          "first": 2.329448600008618,
+          "seed": 72367,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 21.359651565551758,
+            "delta": 21.43537712097168,
+            "corners": 18.646699905395508,
+            "boundary": 23.98556900024414,
+            "lpips": 0.23513010144233704
+          },
+          "input_coverage": 0.9180584881756757
+        }
+      },
+      "jp1341": {
+        "follow": {
+          "frames": 37,
+          "seconds": 4.791111300000921,
+          "first": 2.3257236999925226,
+          "seed": 58341,
+          "peak_mib": 3986.576171875,
+          "input_coverage": 0.8636019320101351
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 4.794498400005978,
+          "first": 2.3243651000084355,
+          "seed": 58341,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 25.35411262512207,
+            "delta": 22.256420135498047,
+            "corners": 28.086809158325195,
+            "boundary": 24.853776931762695,
+            "lpips": 0.269243985414505
+          },
+          "input_coverage": 0.9102090371621622
+        }
+      },
+      "jp2144": {
+        "follow": {
+          "frames": 37,
+          "seconds": 4.791372000006959,
+          "first": 2.3285185000277124,
+          "seed": 59144,
+          "peak_mib": 3986.576171875,
+          "input_coverage": 0.6224745741835586
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 4.811663699976634,
+          "first": 2.332647699979134,
+          "seed": 59144,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 25.462783813476562,
+            "delta": 15.177082061767578,
+            "corners": 31.35899543762207,
+            "boundary": 17.17477798461914,
+            "lpips": 0.2522181570529938
+          },
+          "input_coverage": 0.9173916103603603
+        }
+      },
+      "jp4651": {
+        "follow": {
+          "frames": 37,
+          "seconds": 4.816730099963024,
+          "first": 2.339773299987428,
+          "seed": 61651,
+          "peak_mib": 3986.576171875,
+          "input_coverage": 0.8133639498873874
+        }
+      },
+      "jp1987": {
+        "follow": {
+          "frames": 37,
+          "seconds": 4.758587900025304,
+          "first": 2.3129736999981105,
+          "seed": 58987,
+          "peak_mib": 3986.576171875,
+          "input_coverage": 0.5300420537725226
+        }
+      },
+      "mean_front": {
+        "mae": 24.058849334716797,
+        "delta": 19.62295977274577,
+        "corners": 26.030834833780926,
+        "boundary": 22.00470797220866,
+        "lpips": 0.25219741463661194
+      }
+    },
+    "fixed": {
+      "jp15367": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.741999500023667,
+          "first": 3.148276199994143,
+          "seed": 72367,
+          "peak_mib": 3987.427734375,
+          "input_coverage": 0.7558567356418919,
+          "projection": {
+            "site": "15367",
+            "mode": "follow",
+            "start": 127,
+            "frames": 37,
+            "max_skew_ms": 33.339,
+            "active_source_points": {
+              "CAM_FRONT": 4143728,
+              "CAM_FRONT_LEFT": 2960063,
+              "CAM_FRONT_RIGHT": 2565324,
+              "CAM_BACK_LEFT": 2539773,
+              "CAM_BACK_RIGHT": 2207602,
+              "CAM_BACK": 2081904
+            },
+            "tracked_instance_ids": 23,
+            "history": 10,
+            "current": 0.3963761613175676,
+            "filled": 0.5990762246621621,
+            "with_mesh": 0.6351565883792446,
+            "motion": 0.04863998613998614
+          }
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 5.180930100032128,
+          "first": 2.538279800035525,
+          "seed": 72367,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 21.38022232055664,
+            "delta": 21.36720848083496,
+            "corners": 18.812366485595703,
+            "boundary": 23.995025634765625,
+            "lpips": 0.22856660187244415
+          },
+          "input_coverage": 0.9180584881756757,
+          "projection": {
+            "site": "15367",
+            "mode": "front",
+            "start": 127,
+            "frames": 37,
+            "max_skew_ms": 33.339,
+            "active_source_points": {
+              "CAM_FRONT_WIDE": 2986226,
+              "CAM_FRONT_LEFT": 2960063,
+              "CAM_FRONT_RIGHT": 2565324,
+              "CAM_BACK_LEFT": 2539773,
+              "CAM_BACK_RIGHT": 2207602,
+              "CAM_BACK": 2081904
+            },
+            "tracked_instance_ids": 23,
+            "history": 10,
+            "current": 0.5539863782051282,
+            "filled": 0.5895832656574844,
+            "with_mesh": 0.5895832656574844,
+            "motion": 0.0003314086321898822
+          }
+        }
+      },
+      "jp1341": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.236786600027699,
+          "first": 2.6433278000331484,
+          "seed": 58341,
+          "peak_mib": 3986.576171875,
+          "input_coverage": 0.8636019320101351,
+          "projection": {
+            "site": "1341",
+            "mode": "follow",
+            "start": 84,
+            "frames": 37,
+            "max_skew_ms": 37.573,
+            "active_source_points": {
+              "CAM_FRONT": 4351356,
+              "CAM_FRONT_LEFT": 3226154,
+              "CAM_FRONT_RIGHT": 2628821,
+              "CAM_BACK_LEFT": 3025733,
+              "CAM_BACK_RIGHT": 2142795,
+              "CAM_BACK": 2646674
+            },
+            "tracked_instance_ids": 145,
+            "history": 10,
+            "current": 0.35984033913721414,
+            "filled": 0.7424262603950105,
+            "with_mesh": 0.7521036360880111,
+            "motion": 0.06080884821119196
+          }
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 5.241736399999354,
+          "first": 2.579158100008499,
+          "seed": 58341,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 25.10335350036621,
+            "delta": 22.105796813964844,
+            "corners": 28.080989837646484,
+            "boundary": 24.435670852661133,
+            "lpips": 0.2603573203086853
+          },
+          "input_coverage": 0.9102090371621622,
+          "projection": {
+            "site": "1341",
+            "mode": "front",
+            "start": 84,
+            "frames": 37,
+            "max_skew_ms": 37.573,
+            "active_source_points": {
+              "CAM_FRONT_WIDE": 3280709,
+              "CAM_FRONT_LEFT": 3226154,
+              "CAM_FRONT_RIGHT": 2628821,
+              "CAM_BACK_LEFT": 3025733,
+              "CAM_BACK_RIGHT": 2142795,
+              "CAM_BACK": 2646674
+            },
+            "tracked_instance_ids": 145,
+            "history": 10,
+            "current": 0.5056976297210672,
+            "filled": 0.5468379813106375,
+            "with_mesh": 0.5468379813106375,
+            "motion": 0.015413919027200277
+          }
+        }
+      },
+      "jp2144": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.340605699981097,
+          "first": 2.667198200011626,
+          "seed": 59144,
+          "peak_mib": 3986.576171875,
+          "input_coverage": 0.6224745741835586,
+          "projection": {
+            "site": "2144",
+            "mode": "follow",
+            "start": 163,
+            "frames": 37,
+            "max_skew_ms": 33.334,
+            "active_source_points": {
+              "CAM_FRONT": 4360031,
+              "CAM_FRONT_LEFT": 2569742,
+              "CAM_FRONT_RIGHT": 2518517,
+              "CAM_BACK_LEFT": 2518504,
+              "CAM_BACK_RIGHT": 2109478,
+              "CAM_BACK": 2447837
+            },
+            "tracked_instance_ids": 649,
+            "history": 10,
+            "current": 0.30893510698198196,
+            "filled": 0.4653076002685378,
+            "with_mesh": 0.5088633705821206,
+            "motion": 0.09636946140852391
+          }
+        },
+        "front": {
+          "frames": 37,
+          "seconds": 5.233871500007808,
+          "first": 2.6413208000012673,
+          "seed": 59144,
+          "peak_mib": 3986.576171875,
+          "metrics": {
+            "mae": 24.71831512451172,
+            "delta": 14.944244384765625,
+            "corners": 30.50579261779785,
+            "boundary": 16.749799728393555,
+            "lpips": 0.23495173454284668
+          },
+          "input_coverage": 0.9173916103603603,
+          "projection": {
+            "site": "2144",
+            "mode": "front",
+            "start": 163,
+            "frames": 37,
+            "max_skew_ms": 33.334,
+            "active_source_points": {
+              "CAM_FRONT_WIDE": 3112603,
+              "CAM_FRONT_LEFT": 2569742,
+              "CAM_FRONT_RIGHT": 2518517,
+              "CAM_BACK_LEFT": 2518504,
+              "CAM_BACK_RIGHT": 2109478,
+              "CAM_BACK": 2447837
+            },
+            "tracked_instance_ids": 649,
+            "history": 10,
+            "current": 0.5222078298250173,
+            "filled": 0.5558946341172905,
+            "with_mesh": 0.5558946341172903,
+            "motion": 0.05962932584026334
+          }
+        }
+      },
+      "jp4651": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.216318699996918,
+          "first": 2.572551899997052,
+          "seed": 61651,
+          "peak_mib": 3986.576171875,
+          "input_coverage": 0.8133639498873874,
+          "projection": {
+            "site": "4651",
+            "mode": "follow",
+            "start": 129,
+            "frames": 37,
+            "max_skew_ms": 36.812,
+            "active_source_points": {
+              "CAM_FRONT": 4021212,
+              "CAM_FRONT_LEFT": 2629686,
+              "CAM_FRONT_RIGHT": 2622117,
+              "CAM_BACK_LEFT": 2476634,
+              "CAM_BACK_RIGHT": 2451734,
+              "CAM_BACK": 2558564
+            },
+            "tracked_instance_ids": 172,
+            "history": 10,
+            "current": 0.36527010784823283,
+            "filled": 0.6752781477390852,
+            "with_mesh": 0.6937605574324325,
+            "motion": 0.0578182524471587
+          }
+        }
+      },
+      "jp1987": {
+        "follow": {
+          "frames": 37,
+          "seconds": 5.321011100022588,
+          "first": 2.6688014999963343,
+          "seed": 58987,
+          "peak_mib": 3986.576171875,
+          "input_coverage": 0.5300420537725226,
+          "projection": {
+            "site": "1987",
+            "mode": "follow",
+            "start": 75,
+            "frames": 37,
+            "max_skew_ms": 21.584,
+            "active_source_points": {
+              "CAM_FRONT": 4052098,
+              "CAM_FRONT_LEFT": 2655460,
+              "CAM_FRONT_RIGHT": 2650769,
+              "CAM_BACK_LEFT": 2500202,
+              "CAM_BACK_RIGHT": 1854336,
+              "CAM_BACK": 2033852
+            },
+            "tracked_instance_ids": 168,
+            "history": 10,
+            "current": 0.26153250606375605,
+            "filled": 0.41908479242463614,
+            "with_mesh": 0.4600043853950104,
+            "motion": 0.0976439329954955
+          }
+        }
+      },
+      "mean_front": {
+        "mae": 23.73396364847819,
+        "delta": 19.472416559855144,
+        "corners": 25.799716313680012,
+        "boundary": 21.726832071940105,
+        "lpips": 0.24129188557465872
+      }
+    }
+  },
+  "native_fixed": {
+    "seconds": 69.74816829996416,
+    "frames": 37,
+    "first": 32.24143319996074,
+    "seed": 72367,
+    "steps": 2,
+    "sigmas": [
+      1.0,
+      0.8333333134651184,
+      0.0
+    ],
+    "sampler": "euler",
+    "checkpoint": "1.3b_2step",
+    "native": true,
+    "front_references": false,
+    "prompt": "A photorealistic shot of a black sedan driving along a road. The camera moves smoothly while the car and surroundings remain visually consistent.",
+    "adapter": null,
+    "resolution": [
+      832,
+      480
+    ],
+    "peak_mib": 8229.31005859375,
+    "resampling": "native",
+    "input_coverage": 0.6351565883792446,
+    "projection": {
+      "site": "15367",
+      "mode": "follow",
+      "start": 127,
+      "frames": 37,
+      "max_skew_ms": 33.339,
+      "active_source_points": {
+        "CAM_FRONT": 4143728,
+        "CAM_FRONT_LEFT": 2960063,
+        "CAM_FRONT_RIGHT": 2565324,
+        "CAM_BACK_LEFT": 2539773,
+        "CAM_BACK_RIGHT": 2207602,
+        "CAM_BACK": 2081904
+      },
+      "tracked_instance_ids": 23,
+      "history": 10,
+      "current": 0.3963761613175676,
+      "filled": 0.5990762246621621,
+      "with_mesh": 0.6351565883792446,
+      "motion": 0.04863998613998614
+    }
+  },
+  "native_empty": {
+    "seconds": 48.625268700008746,
+    "frames": 37,
+    "first": 23.783676799968816,
+    "seed": 72367,
+    "steps": 2,
+    "sigmas": [
+      1.0,
+      0.8333333134651184,
+      0.0
+    ],
+    "sampler": "euler",
+    "checkpoint": "1.3b_2step",
+    "native": true,
+    "front_references": false,
+    "prompt": "",
+    "adapter": null,
+    "resolution": [
+      832,
+      480
+    ],
+    "peak_mib": 8229.5849609375,
+    "resampling": "native",
+    "input_coverage": 0.6351565883792446,
+    "projection": {
+      "site": "15367",
+      "mode": "follow",
+      "start": 127,
+      "frames": 37,
+      "max_skew_ms": 33.339,
+      "active_source_points": {
+        "CAM_FRONT": 4143728,
+        "CAM_FRONT_LEFT": 2960063,
+        "CAM_FRONT_RIGHT": 2565324,
+        "CAM_BACK_LEFT": 2539773,
+        "CAM_BACK_RIGHT": 2207602,
+        "CAM_BACK": 2081904
+      },
+      "tracked_instance_ids": 23,
+      "history": 10,
+      "current": 0.3963761613175676,
+      "filled": 0.5990762246621621,
+      "with_mesh": 0.6351565883792446,
+      "motion": 0.04863998613998614
+    }
+  }
+}

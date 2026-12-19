@@ -5,7 +5,6 @@ its Python code. No pretrained modules, input media or third-party code bundled.
 """
 import argparse
 import json
-import sys
 import time
 from pathlib import Path
 
@@ -17,16 +16,7 @@ from safetensors.torch import load_file
 from geometry import intrinsics, pack_masks, rays
 from infer import ROOT, DTYPE, get_text, load_vae, encode
 from stream_render import CausalVideo
-
-
-def upstream(root):
-    root=root.resolve()
-    if not (root/'driverender/configs/driverender.yaml').is_file():
-        raise ValueError('Expected the official repository root with driverender/ and realityview/')
-    sys.path.insert(0,str(root))
-    import driverender
-    if not Path(driverender.__file__).resolve().is_relative_to(root):
-        raise ValueError('Already imported driverender from another checkout')
+from official_checkout import upstream
 
 
 def load_case(folder,limit):
