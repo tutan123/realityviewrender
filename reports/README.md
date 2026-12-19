@@ -1,5 +1,9 @@
 # 离线报告
 
+## 11 · 作者技术链路
+
+[11-official.html](11-official.html) 按论文 v3、作者仓库 `1179cbd` 和权重文件快照核对几何、网络、采样、蒸馏和评测。运行 `python reports/official_atlas.py --official $official` 重建，需要作者 Git 仓库中包含该提交。源码索引读取 Git 对象，排除本机未跟踪文件。
+
 ## 10 · V16 因果短窗与 DMD
 
 [10-v16.html](10-v16.html) 对照 V14 的两种噪声设置、V16 仅终点组与 DMD 组，分开列出日本实拍、nuScenes 跟车和四路浏览器回放。已提交的 [数值](../benchmarks/v16.json) 支持离线阅读。安装 NumPy、SciPy、OpenCV 后从仓库根目录执行 `python v16_report.py` 可更新公开页。按 [V16 复现记录](../V16.md) 准备好各组原始输出后再加 `--collect --private`，把对照视频嵌入本机版。
@@ -8,7 +12,7 @@
 
 双击 [09-base.html](09-base.html) 可以离线阅读对齐表、切换指标、查看 37 帧窗口和计算不同尺寸的 token 数。公开版本仅包含文字、代码链接、图解与数字。第 10 节列出了完整的实验顺序和环境前提。数据文件在 [benchmarks](../benchmarks)。
 
-用 Python 3.11 在项目根目录运行以下命令即可根据已提交的结果更新公开版。作者仓库用于核对源码位置，版本为 `5606c4dc33fd4ea7671cb765049fb8624f28efdc`。
+新版包含 V16 配对数据、8 组差异与盲看模式。用 Python 和 NumPy 在项目根目录运行以下命令即可根据已提交的结果更新公开版。作者仓库用于核对源码位置，`1179cbd` 与 `5606c4d` 的推理代码一致。用本机 V16 评估输出重算配对数据可执行 `python paired_v16.py`，完整影像版还需 OpenCV 与当地实验输出。
 
 ```powershell
 $official = 'F:\AgenticRobot\driverender_github\DriveRender-official\DriveRender'

@@ -57,7 +57,7 @@ if(one('#clips')){
 function gridDemo(){
  const native=one('#resolution').value==='native',w=native?52:20,h=native?30:12;
  const area=w*h;
- const variant=one('#layout').value, count=({base:13,reference:15,thin:12.5})[variant]*area;
+ const variant=one('#layout').value, count=({base:13,reference:15,thin:12.5,still:4.5})[variant]*area;
  one('#spaces').textContent=w+' × '+h+' = '+area.toLocaleString('en-US');
  one('#tokens').textContent=count.toLocaleString('en-US');
  one('#attention').textContent=(count*count/1e6).toFixed(2)+' 百万';

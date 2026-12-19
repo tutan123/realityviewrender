@@ -5,16 +5,18 @@ from html import escape
 import json
 from pathlib import Path
 
-from base_notes import CHAPTERS
+from base_notes import CHAPTERS as ORIGINAL
+from latest_pair import CHAPTER,latest
+CHAPTERS=[*ORIGINAL,CHAPTER]
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent
 B=ROOT/'benchmarks'
 V=ROOT/'output/v15'
 N=ROOT/'output/base15'
-UP='https://github.com/XUjiayi777/DriveRender/blob/5606c4dc33fd4ea7671cb765049fb8624f28efdc/'
+UP='https://github.com/XUjiayi777/DriveRender/blob/1179cbdd0229e3dc89946d66f1fa25508086a627/'
 OUR='https://github.com/tutan123/realityviewrender/blob/main/'
-MENU=[('start','01　先看结论'),('compare','02　同帧对照'),('input','03　一帧的旅程'),('matrix','04　逐项对齐表'),
+MENU=[('now','00   V16 / DMD'),('start','01　先看结论'),('compare','02　同帧对照'),('input','03　一帧的旅程'),('matrix','04　逐项对齐表'),
       ('time','05　窗口与计算量'),('clarity','06　清晰度实验'),('depth','07　深度与旁车'),('speed','08　速度和漂移'),
       ('plan','09　下一步决策'),('links','10　源码与复现')]
 
@@ -179,7 +181,7 @@ def header(private):
 <title>{title}</title><style>{css}</style></head><body>
 <nav class="bar"><div class="wrap"><a href="#top">DriveRender　/　09</a><span>技术笔记　·　{desc}</span>
 <div class="row"><button id="font">大字阅读</button><button id="print">打印 / PDF</button></div><i id="progress"></i></div></nav>
-<header id="top"><div class="wrap"><div><div class="eyebrow">REALITY VIEW　 /　 V15　 /　再看作者实现</div>
+<header id="top"><div class="wrap"><div><div class="eyebrow">REALITY VIEW　 /　 V16　 /　再看作者实现</div>
 <h1>为什么作者的画面<br><em>看起来更清楚？</em></h1>
 <p>从台场斑马线的一条白边出发，追踪六路像素如何变成点云、潜变量和最后一帧。逐项核对原版权重的输入，再看速度优化牺牲了什么。</p>
 <div class="row"><span class="badge">RTX 3060</span><span class="badge">1.3B · 两步与一步</span><span class="badge">3 段对照 + 2 段独立验证</span></div></div>
@@ -196,7 +198,7 @@ def intro(private):
     html+=note('<strong>我的判断</strong>　原生画面有更多像素，完整解码器能还原更多纹理，作者两步权重也更适合自己的采样时间表。还有机位、投影覆盖、参考、随机噪声和学生训练的差别。没有一个实验能把这些影响相加，算出每项解释了原截图的百分之几。')
     html+='<h3>先记住这四个名字</h3>'
     html+=table(['文中简称','固定了什么','与作者的差异','适合回答的问题'],[
-        ('作者 Base','公开 RealityView 1.3B 两步、完整 Wan、固定提示、无额外参考。','以仓库 5606c4d 为准。离线预处理和流式重建各有配置。','代码实际做了什么？'),
+        ('作者 Base','公开 RealityView 1.3B 两步、完整 Wan、固定提示、无额外参考。','以仓库 1179cbd 为准。离线预处理和流式重建各有配置。','代码实际做了什么？'),
         ('V15 对齐版','直接复用作者模型和调度，保留画质。','旧日本投影或 V15 雷达插值，另有 320 × 192 缩图、参考图实验。','哪项改动造成差距？'),
         ('本轮 Pi3X','日本六路接作者流式深度和投影，保留两步。','日本适配、Windows 精度与算子、分段缓存。额外分割、历史和参考分别开关。','换空间输入能改善哪里？'),
         ('V10 / V13','一步学生、轻量编解码、稀疏条件、空提示。','V10 有监督拟合，V13 另做 DMD 小规模实验。V14 再改短窗。','要提速，哪些模块值得保留？')])
@@ -252,7 +254,7 @@ def windows():
     html+="""<h3>为什么原生尺寸明显更慢</h3>
 <p>先经 VAE 空间压缩 8 倍，再按 2 × 2 的潜空间块进入 DiT。每个块成为一个 token，即网络一次处理的一个位置。下面切换网格与参考帧，查看一个完整窗口的规模。</p>
 <div class="panel"><div class="row"><select id="resolution" aria-label="生成分辨率"><option value="small">320 × 192</option><option value="native">832 × 480</option></select>
-<select id="layout" aria-label="条件组合"><option value="base">Base · 无参考</option><option value="reference">完整 · 两张参考</option><option value="thin">V10 · 棋盘抽样</option></select></div>
+<select id="layout" aria-label="条件组合"><option value="base">Base · 无参考</option><option value="reference">完整 · 两张参考</option><option value="still">V16 / 1 latent</option><option value="thin">V10 · 棋盘抽样</option></select></div>
 <div class="cards"><div><small>单个潜帧的空间位置</small><output id="spaces"></output></div><div><small>单窗总 token</small><output id="tokens"></output></div>
 <div><small>每头全自注意力位置对数 N²</small><output id="attention"></output></div></div>
 <small>完整序列由 5 组目标、5 组投影、3 组历史和 0 或 2 组参考构成。V10 对历史和两组参考各保留一半。N² 是标准稠密层的位置对计数，最后一层、融合算子、文本与编解码耗时另计。</small></div>
@@ -445,7 +447,7 @@ def plan():
         ('P0 · 几何','Pi3X 已实际接通，留出激光点和生成实拍有分开对照。','保留作者流式几何作无扩展基准，按需加静态历史。','稠密深度单用对照、遮挡断边、视角贡献图、历史点年龄。'),
         ('P0 · 旁车','分割改善框内均值，未证明身份交接。','保留类别掩码开关，继续评估 GMOS-S 或真实运动跟踪。','跨镜头匹配、遮挡恢复、虚假车形寿命和左右边角残影。'),
         ('P1 · 选教师','两条额外录制日志完成前摄验证。跟车位没有相同视角实拍。','带参考版本列为候选。按日志隔离，额外验证过的日志也应标记为已见。','连续一分钟真实位姿，更多跟车遮挡和转弯，核查是否复制输入视角。'),
-        ('P2 · V16','V13 已做过小规模 DMD。当前一轮没有更新权重。','用同一新教师和相同训练预算，比较终点监督与终点加 DMD。','固定独立测试集，联合看语义、边缘、身份、时间稳定和运行开销。'),
+        ('已训练 · V16','两组短窗学生分别更新 120 次，训练与评估行程分开。','保留仅终点对照，DMD 作为可选实验。','固定独立测试集，联合看语义、边缘、身份、时间稳定和运行开销。'),
         ('P2 · V17','V14 说明短窗可以持续刷新。','短窗只读过去和当前，深度关键帧加位姿传播，异步重建，队列丢弃过期请求。','同一硬件按当前画面 Hz、P50/P95、观测年龄、峰值显存、丢帧数验收。')])
     html+="""<h3>如果把候选教师教给一步学生</h3>
 <p><strong>数据。</strong> 保存同步多摄像头、内外参、逐时刻位姿、可见与动态掩码、实际输入参考、教师种子、教师两步潜变量和解码结果。留出相机另存为评估真值。按日志隔离，训练覆盖模糊、夜间、转弯、遮挡及四路缺视角。</p>
@@ -456,7 +458,7 @@ def plan():
 
 def guide(checkout):
     html=section('links','从哪几份代码开始读')
-    html+='<p>作者代码固定在 <a href="https://github.com/XUjiayi777/DriveRender/tree/5606c4dc33fd4ea7671cb765049fb8624f28efdc">5606c4d</a>。表内项目链接指向本仓库 main，后续提交可能改变行号。下面按数据流列出读法。页面已内嵌样式、交互脚本和图表数据。</p>'
+    html+='<p>作者代码固定在 <a href="https://github.com/XUjiayi777/DriveRender/tree/1179cbdd0229e3dc89946d66f1fa25508086a627">5606c4d</a>。表内项目链接指向本仓库 main，后续提交可能改变行号。下面按数据流列出读法。页面已内嵌样式、交互脚本和图表数据。</p>'
     html+=table(['先问一个问题','建议打开','读到哪里可以停'],[
         ('为什么这个地方有洞？','<code>six_depth → six_project</code>','看点云 RGB 和 valid，先确认是重建错误还是生成在补内容。'),
         ('为什么每窗都长得不一样？','<code>v15.render → rollout → prepare_window</code>','核对噪声来源、相机、时间和继承的历史。'),
@@ -498,10 +500,11 @@ python reports/base_study.py --official $official --private</pre>
 def build(checkout,private):
     d=read(B/'base15.json')
     hold=read(B/'base15-holdout.json')
-    text=(header(private)+intro(private)+pipeline()+matrix(checkout)+windows()+clarity(d)+
+    text=(header(private)+latest(private,ROOT,read,safe,uri,table)+intro(private)+pipeline()+matrix(checkout)+windows()+clarity(d)+
           depth(d,hold,private)+speed(d)+plan()+guide(checkout))
     js=(HERE/'base.js').read_text(encoding='utf-8-sig')
-    text+=f'<footer>DriveRender　/　V15　·　研究与离线回放　·　合成结果可能含虚假物体，不可作为驾驶依据。　<a href="#top">返回顶部 ↑</a></footer></main></div><script>{js}</script></body></html>'
+    js+='\n'+(HERE/'latest_pair.js').read_text(encoding='utf8')
+    text+=f'<footer>DriveRender　/　V16　·　研究与离线回放　·　合成结果可能含虚假物体，不可作为驾驶依据。　<a href="#top">返回顶部 ↑</a></footer></main></div><script>{js}</script></body></html>'
     if not private and any(k in text for k in ('data:image/','data:video/','<video ','<img ')):
         raise ValueError('Private media in public edition')
     path=N/'study.html' if private else HERE/'09-base.html'

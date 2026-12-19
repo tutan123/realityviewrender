@@ -1,5 +1,7 @@
 # realityviewrender
 
+**[官方技术链路与源码索引](reports/11-official.html)** · [官方与当前方案逐项对比](reports/09-base.html) · [V16 逐时刻配对误差](benchmarks/v16-pairs.json)
+
 **[V16 · 短窗口一步后训练与 DMD](reports/10-v16.html)** · [训练与回放](V16.md) · [逐场景结果](benchmarks/v16.json) · [下一步](TODO.md)
 
 V15 保留两步画质基准。V16 从 V14-still 初始化，比较仅终点监督与额外加入 DMD 的两组短窗口学生。两组仅使用当前及历史观测，完整影像留在本机 `output/v16/index.html`。
