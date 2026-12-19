@@ -2,13 +2,17 @@
 
 **[官方技术链路与源码索引](reports/11-official.html)** · [官方与当前方案逐项对比](reports/09-base.html) · [V16 逐时刻配对误差](benchmarks/v16-pairs.json)
 
+**[V17 与 V18 · 刷新率、双解码和六路车辆交接](reports/12-v18.html)** · [复现与边界](V17-V18.md) · [下一阶段](TODO.md)
+
+四路 RTX 3060 实测，最新观测模式每秒交付 2.66 张一步生成画面，双解码融合为 2.61 张。补洞预览刷新 9.59 Hz，其中模型只完成 2.38 次生成/秒。保留默认入口与 V15 两步画质对照，V16 仅终点作为本轮测试权重。本机视频在 `output/v18/index.html`。
+
 **[V16 · 短窗口一步后训练与 DMD](reports/10-v16.html)** · [训练与回放](V16.md) · [逐场景结果](benchmarks/v16.json) · [下一步](TODO.md)
 
 V15 保留两步画质基准。V16 从 V14-still 初始化，比较仅终点监督与额外加入 DMD 的两组短窗口学生。两组仅使用当前及历史观测，完整影像留在本机 `output/v16/index.html`。
 
 **[V15 · 为什么作者的画面更清楚](reports/09-base.html)** · [逐项指标](benchmarks/base15.json) · [两段新日志](benchmarks/base15-holdout.json) · [复现实验](reports/README.md)
 
-学习页按七组 52 项核对作者实现与项目分支。新增日本六路 Pi3X、激光雷达局部校正、可选分割和静态历史实验。保留原始两步为对照，带输入参考的版本继续作为离线教师候选。含视频的本机版在 `output/base15/study.html`。
+学习页按八组 67 项核对作者实现与项目分支，另列 V17 与 V18 的调度、解码和匹配试验。日本六路已接入 Pi3X、激光雷达局部校正、可选分割和静态历史。含视频与 V16 盲看的本机版在 `output/base15/study.html`。
 
 **[V15 · 作者推理对齐与一步、两步对照](V15.md)** · [原生入口](v15.py) · [六路几何](japan_geometry_v15.py) · [分路线实测](benchmarks/v15.json)
 

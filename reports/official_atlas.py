@@ -59,6 +59,14 @@ def build(root):
 {refs(('inference.py',),('realityview/inference.py','def main'),('realityview/streaming/pipeline.py','def generate'),('driverender/dataset.py','def load_sample'))}""")
     chapter('geometry','多相机几何','从相机像素到有尺度的点云',f"""
 <p>预处理器把数据集特有的时间戳、相机模型、位姿与雷达整理成中间文件。RealityView 对接 Argoverse 2、nuScenes、PandaSet。Waymo 有预处理与变道案例。接入新车先定义相机顺序、去畸变、时间同步和坐标系。没有通用的“任意四段 MP4 直接生成”接口。</p>
+<details><summary>接入新车时先核对外参方向与点云列数</summary>
+<p>下表是作者 processed 目录的约定。原始数据集文件可能采用另一种记录格式。相机 0、1、2 分别是前、左前、右前。图像按帧号与相机号排列。{src('preprocess/preprocessing.md','## Output format')}</p>
+{table(['预处理数据','外参','每个激光点的 float32 列数'],[
+('Waymo','原生坐标，按相机到车体','14，含原点、坐标、流与类别等'),
+('nuScenes','OpenCV，每时刻相机到世界','4，激光雷达系，XYZ 与强度'),
+('Argoverse 2','OpenCV，相机到车体','4，车体系，XYZ 与强度'),
+('PandaSet','OpenCV，每时刻相机到世界','5，车体系，另含雷达编号')])}
+</details>
 {table(['顺序','运算与输出','失败时会看到什么'],[
 ('01　校准','将多路图像映射到对应的针孔网格，缩放内参，按曝光时刻取相机到世界位姿。','时间差和外参误差会直接变成侧车双边。'),
 ('02　Pi3X','常量宽 504，按 14 的倍数取高 294。带相机先验，预测深度与置信度。以已知与预测相机中心间距恢复尺度。','纯旋转没有基线，尺度函数回退 1。置信度阈值见各 YAML。'),
@@ -85,6 +93,7 @@ def build(root):
 ('G 几何','5 个点云投影潜帧和有效、运动掩码。首帧掩码补三张，以 4×8×8 打包，每种 256 通道。','与 Z 共用时间位置与目标射线。'),
 ('R 可选参考','源 RGB 各自独立编码为一潜帧，使用源图嵌入和对应相机。','位置 H + L + 8 + 4m，m 从 0 开始。表示参考编号。RealityView 常规入口省略该流。')])}
 <p>每个图块中心沿 K⁻¹ 求单位射线 d，旋转至世界系，将 (o × d, d) 作为 Plücker 特征。历史、目标、几何、参考通过联合自注意力交流，文本经 UMT5 后通过交叉注意力注入。RoPE 区分空间和时间，目标与几何对齐。输出头只读目标位置的速度。{pg(12,'附录 B.1，式 4–8')}</p>
+<p>读入 frames_pc、camera_pose.npz 与 masks.npz 时，以首张目标姿态的逆矩阵左乘所有目标和可选源位姿，使两者在同一坐标系。按实际像素数解包 alpha 和 dynamic。RealityView 统一使用黑色轿车平滑行驶的提示，旧输入附带的专用描述不会覆盖它。变道案例另读元数据。{src('realityview/__init__.py','PROMPT =')}　{src('driverender/dataset.py','def inspect_input')}</p>
 <p>1.3B 的宽度 1536、30 层、12 头、FFN 8960。14B 为 5120、40 层、40 头、FFN 13824。无参考满窗 20,280 个视觉 token，加两张参考后 23,400 个。末层保留全部键和值，仅算目标查询。</p>
 {refs(('driverender/configs/model_configs.py',),('driverender/pipelines/wan_video_driverender.py','def pack_masks'),('driverender/utils/geometry/camera.py','def get_plucker'),('driverender/models/wan_video_dit.py','def prepare_window'),('driverender/models/wan_video_dit.py','def denoise'),('driverender/models/latent_encoder.py','class LatentEncoder'))}""")
     chapter('clock','窗口与采样','首窗 17 帧，下一窗为什么变成 20 帧',f"""
@@ -92,6 +101,7 @@ def build(root):
 <div class="panel"><div class="row"><label>输入帧数 <input type="number" id="length" min="1" max="600" value="37"></label><label>条件 <select id="mode"><option>无参考 · Euler</option><option>有源图 · 不补满窗</option></select></label></div>
 <div id="strip"></div><p id="result" aria-live="polite"></p><small>从第 1 帧编号，设两步推理。只计算网络调用及潜帧槽位，不预测秒数。</small></div>
 <p>无参考 Euler 用尾张和其相机、掩码重复补齐整窗，减轻短尾色偏。只解码有贡献的组，再裁回原长度。带源图的常规分支用独立随机数从窗口中抽至多 2 张并排序。窗口结束直接留下最后 3 个生成潜帧，同时保持投影编码和成片解码各自的缓存。</p>
+<div class="note"><b>视频文件的 10 FPS 表示播放速度。</b> 官方流式示例把结果按每秒 10 张写入临时视频，待生成与重建成功后再发布文件。若按 10 Hz 现场采集，首窗 17 帧仅收集就要等约 1.6 秒，另计推理、编码与显示。{src('realityview/streaming/pipeline.py','fps=10')}</div>
 <h3>两种采样器都可能读到 “DMD” 这个词</h3>
 <p>每窗按传入种子重建 CPU 随机数生成器，从 FP32 转模型精度。变换 σ = 5s / (1 + 4s)，时刻为 1000σ。两步时 σ 走 1 → 5/6 → 0。Euler 用 z 加上速度乘 σ 变化量。dmd 采样先估干净终点 z − σv，非末步再混入新抽取的噪声。该路径的发生器单独用同种子初始化。一步时没有中间重加噪。</p>
 <div class="note warn"><b>训练与部署分开读。</b> 采样器选择不会训练模型。按配置，1.3B 使用 Euler，14B 使用 dmd。不能从这个名字反推哪组权重训练时经历了何种蒸馏，也不能用改 steps 代替蒸馏。</div>

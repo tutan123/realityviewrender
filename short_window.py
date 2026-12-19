@@ -148,7 +148,8 @@ class Predictor:
         self.noise_length = 5 if matched else 1
 
     @torch.inference_mode()
-    def push(self,d,i):
+    def push(self,d,i,*,events=None,zero_history_rays=False):
+        if events is not None:events[0].record()
         net = self.session.net
         # For paired validation reproduce the offline RNG draw shape. Only
         # independent Gaussian noise is batched. No future inputs are read.
@@ -163,11 +164,20 @@ class Predictor:
             self.pending = list(self.noise.split(1,2))
         z = self.pending.pop(0).contiguous()
         p = encode(self.codec,d,i,z,self.session.text,self.still)
+        if zero_history_rays:
+            if not self.still:raise ValueError('Use only with fixed-noise history')
+            # Mirror upstream WanModel.prepare_window. No pose is attached to history.
+            spatial=(z.shape[3]//2)*(z.shape[4]//2)
+            p['rays'][:,:self.history.shape[2]*spatial]=0
+        if events is not None:events[1].record()
         pred = net.sample(self.history,z,p['geometry'],p['mask'],p['refs'],p['text'],
                           p['rays'],[1.,0.],'post',False,'thin')
         if not self.still:
             self.history = last_three(self.history,pred)
-        return pred,self.codec.pull(pred)
+        if events is not None:events[2].record()
+        rgb=self.codec.pull(pred)
+        if events is not None:events[3].record()
+        return pred,rgb
 
 
 def evaluate(a):

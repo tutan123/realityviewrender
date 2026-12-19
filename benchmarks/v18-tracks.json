@@ -1,0 +1,116 @@
+{
+  "0103": {
+    "separate": {
+      "keyframes": 40,
+      "matched": 447,
+      "adjacent": 342,
+      "kept": 242,
+      "changes": 50,
+      "retained": 0,
+      "wrong_links": 15,
+      "linked": 257,
+      "simultaneous": 74,
+      "merged": 0
+    },
+    "shared": {
+      "keyframes": 40,
+      "matched": 447,
+      "adjacent": 342,
+      "kept": 267,
+      "changes": 50,
+      "retained": 29,
+      "wrong_links": 13,
+      "linked": 280,
+      "simultaneous": 74,
+      "merged": 38
+    },
+    "strict": {
+      "keyframes": 40,
+      "matched": 447,
+      "adjacent": 342,
+      "kept": 237,
+      "changes": 50,
+      "retained": 32,
+      "wrong_links": 8,
+      "linked": 245,
+      "simultaneous": 74,
+      "merged": 38
+    }
+  },
+  "0916": {
+    "separate": {
+      "keyframes": 41,
+      "matched": 781,
+      "adjacent": 585,
+      "kept": 403,
+      "changes": 113,
+      "retained": 0,
+      "wrong_links": 56,
+      "linked": 459,
+      "simultaneous": 143,
+      "merged": 0
+    },
+    "shared": {
+      "keyframes": 41,
+      "matched": 781,
+      "adjacent": 585,
+      "kept": 468,
+      "changes": 113,
+      "retained": 78,
+      "wrong_links": 72,
+      "linked": 540,
+      "simultaneous": 143,
+      "merged": 79
+    },
+    "strict": {
+      "keyframes": 41,
+      "matched": 781,
+      "adjacent": 585,
+      "kept": 429,
+      "changes": 113,
+      "retained": 72,
+      "wrong_links": 38,
+      "linked": 467,
+      "simultaneous": 143,
+      "merged": 79
+    }
+  },
+  "0655": {
+    "separate": {
+      "keyframes": 41,
+      "matched": 726,
+      "adjacent": 537,
+      "kept": 325,
+      "changes": 120,
+      "retained": 0,
+      "wrong_links": 57,
+      "linked": 382,
+      "simultaneous": 124,
+      "merged": 0
+    },
+    "shared": {
+      "keyframes": 41,
+      "matched": 726,
+      "adjacent": 537,
+      "kept": 389,
+      "changes": 120,
+      "retained": 85,
+      "wrong_links": 62,
+      "linked": 451,
+      "simultaneous": 124,
+      "merged": 63
+    },
+    "strict": {
+      "keyframes": 41,
+      "matched": 726,
+      "adjacent": 537,
+      "kept": 341,
+      "changes": 120,
+      "retained": 73,
+      "wrong_links": 31,
+      "linked": 372,
+      "simultaneous": 124,
+      "merged": 63
+    }
+  }
+}

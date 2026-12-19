@@ -1,5 +1,9 @@
 # 离线报告
 
+## 12 · 刷新率与车辆交接
+
+[12-v18.html](12-v18.html) 单独列出 V17 与 V18，完整对照页首也有同一组数据。用 `python reports/update18.py` 根据已提交的汇总重建。带三段视频的本机版见 [复现说明](../V17-V18.md)。
+
 ## 11 · 作者技术链路
 
 [11-official.html](11-official.html) 按论文 v3、作者仓库 `1179cbd` 和权重文件快照核对几何、网络、采样、蒸馏和评测。运行 `python reports/official_atlas.py --official $official` 重建，需要作者 Git 仓库中包含该提交。源码索引读取 Git 对象，排除本机未跟踪文件。

@@ -142,13 +142,22 @@ async def main(a):
     cfg=attach(session,a.adapter)
     if cfg['version'] not in ('v14','v14-still','v16'):
         raise ValueError('Use a short-window adapter')
+    policy=getattr(a,'policy','ordered')
+    if policy!='ordered' and (cfg['version']=='v14' or a.max_age_ms is not None):
+        raise ValueError('Latest-input mode requires independent geometry and no ordered deadline')
     app=web.Application()
     key='/'+secrets.token_urlsafe(18)
     complete=asyncio.get_running_loop().create_future()
     claimed=False
 
     async def page(req):
-        return web.Response(text=PAGE.replace('ADAPTER',cfg['version'].upper()),
+        title=cfg['version'].upper()
+        if policy=='latest':title+=' · 最新观测'
+        if policy=='fused':title+=' · 生成与当前投影融合'
+        if policy=='hybrid':title+=' · 双解码与当前投影融合'
+        if policy=='filled':title+=' · 几何预览与低频补洞'
+        if policy=='preview':title+=' · 几何预览与低频生成'
+        return web.Response(text=PAGE.replace('ADAPTER',title),
                             content_type='text/html',headers={'Cache-Control':'no-store'})
 
     async def run(req):
@@ -159,7 +168,11 @@ async def main(a):
         claimed=True
         try:
             await ws.prepare(req)
-            await play(ws,session,reader,a.out,a.max_age_ms)
+            if policy=='ordered':
+                await play(ws,session,reader,a.out,a.max_age_ms)
+            else:
+                from v17_live import stream
+                await stream(ws,session,reader,a.out,policy,a.adapter.name)
             await ws.close()
         except Exception as exc:
             if not complete.done():complete.set_exception(exc)
@@ -188,6 +201,7 @@ if __name__=='__main__':
     parser.add_argument('--front',nargs='+',type=Path,required=True)
     parser.add_argument('--out',type=Path,default=Path('output/v14/live'))
     parser.add_argument('--count',type=int,default=601)
+    parser.add_argument('--policy',choices=['ordered','latest','preview','filled','fused','hybrid'],default='ordered')
     parser.add_argument('--max-age-ms',type=int,help='Skip stale model inputs after projection, in milliseconds')
     parser.add_argument('--adapter',type=Path,default=Path('output/v14/still/short.safetensors'))
     parser.add_argument('--tiny',type=Path,default=Path('tmp/bench6/taehv'))
