@@ -187,7 +187,7 @@ def splat(rgb,z,K,cam_ego,cam_target,TK,out,zbuf,owner,channel):
             for c in range(3):out[i,j,c]=rgb[y,x,c]
 
 
-def frame(db,name,group,w,h,TK,*,points=None,target_pose=None):
+def frame(db,name,group,w,h,TK,*,points=None,target_pose=None,read_mode=cv2.IMREAD_REDUCED_COLOR_4):
     front=group[0]
     target=pose(db.ego[front['ego_pose_token']])@chase() if target_pose is None else target_pose
     raw=np.fromfile(db.path(group[-1]),dtype='<f4').reshape(-1,5)[:,:3] if points is None else points
@@ -196,7 +196,7 @@ def frame(db,name,group,w,h,TK,*,points=None,target_pose=None):
     zbuf=np.full((h,w),1e6,'f')
     owner=np.full((h,w),6,np.uint8)
     for cam,r in enumerate(group[:-1]):
-        rgb=cv2.imread(str(db.path(r)),cv2.IMREAD_REDUCED_COLOR_4)
+        rgb=cv2.imread(str(db.path(r)),read_mode)
         if rgb is None:raise ValueError('Unreadable camera frame')
         rgb=cv2.resize(rgb,(w,h),interpolation=cv2.INTER_AREA)
         cal=db.cal[r['calibrated_sensor_token']]

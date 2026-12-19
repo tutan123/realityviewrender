@@ -138,11 +138,15 @@ class Session:
             tiny=TinyVideo(self.tiny)
         encoder=tiny if codec_mode=='tiny' else CausalVideo(self.vae)
         decoder=encoder if codec_mode=='wan' else tiny
-        dst=Path(dst)
-        dst.parent.mkdir(parents=True,exist_ok=True)
-        out=cv2.VideoWriter(str(dst),cv2.VideoWriter_fourcc(*'mp4v'),opts.fps,(w,h))
-        if not out.isOpened():
-            raise OSError(dst)
+        out=None
+        if dst is not None:
+            dst=Path(dst)
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            out=cv2.VideoWriter(str(dst),cv2.VideoWriter_fourcc(*'mp4v'),opts.fps,(w,h))
+            if not out.isOpened():
+                raise OSError(dst)
+        elif on_chunk is None:
+            raise ValueError('An in-memory render needs a frame callback')
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
         start=time.perf_counter()
@@ -183,23 +187,25 @@ class Session:
                 mark('decode')
                 if len(chunk)!=stop-first:
                     raise ValueError('Unexpected frame count')
-                for f in chunk:
-                    out.write(cv2.cvtColor(f,cv2.COLOR_RGB2BGR))
+                if out is not None:
+                    for f in chunk:
+                        out.write(cv2.cvtColor(f,cv2.COLOR_RGB2BGR))
                 timeline.append(round(time.perf_counter()-start,3))
                 if on_chunk is not None:
                     on_chunk(first,chunk)
                 print('chunk',i,'frames',stop,'elapsed',timeline[-1])
         finally:
-            out.release()
+            if out is not None:out.release()
             if self.vae is not None:
                 self.vae.clear_cache()
         seconds=time.perf_counter()-start
-        cap=cv2.VideoCapture(str(dst))
-        try:
-            if sum(cap.grab() for _ in range(n+1))!=n:
-                raise RuntimeError(f'Incomplete file: {dst}')
-        finally:
-            cap.release()
+        if dst is not None:
+            cap=cv2.VideoCapture(str(dst))
+            try:
+                if sum(cap.grab() for _ in range(n+1))!=n:
+                    raise RuntimeError(f'Incomplete file: {dst}')
+            finally:
+                cap.release()
         stats=dict(steps=opts.steps,seed=seed,frames=n,fps=opts.fps,load_seconds=self.loads,
                    chunk_ready_seconds=timeline,peak_mib=round(torch.cuda.max_memory_allocated()/2**20))
         stats.update(gpu=torch.cuda.get_device_name(),width=w,height=h,variant=variant,codec=codec_mode,
@@ -223,7 +229,7 @@ class Session:
             stats['stage_seconds']=stages
             stats['stage_totals']={k:round(sum(v),4) for k,v in stages.items()}
             print('profile',stats['stage_totals'],'generated fps',stats['generated_fps'])
-        dst.with_suffix('.json').write_text(json.dumps(stats,indent=2))
+        if dst is not None:dst.with_suffix('.json').write_text(json.dumps(stats,indent=2))
         return stats
 
 if __name__=='__main__':

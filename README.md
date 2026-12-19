@@ -1,5 +1,7 @@
 # realityviewrender
 
+**[东京六路 · 原版与 V9–V14 对比](reports/08-japan.html)** · [推理、训练与画质取舍](Tokyo.md) · [按场景查看数据](benchmarks/japan-v14.json) · [V15–V17 路线图](TODO.md)
+
 **[V14 · 四路到浏览器连续 62 秒](reports/07-causal.html)** · [短窗训练、两步教师和实测边界](V14.md) · [逐次延迟与指标](benchmarks/v14.json)
 
 **[V13 · 3060 上的一步 DMD 实验](reports/06-dmd.html)** · [训练方法、显存和复现](V13.md) · [训练与评测数据](benchmarks/v13.json)
@@ -31,6 +33,7 @@
 | [05-v12.html](reports/05-v12.html) | 四路遮挡、东京新路线、三种深度模型、DMD 和两步生成速度 |
 | [06-dmd.html](reports/06-dmd.html) | 3060 共享主干训练、分布匹配与终点回归对照、跨路线实拍评分 |
 | [07-causal.html](reports/07-causal.html) | 仅看历史与当前输入的短窗、四路回放帧率与浏览器延迟 |
+| [08-japan.html](reports/08-japan.html) | 东京原版两步、四步、本地推理与后训练对照，320×192 和 832×480 两组 |
 
 ## 跟车样片
 

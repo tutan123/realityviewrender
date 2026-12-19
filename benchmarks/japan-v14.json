@@ -1,0 +1,2911 @@
+{
+  "standard": {
+    "size": [
+      320,
+      192
+    ],
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "summary": {
+      "official2": {
+        "full": {
+          "mae": 23.937639872233074,
+          "delta": 18.873491923014324,
+          "corners": 25.852433522542317,
+          "boundary": 21.3828919728597,
+          "lpips": 0.25128403802712757
+        },
+        "current": {
+          "mae": 24.30299441019694,
+          "delta": 26.69621467590332,
+          "corners": 26.385026295979817,
+          "lpips": 0.25321822861830395
+        },
+        "chase": {
+          "static_mae": 24.773496797709498,
+          "to_official_mae": 0.0,
+          "to_official_lpips": 0.0
+        },
+        "fps": 7.432457143964324,
+        "first": 2.341695549985161,
+        "peak_mib": 3988.43798828125,
+        "seconds": 29.868991599942092
+      },
+      "official4": {
+        "full": {
+          "mae": 23.960625330607098,
+          "delta": 19.357755343119305,
+          "corners": 25.599085489908855,
+          "boundary": 22.24509557088216,
+          "lpips": 0.2678699990113576
+        },
+        "current": {
+          "mae": 24.413049697875977,
+          "delta": 27.624523162841797,
+          "corners": 26.306710561116535,
+          "lpips": 0.2707567910353343
+        },
+        "chase": {
+          "static_mae": 25.302014884399586,
+          "to_official_mae": 10.130839347839355,
+          "to_official_lpips": 0.0681602011124293
+        },
+        "fps": 5.01592214105902,
+        "first": 3.604889849986648,
+        "peak_mib": 3983.72705078125,
+        "seconds": 44.25906020007096
+      },
+      "refs": {
+        "full": {
+          "mae": 22.379762649536133,
+          "delta": 18.30084482828776,
+          "corners": 23.831231435139973,
+          "boundary": 20.682803471883137,
+          "lpips": 0.22292074064413706
+        },
+        "current": {
+          "mae": 22.721825281778973,
+          "delta": 25.577252705891926,
+          "corners": 24.29172643025716,
+          "lpips": 0.2236758917570114
+        },
+        "chase": {
+          "static_mae": 22.9623102183651,
+          "to_official_mae": 10.35183842976888,
+          "to_official_lpips": 0.07182987779378891
+        },
+        "fps": 6.7973090274210595,
+        "first": 2.7192588500038255,
+        "peak_mib": 3988.56689453125,
+        "seconds": 32.6599833999644
+      },
+      "refs_plus": {
+        "full": {
+          "mae": 14.20327377319336,
+          "delta": 11.123639583587646,
+          "corners": 14.948012351989746,
+          "boundary": 11.570330301920572,
+          "lpips": 0.2189774066209793
+        },
+        "current": {
+          "mae": 14.237441380818685,
+          "delta": 13.792620976765951,
+          "corners": 15.113694826761881,
+          "lpips": 0.21905913949012756
+        },
+        "chase": {
+          "static_mae": 15.895697202019669,
+          "to_official_mae": 12.046697298685709,
+          "to_official_lpips": 0.12305525690317154
+        },
+        "fps": 6.53650729720101,
+        "first": null,
+        "peak_mib": 3988.56689453125,
+        "seconds": 33.96309219987597
+      },
+      "own2": {
+        "full": {
+          "mae": 22.28985850016276,
+          "delta": 18.45164903004964,
+          "corners": 23.74536387125651,
+          "boundary": 21.098419189453125,
+          "lpips": 0.23509323596954346
+        },
+        "current": {
+          "mae": 22.79547627766927,
+          "delta": 26.00184504191081,
+          "corners": 24.481570561726887,
+          "lpips": 0.23830258349577585
+        },
+        "chase": {
+          "static_mae": 23.310013309501375,
+          "to_official_mae": 26.948759078979492,
+          "to_official_lpips": 0.2659360369046529
+        },
+        "fps": 6.257998680746225,
+        "first": 2.834,
+        "peak_mib": 4016,
+        "seconds": 35.474599999999995
+      },
+      "own4": {
+        "full": {
+          "mae": 22.296316782633465,
+          "delta": 18.586041768391926,
+          "corners": 23.638429641723633,
+          "boundary": 21.38024139404297,
+          "lpips": 0.2539714028437932
+        },
+        "current": {
+          "mae": 22.87593714396159,
+          "delta": 26.48289426167806,
+          "corners": 24.45732879638672,
+          "lpips": 0.2566697100798289
+        },
+        "chase": {
+          "static_mae": 23.964507529227394,
+          "to_official_mae": 28.3626651763916,
+          "to_official_lpips": 0.2885301113128662
+        },
+        "fps": 4.099382322798659,
+        "first": 4.416,
+        "peak_mib": 3994,
+        "seconds": 54.1545
+      },
+      "fast2": {
+        "full": {
+          "mae": 24.668155670166016,
+          "delta": 19.41766293843587,
+          "corners": 26.354145685831707,
+          "boundary": 23.547558466593426,
+          "lpips": 0.30336978038152057
+        },
+        "current": {
+          "mae": 25.227898915608723,
+          "delta": 28.533244450887043,
+          "corners": 26.953580220540363,
+          "lpips": 0.30621278285980225
+        },
+        "chase": {
+          "static_mae": 25.812773361182053,
+          "to_official_mae": 30.227689743041992,
+          "to_official_lpips": 0.331668625275294
+        },
+        "fps": 13.074512944945699,
+        "first": 1.3955,
+        "peak_mib": 3321,
+        "seconds": 16.9796
+      },
+      "raw1": {
+        "full": {
+          "mae": 26.886061986287434,
+          "delta": 20.30211003621419,
+          "corners": 28.7458438873291,
+          "boundary": 21.905859629313152,
+          "lpips": 0.2510281552871068
+        },
+        "current": {
+          "mae": 27.37005106608073,
+          "delta": 31.00120735168457,
+          "corners": 29.428885142008465,
+          "lpips": 0.24983854591846466
+        },
+        "chase": {
+          "static_mae": 27.281025231247543,
+          "to_official_mae": 27.784335454305012,
+          "to_official_lpips": 0.2948942383130391
+        },
+        "fps": 25.95550151407092,
+        "first": 0.708,
+        "peak_mib": 3350,
+        "seconds": 8.5531
+      },
+      "v9": {
+        "full": {
+          "mae": 22.034748713175457,
+          "delta": 18.273165702819824,
+          "corners": 23.132293701171875,
+          "boundary": 20.744059244791668,
+          "lpips": 0.22627082963784537
+        },
+        "current": {
+          "mae": 22.71258608500163,
+          "delta": 26.6092586517334,
+          "corners": 23.96451187133789,
+          "lpips": 0.23296375572681427
+        },
+        "chase": {
+          "static_mae": 22.59963866291039,
+          "to_official_mae": 24.842453638712566,
+          "to_official_lpips": 0.26127849022547406
+        },
+        "fps": 8.790408160032944,
+        "first": 2.016,
+        "peak_mib": 4042,
+        "seconds": 25.2548
+      },
+      "v10": {
+        "full": {
+          "mae": 23.81059964497884,
+          "delta": 18.212175051371258,
+          "corners": 25.038925170898438,
+          "boundary": 20.32900619506836,
+          "lpips": 0.25456979870796204
+        },
+        "current": {
+          "mae": 24.383455276489258,
+          "delta": 26.52614148457845,
+          "corners": 25.605600357055664,
+          "lpips": 0.2569241176048915
+        },
+        "chase": {
+          "static_mae": 22.220486200177103,
+          "to_official_mae": 25.963714599609375,
+          "to_official_lpips": 0.2945387661457062
+        },
+        "fps": 26.123486426377656,
+        "first": 0.704,
+        "peak_mib": 3350,
+        "seconds": 8.4981
+      },
+      "v10_plus": {
+        "full": {
+          "mae": 14.303163846333822,
+          "delta": 11.11046568552653,
+          "corners": 15.124083201090494,
+          "boundary": 11.564091364542643,
+          "lpips": 0.22087795535723367
+        },
+        "current": {
+          "mae": 14.346649805704752,
+          "delta": 13.81474526723226,
+          "corners": 15.299322764078775,
+          "lpips": 0.22073455651601157
+        },
+        "chase": {
+          "static_mae": 14.838327211914475,
+          "to_official_mae": 25.254872639973957,
+          "to_official_lpips": 0.3192153871059418
+        },
+        "fps": 22.692815100101882,
+        "first": null,
+        "peak_mib": 3350,
+        "seconds": 9.782832099971735
+      },
+      "endpoint": {
+        "full": {
+          "mae": 23.694753646850586,
+          "delta": 18.13456439971924,
+          "corners": 24.934747060139973,
+          "boundary": 20.27630551656087,
+          "lpips": 0.25737977027893066
+        },
+        "current": {
+          "mae": 24.27662404378255,
+          "delta": 26.44424819946289,
+          "corners": 25.499617258707683,
+          "lpips": 0.25989751517772675
+        },
+        "chase": {
+          "static_mae": 22.229218215009457,
+          "to_official_mae": 25.986652374267578,
+          "to_official_lpips": 0.29694581031799316
+        },
+        "fps": 26.177393108978137,
+        "first": 0.702,
+        "peak_mib": 3350,
+        "seconds": 8.4806
+      },
+      "dmd": {
+        "full": {
+          "mae": 23.848342259724934,
+          "delta": 18.14200274149577,
+          "corners": 25.099921544392902,
+          "boundary": 20.201826731363933,
+          "lpips": 0.2534421980381012
+        },
+        "current": {
+          "mae": 24.432191212972004,
+          "delta": 26.43644650777181,
+          "corners": 25.671847661336262,
+          "lpips": 0.25520414113998413
+        },
+        "chase": {
+          "static_mae": 22.14677491244299,
+          "to_official_mae": 25.883176803588867,
+          "to_official_lpips": 0.29383153716723126
+        },
+        "fps": 26.12010542168675,
+        "first": 0.7044999999999999,
+        "peak_mib": 3350,
+        "seconds": 8.4992
+      },
+      "v14": {
+        "current": {
+          "mae": 24.773098627726238,
+          "delta": 31.657407760620117,
+          "corners": 25.588796615600586,
+          "lpips": 0.3227485120296478
+        },
+        "chase": {
+          "static_mae": 21.465749830136378,
+          "to_official_mae": 31.186976114908855,
+          "to_official_lpips": 0.37413660685221356
+        },
+        "fps": 4.461552415860061,
+        "first": 0.2248175000131596,
+        "peak_mib": 3349.037109375,
+        "seconds": 13.448233800125308
+      },
+      "rotation": {
+        "full": {
+          "mae": 14.26209799448649,
+          "delta": 11.307902177174887,
+          "corners": 15.022510210673014,
+          "boundary": 11.747124671936035,
+          "lpips": 0.21294512848059335
+        }
+      }
+    },
+    "routes": {
+      "jp1341": {
+        "meta": {
+          "scene": "1341",
+          "mode": "chase",
+          "frames": 37,
+          "max_skew_ms": 37.573,
+          "initial_coverage": 0.5863848711993244,
+          "coverage": 0.7846833650056306,
+          "duration_s": 3.598541,
+          "sensor_pixels": {
+            "CAM_FRONT": 280314,
+            "CAM_FRONT_LEFT": 275809,
+            "CAM_FRONT_RIGHT": 244070,
+            "CAM_BACK_LEFT": 196202,
+            "CAM_BACK_RIGHT": 92218,
+            "CAM_BACK": 31812
+          },
+          "motion": 0.07989161036036035
+        },
+        "arms": {
+          "official2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.780060200020671,
+              "first": 3.3268058000248857,
+              "steps": 2,
+              "peak_mib": 3984.65673828125,
+              "native": false,
+              "front_references": false,
+              "seed": 58341
+            },
+            "chase": {
+              "static_mae": 25.5702702852356,
+              "to_official_mae": 0.0,
+              "to_official_lpips": 0.0
+            }
+          },
+          "official4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 7.509041999990586,
+              "first": 3.7802507000160404,
+              "steps": 4,
+              "peak_mib": 3983.72705078125,
+              "native": false,
+              "front_references": false,
+              "seed": 58341
+            },
+            "chase": {
+              "static_mae": 25.922855578134918,
+              "to_official_mae": 9.993365287780762,
+              "to_official_lpips": 0.06393861770629883
+            }
+          },
+          "refs": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.467608900042251,
+              "first": 2.755863500002306,
+              "steps": 2,
+              "peak_mib": 3985.91845703125,
+              "native": false,
+              "front_references": true,
+              "seed": 58341
+            },
+            "chase": {
+              "static_mae": 23.764891633568872,
+              "to_official_mae": 10.538113594055176,
+              "to_official_lpips": 0.07264713943004608
+            }
+          },
+          "refs_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.8445261000306346,
+              "first": null,
+              "steps": 2,
+              "peak_mib": 3985.91845703125,
+              "native": false,
+              "front_references": true,
+              "seed": 58341,
+              "post_seconds": 0.3769171999883838
+            },
+            "chase": {
+              "static_mae": 17.019217154478426,
+              "to_official_mae": 12.131546974182129,
+              "to_official_lpips": 0.12353340536355972
+            }
+          },
+          "own2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 6.2664,
+              "first": 3.265,
+              "steps": 2,
+              "peak_mib": 4016,
+              "seed": 58341,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "chase": {
+              "static_mae": 24.172663029535016,
+              "to_official_mae": 28.44794273376465,
+              "to_official_lpips": 0.2719019651412964
+            }
+          },
+          "own4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 9.0657,
+              "first": 4.469,
+              "steps": 4,
+              "peak_mib": 3994,
+              "seed": 58341,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "chase": {
+              "static_mae": 24.397096253733306,
+              "to_official_mae": 29.2392520904541,
+              "to_official_lpips": 0.2848544716835022
+            }
+          },
+          "fast2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 3.0083,
+              "first": 1.607,
+              "steps": 2,
+              "peak_mib": 3321,
+              "seed": 58341,
+              "one_pass": false,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 26.894397672910753,
+              "to_official_mae": 32.10050582885742,
+              "to_official_lpips": 0.3354669511318207
+            }
+          },
+          "raw1": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4267,
+              "first": 0.707,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 26.34369074730478,
+              "to_official_mae": 28.148151397705078,
+              "to_official_lpips": 0.2951599657535553
+            }
+          },
+          "v9": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.2139,
+              "first": 2.018,
+              "steps": 1,
+              "peak_mib": 4042,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "wan",
+              "variant": "last"
+            },
+            "chase": {
+              "static_mae": 22.941852300392163,
+              "to_official_mae": 25.841188430786133,
+              "to_official_lpips": 0.25625672936439514
+            }
+          },
+          "v10": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4167,
+              "first": 0.706,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 22.54734665260752,
+              "to_official_mae": 27.31758689880371,
+              "to_official_lpips": 0.29255619645118713
+            }
+          },
+          "v10_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.7970995000198484,
+              "first": null,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin",
+              "post_seconds": 0.38039950001984835
+            },
+            "chase": {
+              "static_mae": 15.530510482527713,
+              "to_official_mae": 26.462553024291992,
+              "to_official_lpips": 0.31528642773628235
+            }
+          },
+          "endpoint": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.419,
+              "first": 0.704,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 22.527750069939767,
+              "to_official_mae": 27.332761764526367,
+              "to_official_lpips": 0.294950008392334
+            }
+          },
+          "dmd": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4201,
+              "first": 0.708,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 22.45699712778925,
+              "to_official_mae": 27.185972213745117,
+              "to_official_lpips": 0.29159462451934814
+            }
+          },
+          "v14": {
+            "timing": {
+              "frames": 10,
+              "seconds": 2.244010900030844,
+              "first": 0.23008670000126585,
+              "steps": 1,
+              "peak_mib": 3349.037109375,
+              "seed": 58341,
+              "current_only": true,
+              "source_frames": 37
+            },
+            "chase": {
+              "static_mae": 21.854959981313772,
+              "to_official_mae": 32.02474594116211,
+              "to_official_lpips": 0.36001336574554443
+            }
+          }
+        }
+      },
+      "jp1341-front": {
+        "meta": {
+          "scene": "1341",
+          "mode": "front",
+          "frames": 37,
+          "max_skew_ms": 37.573,
+          "initial_coverage": 0.9521607545045045,
+          "coverage": 0.9521607545045045,
+          "duration_s": 3.598541,
+          "sensor_pixels": {
+            "CAM_FRONT_WIDE": 456457,
+            "CAM_FRONT_LEFT": 304146,
+            "CAM_FRONT_RIGHT": 326782,
+            "CAM_BACK_LEFT": 0,
+            "CAM_BACK_RIGHT": 0,
+            "CAM_BACK": 0
+          },
+          "motion": 0.04906478744369369
+        },
+        "arms": {
+          "official2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.8246587999747135,
+              "first": 2.349740399979055,
+              "steps": 2,
+              "peak_mib": 3988.43798828125,
+              "native": false,
+              "front_references": false,
+              "seed": 58341
+            },
+            "full": {
+              "mae": 25.540172576904297,
+              "delta": 21.158924102783203,
+              "corners": 28.30129051208496,
+              "boundary": 23.53325653076172,
+              "lpips": 0.26861587166786194
+            },
+            "current": {
+              "mae": 25.325136184692383,
+              "delta": 28.56427764892578,
+              "corners": 28.227354049682617,
+              "boundary": null,
+              "lpips": 0.2692496180534363
+            }
+          },
+          "official4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 7.33550440002,
+              "first": 3.5909858000231907,
+              "steps": 4,
+              "peak_mib": 3980.92236328125,
+              "native": false,
+              "front_references": false,
+              "seed": 58341
+            },
+            "full": {
+              "mae": 26.017953872680664,
+              "delta": 21.747230529785156,
+              "corners": 28.72940444946289,
+              "boundary": 24.282541275024414,
+              "lpips": 0.2815910875797272
+            },
+            "current": {
+              "mae": 25.84266471862793,
+              "delta": 29.64795684814453,
+              "corners": 28.879274368286133,
+              "boundary": null,
+              "lpips": 0.283935546875
+            }
+          },
+          "refs": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.410636599990539,
+              "first": 2.6983410000102594,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 58341
+            },
+            "full": {
+              "mae": 24.630456924438477,
+              "delta": 20.665931701660156,
+              "corners": 26.386253356933594,
+              "boundary": 22.985036849975586,
+              "lpips": 0.24229706823825836
+            },
+            "current": {
+              "mae": 24.434633255004883,
+              "delta": 27.70384979248047,
+              "corners": 26.422815322875977,
+              "boundary": null,
+              "lpips": 0.2429172545671463
+            }
+          },
+          "refs_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.475003899948206,
+              "first": null,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 58341,
+              "post_seconds": 0.06436729995766655
+            },
+            "full": {
+              "mae": 11.122427940368652,
+              "delta": 11.117756843566895,
+              "corners": 12.421038627624512,
+              "boundary": 10.806711196899414,
+              "lpips": 0.23695875704288483
+            },
+            "current": {
+              "mae": 11.18090534210205,
+              "delta": 13.375661849975586,
+              "corners": 12.677997589111328,
+              "boundary": null,
+              "lpips": 0.23565194010734558
+            }
+          },
+          "own2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.8202,
+              "first": 2.82,
+              "steps": 2,
+              "peak_mib": 4014,
+              "seed": 58341,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "full": {
+              "mae": 21.551475524902344,
+              "delta": 20.10651397705078,
+              "corners": 23.970211029052734,
+              "boundary": 22.03862762451172,
+              "lpips": 0.23538829386234283
+            },
+            "current": {
+              "mae": 21.80232810974121,
+              "delta": 26.830989837646484,
+              "corners": 24.512500762939453,
+              "boundary": null,
+              "lpips": 0.23905062675476074
+            }
+          },
+          "own4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 9.0054,
+              "first": 4.411,
+              "steps": 4,
+              "peak_mib": 3992,
+              "seed": 58341,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "full": {
+              "mae": 21.568416595458984,
+              "delta": 20.366296768188477,
+              "corners": 23.782291412353516,
+              "boundary": 22.630023956298828,
+              "lpips": 0.2486955225467682
+            },
+            "current": {
+              "mae": 21.868593215942383,
+              "delta": 27.390838623046875,
+              "corners": 24.349544525146484,
+              "boundary": null,
+              "lpips": 0.2514123320579529
+            }
+          },
+          "fast2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 2.7942,
+              "first": 1.394,
+              "steps": 2,
+              "peak_mib": 3321,
+              "seed": 58341,
+              "one_pass": false,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 23.62824249267578,
+              "delta": 21.15589141845703,
+              "corners": 26.577608108520508,
+              "boundary": 26.2033748626709,
+              "lpips": 0.29349297285079956
+            },
+            "current": {
+              "mae": 23.743759155273438,
+              "delta": 29.434823989868164,
+              "corners": 26.68140983581543,
+              "boundary": null,
+              "lpips": 0.29849469661712646
+            }
+          },
+          "raw1": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4233,
+              "first": 0.71,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 26.79475975036621,
+              "delta": 22.212581634521484,
+              "corners": 29.530012130737305,
+              "boundary": 22.73495101928711,
+              "lpips": 0.25767457485198975
+            },
+            "current": {
+              "mae": 26.90897560119629,
+              "delta": 31.12604522705078,
+              "corners": 30.095911026000977,
+              "boundary": null,
+              "lpips": 0.2574429214000702
+            }
+          },
+          "v9": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.2108,
+              "first": 2.013,
+              "steps": 1,
+              "peak_mib": 4042,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "wan",
+              "variant": "last"
+            },
+            "full": {
+              "mae": 21.46550941467285,
+              "delta": 19.792213439941406,
+              "corners": 23.366390228271484,
+              "boundary": 21.138519287109375,
+              "lpips": 0.22908243536949158
+            },
+            "current": {
+              "mae": 21.786468505859375,
+              "delta": 26.83639144897461,
+              "corners": 24.14656639099121,
+              "boundary": null,
+              "lpips": 0.23486515879631042
+            }
+          },
+          "v10": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4192,
+              "first": 0.707,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 22.217060089111328,
+              "delta": 19.98491668701172,
+              "corners": 24.463457107543945,
+              "boundary": 21.700374603271484,
+              "lpips": 0.2502230703830719
+            },
+            "current": {
+              "mae": 22.342798233032227,
+              "delta": 27.04841423034668,
+              "corners": 24.6983699798584,
+              "boundary": null,
+              "lpips": 0.2529701292514801
+            }
+          },
+          "v10_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4694171999542043,
+              "first": null,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin",
+              "post_seconds": 0.05021719995420426
+            },
+            "full": {
+              "mae": 11.035728454589844,
+              "delta": 11.098881721496582,
+              "corners": 12.4337739944458,
+              "boundary": 10.78390884399414,
+              "lpips": 0.23520833253860474
+            },
+            "current": {
+              "mae": 11.097574234008789,
+              "delta": 13.319099426269531,
+              "corners": 12.680267333984375,
+              "boundary": null,
+              "lpips": 0.23343387246131897
+            }
+          },
+          "endpoint": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4155,
+              "first": 0.706,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 22.05588722229004,
+              "delta": 19.911935806274414,
+              "corners": 24.239791870117188,
+              "boundary": 21.716964721679688,
+              "lpips": 0.25336095690727234
+            },
+            "current": {
+              "mae": 22.183486938476562,
+              "delta": 26.990413665771484,
+              "corners": 24.452177047729492,
+              "boundary": null,
+              "lpips": 0.25658661127090454
+            }
+          },
+          "dmd": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4108,
+              "first": 0.701,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 22.1975154876709,
+              "delta": 19.927635192871094,
+              "corners": 24.497901916503906,
+              "boundary": 21.631591796875,
+              "lpips": 0.24930799007415771
+            },
+            "current": {
+              "mae": 22.326204299926758,
+              "delta": 26.95752716064453,
+              "corners": 24.73767852783203,
+              "boundary": null,
+              "lpips": 0.25173258781433105
+            }
+          },
+          "v14": {
+            "timing": {
+              "frames": 10,
+              "seconds": 2.2399152000434697,
+              "first": 0.2248929000343196,
+              "steps": 1,
+              "peak_mib": 3349.037109375,
+              "seed": 58341,
+              "current_only": true,
+              "source_frames": 37
+            },
+            "current": {
+              "mae": 23.963979721069336,
+              "delta": 30.98423957824707,
+              "corners": 24.58148193359375,
+              "boundary": null,
+              "lpips": 0.31087440252304077
+            }
+          },
+          "rotation": {
+            "full": {
+              "mae": 10.965746879577637,
+              "delta": 11.079766273498535,
+              "corners": 12.255722045898438,
+              "boundary": 10.794693946838379,
+              "lpips": 0.22798390686511993
+            }
+          }
+        }
+      },
+      "jp15367": {
+        "meta": {
+          "scene": "15367",
+          "mode": "chase",
+          "frames": 37,
+          "max_skew_ms": 33.339,
+          "initial_coverage": 0.5810137774493244,
+          "coverage": 0.7577702702702702,
+          "duration_s": 3.599064,
+          "sensor_pixels": {
+            "CAM_FRONT": 279125,
+            "CAM_FRONT_LEFT": 315525,
+            "CAM_FRONT_RIGHT": 285012,
+            "CAM_BACK_LEFT": 112651,
+            "CAM_BACK_RIGHT": 100719,
+            "CAM_BACK": 14921
+          },
+          "motion": 0.0011138091216216215
+        },
+        "arms": {
+          "official2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.802760699996725,
+              "first": 2.3270667999750003,
+              "steps": 2,
+              "peak_mib": 3988.43798828125,
+              "native": false,
+              "front_references": false,
+              "seed": 72367
+            },
+            "chase": {
+              "static_mae": 26.896262184688812,
+              "to_official_mae": 0.0,
+              "to_official_lpips": 0.0
+            }
+          },
+          "official4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 7.352800299995579,
+              "first": 3.6053825999842957,
+              "steps": 4,
+              "peak_mib": 3980.92236328125,
+              "native": false,
+              "front_references": false,
+              "seed": 72367
+            },
+            "chase": {
+              "static_mae": 27.370155429991847,
+              "to_official_mae": 10.437826156616211,
+              "to_official_lpips": 0.07052812725305557
+            }
+          },
+          "refs": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.433930400002282,
+              "first": 2.7154939000029117,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 72367
+            },
+            "chase": {
+              "static_mae": 24.527233954406725,
+              "to_official_mae": 10.507472038269043,
+              "to_official_lpips": 0.0698702335357666
+            }
+          },
+          "refs_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.814265099994373,
+              "first": null,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 72367,
+              "post_seconds": 0.38033469999209046
+            },
+            "chase": {
+              "static_mae": 17.196879665982973,
+              "to_official_mae": 12.795010566711426,
+              "to_official_lpips": 0.1146600991487503
+            }
+          },
+          "own2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.8355,
+              "first": 2.821,
+              "steps": 2,
+              "peak_mib": 4014,
+              "seed": 72367,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "chase": {
+              "static_mae": 26.2262242162346,
+              "to_official_mae": 26.015880584716797,
+              "to_official_lpips": 0.2602972090244293
+            }
+          },
+          "own4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 9.0041,
+              "first": 4.411,
+              "steps": 4,
+              "peak_mib": 3992,
+              "seed": 72367,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "chase": {
+              "static_mae": 27.104785031017748,
+              "to_official_mae": 28.166242599487305,
+              "to_official_lpips": 0.30069994926452637
+            }
+          },
+          "fast2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 2.7947,
+              "first": 1.395,
+              "steps": 2,
+              "peak_mib": 3321,
+              "seed": 72367,
+              "one_pass": false,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 28.87191423990651,
+              "to_official_mae": 29.91299057006836,
+              "to_official_lpips": 0.3513469398021698
+            }
+          },
+          "raw1": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4241,
+              "first": 0.708,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 29.61964349645041,
+              "to_official_mae": 26.944442749023438,
+              "to_official_lpips": 0.2974928319454193
+            }
+          },
+          "v9": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.2118,
+              "first": 2.017,
+              "steps": 1,
+              "peak_mib": 4042,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "wan",
+              "variant": "last"
+            },
+            "chase": {
+              "static_mae": 25.189935186615372,
+              "to_official_mae": 23.74881935119629,
+              "to_official_lpips": 0.2624722421169281
+            }
+          },
+          "v10": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.415,
+              "first": 0.704,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 24.540112097341012,
+              "to_official_mae": 24.6540470123291,
+              "to_official_lpips": 0.29985105991363525
+            }
+          },
+          "v10_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.7920284000202082,
+              "first": null,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin",
+              "post_seconds": 0.3770284000202082
+            },
+            "chase": {
+              "static_mae": 16.786166359542463,
+              "to_official_mae": 24.219036102294922,
+              "to_official_lpips": 0.3159090578556061
+            }
+          },
+          "endpoint": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4083,
+              "first": 0.701,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 24.697527799829256,
+              "to_official_mae": 24.675565719604492,
+              "to_official_lpips": 0.303401380777359
+            }
+          },
+          "dmd": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4172,
+              "first": 0.703,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 24.50108804586388,
+              "to_official_mae": 24.552860260009766,
+              "to_official_lpips": 0.2995556890964508
+            }
+          },
+          "v14": {
+            "timing": {
+              "frames": 10,
+              "seconds": 2.2393283000565134,
+              "first": 0.22581260005244985,
+              "steps": 1,
+              "peak_mib": 3349.037109375,
+              "seed": 72367,
+              "current_only": true,
+              "source_frames": 37
+            },
+            "chase": {
+              "static_mae": 23.62092226444947,
+              "to_official_mae": 32.78041458129883,
+              "to_official_lpips": 0.380689799785614
+            }
+          }
+        }
+      },
+      "jp15367-front": {
+        "meta": {
+          "scene": "15367",
+          "mode": "front",
+          "frames": 37,
+          "max_skew_ms": 33.339,
+          "initial_coverage": 0.9702425570101352,
+          "coverage": 0.9702425570101352,
+          "duration_s": 3.599064,
+          "sensor_pixels": {
+            "CAM_FRONT_WIDE": 494118,
+            "CAM_FRONT_LEFT": 317197,
+            "CAM_FRONT_RIGHT": 332423,
+            "CAM_BACK_LEFT": 0,
+            "CAM_BACK_RIGHT": 0,
+            "CAM_BACK": 0
+          },
+          "motion": 0.0014617644988738738
+        },
+        "arms": {
+          "official2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.806889400002547,
+              "first": 2.333271999959834,
+              "steps": 2,
+              "peak_mib": 3988.43798828125,
+              "native": false,
+              "front_references": false,
+              "seed": 72367
+            },
+            "full": {
+              "mae": 22.477787017822266,
+              "delta": 20.53192901611328,
+              "corners": 20.475788116455078,
+              "boundary": 23.6022891998291,
+              "lpips": 0.24392901360988617
+            },
+            "current": {
+              "mae": 23.26471519470215,
+              "delta": 28.95697021484375,
+              "corners": 21.606172561645508,
+              "boundary": null,
+              "lpips": 0.24623313546180725
+            }
+          },
+          "official4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 7.358689600019716,
+              "first": 3.6096154000260867,
+              "steps": 4,
+              "peak_mib": 3980.92236328125,
+              "native": false,
+              "front_references": false,
+              "seed": 72367
+            },
+            "full": {
+              "mae": 22.3803768157959,
+              "delta": 21.05571746826172,
+              "corners": 19.409595489501953,
+              "boundary": 24.688770294189453,
+              "lpips": 0.2636483907699585
+            },
+            "current": {
+              "mae": 23.27994155883789,
+              "delta": 29.69438934326172,
+              "corners": 20.703405380249023,
+              "boundary": null,
+              "lpips": 0.26835981011390686
+            }
+          },
+          "refs": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.43227399996249,
+              "first": 2.7122985999449156,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 72367
+            },
+            "full": {
+              "mae": 21.160417556762695,
+              "delta": 19.806926727294922,
+              "corners": 18.603002548217773,
+              "boundary": 22.420730590820312,
+              "lpips": 0.21587331593036652
+            },
+            "current": {
+              "mae": 21.83380126953125,
+              "delta": 27.339731216430664,
+              "corners": 19.504615783691406,
+              "boundary": null,
+              "lpips": 0.21433857083320618
+            }
+          },
+          "refs_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.482625799952075,
+              "first": null,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 72367,
+              "post_seconds": 0.05035179998958483
+            },
+            "full": {
+              "mae": 14.80394458770752,
+              "delta": 15.16343879699707,
+              "corners": 14.84915542602539,
+              "boundary": 16.972991943359375,
+              "lpips": 0.20513023436069489
+            },
+            "current": {
+              "mae": 14.761017799377441,
+              "delta": 18.516944885253906,
+              "corners": 15.031989097595215,
+              "boundary": null,
+              "lpips": 0.20625512301921844
+            }
+          },
+          "own2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.8477,
+              "first": 2.833,
+              "steps": 2,
+              "peak_mib": 4014,
+              "seed": 72367,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "full": {
+              "mae": 21.165298461914062,
+              "delta": 20.408414840698242,
+              "corners": 20.055017471313477,
+              "boundary": 23.580257415771484,
+              "lpips": 0.24319493770599365
+            },
+            "current": {
+              "mae": 21.68924903869629,
+              "delta": 28.438562393188477,
+              "corners": 20.989303588867188,
+              "boundary": null,
+              "lpips": 0.24360516667366028
+            }
+          },
+          "own4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 9.0179,
+              "first": 4.415,
+              "steps": 4,
+              "peak_mib": 3992,
+              "seed": 72367,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "full": {
+              "mae": 20.9499568939209,
+              "delta": 20.412364959716797,
+              "corners": 19.72664451599121,
+              "boundary": 23.08811378479004,
+              "lpips": 0.26704341173171997
+            },
+            "current": {
+              "mae": 21.563684463500977,
+              "delta": 28.67952537536621,
+              "corners": 20.83146858215332,
+              "boundary": null,
+              "lpips": 0.26681166887283325
+            }
+          },
+          "fast2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 2.7934,
+              "first": 1.394,
+              "steps": 2,
+              "peak_mib": 3321,
+              "seed": 72367,
+              "one_pass": false,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 23.16596221923828,
+              "delta": 21.951486587524414,
+              "corners": 22.442106246948242,
+              "boundary": 25.455881118774414,
+              "lpips": 0.32420745491981506
+            },
+            "current": {
+              "mae": 23.872081756591797,
+              "delta": 31.79591178894043,
+              "corners": 23.408262252807617,
+              "boundary": null,
+              "lpips": 0.32123565673828125
+            }
+          },
+          "raw1": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4242,
+              "first": 0.708,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 27.264432907104492,
+              "delta": 22.745243072509766,
+              "corners": 28.983505249023438,
+              "boundary": 24.67019271850586,
+              "lpips": 0.29439154267311096
+            },
+            "current": {
+              "mae": 27.977304458618164,
+              "delta": 35.82211685180664,
+              "corners": 29.794328689575195,
+              "boundary": null,
+              "lpips": 0.2897952198982239
+            }
+          },
+          "v9": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.2113,
+              "first": 2.017,
+              "steps": 1,
+              "peak_mib": 4042,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "wan",
+              "variant": "last"
+            },
+            "full": {
+              "mae": 21.053714752197266,
+              "delta": 20.231237411499023,
+              "corners": 20.256916046142578,
+              "boundary": 23.680681228637695,
+              "lpips": 0.2506285607814789
+            },
+            "current": {
+              "mae": 21.800073623657227,
+              "delta": 29.15894889831543,
+              "corners": 21.163049697875977,
+              "boundary": null,
+              "lpips": 0.2549751400947571
+            }
+          },
+          "v10": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4181,
+              "first": 0.703,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 21.866361618041992,
+              "delta": 20.269018173217773,
+              "corners": 22.797998428344727,
+              "boundary": 22.518457412719727,
+              "lpips": 0.2946520149707794
+            },
+            "current": {
+              "mae": 22.483991622924805,
+              "delta": 29.304304122924805,
+              "corners": 23.459789276123047,
+              "boundary": null,
+              "lpips": 0.291975200176239
+            }
+          },
+          "v10_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.467135099975299,
+              "first": null,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin",
+              "post_seconds": 0.04903509997529909
+            },
+            "full": {
+              "mae": 14.785758018493652,
+              "delta": 15.150689125061035,
+              "corners": 15.25502872467041,
+              "boundary": 16.981569290161133,
+              "lpips": 0.21318164467811584
+            },
+            "current": {
+              "mae": 14.74629020690918,
+              "delta": 18.608224868774414,
+              "corners": 15.466161727905273,
+              "boundary": null,
+              "lpips": 0.2136824131011963
+            }
+          },
+          "endpoint": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4135,
+              "first": 0.703,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 21.662370681762695,
+              "delta": 20.184364318847656,
+              "corners": 22.488889694213867,
+              "boundary": 22.414398193359375,
+              "lpips": 0.2971780002117157
+            },
+            "current": {
+              "mae": 22.302101135253906,
+              "delta": 29.14868927001953,
+              "corners": 23.16839599609375,
+              "boundary": null,
+              "lpips": 0.2943751811981201
+            }
+          },
+          "dmd": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4181,
+              "first": 0.706,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 72367,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 21.90918731689453,
+              "delta": 20.226099014282227,
+              "corners": 22.875770568847656,
+              "boundary": 22.38229751586914,
+              "lpips": 0.29418525099754333
+            },
+            "current": {
+              "mae": 22.545818328857422,
+              "delta": 29.332645416259766,
+              "corners": 23.54401969909668,
+              "boundary": null,
+              "lpips": 0.2905126214027405
+            }
+          },
+          "v14": {
+            "timing": {
+              "frames": 10,
+              "seconds": 2.2393607000121847,
+              "first": 0.2233338999794796,
+              "steps": 1,
+              "peak_mib": 3349.037109375,
+              "seed": 72367,
+              "current_only": true,
+              "source_frames": 37
+            },
+            "current": {
+              "mae": 27.661418914794922,
+              "delta": 38.96336364746094,
+              "corners": 27.935754776000977,
+              "boundary": null,
+              "lpips": 0.38273563981056213
+            }
+          },
+          "rotation": {
+            "full": {
+              "mae": 15.112043380737305,
+              "delta": 15.860207557678223,
+              "corners": 15.445208549499512,
+              "boundary": 17.699745178222656,
+              "lpips": 0.20201531052589417
+            }
+          }
+        }
+      },
+      "jp2144": {
+        "meta": {
+          "scene": "2144",
+          "mode": "chase",
+          "frames": 37,
+          "max_skew_ms": 33.334,
+          "initial_coverage": 0.6066837345157657,
+          "coverage": 0.7587265976914415,
+          "duration_s": 3.59848,
+          "sensor_pixels": {
+            "CAM_FRONT": 333867,
+            "CAM_FRONT_LEFT": 252996,
+            "CAM_FRONT_RIGHT": 251724,
+            "CAM_BACK_LEFT": 139091,
+            "CAM_BACK_RIGHT": 100077,
+            "CAM_BACK": 41650
+          },
+          "motion": 0.16497175886824325
+        },
+        "arms": {
+          "official2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.8286781999631785,
+              "first": 2.3435104999807663,
+              "steps": 2,
+              "peak_mib": 3988.43798828125,
+              "native": false,
+              "front_references": false,
+              "seed": 59144
+            },
+            "chase": {
+              "static_mae": 21.853957923204074,
+              "to_official_mae": 0.0,
+              "to_official_lpips": 0.0
+            }
+          },
+          "official4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 7.354614400013816,
+              "first": 3.6043970999890007,
+              "steps": 4,
+              "peak_mib": 3980.92236328125,
+              "native": false,
+              "front_references": false,
+              "seed": 59144
+            },
+            "chase": {
+              "static_mae": 22.613033645071997,
+              "to_official_mae": 9.961326599121094,
+              "to_official_lpips": 0.0700138583779335
+            }
+          },
+          "refs": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.457877099979669,
+              "first": 2.7234143000096083,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 59144
+            },
+            "chase": {
+              "static_mae": 20.594805067119704,
+              "to_official_mae": 10.009929656982422,
+              "to_official_lpips": 0.07297226041555405
+            }
+          },
+          "refs_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.838334299973212,
+              "first": null,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 59144,
+              "post_seconds": 0.3804571999935433
+            },
+            "chase": {
+              "static_mae": 13.470994785597602,
+              "to_official_mae": 11.213534355163574,
+              "to_official_lpips": 0.1309722661972046
+            }
+          },
+          "own2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.8499,
+              "first": 2.835,
+              "steps": 2,
+              "peak_mib": 4014,
+              "seed": 59144,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "chase": {
+              "static_mae": 19.531152682734515,
+              "to_official_mae": 26.38245391845703,
+              "to_official_lpips": 0.26560893654823303
+            }
+          },
+          "own4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 9.0376,
+              "first": 4.429,
+              "steps": 4,
+              "peak_mib": 3992,
+              "seed": 59144,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "chase": {
+              "static_mae": 20.391641302931134,
+              "to_official_mae": 27.6825008392334,
+              "to_official_lpips": 0.28003591299057007
+            }
+          },
+          "fast2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 2.7929,
+              "first": 1.397,
+              "steps": 2,
+              "peak_mib": 3321,
+              "seed": 59144,
+              "one_pass": false,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 21.67200817072891,
+              "to_official_mae": 28.669572830200195,
+              "to_official_lpips": 0.3081919848918915
+            }
+          },
+          "raw1": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4251,
+              "first": 0.708,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 25.879741449987435,
+              "to_official_mae": 28.260412216186523,
+              "to_official_lpips": 0.2920299172401428
+            }
+          },
+          "v9": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.2089,
+              "first": 2.012,
+              "steps": 1,
+              "peak_mib": 4042,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "wan",
+              "variant": "last"
+            },
+            "chase": {
+              "static_mae": 19.667128501723635,
+              "to_official_mae": 24.937353134155273,
+              "to_official_lpips": 0.2651064991950989
+            }
+          },
+          "v10": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4138,
+              "first": 0.703,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 19.573999850582776,
+              "to_official_mae": 25.919509887695312,
+              "to_official_lpips": 0.29120904207229614
+            }
+          },
+          "v10_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.791958000006806,
+              "first": null,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin",
+              "post_seconds": 0.3781580000068061
+            },
+            "chase": {
+              "static_mae": 12.198304793673248,
+              "to_official_mae": 25.08302879333496,
+              "to_official_lpips": 0.3264506757259369
+            }
+          },
+          "endpoint": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4095,
+              "first": 0.701,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 19.462376775259354,
+              "to_official_mae": 25.951629638671875,
+              "to_official_lpips": 0.2924860417842865
+            }
+          },
+          "dmd": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4161,
+              "first": 0.703,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 19.482239563675833,
+              "to_official_mae": 25.91069793701172,
+              "to_official_lpips": 0.2903442978858948
+            }
+          },
+          "v14": {
+            "timing": {
+              "frames": 10,
+              "seconds": 2.2384382999734953,
+              "first": 0.22418329998617992,
+              "steps": 1,
+              "peak_mib": 3349.037109375,
+              "seed": 59144,
+              "current_only": true,
+              "source_frames": 37
+            },
+            "chase": {
+              "static_mae": 18.921367244645896,
+              "to_official_mae": 28.755767822265625,
+              "to_official_lpips": 0.3817066550254822
+            }
+          }
+        }
+      },
+      "jp2144-front": {
+        "meta": {
+          "scene": "2144",
+          "mode": "front",
+          "frames": 37,
+          "max_skew_ms": 33.334,
+          "initial_coverage": 0.9500813802083333,
+          "coverage": 0.9500813802083333,
+          "duration_s": 3.59848,
+          "sensor_pixels": {
+            "CAM_FRONT_WIDE": 448224,
+            "CAM_FRONT_LEFT": 305269,
+            "CAM_FRONT_RIGHT": 328925,
+            "CAM_BACK_LEFT": 0,
+            "CAM_BACK_RIGHT": 0,
+            "CAM_BACK": 0
+          },
+          "motion": 0.16160569749436937
+        },
+        "arms": {
+          "official2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.825944299984258,
+              "first": 2.3398805999895558,
+              "steps": 2,
+              "peak_mib": 3988.43798828125,
+              "native": false,
+              "front_references": false,
+              "seed": 59144
+            },
+            "full": {
+              "mae": 23.794960021972656,
+              "delta": 14.929622650146484,
+              "corners": 28.780221939086914,
+              "boundary": 17.01313018798828,
+              "lpips": 0.24130722880363464
+            },
+            "current": {
+              "mae": 24.31913185119629,
+              "delta": 22.56739616394043,
+              "corners": 29.321552276611328,
+              "boundary": null,
+              "lpips": 0.24417193233966827
+            }
+          },
+          "official4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 7.348409500031266,
+              "first": 3.6024695000378415,
+              "steps": 4,
+              "peak_mib": 3980.92236328125,
+              "native": false,
+              "front_references": false,
+              "seed": 59144
+            },
+            "full": {
+              "mae": 23.483545303344727,
+              "delta": 15.270318031311035,
+              "corners": 28.65825653076172,
+              "boundary": 17.763975143432617,
+              "lpips": 0.2583705186843872
+            },
+            "current": {
+              "mae": 24.11654281616211,
+              "delta": 23.53122329711914,
+              "corners": 29.337451934814453,
+              "boundary": null,
+              "lpips": 0.25997501611709595
+            }
+          },
+          "refs": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.457656399987172,
+              "first": 2.7230238000047393,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 59144
+            },
+            "full": {
+              "mae": 21.348413467407227,
+              "delta": 14.429676055908203,
+              "corners": 26.504438400268555,
+              "boundary": 16.642642974853516,
+              "lpips": 0.21059183776378632
+            },
+            "current": {
+              "mae": 21.89704132080078,
+              "delta": 21.68817710876465,
+              "corners": 26.9477481842041,
+              "boundary": null,
+              "lpips": 0.21377184987068176
+            }
+          },
+          "refs_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.508336999977473,
+              "first": null,
+              "steps": 2,
+              "peak_mib": 3988.56689453125,
+              "native": false,
+              "front_references": true,
+              "seed": 59144,
+              "post_seconds": 0.050680599990300834
+            },
+            "full": {
+              "mae": 16.683448791503906,
+              "delta": 7.089723110198975,
+              "corners": 17.573843002319336,
+              "boundary": 6.93128776550293,
+              "lpips": 0.21484322845935822
+            },
+            "current": {
+              "mae": 16.770401000976562,
+              "delta": 9.48525619506836,
+              "corners": 17.6310977935791,
+              "boundary": null,
+              "lpips": 0.21527035534381866
+            }
+          },
+          "own2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 5.8549,
+              "first": 2.838,
+              "steps": 2,
+              "peak_mib": 4014,
+              "seed": 59144,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "full": {
+              "mae": 24.152801513671875,
+              "delta": 14.840018272399902,
+              "corners": 27.21086311340332,
+              "boundary": 17.676372528076172,
+              "lpips": 0.22669647634029388
+            },
+            "current": {
+              "mae": 24.894851684570312,
+              "delta": 22.73598289489746,
+              "corners": 27.942907333374023,
+              "boundary": null,
+              "lpips": 0.23225195705890656
+            }
+          },
+          "own4": {
+            "timing": {
+              "frames": 37,
+              "seconds": 9.0238,
+              "first": 4.417,
+              "steps": 4,
+              "peak_mib": 3992,
+              "seed": 59144,
+              "one_pass": false,
+              "codec_mode": "wan",
+              "variant": "baseline"
+            },
+            "full": {
+              "mae": 24.370576858520508,
+              "delta": 14.979463577270508,
+              "corners": 27.406352996826172,
+              "boundary": 18.42258644104004,
+              "lpips": 0.24617527425289154
+            },
+            "current": {
+              "mae": 25.195533752441406,
+              "delta": 23.378318786621094,
+              "corners": 28.19097328186035,
+              "boundary": null,
+              "lpips": 0.25178512930870056
+            }
+          },
+          "fast2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 2.7961,
+              "first": 1.396,
+              "steps": 2,
+              "peak_mib": 3321,
+              "seed": 59144,
+              "one_pass": false,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 27.210262298583984,
+              "delta": 15.145610809326172,
+              "corners": 30.042722702026367,
+              "boundary": 18.98341941833496,
+              "lpips": 0.29240891337394714
+            },
+            "current": {
+              "mae": 28.067855834960938,
+              "delta": 24.36899757385254,
+              "corners": 30.771068572998047,
+              "boundary": null,
+              "lpips": 0.298907995223999
+            }
+          },
+          "raw1": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4297,
+              "first": 0.709,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 26.5989933013916,
+              "delta": 15.948505401611328,
+              "corners": 27.724014282226562,
+              "boundary": 18.312435150146484,
+              "lpips": 0.2010183483362198
+            },
+            "current": {
+              "mae": 27.223873138427734,
+              "delta": 26.05545997619629,
+              "corners": 28.39641571044922,
+              "boundary": null,
+              "lpips": 0.20227749645709991
+            }
+          },
+          "v9": {
+            "timing": {
+              "frames": 37,
+              "seconds": 4.1981,
+              "first": 2.015,
+              "steps": 1,
+              "peak_mib": 4042,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "wan",
+              "variant": "last"
+            },
+            "full": {
+              "mae": 23.58502197265625,
+              "delta": 14.796046257019043,
+              "corners": 25.773574829101562,
+              "boundary": 17.41297721862793,
+              "lpips": 0.1991014927625656
+            },
+            "current": {
+              "mae": 24.55121612548828,
+              "delta": 23.832435607910156,
+              "corners": 26.583919525146484,
+              "boundary": null,
+              "lpips": 0.2090509682893753
+            }
+          },
+          "v10": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4153,
+              "first": 0.704,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 27.348377227783203,
+              "delta": 14.382590293884277,
+              "corners": 27.85531997680664,
+              "boundary": 16.768186569213867,
+              "lpips": 0.2188343107700348
+            },
+            "current": {
+              "mae": 28.323575973510742,
+              "delta": 23.225706100463867,
+              "corners": 28.658641815185547,
+              "boundary": null,
+              "lpips": 0.22582702338695526
+            }
+          },
+          "v10_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.465193899995368,
+              "first": null,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin",
+              "post_seconds": 0.049893899995367974
+            },
+            "full": {
+              "mae": 17.08800506591797,
+              "delta": 7.081826210021973,
+              "corners": 17.683446884155273,
+              "boundary": 6.926795959472656,
+              "lpips": 0.21424388885498047
+            },
+            "current": {
+              "mae": 17.19608497619629,
+              "delta": 9.516911506652832,
+              "corners": 17.75153923034668,
+              "boundary": null,
+              "lpips": 0.2150873839855194
+            }
+          },
+          "endpoint": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4148,
+              "first": 0.701,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 27.366003036499023,
+              "delta": 14.307393074035645,
+              "corners": 28.075559616088867,
+              "boundary": 16.697553634643555,
+              "lpips": 0.22160035371780396
+            },
+            "current": {
+              "mae": 28.344284057617188,
+              "delta": 23.193641662597656,
+              "corners": 28.878278732299805,
+              "boundary": null,
+              "lpips": 0.22873075306415558
+            }
+          },
+          "dmd": {
+            "timing": {
+              "frames": 37,
+              "seconds": 1.4169,
+              "first": 0.707,
+              "steps": 1,
+              "peak_mib": 3350,
+              "seed": 59144,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 27.438323974609375,
+              "delta": 14.272274017333984,
+              "corners": 27.92609214782715,
+              "boundary": 16.591590881347656,
+              "lpips": 0.21683335304260254
+            },
+            "current": {
+              "mae": 28.424551010131836,
+              "delta": 23.019166946411133,
+              "corners": 28.733844757080078,
+              "boundary": null,
+              "lpips": 0.22336721420288086
+            }
+          },
+          "v14": {
+            "timing": {
+              "frames": 10,
+              "seconds": 2.2471804000088014,
+              "first": 0.22474209999199957,
+              "steps": 1,
+              "peak_mib": 3349.037109375,
+              "seed": 59144,
+              "current_only": true,
+              "source_frames": 37
+            },
+            "current": {
+              "mae": 22.693897247314453,
+              "delta": 25.024620056152344,
+              "corners": 24.24915313720703,
+              "boundary": null,
+              "lpips": 0.2746354937553406
+            }
+          },
+          "rotation": {
+            "full": {
+              "mae": 16.70850372314453,
+              "delta": 6.9837327003479,
+              "corners": 17.366600036621094,
+              "boundary": 6.74693489074707,
+              "lpips": 0.208836168050766
+            }
+          }
+        }
+      }
+    }
+  },
+  "native": {
+    "size": [
+      832,
+      480
+    ],
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "summary": {
+      "official2": {
+        "full": {
+          "mae": 22.855424880981445,
+          "delta": 21.66127586364746,
+          "corners": 25.14495277404785,
+          "boundary": 21.954315185546875,
+          "lpips": 0.23479126393795013
+        },
+        "current": {
+          "mae": 23.010873794555664,
+          "delta": 26.708486557006836,
+          "corners": 25.85605812072754,
+          "lpips": 0.2340392768383026
+        },
+        "chase": {
+          "static_mae": 22.274578126376134,
+          "to_official_mae": 0.0,
+          "to_official_lpips": 0.0
+        },
+        "fps": 0.6434754821749077,
+        "first": 27.42746564996196,
+        "peak_mib": 8250.66162109375,
+        "seconds": 115.00049659993965
+      },
+      "refs": {
+        "full": {
+          "mae": 20.766357421875,
+          "delta": 20.594640731811523,
+          "corners": 21.39591407775879,
+          "boundary": 20.404888153076172,
+          "lpips": 0.20285162329673767
+        },
+        "current": {
+          "mae": 20.877521514892578,
+          "delta": 25.097909927368164,
+          "corners": 21.881847381591797,
+          "lpips": 0.20082063972949982
+        },
+        "chase": {
+          "static_mae": 20.942109596954303,
+          "to_official_mae": 6.645659923553467,
+          "to_official_lpips": 0.04364608973264694
+        },
+        "fps": 0.5303317367342176,
+        "first": 34.80246710003121,
+        "peak_mib": 8252.49560546875,
+        "seconds": 139.53530380001757
+      },
+      "refs_plus": {
+        "full": {
+          "mae": 12.458427429199219,
+          "delta": 14.20156192779541,
+          "corners": 13.051487922668457,
+          "boundary": 14.028104782104492,
+          "lpips": 0.21541401743888855
+        },
+        "current": {
+          "mae": 12.564882278442383,
+          "delta": 16.015588760375977,
+          "corners": 13.335351943969727,
+          "lpips": 0.21559186279773712
+        },
+        "chase": {
+          "static_mae": 14.409743831743603,
+          "to_official_mae": 9.039848327636719,
+          "to_official_lpips": 0.10976636409759521
+        },
+        "fps": 0.5158958394223604,
+        "first": null,
+        "peak_mib": 8252.49560546875,
+        "seconds": 143.43980770005146
+      },
+      "fast2": {
+        "full": {
+          "mae": 22.735315322875977,
+          "delta": 21.915241241455078,
+          "corners": 23.897865295410156,
+          "boundary": 21.984731674194336,
+          "lpips": 0.23996339738368988
+        },
+        "current": {
+          "mae": 22.938854217529297,
+          "delta": 26.938461303710938,
+          "corners": 24.112049102783203,
+          "lpips": 0.2377030849456787
+        },
+        "chase": {
+          "static_mae": 21.995554717134972,
+          "to_official_mae": 21.103906631469727,
+          "to_official_lpips": 0.2582099735736847
+        },
+        "fps": 1.1724889722658824,
+        "first": 15.93,
+        "peak_mib": 3930,
+        "seconds": 63.1136
+      },
+      "v10": {
+        "full": {
+          "mae": 21.924116134643555,
+          "delta": 21.34632682800293,
+          "corners": 22.47768783569336,
+          "boundary": 20.763763427734375,
+          "lpips": 0.28800255060195923
+        },
+        "current": {
+          "mae": 22.028030395507812,
+          "delta": 26.717609405517578,
+          "corners": 22.652082443237305,
+          "lpips": 0.28682297468185425
+        },
+        "chase": {
+          "static_mae": 21.20782019493663,
+          "to_official_mae": 20.536848068237305,
+          "to_official_lpips": 0.30634796619415283
+        },
+        "fps": 2.3257421946206214,
+        "first": 7.949,
+        "peak_mib": 3957,
+        "seconds": 31.8178
+      },
+      "v10_plus": {
+        "full": {
+          "mae": 12.5006742477417,
+          "delta": 14.22552490234375,
+          "corners": 13.078619956970215,
+          "boundary": 14.027617454528809,
+          "lpips": 0.21651701629161835
+        },
+        "current": {
+          "mae": 12.611162185668945,
+          "delta": 16.060253143310547,
+          "corners": 13.360723495483398,
+          "lpips": 0.2159940004348755
+        },
+        "chase": {
+          "static_mae": 14.411490092599323,
+          "to_official_mae": 20.09844207763672,
+          "to_official_lpips": 0.30342739820480347
+        },
+        "fps": 2.07365555018893,
+        "first": null,
+        "peak_mib": 3957,
+        "seconds": 35.685772399981225
+      },
+      "dmd": {
+        "full": {
+          "mae": 21.935699462890625,
+          "delta": 21.318470001220703,
+          "corners": 22.526094436645508,
+          "boundary": 20.634220123291016,
+          "lpips": 0.28676995635032654
+        },
+        "current": {
+          "mae": 22.04578971862793,
+          "delta": 26.663244247436523,
+          "corners": 22.677419662475586,
+          "lpips": 0.28478214144706726
+        },
+        "chase": {
+          "static_mae": 21.191992352681236,
+          "to_official_mae": 20.415922164916992,
+          "to_official_lpips": 0.3044187128543854
+        },
+        "fps": 2.333236640643721,
+        "first": 7.912000000000001,
+        "peak_mib": 3957,
+        "seconds": 31.715600000000002
+      },
+      "rotation": {
+        "full": {
+          "mae": 12.574856758117676,
+          "delta": 14.478611946105957,
+          "corners": 13.06063461303711,
+          "boundary": 14.270305633544922,
+          "lpips": 0.21175706386566162
+        }
+      }
+    },
+    "routes": {
+      "jp1341": {
+        "meta": {
+          "scene": "1341",
+          "frames": 37,
+          "mode": "chase",
+          "sensor_pixels": {
+            "CAM_FRONT": 1813999,
+            "CAM_FRONT_LEFT": 1780115,
+            "CAM_FRONT_RIGHT": 1562916,
+            "CAM_BACK_LEFT": 1109616,
+            "CAM_BACK_RIGHT": 521652,
+            "CAM_BACK": 169100
+          },
+          "coverage": 0.7629303507233195,
+          "max_skew_ms": 37.573,
+          "duration_s": 3.598541
+        },
+        "arms": {
+          "official2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 55.89663449994987,
+              "first": 25.613995599967893,
+              "steps": 2,
+              "peak_mib": 8229.5849609375,
+              "native": true,
+              "front_references": false,
+              "seed": 58341
+            },
+            "chase": {
+              "static_mae": 22.274578126376134,
+              "to_official_mae": 0.0,
+              "to_official_lpips": 0.0
+            }
+          },
+          "refs": {
+            "timing": {
+              "frames": 37,
+              "seconds": 70.38675300002797,
+              "first": 35.04701910004951,
+              "steps": 2,
+              "peak_mib": 8251.49560546875,
+              "native": false,
+              "front_references": true,
+              "seed": 58341
+            },
+            "chase": {
+              "static_mae": 20.942109596954303,
+              "to_official_mae": 6.645659923553467,
+              "to_official_lpips": 0.04364608973264694
+            }
+          },
+          "refs_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 73.71740390005289,
+              "first": null,
+              "steps": 2,
+              "peak_mib": 8251.49560546875,
+              "native": false,
+              "front_references": true,
+              "seed": 58341,
+              "post_seconds": 3.3306509000249207
+            },
+            "chase": {
+              "static_mae": 14.409743831743603,
+              "to_official_mae": 9.039848327636719,
+              "to_official_lpips": 0.10976636409759521
+            }
+          },
+          "fast2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 31.9162,
+              "first": 16.275,
+              "steps": 2,
+              "peak_mib": 3929,
+              "seed": 58341,
+              "one_pass": false,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 21.995554717134972,
+              "to_official_mae": 21.103906631469727,
+              "to_official_lpips": 0.2582099735736847
+            }
+          },
+          "v10": {
+            "timing": {
+              "frames": 37,
+              "seconds": 15.9278,
+              "first": 7.964,
+              "steps": 1,
+              "peak_mib": 3957,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 21.20782019493663,
+              "to_official_mae": 20.536848068237305,
+              "to_official_lpips": 0.30634796619415283
+            }
+          },
+          "v10_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 19.227945899993365,
+              "first": null,
+              "steps": 1,
+              "peak_mib": 3957,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin",
+              "post_seconds": 3.3001458999933675
+            },
+            "chase": {
+              "static_mae": 14.411490092599323,
+              "to_official_mae": 20.09844207763672,
+              "to_official_lpips": 0.30342739820480347
+            }
+          },
+          "dmd": {
+            "timing": {
+              "frames": 37,
+              "seconds": 15.8617,
+              "first": 7.916,
+              "steps": 1,
+              "peak_mib": 3957,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "chase": {
+              "static_mae": 21.191992352681236,
+              "to_official_mae": 20.415922164916992,
+              "to_official_lpips": 0.3044187128543854
+            }
+          }
+        }
+      },
+      "jp1341-front": {
+        "meta": {
+          "scene": "1341",
+          "frames": 37,
+          "mode": "front",
+          "sensor_pixels": {
+            "CAM_FRONT_WIDE": 2911786,
+            "CAM_FRONT_LEFT": 2016081,
+            "CAM_FRONT_RIGHT": 2141646,
+            "CAM_BACK_LEFT": 0,
+            "CAM_BACK_RIGHT": 0,
+            "CAM_BACK": 0
+          },
+          "coverage": 0.9426512149168399,
+          "max_skew_ms": 37.573,
+          "duration_s": 3.598541
+        },
+        "arms": {
+          "official2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 59.10386209998978,
+              "first": 29.240935699956026,
+              "steps": 2,
+              "peak_mib": 8250.66162109375,
+              "native": true,
+              "front_references": false,
+              "seed": 58341
+            },
+            "full": {
+              "mae": 22.855424880981445,
+              "delta": 21.66127586364746,
+              "corners": 25.14495277404785,
+              "boundary": 21.954315185546875,
+              "lpips": 0.23479126393795013
+            },
+            "current": {
+              "mae": 23.010873794555664,
+              "delta": 26.708486557006836,
+              "corners": 25.85605812072754,
+              "boundary": null,
+              "lpips": 0.2340392768383026
+            }
+          },
+          "refs": {
+            "timing": {
+              "frames": 37,
+              "seconds": 69.14855079998961,
+              "first": 34.557915100012906,
+              "steps": 2,
+              "peak_mib": 8252.49560546875,
+              "native": false,
+              "front_references": true,
+              "seed": 58341
+            },
+            "full": {
+              "mae": 20.766357421875,
+              "delta": 20.594640731811523,
+              "corners": 21.39591407775879,
+              "boundary": 20.404888153076172,
+              "lpips": 0.20285162329673767
+            },
+            "current": {
+              "mae": 20.877521514892578,
+              "delta": 25.097909927368164,
+              "corners": 21.881847381591797,
+              "boundary": null,
+              "lpips": 0.20082063972949982
+            }
+          },
+          "refs_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 69.72240379999857,
+              "first": null,
+              "steps": 2,
+              "peak_mib": 8252.49560546875,
+              "native": false,
+              "front_references": true,
+              "seed": 58341,
+              "post_seconds": 0.5738530000089668
+            },
+            "full": {
+              "mae": 12.458427429199219,
+              "delta": 14.20156192779541,
+              "corners": 13.051487922668457,
+              "boundary": 14.028104782104492,
+              "lpips": 0.21541401743888855
+            },
+            "current": {
+              "mae": 12.564882278442383,
+              "delta": 16.015588760375977,
+              "corners": 13.335351943969727,
+              "boundary": null,
+              "lpips": 0.21559186279773712
+            }
+          },
+          "fast2": {
+            "timing": {
+              "frames": 37,
+              "seconds": 31.1974,
+              "first": 15.585,
+              "steps": 2,
+              "peak_mib": 3930,
+              "seed": 58341,
+              "one_pass": false,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 22.735315322875977,
+              "delta": 21.915241241455078,
+              "corners": 23.897865295410156,
+              "boundary": 21.984731674194336,
+              "lpips": 0.23996339738368988
+            },
+            "current": {
+              "mae": 22.938854217529297,
+              "delta": 26.938461303710938,
+              "corners": 24.112049102783203,
+              "boundary": null,
+              "lpips": 0.2377030849456787
+            }
+          },
+          "v10": {
+            "timing": {
+              "frames": 37,
+              "seconds": 15.89,
+              "first": 7.934,
+              "steps": 1,
+              "peak_mib": 3957,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 21.924116134643555,
+              "delta": 21.34632682800293,
+              "corners": 22.47768783569336,
+              "boundary": 20.763763427734375,
+              "lpips": 0.28800255060195923
+            },
+            "current": {
+              "mae": 22.028030395507812,
+              "delta": 26.717609405517578,
+              "corners": 22.652082443237305,
+              "boundary": null,
+              "lpips": 0.28682297468185425
+            }
+          },
+          "v10_plus": {
+            "timing": {
+              "frames": 37,
+              "seconds": 16.45782649998786,
+              "first": null,
+              "steps": 1,
+              "peak_mib": 3957,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin",
+              "post_seconds": 0.5678264999878593
+            },
+            "full": {
+              "mae": 12.5006742477417,
+              "delta": 14.22552490234375,
+              "corners": 13.078619956970215,
+              "boundary": 14.027617454528809,
+              "lpips": 0.21651701629161835
+            },
+            "current": {
+              "mae": 12.611162185668945,
+              "delta": 16.060253143310547,
+              "corners": 13.360723495483398,
+              "boundary": null,
+              "lpips": 0.2159940004348755
+            }
+          },
+          "dmd": {
+            "timing": {
+              "frames": 37,
+              "seconds": 15.8539,
+              "first": 7.908,
+              "steps": 1,
+              "peak_mib": 3957,
+              "seed": 58341,
+              "one_pass": true,
+              "codec_mode": "tiny",
+              "variant": "thin"
+            },
+            "full": {
+              "mae": 21.935699462890625,
+              "delta": 21.318470001220703,
+              "corners": 22.526094436645508,
+              "boundary": 20.634220123291016,
+              "lpips": 0.28676995635032654
+            },
+            "current": {
+              "mae": 22.04578971862793,
+              "delta": 26.663244247436523,
+              "corners": 22.677419662475586,
+              "boundary": null,
+              "lpips": 0.28478214144706726
+            }
+          },
+          "rotation": {
+            "full": {
+              "mae": 12.574856758117676,
+              "delta": 14.478611946105957,
+              "corners": 13.06063461303711,
+              "boundary": 14.270305633544922,
+              "lpips": 0.21175706386566162
+            }
+          }
+        }
+      }
+    }
+  }
+}
