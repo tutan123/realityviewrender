@@ -126,17 +126,26 @@ def train(a):
 
 
 class Predictor:
-    def __init__(self,session,seed,h=192,w=320,still=None,matched=False):
+    def __init__(self,session,seed,h=192,w=320,still=None,matched=False,*,v15_noise=False):
         self.session = session
         version = session.net.student_config['version']
-        self.still = version=='v14-still' if still is None else still
-        if version!='v10' and version!=('v14-still' if self.still else 'v14'):
+        self.still = version in ('v14-still','v16') if still is None else still
+        if version!='v10' and version not in (('v14-still','v16') if self.still else ('v14',)):
             raise ValueError('Mismatched short-window adapter')
         self.codec = TinyVideo(session.tiny)
+        self.pending = []
+        self.template = None
+        if v15_noise or version=='v16':
+            if matched or (h,w)!=(192,320) or not self.still:
+                raise ValueError('V15 noise requires the 320x192 current-geometry protocol')
+            from v16_pairs import aligned_noise
+            template, history = aligned_noise(seed)
+            self.template = template.cuda()
+            self.history = history.cuda()
+            return
         self.rng = torch.Generator(device='cuda').manual_seed(seed)
         self.history = torch.randn((1,16,3,h//8,w//8),device='cuda',dtype=DTYPE,generator=self.rng)
         self.noise_length = 5 if matched else 1
-        self.pending = []
 
     @torch.inference_mode()
     def push(self,d,i):
@@ -144,9 +153,13 @@ class Predictor:
         # For paired validation reproduce the offline RNG draw shape. Only
         # independent Gaussian noise is batched. No future inputs are read.
         if not self.pending:
-            shape = list(self.history.shape)
-            shape[2] = self.noise_length
-            self.noise = torch.randn(shape,device='cuda',dtype=DTYPE,generator=self.rng)
+            if self.template is not None:
+                # Only noise is shared across windows. No future observation is prefetched.
+                self.noise = self.template
+            else:
+                shape = list(self.history.shape)
+                shape[2] = self.noise_length
+                self.noise = torch.randn(shape,device='cuda',dtype=DTYPE,generator=self.rng)
             self.pending = list(self.noise.split(1,2))
         z = self.pending.pop(0).contiguous()
         p = encode(self.codec,d,i,z,self.session.text,self.still)

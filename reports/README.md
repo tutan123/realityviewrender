@@ -1,5 +1,9 @@
 # 离线报告
 
+## 10 · V16 因果短窗与 DMD
+
+[10-v16.html](10-v16.html) 对照 V14 的两种噪声设置、V16 仅终点组与 DMD 组，分开列出日本实拍、nuScenes 跟车和四路浏览器回放。已提交的 [数值](../benchmarks/v16.json) 支持离线阅读。安装 NumPy、SciPy、OpenCV 后从仓库根目录执行 `python v16_report.py` 可更新公开页。按 [V16 复现记录](../V16.md) 准备好各组原始输出后再加 `--collect --private`，把对照视频嵌入本机版。
+
 ## 09 · 作者 Base 和本地各版本
 
 双击 [09-base.html](09-base.html) 可以离线阅读对齐表、切换指标、查看 37 帧窗口和计算不同尺寸的 token 数。公开版本仅包含文字、代码链接、图解与数字。第 10 节列出了完整的实验顺序和环境前提。数据文件在 [benchmarks](../benchmarks)。

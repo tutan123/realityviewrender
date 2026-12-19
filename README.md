@@ -1,5 +1,9 @@
 # realityviewrender
 
+**[V16 · 短窗口一步后训练与 DMD](reports/10-v16.html)** · [训练与回放](V16.md) · [逐场景结果](benchmarks/v16.json) · [下一步](TODO.md)
+
+V15 保留两步画质基准。V16 从 V14-still 初始化，比较仅终点监督与额外加入 DMD 的两组短窗口学生。两组仅使用当前及历史观测，完整影像留在本机 `output/v16/index.html`。
+
 **[V15 · 为什么作者的画面更清楚](reports/09-base.html)** · [逐项指标](benchmarks/base15.json) · [两段新日志](benchmarks/base15-holdout.json) · [复现实验](reports/README.md)
 
 学习页按七组 52 项核对作者实现与项目分支。新增日本六路 Pi3X、激光雷达局部校正、可选分割和静态历史实验。保留原始两步为对照，带输入参考的版本继续作为离线教师候选。含视频的本机版在 `output/base15/study.html`。

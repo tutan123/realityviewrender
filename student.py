@@ -9,6 +9,9 @@ SCHEMA='dr-one-step-lora-v1'
 
 
 def config(version,drop=()):
+    if version=='v16':
+        return dict(config('v14-still',drop),version='v16',geometry='current',
+                    noise='v15_cpu_per_window',history='fixed_noise')
     if version in ('v14','v14-still'):
         return dict(config('v10',drop), version=version, window_latents=1,
                     references='previous_and_current')
@@ -41,7 +44,7 @@ def write_adapter(path,cfg,tensors):
 def prepare(net,cfg):
     if len(net.blocks)!=30:raise ValueError('Expected the original 30-layer model')
     net.blocks=torch.nn.ModuleList(b for i,b in enumerate(net.blocks) if i not in cfg['drop'])
-    if cfg['version'] in ('v10','v14','v14-still'):
+    if cfg['version'] in ('v10','v14','v14-still','v16'):
         from fixed_condition import fold
         from infer import ROOT,get_text
         fold(net,get_text(ROOT/'empty_umt5.npy'))

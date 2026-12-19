@@ -19,9 +19,9 @@ from stream_render import Session
 from student import attach
 
 
-PAGE = """<!doctype html><meta charset="utf-8"><title>V14 · Local replay</title>
+PAGE = """<!doctype html><meta charset="utf-8"><title>ADAPTER · Local replay</title>
 <style>body{background:#10181e;color:#faf9ee;font:20px system-ui;margin:6vw auto;width:min(90vw,900px)}
-canvas{width:100%}p{color:#94d9bd}</style><h2>V14　四路回放 · 仅显示当前帧</h2>
+canvas{width:100%}p{color:#94d9bd}</style><h2>ADAPTER　四路回放 · 仅显示当前帧</h2>
 <canvas width="320" height="192"></canvas><p>准备中</p>
 <script>
 const ctx=document.querySelector("canvas").getContext("2d"), note=document.querySelector("p");
@@ -48,7 +48,13 @@ def packet(buf,rig):
                 **{k:np.stack([r[k] for r in buf]) for k in buf[0]})
 
 
-async def play(ws,session,reader,folder):
+def skip_update(index,count,age_seconds,max_age_ms):
+    """Keep the first and last updates. Determine age using only this observation."""
+    return (max_age_ms is not None and 0<index<count-1
+            and age_seconds*1000>max_age_ms)
+
+
+async def play(ws,session,reader,folder,max_age_ms=None):
     # Warmup only uses the first packet. Discard every streaming cache afterwards.
     rig=PlanarRig()
     first=reader.read(0)
@@ -77,6 +83,10 @@ async def play(ws,session,reader,folder):
         decode.append(decoded-start)
         geometry.append(prepared-decoded)
         if i%4:continue
+        if skip_update(i,len(clock),prepared-origin-due,max_age_ms):
+            # Continue ingesting every real observation for the planar rig and references.
+            # Leave the streaming decoder at the last actual prediction.
+            continue
         d=packet(buf,rig)
         _,frames=engine.push(d,(len(buf)-1)//4)
         generated=now()
@@ -90,7 +100,7 @@ async def play(ws,session,reader,folder):
         done=now()
         if ack.type!=WSMsgType.TEXT or ack.data not in ['raf','timer']:
             raise ConnectionError('Lost browser')
-        responses.append(dict(due=float(due),queue=start-origin-due,model=generated-prepared,
+        responses.append(dict(index=i,due=float(due),queue=start-origin-due,model=generated-prepared,
                               compose=sent-generated,browser=done-sent,process=done-start,
                               total=done-origin-due,ack=ack.data))
         current.append(shown)
@@ -102,9 +112,12 @@ async def play(ws,session,reader,folder):
     durations={k:summary([r[k] for r in responses])
                for k in ('queue','model','compose','browser','process','total')}
     durations.update(decode=summary(decode),projection=summary(geometry))
+    delivered=np.array([r['due']+r['total'] for r in responses])
     stats=dict(adapter=session.net.student_config['version'],samples=len(clock),
                span=float(clock[-1]),seconds=elapsed,hz=len(current)/elapsed,
-               current=len(current),retroactive=len(clock)-len(current),discarded=reader.discarded,
+               current=len(current),retroactive=3*(len(current)-1),discarded=reader.discarded,
+               max_age_ms=max_age_ms,skipped_updates=(len(clock)+3)//4-len(current),
+               longest_delivery_gap_ms=float(np.diff(delivered).max()*1000),
                gaps=int(sum(np.diff(reader.seq)>4)),largest_gap_ms=float(max(np.diff(clock))*1000),
                peak_mib=torch.cuda.max_memory_allocated()/2**20,
                timers=sum(r['ack']=='timer' for r in responses),durations_ms=durations,
@@ -127,7 +140,7 @@ async def main(a):
     reader=Recording(a.front,a.count)
     session=Session(2,a.tiny,True)
     cfg=attach(session,a.adapter)
-    if cfg['version'] not in ('v14','v14-still'):
+    if cfg['version'] not in ('v14','v14-still','v16'):
         raise ValueError('Use a short-window adapter')
     app=web.Application()
     key='/'+secrets.token_urlsafe(18)
@@ -135,7 +148,8 @@ async def main(a):
     claimed=False
 
     async def page(req):
-        return web.Response(text=PAGE,content_type='text/html',headers={'Cache-Control':'no-store'})
+        return web.Response(text=PAGE.replace('ADAPTER',cfg['version'].upper()),
+                            content_type='text/html',headers={'Cache-Control':'no-store'})
 
     async def run(req):
         nonlocal claimed
@@ -145,7 +159,7 @@ async def main(a):
         claimed=True
         try:
             await ws.prepare(req)
-            await play(ws,session,reader,a.out)
+            await play(ws,session,reader,a.out,a.max_age_ms)
             await ws.close()
         except Exception as exc:
             if not complete.done():complete.set_exception(exc)
@@ -174,8 +188,11 @@ if __name__=='__main__':
     parser.add_argument('--front',nargs='+',type=Path,required=True)
     parser.add_argument('--out',type=Path,default=Path('output/v14/live'))
     parser.add_argument('--count',type=int,default=601)
+    parser.add_argument('--max-age-ms',type=int,help='Skip stale model inputs after projection, in milliseconds')
     parser.add_argument('--adapter',type=Path,default=Path('output/v14/still/short.safetensors'))
     parser.add_argument('--tiny',type=Path,default=Path('tmp/bench6/taehv'))
     cv2.setNumThreads(2)
     torch.set_num_threads(3)
-    asyncio.run(main(parser.parse_args()))
+    args=parser.parse_args()
+    if args.max_age_ms is not None and args.max_age_ms<=0:parser.error('Use a positive age limit')
+    asyncio.run(main(args))
