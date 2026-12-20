@@ -8,8 +8,8 @@ import cv2
 import numpy as np
 import torch
 
-from geometry import pack_masks, window_rays
-from model import DTYPE, Renderer
+from rvr.core.geometry import pack_masks, window_rays
+from rvr.core.model import DTYPE, Renderer
 
 ROOT = Path(__file__).resolve().parent
 
@@ -231,7 +231,7 @@ def parser():
     p.add_argument('--hfov',type=float,help='horizontal field of view in degrees for image/video')
     p.add_argument('--steps',type=int,choices=[2,4],default=2)
     p.add_argument('--out',type=Path)
-    p.add_argument('--text',type=Path,default=ROOT/'empty_umt5.npy')
+    p.add_argument('--text',type=Path,default=ROOT/'assets/empty_umt5.npy')
     p.add_argument('--fps',type=float,default=10)
     p.add_argument('--seed',type=int,default=42)
     p.add_argument('--height',type=int,default=192)

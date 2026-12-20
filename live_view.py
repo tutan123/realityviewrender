@@ -32,7 +32,7 @@ def available():
 
 @lru_cache(maxsize=2)
 def source(key,width):
-    from stream_render import resize_scene,windows
+    from rvr.core.stream_render import resize_scene,windows
     folder=ROOT/SCENES[key][1]
     with np.load(folder/'scene.npz',allow_pickle=False) as raw:
         if width>raw['valid'].shape[2]:raise ValueError('Resolution exceeds scene size')
@@ -47,13 +47,13 @@ def source(key,width):
 
 @lru_cache(maxsize=1)
 def body_mesh():
-    import ego_overlay
+    from rvr.live import ego_overlay
     return ego_overlay.make()
 
 
 @lru_cache(maxsize=96)
 def sprite(pose_key):
-    from ego_overlay import draw,plane
+    from rvr.live.ego_overlay import draw,plane
     pose=np.array(pose_key).reshape(4,4)
     car=draw(body_mesh(),pose,scale=1)
     shade=plane(np.ones((368,640,3),np.float32),pose)[:,:,0]
@@ -94,7 +94,7 @@ class Engine:
 
     def load(self):
         import torch
-        from stream_render import Session
+        from rvr.core.stream_render import Session
         cv2.setNumThreads(2)
         torch.set_num_threads(3)
         if self.net is None:
@@ -103,8 +103,8 @@ class Engine:
 
     def start(self,owner,key,width,seed,mode,car):
         import torch
-        from tiny_wan import TinyVideo
-        from model import DTYPE
+        from rvr.core.tiny_wan import TinyVideo
+        from rvr.core.model import DTYPE
         gpu=self.load()
         self.release(self.owner)
         d,poses,segments=source(key,width)
@@ -119,7 +119,7 @@ class Engine:
         self.mode=mode
         self.refine=None
         if mode!='v10':
-            from refine_v11 import Refiner
+            from rvr.live.refine_v11 import Refiner
             self.refine=Refiner()
         self.owner=owner
         torch.cuda.reset_peak_memory_stats()
@@ -133,8 +133,8 @@ class Engine:
 
     def next(self,owner):
         import torch
-        from model import DTYPE
-        from geometry import pack_masks,window_rays
+        from rvr.core.model import DTYPE
+        from rvr.core.geometry import pack_masks,window_rays
         if self.owner is not owner:raise ValueError('Session replaced')
         j,first,stop=self.segments[self.i]
         d=self.d
@@ -188,10 +188,10 @@ def make_app(engine,port):
         return result
 
     async def index(request):
-        return web.Response(text=(ROOT/'live.html').read_text('utf-8'),content_type='text/html')
+        return web.Response(text=(ROOT/'assets/live.html').read_text('utf-8'),content_type='text/html')
 
     async def options(request):
-        return web.json_response(dict(scenes=available(),v11=(ROOT/'refine_v11.py').is_file()))
+        return web.json_response(dict(scenes=available(),v11=(ROOT/'rvr/live/refine_v11.py').is_file()))
 
     async def ws_handler(request):
         if not request.headers.get('Origin'):raise web.HTTPForbidden()

@@ -8,11 +8,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
-items = [item for item in json.loads((root/'tree.json').read_text()) if item['path'] in
+items = [item for item in json.loads((root/'assets/tree.json').read_text()) if item['path'] in
          ('1.3b_2step.safetensors', '1.3b_4step.safetensors')]
 cache = root / 'tmp' / 'ranges'
 block = 32 * 1024**2
-rev = json.loads((root/'repo.json').read_text())['sha']
+rev = json.loads((root/'assets/repo.json').read_text())['sha']
 
 
 def download(job):
