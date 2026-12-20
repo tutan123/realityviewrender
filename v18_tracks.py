@@ -19,6 +19,7 @@ class Observation:
     box: np.ndarray
     count: int
     track: int=-1
+    color: np.ndarray | None=None
 
 
 def assign(cost,limit):
@@ -88,7 +89,8 @@ def observations(rgb,world,cam,K,inv,pred):
         center=np.median(selected,axis=0)
         valid=selected[np.linalg.norm(selected-center,axis=1)<3.]
         if len(valid)<4:continue
-        result.append(Observation(np.median(valid,axis=0),cam,box,len(valid)))
+        color=np.median(rgb[mask],axis=0)
+        result.append(Observation(np.median(valid,axis=0),cam,box,len(valid),color=color))
     return result
 
 
@@ -124,14 +126,14 @@ def identities(views,labels):
     return matched
 
 
-def evaluate(frames,shared,strict=False):
+def evaluate(frames,shared,strict=False,tracker=associate):
     state=[]
     counter=0
     prev={}
     stats=dict(keyframes=len(frames),matched=0,adjacent=0,kept=0,changes=0,retained=0,
                wrong_links=0,linked=0,simultaneous=0,merged=0)
     for views,truth in frames:
-        state,counter=associate(views,state,counter,shared,strict)
+        state,counter=tracker(views,state,counter,shared,strict)
         matches=identities(views,truth)
         current={}
         for gt,rows in matches.items():
@@ -192,7 +194,7 @@ def gather(db,scene,net,vehicles):
     return frames
 
 
-def main():
+def main(experiment=None):
     import torch
     from torchvision.models.detection import maskrcnn_resnet50_fpn_v2
     from six_masks import SHA
@@ -215,8 +217,9 @@ def main():
         frames=gather(db,scene,net,vehicles)
         results[scene]=dict(separate=evaluate(frames,False),shared=evaluate(frames,True),
                             strict=evaluate(frames,True,True))
+        if experiment:results[scene].update(experiment(frames))
         print(scene,results[scene])
-    Path('benchmarks/v18-tracks.json').write_text(json.dumps(results,indent=2)+'\n')
+    Path('benchmarks/v19-tracks.json' if experiment else 'benchmarks/v18-tracks.json').write_text(json.dumps(results,indent=2)+'\n')
 
 
 if __name__=='__main__':

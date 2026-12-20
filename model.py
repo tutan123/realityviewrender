@@ -3,6 +3,7 @@
 The upstream 1.3B release confirms post-attention projection and a shared
 timestep. Keep the historical CLI options for controlled comparisons.
 """
+import time
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -172,18 +173,28 @@ class Renderer(nn.Module):
 
     def sample(self, hist, z, geom, mask, refs, text, rays, sigmas, camera='post', clean=False,
                variant='baseline'):
+        started=time.perf_counter()
         _, _, length, hh, ww = z.shape
         h, w, nh, nr = hh//2, ww//2, hist.shape[2], refs.shape[2]
         target = slice(nh*h*w, (nh+length)*h*w)
         times = list(range(nh)) + list(range(nh,nh+length))*2 + [nh+length+8+4*i for i in range(nr)]
-        phase = grid_rope(times,h,w,z.device)
         if variant not in ('baseline','last','thin','thin-all'):
             raise ValueError(f'Unknown variant: {variant}')
-        keep = None
-        if variant.startswith('thin'):
-            keep,target = context_indices(nh,length,nr,h,w,z.device,variant=='thin-all')
-            phase = phase.index_select(0,keep)
-            rays = rays.index_select(1,keep)
+        # Only the layout is static. Never reuse rays, latents, masks or camera data.
+        key=(nh,length,nr,h,w,z.device,variant)
+        saved=getattr(self,'_layout',None) if torch.is_inference_mode_enabled() else None
+        if saved is not None and saved[0]==key:
+            _,phase,keep,target=saved
+        else:
+            phase=grid_rope(times,h,w,z.device)
+            keep=None
+            if variant.startswith('thin'):
+                keep,target=context_indices(nh,length,nr,h,w,z.device,variant=='thin-all')
+                phase=phase.index_select(0,keep)
+            if torch.is_inference_mode_enabled():
+                self._layout=(key,phase,keep,target)
+        if keep is not None:
+            rays=rays.index_select(1,keep)
         src = self.latent_encoder.source_patch_embedding.rgb_patchify.patch_embedding
         cloud = self.latent_encoder.point_cloud_patch_embedding
         history = tokenize(src,hist)
@@ -204,8 +215,11 @@ class Renderer(nn.Module):
             v = self.head.head(modulate(x if last else x[:,target],shift,scale))
             v = v.reshape(1,length,h,w,2,2,16).permute(0,6,1,2,4,3,5).reshape_as(z)
             z = z + (nxt-sigma) * v.float()
-            print(f'  sigma {sigma:.4f} -> {nxt:.4f}   latent std {z.std().item():.4f}')
+            if getattr(self,'debug_latents',False):
+                print(f'  sigma {sigma:.4f} -> {nxt:.4f}   latent std {z.std().item():.4f}')
             del x
+        submitted=time.perf_counter()
         if not torch.isfinite(z).all():
             raise FloatingPointError('Non-finite prediction')
+        self.host_ms=((submitted-started)*1000,(time.perf_counter()-submitted)*1000)
         return z

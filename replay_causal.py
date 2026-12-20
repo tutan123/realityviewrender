@@ -154,6 +154,7 @@ async def main(a):
         title=cfg['version'].upper()
         if policy=='latest':title+=' · 最新观测'
         if policy=='fused':title+=' · 生成与当前投影融合'
+        if policy=='gated':title+=' · V19'
         if policy=='hybrid':title+=' · 双解码与当前投影融合'
         if policy=='filled':title+=' · 几何预览与低频补洞'
         if policy=='preview':title+=' · 几何预览与低频生成'
@@ -201,7 +202,7 @@ if __name__=='__main__':
     parser.add_argument('--front',nargs='+',type=Path,required=True)
     parser.add_argument('--out',type=Path,default=Path('output/v14/live'))
     parser.add_argument('--count',type=int,default=601)
-    parser.add_argument('--policy',choices=['ordered','latest','preview','filled','fused','hybrid'],default='ordered')
+    parser.add_argument('--policy',choices=['ordered','latest','preview','filled','fused','hybrid','gated'],default='ordered')
     parser.add_argument('--max-age-ms',type=int,help='Skip stale model inputs after projection, in milliseconds')
     parser.add_argument('--adapter',type=Path,default=Path('output/v14/still/short.safetensors'))
     parser.add_argument('--tiny',type=Path,default=Path('tmp/bench6/taehv'))

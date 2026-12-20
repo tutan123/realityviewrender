@@ -37,7 +37,11 @@ def combine(stream,fresh):
 
 def hybrid(stream,fresh,warp,valid,motion):
     """Mix only dense observed surfaces. Unobserved pixels retain the dual decode."""
-    x=combine(stream,fresh)
+    return fuse_current(combine(stream,fresh),warp,valid,motion)
+
+
+def fuse_current(x,warp,valid,motion):
+    """Use identical observation weights with either one or two decodes."""
     support=cv2.GaussianBlur(valid.astype('f'),(9,9),1.6)
     alpha=np.clip((support-.54)/.38,0,1)*valid*.48
     # Taper moving boundaries without extending a silhouette into the background.

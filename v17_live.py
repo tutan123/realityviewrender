@@ -102,9 +102,9 @@ def percentiles(values):
 
 
 async def stream(ws,session,reader,folder,policy,adapter):
-    if policy not in ('latest','preview','filled','fused','hybrid'):raise ValueError('Unknown schedule')
-    direct=policy in ('latest','fused','hybrid')
-    predict=partial(measured,dual=policy=='hybrid')
+    if policy not in ('latest','preview','filled','fused','hybrid','gated'):raise ValueError('Unknown schedule')
+    direct=policy in ('latest','fused','hybrid','gated')
+    predict=partial(measured,dual=policy in ('hybrid','gated'),gated=policy=='gated')
     rig=PlanarRig()
     first=rig.push(*reader.read(0))
     reader.close()
@@ -141,12 +141,21 @@ async def stream(ws,session,reader,folder,policy,adapter):
 
         async def consume():
             nonlocal state
+            last_segment=0
             while (item:=await mailbox.get()) is not None:
                 i,buf,distance,segment=item
                 d=inputs(buf,rig)
+                queued=now()
+                if segment!=last_segment:
+                    # No temporal VAE state crosses a gap in capture.
+                    from tiny_wan import TinyVideo
+                    engine.codec=TinyVideo(engine.session.tiny)
+                    last_segment=segment
                 rgb,stats=await loop.run_in_executor(pool,predict,engine,d,3)
                 end=now()
-                model.append(dict(i=i,age=end-origin-clock[i],**stats))
+                submit,sync=engine.session.net.host_ms
+                model.append(dict(i=i,age=end-origin-clock[i],submit_ms=submit,sync_ms=sync,pre_ms=(queued-origin-clock[i])*1000,
+                                  dispatch_ms=(end-queued)*1000-stats['wall'],**stats))
                 generated.append(rgb)
                 state=(i,distance,segment,(rgb,buf[-1]['warp'],buf[-1]['valid']))
                 if direct:
@@ -196,6 +205,9 @@ async def stream(ws,session,reader,folder,policy,adapter):
                capture_gap_ms=percentiles(np.diff(clock)),model_ms=gpu_summary(model),
                peak_mib=torch.cuda.max_memory_allocated()/2**20,
                assisted=sum(r['source'] is not None for r in trace) if not direct else 0)
+    for key in ('pre_ms','dispatch_ms','submit_ms','sync_ms'):
+        stats[key]=dict(zip(('p50','p95','max'),np.percentile([r[key] for r in model],[50,95,100]).tolist()))
+    stats['denoise_over_1s']=sum(r['denoise']>1000 for r in model)
     for name,x in [('stats',stats),('trace',trace),('model',model)]:
         (folder/(name+'.json')).write_text(json.dumps(x,indent=2,allow_nan=False))
     for name,frames in [('current',displayed),('generated',generated),('projection',raw)]:

@@ -1,5 +1,9 @@
 # realityviewrender
 
+**[V19 · 官方对比、PSR 和速度复测](reports/09-base.html)** · [复现和取舍](V19.md) · [后续任务](TODO.md)
+
+本机打开 `output/base15/study.html`，看 52 秒官方与 V18 对照和 30 秒 V19 试验。公开版保留汇总数据。V19 的五潜变量 PSR 与当前帧融合是两条独立实验，默认入口保持不变。
+
 **[官方技术链路与源码索引](reports/11-official.html)** · [官方与当前方案逐项对比](reports/09-base.html) · [V16 逐时刻配对误差](benchmarks/v16-pairs.json)
 
 **[V17 与 V18 · 刷新率、双解码和六路车辆交接](reports/12-v18.html)** · [复现与边界](V17-V18.md) · [下一阶段](TODO.md)

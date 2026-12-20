@@ -8,6 +8,8 @@ from pathlib import Path
 from base_notes import CHAPTERS as ORIGINAL
 from latest_pair import CHAPTER,latest
 from update18 import results
+from pair18 import versus
+from trial19 import evidence
 CHAPTERS=[*ORIGINAL,CHAPTER]
 
 HERE=Path(__file__).resolve().parent
@@ -17,7 +19,8 @@ V=ROOT/'output/v15'
 N=ROOT/'output/base15'
 UP='https://github.com/XUjiayi777/DriveRender/blob/1179cbdd0229e3dc89946d66f1fa25508086a627/'
 OUR='https://github.com/tutan123/realityviewrender/blob/main/'
-MENU=[('current18','最新　V17 / V18'),('now','00　V16 / DMD'),('start','01　先看结论'),('compare','02　同帧对照'),('input','03　一帧的旅程'),('matrix','04　逐项对齐表'),
+MENU=[('versus','首看　官方 × V18'),('route19','试验　V19 画质与速度'),('measured19','实测　PSR 与长停顿'),
+      ('current18','回顾　V17 / V18'),('now','00　V16 / DMD'),('start','01　先看结论'),('compare','02　同帧对照'),('input','03　一帧的旅程'),('matrix','04　逐项对齐表'),
       ('time','05　窗口与计算量'),('clarity','06　清晰度实验'),('depth','07　深度与旁车'),('speed','08　速度和漂移'),
       ('plan','09　下一步决策'),('links','10　源码与复现')]
 
@@ -182,10 +185,10 @@ def header(private):
 <title>{title}</title><style>{css}</style></head><body>
 <nav class="bar"><div class="wrap"><a href="#top">DriveRender　/　09</a><span>技术笔记　·　{desc}</span>
 <div class="row"><button id="font">大字阅读</button><button id="print">打印 / PDF</button></div><i id="progress"></i></div></nav>
-<header id="top"><div class="wrap"><div><div class="eyebrow">REALITY VIEW　 /　 V18　 /　再看作者实现</div>
+<header id="top"><div class="wrap"><div><div class="eyebrow">REALITY VIEW　 /　 V19　 /　再看作者实现</div>
 <h1>为什么作者的画面<br><em>看起来更清楚？</em></h1>
 <p>从台场斑马线的一条白边出发，追踪六路像素如何变成点云、潜变量和最后一帧。逐项核对原版权重的输入，再看速度优化牺牲了什么。</p>
-<div class="row"><span class="badge">RTX 3060</span><span class="badge">1.3B · 两步与一步</span><span class="badge">3 段对照 + 2 段独立验证</span></div></div>
+<div class="row"><span class="badge">RTX 3060</span><span class="badge">官方两步 × V18 一步</span><span class="badge">7 组同尺寸 + 2 组原生</span><a class="badge" href="#versus">看新对照 ↓</a><a class="badge" href="#measured19">看 V19 新片 ↓</a></div></div>
 <figure>{scene}<figcaption>{caption}</figcaption></figure></div></header>
 <div class="wrap layout"><aside aria-label="目录"><div class="eyebrow">阅读目录</div>{toc}<small>可离线阅读<br>点源码链接时才需联网</small></aside><main>"""
 
@@ -501,11 +504,11 @@ python reports/base_study.py --official $official --private</pre>
 def build(checkout,private):
     d=read(B/'base15.json')
     hold=read(B/'base15-holdout.json')
-    text=(header(private)+results(private,compact=True)+latest(private,ROOT,read,safe,uri,table)+intro(private)+pipeline()+matrix(checkout)+windows()+clarity(d)+
+    text=(header(private)+versus(private,ROOT,read,uri,table)+evidence(private,ROOT,read,uri,table)+results(private,compact=True)+latest(private,ROOT,read,safe,uri,table)+intro(private)+pipeline()+matrix(checkout)+windows()+clarity(d)+
           depth(d,hold,private)+speed(d)+plan()+guide(checkout))
     js=(HERE/'base.js').read_text(encoding='utf-8-sig')
     js+='\n'+(HERE/'latest_pair.js').read_text(encoding='utf8')
-    text+=f'<footer>DriveRender　/　V18　·　研究与离线回放　·　合成结果可能含虚假物体，不可作为驾驶依据。　<a href="#top">返回顶部 ↑</a></footer></main></div><script>{js}</script></body></html>'
+    text+=f'<footer>DriveRender　/　V19　·　研究与离线回放　·　合成结果可能含虚假物体，不可作为驾驶依据。　<a href="#top">返回顶部 ↑</a></footer></main></div><script>{js}</script></body></html>'
     if not private and any(k in text for k in ('data:image/','data:video/','<video ','<img ')):
         raise ValueError('Private media in public edition')
     path=N/'study.html' if private else HERE/'09-base.html'

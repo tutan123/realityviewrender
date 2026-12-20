@@ -40,7 +40,7 @@ if(one('#photos')){
  draw();
 }
 if(one('#clips')){
- const clips=JSON.parse(one('#clips').textContent),player=one('video');
+ const clips=JSON.parse(one('#clips').textContent),player=one('#compare video');
  let oldTime=1.925;
  function switchMovie(){
    const selected=clips[one('#film').value];

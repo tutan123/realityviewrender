@@ -16,7 +16,7 @@ from student import attach
 
 
 @torch.inference_mode()
-def measured(model,x,i,*,dual=False):
+def measured(model,x,i,*,dual=False,gated=False):
     events=[torch.cuda.Event(enable_timing=True) for _ in range(4)]
     start=time.perf_counter()
     z,frames=model.push(x,i,events=events)
@@ -25,6 +25,8 @@ def measured(model,x,i,*,dual=False):
         from tiny_wan import TinyVideo
         from v18_detail import hybrid
         fresh=TinyVideo(model.session.tiny).pull(z)[-1]
+        if gated:
+            from v19_detail import gated as hybrid
         rgb=hybrid(rgb,fresh,x['warp'][-1],x['valid'][-1],x['motion'][-1])
         events[-1].record()
     events[-1].synchronize()
