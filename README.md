@@ -1,5 +1,9 @@
 # realityviewrender
 
+**[官方、V15 与 V18 全链路对照](reports/13-chain.html)** · [复现与取舍](AUDIT.md) · [全部张量分组](benchmarks/audit.json)
+
+跟车画质优先看官方两步与 V15，V18 保留作速度实验。本地打开 `output/audit/index.html`，可逐帧对照三条日本行程、品川原相机和噪声试验。公开页保留技术流程和数字，影像仅在本机。
+
 **[V19 · 官方对比、PSR 和速度复测](reports/09-base.html)** · [复现和取舍](V19.md) · [后续任务](TODO.md)
 
 本机打开 `output/base15/study.html`，看 52 秒官方与 V18 对照和 30 秒 V19 试验。公开版保留汇总数据。V19 的五潜变量 PSR 与当前帧融合是两条独立实验，默认入口保持不变。

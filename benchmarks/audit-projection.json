@@ -1,0 +1,107 @@
+[
+  {
+    "frame": 12,
+    "observed": 2911,
+    "total": 7920,
+    "dynamic": 0,
+    "points_valid": 27206,
+    "kept_by_camera": [
+      0,
+      0,
+      3589,
+      0,
+      22125,
+      0
+    ]
+  },
+  {
+    "frame": 17,
+    "observed": 4420,
+    "total": 7920,
+    "dynamic": 0,
+    "points_valid": 40624,
+    "kept_by_camera": [
+      0,
+      0,
+      414,
+      0,
+      37993,
+      0
+    ]
+  },
+  {
+    "frame": 20,
+    "observed": 139,
+    "total": 7920,
+    "dynamic": 0,
+    "points_valid": 947,
+    "kept_by_camera": [
+      0,
+      0,
+      0,
+      0,
+      905,
+      0
+    ]
+  },
+  {
+    "frame": 21,
+    "observed": 10,
+    "total": 7920,
+    "dynamic": 0,
+    "points_valid": 70,
+    "kept_by_camera": [
+      0,
+      0,
+      0,
+      0,
+      51,
+      0
+    ]
+  },
+  {
+    "frame": 22,
+    "observed": 47,
+    "total": 7920,
+    "dynamic": 0,
+    "points_valid": 284,
+    "kept_by_camera": [
+      0,
+      0,
+      0,
+      0,
+      272,
+      0
+    ]
+  },
+  {
+    "frame": 25,
+    "observed": 57,
+    "total": 7920,
+    "dynamic": 0,
+    "points_valid": 2231,
+    "kept_by_camera": [
+      0,
+      0,
+      2159,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "frame": 29,
+    "observed": 2642,
+    "total": 7920,
+    "dynamic": 0,
+    "points_valid": 19998,
+    "kept_by_camera": [
+      0,
+      0,
+      19660,
+      0,
+      0,
+      0
+    ]
+  }
+]

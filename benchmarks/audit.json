@@ -1,0 +1,819 @@
+{
+  "model": {
+    "before": 1493491264,
+    "after": 1255395904,
+    "rows": [
+      {
+        "name": "blocks.*.cam_encoder.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.cam_encoder.weight",
+        "shape": [
+          1536,
+          6
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 276480
+      },
+      {
+        "name": "blocks.*.cross_attn.k.bias",
+        "shape": [
+          1536
+        ],
+        "action": "fold",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.cross_attn.k.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "fold",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.cross_attn.norm_k.weight",
+        "shape": [
+          1536
+        ],
+        "action": "fold",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.cross_attn.norm_q.weight",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.cross_attn.o.bias",
+        "shape": [
+          1536
+        ],
+        "action": "fold",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.cross_attn.o.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "fold",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.cross_attn.q.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.cross_attn.q.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.cross_attn.v.bias",
+        "shape": [
+          1536
+        ],
+        "action": "fold",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.cross_attn.v.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "fold",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.ffn.0.bias",
+        "shape": [
+          8960
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 268800
+      },
+      {
+        "name": "blocks.*.ffn.0.weight",
+        "shape": [
+          8960,
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 412876800
+      },
+      {
+        "name": "blocks.*.ffn.2.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.ffn.2.weight",
+        "shape": [
+          1536,
+          8960
+        ],
+        "action": "keep",
+        "n": 29,
+        "count": 399114240
+      },
+      {
+        "name": "blocks.*.modulation",
+        "shape": [
+          1,
+          6,
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 276480
+      },
+      {
+        "name": "blocks.*.norm3.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.norm3.weight",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.projector.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.projector.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.self_attn.k.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.self_attn.k.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.self_attn.norm_k.weight",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.self_attn.norm_q.weight",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.self_attn.o.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.self_attn.o.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.self_attn.q.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.self_attn.q.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.self_attn.v.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 46080
+      },
+      {
+        "name": "blocks.*.self_attn.v.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "keep",
+        "n": 30,
+        "count": 70778880
+      },
+      {
+        "name": "blocks.*.ffn.2.weight",
+        "shape": [
+          1536,
+          8960
+        ],
+        "action": "merge",
+        "n": 1,
+        "count": 13762560
+      },
+      {
+        "name": "head.head.bias",
+        "shape": [
+          64
+        ],
+        "action": "replace",
+        "n": 1,
+        "count": 64
+      },
+      {
+        "name": "head.head.weight",
+        "shape": [
+          64,
+          1536
+        ],
+        "action": "replace",
+        "n": 1,
+        "count": 98304
+      },
+      {
+        "name": "head.modulation",
+        "shape": [
+          1,
+          2,
+          1536
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 3072
+      },
+      {
+        "name": "latent_encoder.point_cloud_patch_embedding.mask_patchify.patch_embedding.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 1536
+      },
+      {
+        "name": "latent_encoder.point_cloud_patch_embedding.mask_patchify.patch_embedding.weight",
+        "shape": [
+          1536,
+          512,
+          1,
+          2,
+          2
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 3145728
+      },
+      {
+        "name": "latent_encoder.point_cloud_patch_embedding.rgb_patchify.patch_embedding.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 1536
+      },
+      {
+        "name": "latent_encoder.point_cloud_patch_embedding.rgb_patchify.patch_embedding.weight",
+        "shape": [
+          1536,
+          16,
+          1,
+          2,
+          2
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 98304
+      },
+      {
+        "name": "latent_encoder.source_patch_embedding.rgb_patchify.patch_embedding.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 1536
+      },
+      {
+        "name": "latent_encoder.source_patch_embedding.rgb_patchify.patch_embedding.weight",
+        "shape": [
+          1536,
+          16,
+          1,
+          2,
+          2
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 98304
+      },
+      {
+        "name": "patch_embedding.bias",
+        "shape": [
+          1536
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 1536
+      },
+      {
+        "name": "patch_embedding.weight",
+        "shape": [
+          1536,
+          16,
+          1,
+          2,
+          2
+        ],
+        "action": "keep",
+        "n": 1,
+        "count": 98304
+      },
+      {
+        "name": "text_embedding.0.bias",
+        "shape": [
+          1536
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 1536
+      },
+      {
+        "name": "text_embedding.0.weight",
+        "shape": [
+          1536,
+          4096
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 6291456
+      },
+      {
+        "name": "text_embedding.2.bias",
+        "shape": [
+          1536
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 1536
+      },
+      {
+        "name": "text_embedding.2.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 2359296
+      },
+      {
+        "name": "time_embedding.0.bias",
+        "shape": [
+          1536
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 1536
+      },
+      {
+        "name": "time_embedding.0.weight",
+        "shape": [
+          1536,
+          256
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 393216
+      },
+      {
+        "name": "time_embedding.2.bias",
+        "shape": [
+          1536
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 1536
+      },
+      {
+        "name": "time_embedding.2.weight",
+        "shape": [
+          1536,
+          1536
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 2359296
+      },
+      {
+        "name": "time_projection.1.bias",
+        "shape": [
+          9216
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 9216
+      },
+      {
+        "name": "time_projection.1.weight",
+        "shape": [
+          9216,
+          1536
+        ],
+        "action": "fold",
+        "n": 1,
+        "count": 14155776
+      }
+    ],
+    "adapter": {
+      "a": [
+        16,
+        8960
+      ],
+      "b": [
+        1536,
+        16
+      ],
+      "bias": [
+        64
+      ],
+      "weight": [
+        64,
+        1536
+      ]
+    }
+  },
+  "temporal": {
+    "jp15367": {
+      "official": {
+        "full": 29.50030517578125,
+        "corners": 32.80155563354492,
+        "by_phase": [
+          32.866058349609375,
+          33.780216217041016,
+          32.77442932128906,
+          32.141239166259766,
+          32.445823669433594
+        ],
+        "saturation": [
+          2.624627976190476,
+          3.093377976190476,
+          2.3846726190476195,
+          2.2860863095238098,
+          2.533482142857143
+        ]
+      },
+      "refs": {
+        "full": 28.51400375366211,
+        "corners": 31.430877685546875,
+        "by_phase": [
+          31.205141067504883,
+          32.33792495727539,
+          31.75307273864746,
+          30.84034538269043,
+          31.01789665222168
+        ],
+        "saturation": [
+          2.6153273809523805,
+          2.9464285714285716,
+          2.5186011904761902,
+          2.2358630952380953,
+          2.4813988095238093
+        ]
+      },
+      "cycle": {
+        "full": 42.16583251953125,
+        "corners": 56.798038482666016,
+        "by_phase": [
+          68.49352264404297,
+          55.075557708740234,
+          42.211971282958984,
+          47.668392181396484,
+          70.54075622558594
+        ],
+        "saturation": [
+          3.5677083333333335,
+          1.363467261904762,
+          0.18043154761904762,
+          0.3478422619047619,
+          4.681919642857143
+        ]
+      },
+      "fixed": {
+        "full": 25.934017181396484,
+        "corners": 25.845861434936523,
+        "by_phase": [
+          24.328020095825195,
+          24.203676223754883,
+          25.025163650512695,
+          26.239316940307617,
+          29.433135986328125
+        ],
+        "saturation": [
+          5.438988095238094,
+          5.401785714285714,
+          5.959821428571428,
+          5.370163690476191,
+          5.991443452380952
+        ]
+      },
+      "shift": {
+        "full": 41.941246032714844,
+        "corners": 56.93368911743164,
+        "by_phase": [
+          42.367671966552734,
+          43.39237594604492,
+          66.67616271972656,
+          74.0379409790039,
+          58.194297790527344
+        ],
+        "saturation": [
+          0.0,
+          0.34970238095238093,
+          2.961309523809524,
+          2.533482142857143,
+          1.1197916666666665
+        ]
+      }
+    },
+    "jp1341": {
+      "official": {
+        "full": 33.88320541381836,
+        "corners": 49.53414535522461,
+        "by_phase": [
+          44.88136672973633,
+          43.94939422607422,
+          47.28384017944336,
+          58.1195182800293,
+          53.436607360839844
+        ],
+        "saturation": [
+          1.3392857142857142,
+          2.7529761904761902,
+          2.659970238095238,
+          2.0907738095238098,
+          2.0889136904761902
+        ]
+      },
+      "refs": {
+        "full": 33.76388168334961,
+        "corners": 49.50616455078125,
+        "by_phase": [
+          45.85177230834961,
+          43.751407623291016,
+          47.26929473876953,
+          56.948997497558594,
+          53.70935821533203
+        ],
+        "saturation": [
+          1.170014880952381,
+          2.7064732142857144,
+          2.3716517857142856,
+          1.7429315476190474,
+          2.299107142857143
+        ]
+      },
+      "cycle": {
+        "full": 39.76496887207031,
+        "corners": 49.88828659057617,
+        "by_phase": [
+          45.516944885253906,
+          47.57805252075195,
+          49.3443603515625,
+          48.57110595703125,
+          58.43096923828125
+        ],
+        "saturation": [
+          0.07626488095238095,
+          0.15066964285714285,
+          0.013020833333333332,
+          0.1599702380952381,
+          0.5933779761904763
+        ]
+      },
+      "fixed": {
+        "full": 26.86867332458496,
+        "corners": 27.75482177734375,
+        "by_phase": [
+          26.595064163208008,
+          29.481353759765625,
+          30.397048950195312,
+          27.732589721679688,
+          24.568037033081055
+        ],
+        "saturation": [
+          0.08742559523809523,
+          0.0390625,
+          0.013020833333333332,
+          0.026041666666666664,
+          0.06696428571428571
+        ]
+      },
+      "shift": {
+        "full": 39.73503875732422,
+        "corners": 47.58853530883789,
+        "by_phase": [
+          41.549781799316406,
+          45.96123504638672,
+          58.02698516845703,
+          46.52080535888672,
+          45.88385772705078
+        ],
+        "saturation": [
+          0.1134672619047619,
+          0.07440476190476189,
+          0.4408482142857143,
+          0.0390625,
+          0.16741071428571427
+        ]
+      }
+    },
+    "jp2144": {
+      "official": {
+        "full": 21.374753952026367,
+        "corners": 22.365209579467773,
+        "by_phase": [
+          23.04850196838379,
+          21.6370906829834,
+          21.719011306762695,
+          22.443235397338867,
+          22.978212356567383
+        ],
+        "saturation": [
+          0.06696428571428571,
+          0.044642857142857144,
+          0.07254464285714286,
+          0.044642857142857144,
+          0.018601190476190476
+        ]
+      },
+      "refs": {
+        "full": 20.422100067138672,
+        "corners": 19.106029510498047,
+        "by_phase": [
+          20.119543075561523,
+          18.238981246948242,
+          18.317949295043945,
+          19.157119750976562,
+          19.69655990600586
+        ],
+        "saturation": [
+          0.033482142857142856,
+          0.018601190476190476,
+          0.10974702380952381,
+          0.13206845238095236,
+          0.20647321428571427
+        ]
+      },
+      "cycle": {
+        "full": 29.08918571472168,
+        "corners": 32.18306350708008,
+        "by_phase": [
+          32.32028579711914,
+          41.238765716552734,
+          33.48397445678711,
+          26.67325782775879,
+          27.199024200439453
+        ],
+        "saturation": [
+          0.0,
+          0.21577380952380953,
+          0.0,
+          0.0,
+          0.0018601190476190477
+        ]
+      },
+      "fixed": {
+        "full": 15.437368392944336,
+        "corners": 13.230978965759277,
+        "by_phase": [
+          13.431355476379395,
+          12.000321388244629,
+          13.493453025817871,
+          13.191983222961426,
+          14.037778854370117
+        ],
+        "saturation": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "shift": {
+        "full": 28.764907836914062,
+        "corners": 30.569028854370117,
+        "by_phase": [
+          32.073646545410156,
+          25.636699676513672,
+          26.77850341796875,
+          30.27065658569336,
+          38.08563232421875
+        ],
+        "saturation": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0037202380952380955
+        ]
+      }
+    }
+  }
+}

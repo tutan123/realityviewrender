@@ -10,6 +10,7 @@ from latest_pair import CHAPTER,latest
 from update18 import results
 from pair18 import versus
 from trial19 import evidence
+import chain_audit as audit
 CHAPTERS=[*ORIGINAL,CHAPTER]
 
 HERE=Path(__file__).resolve().parent
@@ -19,7 +20,7 @@ V=ROOT/'output/v15'
 N=ROOT/'output/base15'
 UP='https://github.com/XUjiayi777/DriveRender/blob/1179cbdd0229e3dc89946d66f1fa25508086a627/'
 OUR='https://github.com/tutan123/realityviewrender/blob/main/'
-MENU=[('versus','首看　官方 × V18'),('route19','试验　V19 画质与速度'),('measured19','实测　PSR 与长停顿'),
+MENU=audit.MENU+[('versus','首看　官方 × V18'),('route19','试验　V19 画质与速度'),('measured19','实测　PSR 与长停顿'),
       ('current18','回顾　V17 / V18'),('now','00　V16 / DMD'),('start','01　先看结论'),('compare','02　同帧对照'),('input','03　一帧的旅程'),('matrix','04　逐项对齐表'),
       ('time','05　窗口与计算量'),('clarity','06　清晰度实验'),('depth','07　深度与旁车'),('speed','08　速度和漂移'),
       ('plan','09　下一步决策'),('links','10　源码与复现')]
@@ -170,25 +171,26 @@ def actual():
     return html+f"""<h3>连续播放，别只看一帧</h3><div class="panel dark"><div class="row"><select id="film" aria-label="切换对比视频">{choices}</select><button data-delta="-1">上一帧</button><button data-delta="1">下一帧</button><button data-delta="0">第 20 帧</button><output id="frame"></output></div><video controls muted playsinline preload="metadata"></video><div id="legend" class="muted"></div><small>内嵌视频均以 10 FPS 回放。片内时间与生成耗时分开统计。</small><script type="application/json" id="clips">{safe(clips)}</script></div>"""
 
 
-def header(private):
-    title='DriveRender 学习笔记 · 从作者 Base 到实时学生'
+def header(private,short=False):
+    title='DriveRender · 官方、V15 与 V18 全链路对照'
     css=(HERE/'base.css').read_text(encoding='utf-8-sig')
+    css+='\n'+(HERE/'audit.css').read_text(encoding='utf8')
     desc='本地影像版' if private else '公开数据版'
     scene=camera_svg()
     caption='两套跟车视角。相机抬高后，原先被遮住的地面也要生成。'
     if private:
-        image=frame(N/'native/stream/jp15367/follow.npy')
-        scene=f'<img class="heroimg" src="{image}" alt="台场转弯第 20 帧，Pi3X 与激光雷达重建后两步生成">'
-        caption='台场第 20 帧　·　832 × 480　·　Pi3X 当前点云与原始两步'
-    toc=''.join(f'<a href="#{k}">{t}</a>' for k,t in MENU)
+        image=uri((ROOT/'output/audit/jp1341-21.png').read_bytes(),'image/png')
+        scene=f'<img class="heroimg" src="{image}" alt="品川第 21 帧，官方组件与 V15 保留银白色旁车轮廓，V18 中几乎消失">'
+        caption='品川第 21 帧　·　左起为官方组件、V15 加参考、V18'
+    toc=''.join(f'<a href="#{k}">{t}</a>' for k,t in (audit.MENU if short else MENU))
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>{css}</style></head><body>
-<nav class="bar"><div class="wrap"><a href="#top">DriveRender　/　09</a><span>技术笔记　·　{desc}</span>
+<nav class="bar"><div class="wrap"><a href="#top">DriveRender　/　{"13" if short else "09"}</a><span>技术笔记　·　{desc}</span>
 <div class="row"><button id="font">大字阅读</button><button id="print">打印 / PDF</button></div><i id="progress"></i></div></nav>
-<header id="top"><div class="wrap"><div><div class="eyebrow">REALITY VIEW　 /　 V19　 /　再看作者实现</div>
-<h1>为什么作者的画面<br><em>看起来更清楚？</em></h1>
-<p>从台场斑马线的一条白边出发，追踪六路像素如何变成点云、潜变量和最后一帧。逐项核对原版权重的输入，再看速度优化牺牲了什么。</p>
-<div class="row"><span class="badge">RTX 3060</span><span class="badge">官方两步 × V18 一步</span><span class="badge">7 组同尺寸 + 2 组原生</span><a class="badge" href="#versus">看新对照 ↓</a><a class="badge" href="#measured19">看 V19 新片 ↓</a></div></div>
+<header id="top"><div class="wrap"><div><div class="eyebrow">REALITY VIEW　 /　 1179cbd　 /　技术链路复核</div>
+<h1>同一辆旁车，<br><em>为什么消失了？</em></h1>
+<p>从右后摄像头追到屏幕。逐项核对官方、V15 与 V18 的投影、网络结构、参数、训练和调度，再用连续视频检验差异。</p>
+<div class="row"><span class="badge">RTX 3060</span><span class="badge">官方两步 × V18 一步</span><a class="badge" href="#flowaudit">逐项对照 ↓</a><a class="badge" href="#fullclip">三列视频 ↓</a><a class="badge" href="#cause">查看原始相机 ↓</a></div></div>
 <figure>{scene}<figcaption>{caption}</figcaption></figure></div></header>
 <div class="wrap layout"><aside aria-label="目录"><div class="eyebrow">阅读目录</div>{toc}<small>可离线阅读<br>点源码链接时才需联网</small></aside><main>"""
 
@@ -504,10 +506,24 @@ python reports/base_study.py --official $official --private</pre>
 def build(checkout,private):
     d=read(B/'base15.json')
     hold=read(B/'base15-holdout.json')
-    text=(header(private)+versus(private,ROOT,read,uri,table)+evidence(private,ROOT,read,uri,table)+results(private,compact=True)+latest(private,ROOT,read,safe,uri,table)+intro(private)+pipeline()+matrix(checkout)+windows()+clarity(d)+
+    extra=audit.chapters(checkout,private,uri,table)
+    auditjs=(HERE/'audit.js').read_text(encoding='utf8')
+    short=header(private,True)+extra+'</main></div><script>'+auditjs+'\n'+(HERE/'base.js').read_text(encoding='utf8').split('const chapters=')[0]+"""
+document.getElementById('font').onclick=()=>document.body.classList.toggle('large')
+document.getElementById('print').onclick=()=>window.print()
+</script></body></html>"""
+    if not private and any(k in short for k in ('data:image/','data:video/','<video ','<img ')):
+        raise ValueError('Private media in public audit')
+    small=ROOT/'output/audit/index.html' if private else HERE/'13-chain.html'
+    small.parent.mkdir(parents=True,exist_ok=True)
+    small.write_text(short,encoding='utf8',newline='\n')
+    print(small,small.stat().st_size)
+    del short
+    text=(header(private)+extra+versus(private,ROOT,read,uri,table)+evidence(private,ROOT,read,uri,table)+results(private,compact=True)+latest(private,ROOT,read,safe,uri,table)+intro(private)+pipeline()+matrix(checkout)+windows()+clarity(d)+
           depth(d,hold,private)+speed(d)+plan()+guide(checkout))
     js=(HERE/'base.js').read_text(encoding='utf-8-sig')
     js+='\n'+(HERE/'latest_pair.js').read_text(encoding='utf8')
+    js+='\n;'+auditjs
     text+=f'<footer>DriveRender　/　V19　·　研究与离线回放　·　合成结果可能含虚假物体，不可作为驾驶依据。　<a href="#top">返回顶部 ↑</a></footer></main></div><script>{js}</script></body></html>'
     if not private and any(k in text for k in ('data:image/','data:video/','<video ','<img ')):
         raise ValueError('Private media in public edition')

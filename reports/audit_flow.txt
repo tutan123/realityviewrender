@@ -1,0 +1,75 @@
+@入口与实验边界
+!driverender/cli.py@def add_generation_options|driverender/configs/models.json@"1.3b"|realityview/streaming/__main__.py@def main|v15.py@def render|compare_official18.py@def student|audit_replay.py@def run
+模型选择|指定 1.3B 可选两步或四步，默认采样器 Euler。14B 才列出 1、2、4 步 DMD。未给模型也未指定权重时 CLI 回落到 14B。|明确加载 1.3b_2step.safetensors，关掉额外适配器。|同一个两步底座，装入 V16 的 endpoint.safetensors 后只求值一次。|仓库没有独立发布的 1.3B 一步权重。学生的一步能力和官方 14B 一步不能画等号。
+两条作者入口|realityview.prepare 可离线批处理。realityview.streaming 按时刻重建，按窗口生成。|已投影场景走 v15.render。832×480、无额外参考时可进原版 generate。|读取相同场景，走 Session → Predictor.push → Renderer.sample。|视频中左列是小尺寸的官方组件，三列都没有跑官方默认整套命令。
+输入文件|准备好的 frames_pc、masks.npz 与 camera_pose.npz，或从数据集相机重建。|scene.npz 保存 warp、valid、motion、目标位姿和 K，也保留源摄像头。|从同一份 scene.npz 取当前投影与源前摄。在线四路另走 Recording。|原始 RGB 视频不能直接作为 DiT 的全部输入。
+对照对象|固定黑色轿车描述、两步、无源图，作为左列。|中列选后期 stream_refs，只增加每窗首尾源图。早期 V15 的 LiDAR 插值与旧机位是另一个实验。|右列用后期 stream 同一投影。V19 的 gated 和 PSR 均未加入。|后期 V15 不加参考时与左列共享生成路径。别把所有 V15 当作独立权重。
+@相机、时序与几何坐标
+!realityview/trajectory.py@def follow|realityview/preprocessing/cameras.py@def scene_cameras|realityview/config/nuscenes.yaml@trajectory|cross_scenes.py@def japan_groups|six_depth.py@def sources|six_project.py@def prepare|causal_road.py@class PlanarRig
+相机选择|作者按数据集配置相机与外参。支持 Argoverse 2、nuScenes、PandaSet 的 RealityView 路径。|日本数据自建适配。前、左前、右前、左后、右后、后六路参与投影，另配激光雷达。|本片完全复用左列六路几何。额外参考仅取前摄。|右侧原图能拍到 SUV，不代表其像素能直接传进参考分支。
+同步与姿态|从数据集读相机时刻对应的 camera-to-world，雷达有独立位姿。|按 sample_token 拼接，按 timestamp 排序，使用各自 ego_pose_token 与安装标定。|同样的曝光时刻。密集复测按序用 37 个观测，不模拟丢帧。|同组曝光不代表所有快门严格同时。10 Hz 是回放设置。
+相机标定|从标定与映射表读 RGB，尊重每台相机有效区域。|日本路径要求已矫正，检测到非零畸变就拒绝。K 按分辨率缩放，原数据有效区设全真。|与 V15 共用。四路实车在线用估计焦距和固定映射。|日本结果不能证明四路标定已经解决。
+目标机位|nuScenes 配置默认 orbit，本片选 follow。车后 7.6 m、高 6.1 m、俯角 27°。|使用作者 follow(0,n)，按前摄与车体关系求每帧目标位姿。|复用目标机位。实车平面路径的机位另算。|跟车效果需固定轨迹再比较。不同相机高度会改变车辆可见面。
+内参|832×480，fx=fy=488，主点 (416,240)。|横纵分别乘 320/832 与 192/480。fx≈187.69，fy=195.2，主点 (160,96)。|使用相同缩放后目标内参，源相机另有自己的 K。|两种宽高比不同。这里直接缩放，不能照搬原始 K。
+车身与阴影|sedan.glb 有深度和透明度。车身比遮挡物深出超过 0.1 m 时不覆盖，透明度超过 0.05 才计可见。|跟车投影先合成作者车身，前摄评分不加车身。|本片也先合成。四路预览在展示阶段另有 add_body。|正中黑车是有强先验的目标。不能用它的稳定性替代旁车和背景评估。
+@深度、标尺、动态分割
+!realityview/preprocessing/pi3x.py@def predict|realityview/preprocessing/depth.py@def load_depth|realityview/preprocessing/alignment.py@def knn_fit|realityview/preprocessing/filtering.py@def supported_depth|realityview/streaming/reconstruction.py@class Projector|depth_v12.py@def load|six_project.py@def load_frame|six_masks.py@def union
+深度时间范围|nuScenes 离线配置深度窗 24、重叠 12。streaming 独立预测一个时刻的多视角。|本片用后者。六路同时输入 Pi3X，每路 504×294。|三列复用同一深度缓存。四路在线用路平面，不运行 Pi3X。|离线深度窗和扩散窗是两个不同参数。
+深度先验|Pi3X 输入 RGB、K、已知位姿，with_prior=True。取 local_points 的 z，按位姿平移比例校正，再取 sigmoid 置信度。|调用作者 predict。在本机把部分 encoder、decoder 线性层用 BF16，部分预测头维持 FP32，不使用深度提示编码器。|不再估计一次深度。DA3、MoGe、Video Depth Anything 均不在本片生成链里。|低置信、尺度误差或车侧面投影错误会传给所有列。
+有效点|z 有限且为正，置信度有限且大于门槛，相机映射有效。nuScenes 门槛 0.1。|缓存传入前深度转 FP16，read_frame 转回 FP32，门槛 0.1。|继承同一有效掩码。|这里的 0.1 是深度置信度，与后面的缩图面积门槛无关。
+LiDAR 对齐|逐视角估计 measured/depth 中位数。保留尺度比在 0.65 到 1.50 倍中位数内的锚点。|日本点云包装为作者接口要求的四浮点记录，调用同一校正。|复用校正后的几何。|雷达校正尺度，不会补回没有观测的车顶和背面。
+局部逆深度拟合|最多 12 邻点，距离不超过 48 像素，同连通面且预测深度差不超查询深度 25%。有效锚点不足 4 个回到全局比例。|复用 knn_fit。|同左。|不要误把稀疏锚点插值称为所有像素都有实测深度。
+动态来源|离线可用 GMOS-S。流式 Projector 初始化源动态掩码为假，另合成可见自车。|本片 stream 不加外部实例分割。seg、seg_history 才引入本地 Mask R-CNN。|本片同 stream。V18/V19 的身份匹配另做统计，没有灌进模型。|旁车可以在原图中移动，却在运动通道里没有标签。单加跟踪评分并未改动画面。
+飞点与细边|过滤深度断边，静态点邻域深度容差 max(0.08, 0.045z)，至少四票或对向支持。|启用原版过滤，另有曝光匹配和路面偏色修正。|同左。|细树枝、护栏处须检查过滤前后投影，降低阈值也可能增加飞点。
+@反投影、遮挡和重采样
+!realityview/render.py@def splat|realityview/render.py@def project|realityview/render.py@def composite|realityview/config.py@HOLE_PRESETS|six_project.py@render.project|v15.py@def compact|audit_projection.py@def run
+空间变换|深度像素经 K 逆矩阵反投影到各自相机，再由标定位姿变换到公共空间，乘目标位姿的逆矩阵。|build_cloud 后调用同一投影函数。|跟车与前两列共享预制结果，模型不直接读取六路点云坐标。|投影视角看不见的区域必须由历史、参考或先验补全。
+遮挡测试|每个点最多覆盖四个双线性片元。第一遍求最小 z，第二遍只收 z+1 ≤ (zmin+1)×1.02020134 的片元。|调用作者 splat，原尺寸生成。|同左。|摄像头交界处近深度会压过远处路沿，中心落点数与覆盖像素数也不同。
+颜色与动态|双线性权重再乘 max(max(z,0.1)⁻¹⁰,10⁻¹⁰)，颜色按权重归一。动态权重严格过半才标动态。|同左。|同左，最终还有单独的 RGB 混合。|几何阶段已做一次融合，解码后再混一次可能放大错投。
+静态历史补洞|nuScenes 离线可取 10 个之前的时刻，large 门槛 1024 / 9，small 为 64 / 3。流式显式关 coverage_warping，历史为 0。|本片 stream_refs 仍只用当前点。seg_history 另开静态历史。|本片历史点云也是 0。|几何历史、DiT 历史、解码缓存是三种不同记忆。
+缩图|官方原生不缩。左列小图为了对照，复用 V15 的 compact。|对有效 RGB 和有效面积分别做区域缩放，除以有效面积。支持率 ≥0.1 才保留，有效部分中过半运动才标动态。|同一小图。后续增强只使用已有有效面。|原生约有小图 6.5 倍像素。三列同尺寸后仍有差距，分辨率不能解释全部。
+@潜变量、窗口与相机射线
+!driverender/rollout.py@def window_plan|driverender/rollout.py@def generate_windows|driverender/utils/geometry/camera.py@def get_plucker_embedding|driverender/pipelines/wan_video_driverender.py@def pack_masks|driverender/models/wan_video_dit.py@def prepare_window|official_v12.py@def from_scene|japan_official.py@def front_refs|geometry.py@def window_rays|short_window.py@def current_inputs|tiny_wan.py@def reference
+编码器|默认 Wan 2.1，支持 light-decoder 或 light 选项。视频 RGB 从 0–255 映射到 −1 到 1。|完整 Wan，复用流式编码状态。|TAEW2.1 FP16，像素除以 255。当前投影与两张参考当独立静帧编码。|两边都输出 16 通道，但时序上下文、近似误差和训练分布不同。
+潜变量网格|空间压缩 8 倍，时间首帧单独一组，之后每 4 张一组。原生一窗形状 1×16×5×60×104。|小图 1×16×5×24×40。|单次只预测 1×16×1×24×40。|V18 节省了一次调用的工作，没同时产出五个新的时刻。
+掩码打包|有效和运动各按 4×8×8 打成 256 通道，总计 512。首帧向前补三张。配置不向源图加 mask。|用作者打包逻辑。|still 分支仅取当前单张，重复四次后打包，512 通道形状不变。|形状对齐不等于时间信息对齐。原本四帧内的遮挡切换在这里消失。
+窗口边界|每窗 5 个潜变量。第 1 窗对应 1–17 帧，续窗 18–37 帧。Euler 尾窗复制最后一帧并裁掉多余输出。|两窗完整，未补尾帧。|每次仅显示最新解码结果。密集复测对每张请求，旧评估取 1、5、9 … 37。|原版同窗早期时刻可用后续观测，不能当作零前瞻的逐帧推理。
+几何相机采样|首窗取 1、5、9、13、17，下一窗取 21、25、29、33、37。|相同。|目标取 t，另外为历史槽取 t−12、t−8、t−4，开头向首张截断。|单位为输入帧。直播跳帧时，参考间隔与上次生成的间隔可以不同。
+空间原点|流式目标相机相对片首目标归一化。|先用 FP64 求片首逆矩阵，之后存 FP32。参考也用该基准。|window_rays 用本次目标作为局部原点，目标变为单位姿态。|两侧编码都叫相机射线，但平移信息的参照系不同。
+Plücker 射线|16×16 图像块中心取样。归一化方向 d，按 (o×d,d) 排列六维向量。|调用作者 camera_tokens。|geometry.rays 按相同顺序，局部坐标另算。|叉乘顺序相同。不能据此认为所有相机条件逐元素一致。
+历史相机|历史 token 对应的相机六通道置零。|同左。|默认仍计算历史射线，zero_history_rays 仅是试验开关。|历史槽装固定随机潜变量却附真实过去的射线，值得做独立对照。
+源图参考|RealityView 路径不加额外参考。Waymo 的参考抽样属于另一条入口。|ref 组取每窗源前摄首尾，第 1、17 和 18、37 帧，各自单独编码。|取 t−4 和 t，启动复制首帧。没有直接给右后相机的图像 token。|即使参考数量同为 2，V15 可以利用未来源图，V18 不行。
+历史内容|当前窗第一次从种子生成历史噪声。之后取上一窗最后 3 个生成潜变量。|保留相同滚动逻辑，整段串行解码。|v16 配置的 still 模式把 3 个历史槽保持为初始噪声，不执行 last_three。|V18 解码器仍有记忆，DiT 没拿到前一辆旁车的生成潜变量。
+@网络结构与计算量
+!driverender/configs/model_configs.py@DIT_CONFIGS|driverender/models/latent_encoder.py@class LatentEncoder|driverender/models/wan_video_dit.py@class DiTBlock|driverender/models/wan_video_dit.py@def get_freqs|driverender/models/wan_video_dit.py@def denoise|model.py@class Block|model.py@def context_indices|student.py@def install|fixed_condition.py@class FixedCross
+主干|Wan DiT，30 层，隐藏宽 1536，12 头，每头 128，FFN 8960，eps 1e−6。|原版结构，951 个张量严格加载。|保留 30 层，不丢层。宽、头、FFN 相同。固定文本、固定时间步和读出适配另算。|V18 的主要减算来自序列长度和求值次数。不能描述成把网络层数砍半。
+条件分支|16 通道目标、源、点云颜色分别 patchify。点云有效与运动掩码合并为 512 通道，独立投影后与颜色相加。|原版 latent_encoder。|本地三个 RGB 入口和一个 mask 入口对应加载。|相同卷积形状不保证上游 VAE 给出同分布特征。
+Patch|Conv3D 核和步长均为 (1,2,2)，一个 token 覆盖图像 16×16。原生每潜帧 52×30=1560 个。|小图 20×12=240 个。|小图 240 个，随后只对部分条件稀疏化。|注意区分图像像素、VAE 潜变量网格和 DiT token 网格。
+序列排列|历史 3、待生成 5、点云 5，合计 13 组。原生 20,280 个，小图 3,120 个。|额外拼 2 组参考，共 15×240=3,600。|稀疏化前 3+1+1+2=7 组，共 1,680。|同一主干在不同上下文工作，直接比一次调用成本会误导。
+条件稀疏化|完整保留条件。|同左。|thin 路径以 (x+y+t) 模 2 留一半历史与参考，保留全部目标和几何。360+240+240+240=1,080。|薄线、小目标的条件采样减少。需单独关闭 thin 才能量化影响。
+位置编码|时空 RoPE 每头 64 个复数对，时间 22、高宽各 21。输出与几何同时间，历史先排。|历史 0–2，输出与几何 3–7，首尾参考位置 16、20。|历史 0–2，输出与几何都为 3，参考位置 12、16。先构造完整表再按索引筛选。|同一位置公式随窗长度变化。参考位置是模型编码，不能当作实拍帧号。
+自注意力|先归一化并施加时刻调制，加入 6→1536 相机编码。Q/K 经 RMSNorm 和 RoPE，注意力后再过 projector 与门控残差。|调用官方块。|本地 camera=post 走同一先后顺序，以 FP32 残差、BF16 投影等方式实现。|分支顺序对齐，条件长度与舍入仍不同。没有把整个网络做过逐层等值证明。
+文本交叉注意力|固定描述经文本编码和投影，每层预备文本 K/V，图像查询按层计算。|离线缓存相同黑车描述的 UMT5 上下文，走官方交叉注意力。|空文本序列中仅首个向量不同，其余 511 个为零。FixedCross 用 sigmoid 和 log(511) 合并重复键值，保留各层 Q 与 norm_q。|折叠仅适用这一种空文本，不能让固定版直接接收任意黑车提示。重新组合也改变 BF16 舍入。
+时间与 FFN|时间嵌入频率维度 256，投影到 6×1536，分别调制注意力和 FFN。FFN 为 1536→8960→1536，GELU tanh 近似。|两次时间步独立计算。|单步 t=1000 的时间嵌入和调制预先折叠，最后一层 FFN 输出矩阵合并秩 16 增量。|固定时间后不能只把步数改回 2，第二次求值需要不同的调制。
+最后一层|完整 K/V，最后一块仅处理输出查询。线性头 1536→64，拆成 2×2×16。|相同。|同样仅保留输出查询，读出头权重与偏置替换为训练值。|最后层查询裁剪两边都有，不是 V18 独有的优势。
+@采样、随机数与输出合成
+!driverender/diffusion/flow_match.py@class FlowMatchScheduler|driverender/pipelines/wan_video_driverender.py@def forward|driverender/streaming.py@def video_frames|v16_pairs.py@def aligned_noise|short_window.py@class Predictor|tiny_wan.py@def pull|v17_profile.py@def measured|v18_detail.py@def combine|v19_detail.py@def gated
+噪声初始化|每窗按同一种子在 CPU 生成 FP32 再转模型类型。首窗多取一份给历史，后续改用生成历史。|每段 seed=57000+场景号，首窗和续窗对齐。|按 2×16×5×24×40 一次抽样，第一份逐次切 5 片循环使用，第二份前三片用作固定历史。|五片在官方同窗联合去噪，当前版每次只取一片单独去噪。循环周期按调用次数计。
+时间表|线性网格 u 经 5u/(1+4u) 偏移。两步 σ 为 1、5/6、0，模型时间为 1000σ。|Euler 同左，第一次更新跨度 −1/6，第二次 −5/6。|一次 σ=1→0，直接 z−v，不运行第二次去噪。|直接拿未训练的两步模型少走一步，与训练后的一步学生不同。
+DMD|14B 默认 DMD 采样分支在中间步从 clean 估计重新加噪。|1.3B 选 Euler。|V18 当前实验加载 endpoint，没用 DMD 权重也没重加噪。|训练时 DMD 损失与推理时名为 dmd 的采样器是两件事。
+解码|Wan.streaming_decode 维护状态，输出首窗 17 张、续窗 20 张。|同左。|TinyVideo.pull 维护 MemBlock 历史，另建无状态 TinyVideo 解同一潜变量，两路取最后一张。|双解码没有第二次 DiT。流式路保留部分过去，无状态路会给出不同局部纹理。
+像素变换|Wan 输出裁到 [−1,1]，平移缩放到 0–255，转 uint8。|与官方 video_frames 共用。|Tiny 输出裁到 [0,1] 后乘 255 并 round，转 uint8。|像素舍入有差异，无法单独解释大片车辆消失。
+高频处理|无此后处理。|同左。|独立解码减流式解码的亮度，再减去 15×15、σ=3 的低通。裁到 ±48，乘 0.62 加回流式图。|错误的亮边和纹理也可能被加回，不能恢复真实遮挡关系。
+观测混合|解码后不再混入原投影。|同左。|9×9、σ=1.6 求密度，(密度−0.54)/0.38 限至 0–1，乘有效性和 0.48，再用 5×5 运动均值衰减边界。|V18 前摄可借到大量直接观测，跟车空洞却没有同等帮助。两种视角的指标不能互相替代。
+V19 可选融合|无。|无。|gated 在缺失处只留 35% 高频差，密集静态区域最多混入 62% 投影，按边界和离群程度进一步衰减。|改的是解码后颜色，不会把某个缺失车辆重新变成有观测的三维物体。
+@训练、推理工程和评估
+!driverender/cli.py@--compile-dit|driverender/inference_cache.py@PointCache|realityview/streaming/reconstruction.py@def reconstruct|realityview/evaluate.py@def compare|v16_features.py@def extract|v16_train.py@def run|psr19.py@def capture|v17_live.py@async def stream|score_official18.py@def run
+公开范围|当前 main 提供预处理、推理、缓存、示例和测试。realityview.evaluate 留出五分之一静态雷达锚点，比深度校正前后。|复用作者组件，额外做图像、几何与窗口验证。|另有本地学生训练、跟踪审计、端到端回放。|未在官方 main 找到完整 PSR / DMD 训练入口或完整视频指标复现套件。深度评估不等于生成视频评估。
+教师与数据|官方两步检查点是发布的模型，完整训练数据与日志不能从推理文件反推。|V16 教师取 V15 两步加源参考，独立于本片中列的具体场景缓存。|3 条日本训练路线分别取前摄和跟车，每种两窗，加 8 条 mini 各六窗，共 60 窗、300 个潜变量时刻。|三条新片均在学生训练路线范围内。它们适合排查失效，不构成泛化测试。
+V16 学生优化|无对应公开训练脚本。|监督终点来自完整教师。|从 V14-still 初始化，冻结前缀并缓存特征。每窗 5 次单张预测拼接，与教师终点做 MSE。2 轮共 120 次更新。|没有让学生看到教师相同的可见时域，存在输入和学习目标错位。
+V16 代理 DMD|官方推理代码不能证明作者完整训练配方。|仅作对照。|另一支在 σ=5/6 取打分，辅助头预热 8 次，每步更新 2 次。终点损失另加 0.25 倍代理项。|此支不是 V18 所用的 endpoint。不要把画质损失笼统归因到 DMD。
+V19 PSR|本地仅用作者两步检查点作为教师。|共享 17 张真实前缀和后 20 张的窗口条件，取两次速度更新总位移。|用首步末层输入拟合速度残差。3 个训练续窗、2 个验证续窗，岭系数 0.02 乘特征协方差对角均值。|离线同条件的一步对照，不能把增量直接装在缺少真实历史与未来观测的 V18 上。
+加速后端|提供 auto 选择 FA3、FA2 或 SDPA。支持 Triton RoPE、编译 DiT、CUDA Graph、VAE 内存布局和推理缓存。|本机显式指定 SDPA，不走作者 CLI 默认的完整加速组合。|PyTorch SDPA，预先折叠文本与时间，缓存布局。没有把相机射线跨帧复用。|本机计时衡量这套 Windows 配置，不能外推作者最快路径。
+并发与缓存|流式默认两个阶段都指向 cuda:0，可分设备。六个相机读取线程，默认六个投影工作线程，单写入线程最多积压两窗，命中缓存可跳过 Pi3X。|本机预先生成深度和投影，单独统计生成段。|在线仅保留一个待处理请求，新观测覆盖过期请求。此次三列复测为离线保序。|生成吞吐、有效新画面刷新率、摄像头到显示延迟需要分开测。
+在线四路|标准链路需要标定和位姿。|日本六路指标不含四路前端。|四路按录像序号同步，速度积分与地平面映射。采集断档超过 250 ms 清历史与解码缓存。|62 秒回放的 3.37 张/秒只适用于已测链路。不能视为六路 Pi3X 实时性能。
+图像评估|跟车为合成新视角，缺少同一机位实拍。|前摄留出用普通前摄作真值，宽前摄替代输入。|日本留出 20 个时刻的 LPIPS、MAE、车框匹配反映前摄。跟车对教师只表示差异。|选择画质基准要结合原始多相机、投影可见性、连续视频和独立标注，不能按单一评分排名。
