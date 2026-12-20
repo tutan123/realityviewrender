@@ -29,8 +29,17 @@ def chapter(d, private, uri, table, root):
 <div class="cards"><div><b>画质基线</b><p>保留 V15 两步。先看无参考，再看加源图参考的版本。</p></div>
 <div><b>最值得继续的一步试验</b><p>新 PSR 在四组配对测试里，潜变量误差比直接一步低 {mse:.1%}。仍需单独解决旁车结构。</p></div>
 <div><b>长窗吞吐 {rate:.1f} 帧/秒</b><p>已备好投影，首帧平均等 {first:.2f} 秒。窗口内使用多帧输入，无法按这个速率响应新观测。</p></div></div>"""
+    video_target = "#v20-" if private else "11-official.html#watch-v20-"
+    s += '<nav class="row v20links" aria-label="V20 视频导航">'
+    for key, label in (
+        ("closed", "01　连续生成"),
+        ("compare", "02　旁车与条件"),
+        ("psr", "04　PSR 一步"),
+    ):
+        s += f'<a href="{video_target}{key}">▶ {label}</a>'
+    s += "</nav>"
     if not private:
-        s += '<p class="note">本页保留参数、数字和目检记录。三段对照片只嵌在本机的 <code>output/audit/index.html</code> 和 <code>output/base15/study.html</code>。所有对照片以每秒 5 帧慢放。</p>'
+        s += '<p class="note">以上按钮从本机 output/v20 目录读取视频。本页保留参数、数字和目检记录。三段对照片也已嵌在本机的 <code>output/audit/index.html</code> 和 <code>output/base15/study.html</code>。所有对照片以每秒 5 帧慢放。</p>'
     s += "<h3>01　不喂实拍历史，从第一帧开始</h3>"
     s += video(
         "closed",

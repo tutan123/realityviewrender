@@ -191,7 +191,7 @@ def header(private,short=False):
 <header id="top"><div class="wrap"><div><div class="eyebrow">REALITY VIEW　 /　 1179cbd　 /　技术链路复核</div>
 <h1>同一辆旁车，<br><em>为什么消失了？</em></h1>
 <p>从右后摄像头追到屏幕。逐项核对官方、V15 与 V18 的投影、网络结构、参数、训练和调度，V20 分别检验激光补点、历史、条件采样、编解码与一步蒸馏。</p>
-<div class="row"><span class="badge">RTX 3060</span><span class="badge">官方两步 × V18 一步</span><a class="badge" href="#v20">V20 最新实验 ↓</a><a class="badge" href="#flowaudit">逐项对照 ↓</a><a class="badge" href="#fullclip">三列视频 ↓</a><a class="badge" href="#cause">查看原始相机 ↓</a></div></div>
+<div class="row"><span class="badge">RTX 3060</span><span class="badge">官方两步 × V18 一步</span><a class="badge" style="background:#7deac8;color:#0c292f" href="{'#v20-closed' if private else '11-official.html#watch-v20-closed'}">看 V20 效果视频 ▶</a><a class="badge" href="#v20">V20 最新实验 ↓</a><a class="badge" href="#flowaudit">逐项对照 ↓</a><a class="badge" href="#fullclip">三列视频 ↓</a><a class="badge" href="#cause">查看原始相机 ↓</a></div></div>
 <figure>{scene}<figcaption>{caption}</figcaption></figure></div></header>
 <div class="wrap layout"><aside aria-label="目录"><div class="eyebrow">阅读目录</div>{toc}<small>可离线阅读<br>点源码链接时才需联网</small></aside><main>"""
 

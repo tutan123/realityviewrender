@@ -22,3 +22,4 @@
 #camTabs button[aria-pressed=true]{background:#146457;color:white}
 @media(max-width:760px){.flowcols,.auditpaths div{grid-template-columns:1fr}.flowcols>div+div{border-top:1px solid #deebe5;border-left:0}.flowcols>div{padding:10px 12px}.auditplayer select{max-width:100%}}
 @media print{.audittools,#camTabs,.auditplayer{display:none}.flowcase h4,.flowcase h4 a{color:#16393e}}
+.v20links{margin:1em 0}.v20links a{background:#006e60;color:white;border-radius:6px;padding:7px 13px;text-decoration:none;font-size:.94em;font-weight:600}.v20links a:hover{background:#124d47}#v20 video{scroll-margin-top:12px;max-height:72vh;background:#09181e}

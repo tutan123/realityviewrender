@@ -152,9 +152,21 @@ python -m realityview.inference --config realityview/config/examples.yaml --scen
     css=(DIR/'base.css').read_text(encoding='utf-8-sig')
     html="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从行车记录到虚拟跟车 · DriveRender 技术链路</title>
 <style>"""+css+"""
+#watchV20{background:#7deac8;color:#092629;border-color:transparent;cursor:pointer}
+#v20player{width:min(95vw,1080px);padding:16px 20px 20px;border:0;border-radius:12px;background:#f5f7f3;color:#12272c;max-height:94vh;overflow:auto}
+#v20player::backdrop{background:rgba(4,21,26,.82)}
+#v20player .title{justify-content:space-between;margin-bottom:12px}
+#v20player .row button{font-size:15px;border:1px solid #97b8b1;border-radius:6px;background:white;padding:6px 11px;color:#143b40;cursor:pointer}
+#v20player button[aria-pressed=true]{background:#006e60;color:white}
+#v20player video{display:block;max-height:62vh;width:100%;background:#09181e;border-radius:6px}
+#v20player [hidden]{display:none}
+#v20caption,#v20error{margin:12px 0;font-size:15px}
+#v20player code{overflow-wrap:anywhere}
+#v20player .foot{margin-top:12px;font-size:14px}
+@media(max-width:650px){#v20player{padding:12px}#v20player .row{gap:6px}#v20player .row button{font-size:14px}}
 .steps,#strip{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}.steps b,#strip b{flex:1 0 112px;background:#d9eee6;border-top:3px solid #147164;padding:12px;font-size:.9em}.steps b:last-child,#strip b:last-child{background:#f6e6d2;border-color:#ad5628}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#18363e;color:#e6f8f5;padding:18px;border-radius:10px}input,select{max-width:100%;padding:6px;border:1px solid #89a9a5;border-radius:6px}#length{width:90px}.entry,.sources a{overflow-wrap:anywhere} .entry summary{font-size:.97em}.choices{margin-top:22px}#lanes{min-height:85px}header svg{width:100%;max-height:340px}#files{margin-top:18px}.entry[hidden]{display:none!important} .row label{min-width:0}section{overflow-wrap:anywhere} @media(max-width:650px){.wrap{padding-inline:16px}.bar button{padding:4px 6px}.bar a{font-size:14px}}</style>
 <body><nav class="bar"><div class="wrap"><a href="#top">DriveRender　/　11</a><span>源码导读　·　1179cbd</span><div class="row"><button id="font">大字阅读</button><button id="print">打印</button></div><i id="progress"></i></div></nav>
-<header id="top"><div class="wrap"><div><div class="eyebrow">TECHNICAL ATLAS　/　论文 V3　·　官方实现</div><h1>从行车记录<br>到<em>虚拟跟车</em></h1><p>沿一张投影图走进 DriveRender。先看模型有哪些现场证据，再看它如何补洞，以及怎样把生成步骤压缩到一两步。</p><div class="row"><span class="badge">9 个章节</span><span class="badge">86 个源码文件</span><span class="badge">离线阅读</span></div></div>
+<header id="top"><div class="wrap"><div><div class="eyebrow">TECHNICAL ATLAS　/　论文 V3　·　官方实现</div><h1>从行车记录<br>到<em>虚拟跟车</em></h1><p>沿一张投影图走进 DriveRender。先看模型有哪些现场证据，再看它如何补洞，以及怎样把生成步骤压缩到一两步。</p><div class="row"><span class="badge">9 个章节</span><span class="badge">86 个源码文件</span><button class="badge" id="watchV20" type="button" aria-haspopup="dialog">看 V20 效果视频 ▶</button><a class="badge" href="13-chain.html#v20">V20 对照报告 ↗</a></div></div>
 <figure><svg viewBox="0 0 450 278" role="img" aria-label="观测转为点云，再投影到虚拟机位。目标、几何和历史进入视频模型"><rect width="450" height="278" rx="16" fill="#17373f"/>
 <g fill="#cbefe7" font-size="14"><text x="20" y="32">01　多视角观测</text><text x="268" y="32">02　彩色点云</text><text x="255" y="254">03　目标视角投影</text><text x="20" y="254">04　新视角视频</text></g>
 <g stroke="#7deac8" fill="none" stroke-width="2"><path d="M116 84H244l-10 -7m10 7-10 7M333 118v32l-7 -9m7 9 7-9M257 196H139l10 -7m-10 7 10 7"/>
@@ -163,8 +175,59 @@ python -m realityview.inference --config realityview/config/examples.yaml --scen
 </g><g fill="#7ee4c5">"""+''.join(f'<circle cx="{282+(j%8)*14+(j//8%2)*5}" cy="{53+(j//8)*12+j%3*3}" r="{2+j%2}"/>' for j in range(40) if j%5)+"""</g>
 <g fill="#e6b77d"><path d="M262 227l58-62h15l-35 62zM395 227l-50-62h-7l16 62z"/><rect x="23" y="162" width="98" height="64" rx="6" fill="#26545d"/><path d="M28 221l39-49h13l37 49z" fill="#91c3b6"/><path stroke="#fff" stroke-width="2" d="M73 175v12m0 10v19"/><path d="M59 192l6-6h15l7 6v12H59z"/></g></svg><figcaption>网络还会读取历史和文本，源参考随入口而变。</figcaption></figure></div></header>
 <div class="wrap layout"><aside>"""+''.join(menu)+"""</aside><main>"""+''.join(body)+"""<footer>独立技术导读 · 仅用于研究与离线回放　<a href="#top">返回顶部 ↑</a></footer></main></div>
+<dialog id="v20player" aria-labelledby="v20title">
+<div class="row title"><strong id="v20title">V20 · 本机实验视频</strong><button id="closeV20" type="button">关闭 ×</button></div>
+<div class="row" aria-label="选择视频">
+<button data-film="closed">01　连续生成</button>
+<button data-film="compare">02　旁车与条件</button>
+<button data-film="psr">04　PSR 一步</button>
+</div>
+<p id="v20caption" aria-live="polite"></p>
+<video id="v20clip" controls muted playsinline preload="auto" hidden></video>
+<p id="v20error" role="status" hidden></p>
+<div class="row foot"><a href="13-chain.html#v20">查看 V20 实验报告 ↗</a>
+<a id="v20long" hidden>打开本机影像版 ↗</a>
+<span>此处展示本项目实验，视频来自本机 output/v20 目录。</span></div>
+</dialog>
 <script>
 const $=id=>document.getElementById(id);
+const dialog=$('v20player'), clip=$('v20clip'), longReport=$('v20long');
+const films={
+ closed:'22.2 秒 · 看右下角的 PSR 一步。开头是品川跟车，7.4 秒切到白天前摄，14.8 秒切到夜间。',
+ compare:'29.6 秒 · 先看右侧白车。7.4 秒切换历史，14.8 秒切换编解码，22.2 秒切换条件采样。',
+ psr:'16 秒 · 前 17 帧使用实拍历史。左上实拍，右上两步，左下直接一步，右下 PSR 一步。'
+};
+function showFilm(key){
+ if(!Object.hasOwn(films,key))return;
+ if(!dialog.open)dialog.showModal();
+ dialog.querySelectorAll('[data-film]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.film===key)));
+ $('v20caption').textContent=films[key];
+ $('v20error').hidden=true;
+ longReport.hidden=true;
+ clip.hidden=true;
+ clip.pause();
+ clip.onloadedmetadata=()=>{
+   clip.hidden=false;
+   longReport.href='../output/audit/index.html#v20-'+key;
+   longReport.hidden=false;
+ };
+ clip.onerror=()=>{
+   clip.hidden=true;
+   $('v20error').textContent='无法读取本机 output/v20/'+key+'.mp4。公开仓库不附带这些录像。请查看下方实验报告，或用已生成的本机影像版离线播放。';
+   $('v20error').hidden=false;
+ };
+ clip.src='../output/v20/'+key+'.mp4';
+}
+$('watchV20').onclick=()=>showFilm('closed');
+$('closeV20').onclick=()=>dialog.close();
+dialog.onclose=()=>{
+ clip.pause();
+ if(location.hash.startsWith('#watch-v20-'))history.replaceState(null,'',location.href.split('#')[0]);
+};
+dialog.querySelectorAll('[data-film]').forEach(b=>b.onclick=()=>showFilm(b.dataset.film));
+function openLinkedFilm(){if(location.hash.startsWith('#watch-v20-'))showFilm(location.hash.slice('#watch-v20-'.length))}
+addEventListener('hashchange',openLinkedFilm);
+openLinkedFilm();
 $('font').onclick=()=>{$('font').textContent=document.body.classList.toggle('large')?'标准字号':'大字阅读'};
 $('print').onclick=()=>window.print();
 const routes=[['预制投影','Wan 编码','两步生成','写入视频'],['标定和深度','动态分割','静态补洞','预制目录'],['同步多路','单时刻重建','窗口缓存','按序生成'],['横移投影','采样源图','带参考渲染','写入视频']];
