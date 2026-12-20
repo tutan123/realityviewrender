@@ -8,7 +8,7 @@ ROOT=HERE.parents[1]
 MEDIA=ROOT/'output/audit'
 UP='1179cbdd0229e3dc89946d66f1fa25508086a627'
 LOCAL='fd0d4a2e9e30038a1891c70b0e8f49deb60f93c1'
-MENU=[('v20','V20　五项对照与结论'),('flowaudit','A　逐站技术对照'),('inventory','B　模型与权重'),('fullclip','C　连续视频复核'),('cause','D　追查旁车与闪烁')]
+MENU=[('v21','V21　官方与上一版'),('v20','V20　五项对照与结论'),('flowaudit','A　逐站技术对照'),('inventory','B　模型与权重'),('fullclip','C　连续视频复核'),('cause','D　追查旁车与闪烁')]
 
 
 def local_source(name):
@@ -170,4 +170,6 @@ def chapters(checkout,private,uri,table):
     def read(name):return json.loads((ROOT/'benchmarks'/name).read_text())
     d=read('audit.json')
     from results20 import chapter
-    return chapter(read('v20.json'),private,uri,table,ROOT)+pipeline(checkout)+inventory(d,table)+review(d,read('audit-projection.json'),private,uri,table)
+    from comparison21 import chapter as comparison
+    latest=comparison(ROOT,lambda path:json.loads(path.read_text(encoding='utf8')),table,private,uri)
+    return latest+chapter(read('v20.json'),private,uri,table,ROOT)+pipeline(checkout)+inventory(d,table)+review(d,read('audit-projection.json'),private,uri,table)

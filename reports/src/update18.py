@@ -112,7 +112,7 @@ main.wrap{max-width:1060px}#watch18{background:#0b232a}.panel.dark button,.panel
 <h1>画面更新了，车还在原位吗？</h1><p>把扩散生成、投影预览和车辆身份分开评估。先看日本前摄与跟车，再看四路摄像头的回放间隔，最后检查六路交接。</p></div></div>
 <main class="wrap">"""+results(private)+"""<footer>生成画面仅适用于离线研究，不可用于驾驶。 <a href="#top">返回页首</a></footer></main><script>document.querySelector('#bigger').onclick=()=>document.body.classList.toggle('large')</script></body></html>"""
     if not private and ('data:video/' in html or 'data:image/' in html):raise ValueError('Private media')
-    dest=ROOT/'output/v18/index.html' if private else HERE.parent/'12-v18.html'
+    dest=ROOT/'output/v18/index.html' if private else HERE.parent/'archive/12-v18.html'
     dest.write_text(html,encoding='utf8',newline='\n')
     print(dest,dest.stat().st_size)
 

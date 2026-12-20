@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT/'tmp'/'report-clips'
 # Clip, still frame, caption, cue positions (seconds). No dashcam or local output inputs.
 MEDIA = {
+    'v7-handoff': (4.2, 'V7 · 上排是生成画面，下排是几何投影。看旁车在前摄与 B 柱镜头之间的交接。', (0, 3.7, 4.8)),
+    'v8-compare': (7.4, 'V8 · 前半段比较近车和路边，后半段看两步、跳步与输出层拟合。', (0, 5.7, 8.5)),
     'v3-scale': (2.8, 'V3 · 对比车速校正前后的黄线和银车轮廓。', (0, 2.8, 4.8)),
     'v4-rolling': (12, 'V4 · 左边固定尺度，右边逐段更新。观察交界处和左侧白车。', (0, 10, 20, 30)),
     'v5-da3': (2.8, 'V5 · DA3 跟车成片。白色自车为程序绘制，评估时看旁车和车道。', (0, 2.8, 4.8)),

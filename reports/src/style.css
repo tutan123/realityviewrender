@@ -121,3 +121,15 @@ footer{font-size:.92em;color:var(--muted)}footer h2{font-size:1.4em}
  :root, :root.big{--base:11pt}body{background:white;color:black}header,aside,.switch,.cues,.actions,.choices,.end{display:none}.wrap{width:auto}.layout{display:block}.cover{display:block;margin:0}.hero-copy{background:white;color:black;padding:0}.hero-copy p,.edition{color:black}.hero-image{min-height:0;aspect-ratio:2.5}.numbers{padding:10px}
  h1{font-size:28pt}h2{font-size:20pt}h2,h3{break-after:avoid}section{padding:14px 0}figure,.sheet,details,tr,.method{break-inside:avoid}.clip{max-width:16cm}video{max-height:9cm}.tablebox{overflow:visible}table{font-size:9pt}th,td{padding:5px;min-width:0!important;overflow-wrap:anywhere}.gallery [hidden],details[hidden]{display:block!important}.flow{color:black;background:white}.flow span{color:#444}
 }
+.progress .jump21{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.jump21 a{border-radius:7px;text-decoration:none;background:#274959;color:#fff;padding:8px 14px;font-size:max(.83em,15px);font-weight:600}
+.jump21 a:first-child{background:#a8edce;color:#12382f}
+.jump21 a:hover{background:#e0fff1;color:#063032}
+.proof21{margin:1.2em 0;padding:20px;background:#142f40;color:#e4faff;border-radius:14px}
+.proof21 button{background:#234959;color:white;border:1px solid #688282;padding:8px 12px;border-radius:8px;cursor:pointer;max-width:100%;font-size:.92em}
+.proof21 button[aria-pressed=true]{background:#ade5c4;color:#073724}
+.proof21 .options{display:flex;flex-wrap:wrap;gap:9px}
+.proof21 p{color:#e4faff;font-size:.92em;line-height:1.7;margin:.8em 0 0}
+.proof21 video{width:100%;max-height:73vh;background:#09181e;margin:12px auto 0}
+.proof21 [hidden]{display:none}
+@media print{.proof21,.jump21{display:none!important}}

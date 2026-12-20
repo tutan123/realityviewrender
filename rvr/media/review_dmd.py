@@ -65,7 +65,7 @@ if __name__=='__main__':
     train=json.loads(a.train.read_text())
     metrics=json.loads((a.eval/'metrics.json').read_text())
     summary=report(train, metrics)
-    page=(Path(__file__).resolve().parents[2]/'reports/06-dmd.html').read_text('utf8')
+    page=(Path(__file__).resolve().parents[2]/'reports/archive/06-dmd.html').read_text('utf8')
     start=page.index('>',page.index('<script id="measurements"'))+1
     end=page.index('</script>',start)
     encoded=json.dumps(summary, allow_nan=False, separators=(',',':')).replace('<',r'\u003c')

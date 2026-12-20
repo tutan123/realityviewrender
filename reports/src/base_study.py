@@ -173,7 +173,7 @@ def actual():
 
 
 def header(private,short=False):
-    title='DriveRender · 官方、V15、V18 与 V20 全链路对照'
+    title='DriveRender · 官方与各版本全链路对照'
     css=(HERE/'base.css').read_text(encoding='utf-8-sig')
     css+='\n'+(HERE/'audit.css').read_text(encoding='utf8')
     desc='本地影像版' if private else '公开数据版'
@@ -186,12 +186,12 @@ def header(private,short=False):
     toc=''.join(f'<a href="#{k}">{t}</a>' for k,t in (audit.MENU if short else MENU))
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>{css}</style></head><body>
-<nav class="bar"><div class="wrap"><a href="#top">DriveRender　/　{"13" if short else "09"}</a><span>技术笔记　·　{desc}</span>
+<nav class="bar"><div class="wrap"><a href="#top">DriveRender　/　09</a><span>技术笔记　·　{desc}</span>
 <div class="row"><button id="font">大字阅读</button><button id="print">打印 / PDF</button></div><i id="progress"></i></div></nav>
 <header id="top"><div class="wrap"><div><div class="eyebrow">REALITY VIEW　 /　 1179cbd　 /　技术链路复核</div>
 <h1>同一辆旁车，<br><em>为什么消失了？</em></h1>
-<p>从右后摄像头追到屏幕。逐项核对官方、V15 与 V18 的投影、网络结构、参数、训练和调度，V20 分别检验激光补点、历史、条件采样、编解码与一步蒸馏。</p>
-<div class="row"><span class="badge">RTX 3060</span><span class="badge">官方两步 × V18 一步</span><a class="badge" style="background:#7deac8;color:#0c292f" href="{'#v20-closed' if private else '11-official.html#watch-v20-closed'}">看 V20 效果视频 ▶</a><a class="badge" href="#v20">V20 最新实验 ↓</a><a class="badge" href="#flowaudit">逐项对照 ↓</a><a class="badge" href="#fullclip">三列视频 ↓</a><a class="badge" href="#cause">查看原始相机 ↓</a></div></div>
+<p>从右后摄像头追到屏幕。逐项核对官方、V15 与 V18 的投影、网络结构、参数、训练和调度，V21 对照 V20 与官方两步，分开改动源图、历史和去噪步数。</p>
+<div class="row"><span class="badge">RTX 3060</span><a class="badge" href="#v21">V21 × V20 × 官方 ↓</a><a class="badge" style="background:#7deac8;color:#0c292f" href="{'#v21-official' if private else '02-progress.html#v21'}">看 V21 效果视频 ▶</a><a class="badge" href="#v20">V20 试验 ↓</a><a class="badge" href="#flowaudit">逐项对照 ↓</a><a class="badge" href="#fullclip">三列视频 ↓</a><a class="badge" href="#cause">查看原始相机 ↓</a></div></div>
 <figure>{scene}<figcaption>{caption}</figcaption></figure></div></header>
 <div class="wrap layout"><aside aria-label="目录"><div class="eyebrow">阅读目录</div>{toc}<small>可离线阅读<br>点源码链接时才需联网</small></aside><main>"""
 
@@ -515,17 +515,18 @@ document.getElementById('print').onclick=()=>window.print()
 </script></body></html>"""
     if not private and any(k in short for k in ('data:image/','data:video/','<video ','<img ')):
         raise ValueError('Private media in public audit')
-    small=ROOT/'output/audit/index.html' if private else HERE.parent/'13-chain.html'
-    small.parent.mkdir(parents=True,exist_ok=True)
-    small.write_text(short,encoding='utf8',newline='\n')
-    print(small,small.stat().st_size)
+    if private:
+        small=ROOT/'output/audit/index.html'
+        small.parent.mkdir(parents=True,exist_ok=True)
+        small.write_text(short,encoding='utf8',newline='\n')
+        print(small,small.stat().st_size)
     del short
     text=(header(private)+extra+versus(private,ROOT,read,uri,table)+evidence(private,ROOT,read,uri,table)+results(private,compact=True)+latest(private,ROOT,read,safe,uri,table)+intro(private)+pipeline()+matrix(checkout)+windows()+clarity(d)+
           depth(d,hold,private)+speed(d)+plan()+guide(checkout))
     js=(HERE/'base.js').read_text(encoding='utf-8-sig')
     js+='\n'+(HERE/'latest_pair.js').read_text(encoding='utf8')
     js+='\n;'+auditjs
-    text+=f'<footer>DriveRender　/　V20　·　研究与离线回放　·　合成结果可能含虚假物体，不可作为驾驶依据。　<a href="#top">返回顶部 ↑</a></footer></main></div><script>{js}</script></body></html>'
+    text+=f'<footer>DriveRender　/　V21　·　研究与离线回放　·　合成结果可能含虚假物体，不可作为驾驶依据。　<a href="#top">返回顶部 ↑</a></footer></main></div><script>{js}</script></body></html>'
     if not private and any(k in text for k in ('data:image/','data:video/','<video ','<img ')):
         raise ValueError('Private media in public edition')
     path=N/'study.html' if private else HERE.parent/'09-base.html'

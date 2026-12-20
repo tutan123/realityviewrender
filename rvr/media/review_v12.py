@@ -36,7 +36,7 @@ def build(out,scenes):
     def read(k):return np.load(out/(k+'.npy'))
     def pair(left,right):return np.concatenate((left,right),axis=2)
     def grid(a,b,c,d):return np.concatenate((pair(a,b),pair(c,d)),axis=1)
-    report=(Path(__file__).resolve().parents[2]/'reports/05-v12.html').read_text('utf8')
+    report=(Path(__file__).resolve().parents[2]/'reports/archive/05-v12.html').read_text('utf8')
     def insert(slot,content):
         nonlocal report
         tag=f'<!--{slot}-->'

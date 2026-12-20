@@ -81,7 +81,33 @@ def encode_front(pipe,vae,src,lo,hi,n,h,w):
     return refs,camera_tokens(pipe,intr,poses,h,w,pipe.device)
 
 
-def load_pipe(root,checkpoint):
+def read_bf16(checkpoint, device):
+    """Stage one bounded tensor at a time, without slicing a multi-GB mapped storage."""
+    import math
+    from safetensors import safe_open
+
+    # Let safetensors validate metadata, tensor sizes, offsets and completeness.
+    with safe_open(str(checkpoint), framework='pt', device='cpu') as f:
+        shapes = {k: list(f.get_slice(k).get_shape()) for k in f.keys()}
+    result = {}
+    with open(checkpoint, "rb") as src:
+        length = int.from_bytes(src.read(8), 'little')
+        header = json.loads(src.read(length))
+        for key in sorted(shapes, key=lambda k: header[k]['data_offsets'][0]):
+            entry = header[key]
+            start, end = entry['data_offsets']
+            if (entry['dtype'] != 'BF16' or entry['shape'] != shapes[key]
+                    or end-start != 2*math.prod(shapes[key]) or not 0 < end-start <= 128*1024**2):
+                raise ValueError(f'Expected DriveRender BF16 tensor: {key}')
+            buf = bytearray(end-start)
+            src.seek(8+length+start)
+            if src.readinto(buf) != len(buf):
+                raise EOFError(key)
+            result[key] = torch.frombuffer(buf, dtype=torch.bfloat16).reshape(shapes[key]).to(device)
+    return result
+
+
+def load_pipe(root,checkpoint,*,stream_weights=False):
     import yaml
     from driverender.configs.model_configs import DIT_CONFIGS
     from driverender.models.wan_video_dit import WanModel
@@ -89,7 +115,7 @@ def load_pipe(root,checkpoint):
     cfg=yaml.safe_load((root/'driverender/configs/driverender.yaml').read_text())
     with torch.device('meta'):
         dit=WanModel(**DIT_CONFIGS['1.3b'],config=cfg['dit'],attention_backend='sdpa')
-    state=load_file(str(checkpoint),device='cpu')
+    state=read_bf16(checkpoint,'cuda') if stream_weights else load_file(str(checkpoint),device='cpu')
     dit.load_state_dict(state,strict=True,assign=True)
     print('Strict load:',len(state),'tensors')
     pipe=DriveRenderPipeline(dit,None,None,None,null_history=cfg['inference']['null_history'])

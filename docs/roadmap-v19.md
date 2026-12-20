@@ -14,13 +14,13 @@
 
 ## V18 历史交接
 
-[官方技术链路](../reports/11-official.html) · [最新逐项对照](../reports/09-base.html) · [V17 与 V18](../reports/12-v18.html) · [复现](../docs/versions/V17-V18.md)
+[官方技术链路](../reports/11-official.html) · [最新逐项对照](../reports/09-base.html) · [V17 与 V18](../reports/archive/12-v18.html) · [复现](../docs/versions/V17-V18.md)
 
-[V16 结果与复现](../docs/versions/V16.md) · [本轮离线报告](../reports/10-v16.html) · [按场景查看](../benchmarks/v16.json)
+[V16 结果与复现](../docs/versions/V16.md) · [本轮离线报告](../reports/archive/10-v16.html) · [按场景查看](../benchmarks/v16.json)
 
 [作者对齐清单与复现](../docs/versions/V15.md) · [V15 入口](../rvr/official/v15.py) · [一步和两步实测](../benchmarks/v15.json)
 
-[东京六路对比实验](../docs/Tokyo.md) · [浏览结果](../reports/08-japan.html) · [分路线结果](../benchmarks/japan-v14.json)
+[东京六路对比实验](../docs/Tokyo.md) · [浏览结果](../reports/archive/08-japan.html) · [分路线结果](../benchmarks/japan-v14.json)
 
 ## V18 时的建议
 
@@ -69,7 +69,7 @@ V15 是两步画质基准。V16 仅终点为测试学生，DMD 暂列实验。V1
 
 ## 已完成的 V14
 
-[V14 复现与边界](../docs/versions/V14.md) · [62 秒回放](../reports/07-causal.html) · [实测数据](../benchmarks/v14.json)
+[V14 复现与边界](../docs/versions/V14.md) · [62 秒回放](../reports/archive/07-causal.html) · [实测数据](../benchmarks/v14.json)
 
 - [x] 3060 训练两种单潜帧学生，四路回放通过浏览器确认 151 张当前画面。源时间 62 秒，实测 2.42 Hz，P95 延迟 295 ms。
 - [x] 四段视频单独测试上角与色度保护，侧方仅融合有当前观测的运动区域。继续保留原始输出供对比。
@@ -80,7 +80,7 @@ V15 是两步画质基准。V16 仅终点为测试学生，DMD 暂列实验。V1
 
 ## V13
 
-[训练和显存](../docs/versions/V13.md) · [DMD 交互报告](../reports/06-dmd.html) · [逐窗和分场景指标](../benchmarks/v13.json)
+[训练和显存](../docs/versions/V13.md) · [DMD 交互报告](../reports/archive/06-dmd.html) · [逐窗和分场景指标](../benchmarks/v13.json)
 
 - [x] V10 两组各继续训练 48 步，完成共享主干、单噪声级别、单窗 DMD 试验。辅助网络独立训练 248 步，推理只用一步学生。
 - [ ] 先检查教师在加噪实拍上的去噪能力，再扩展噪声级别、辅助网络容量、预热和训练数据。按独立行程划分训练与盲测。
@@ -88,9 +88,9 @@ V15 是两步画质基准。V16 仅终点为测试学生，DMD 暂列实验。V1
 
 ## V11 与 V12
 
-[V12 复现和 DMD 说明](../docs/versions/V12.md) · [新路线对照](../reports/05-v12.html) · [分场景指标](../benchmarks/v12-next.json)
+[V12 复现和 DMD 说明](../docs/versions/V12.md) · [新路线对照](../reports/archive/05-v12.html) · [分场景指标](../benchmarks/v12-next.json)
 
-[官方源码与 V1–V12 复盘](../reports/04-official.html) · [运行命令](../docs/versions/V11-V12.md) · [控制实验](../benchmarks/v12.json)
+[官方源码与 V1–V12 复盘](../reports/archive/04-official.html) · [运行命令](../docs/versions/V11-V12.md) · [控制实验](../benchmarks/v12.json)
 
 - [x] V10 / V11 网页按窗口现场生成，叠加自车与同帧拖动对照。V11 已在三组近视角和八组时移片段上比较。
 - [x] V12 严格加载官方 DiT，核对掩码、射线、位置编码和单次速度预测。四组控制实验支持先试官方采样时间与本地前摄参考。
@@ -108,7 +108,7 @@ V15 是两步画质基准。V16 仅终点为测试学生，DMD 暂列实验。V1
 - [x] [跨数据集验证](../docs/Cross-eval.md) 完成东京、nuScenes 追加片段和合成场景的同条件回放。额外留出东京普通前摄，验证近视角的实拍保真度。
 - [x] 已在时移代理任务上初测更大视差下的实拍纹理保留。用深度、遮挡和时序一致性控制融合，分开统计可见区与补画区。
 
-[训练与部署](../docs/versions/V9-V10.md) · [离线评测](../reports/03-students.html) · [V8 对照](../docs/versions/V8.md)
+[训练与部署](../docs/versions/V9-V10.md) · [离线评测](../reports/archive/03-students.html) · [V8 对照](../docs/versions/V8.md)
 
 - [x] 接入六路 nuScenes mini，按场景划分，校验时间、内外参和车辆位姿，使用 LiDAR 投影和短期路面历史。
 - [x] V9 训练末层 FFN LoRA 和读出层，增加一轮学生自身历史回放。V10 保留 30 层，折叠固定条件，换轻量编解码器后重新训练。

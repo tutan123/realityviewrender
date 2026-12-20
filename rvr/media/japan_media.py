@@ -117,7 +117,7 @@ def embed(out):
 
 
 def page(private=False):
-    template=Path('reports/08-japan.html').read_text('utf8')
+    template=Path('reports/archive/08-japan.html').read_text('utf8')
     data={k:json.loads((OUT/k/'scores.json').read_text()) for k in ('standard','native')}
     media=embed(OUT) if private else {}
     for key,obj in [('measurements',data),('movies',media)]:

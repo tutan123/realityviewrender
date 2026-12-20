@@ -104,3 +104,18 @@ function position(){
 window.addEventListener("scroll",position,{passive:true});
 window.addEventListener("resize",position);
 position();
+const proof=one('.proof21')
+if(proof){
+  const desc=one('[role=status]',proof),film=one('video',proof)
+  all('button',proof).forEach(b=>b.onclick=()=>{
+    all('button',proof).forEach(t=>t.setAttribute('aria-pressed',String(t===b)))
+    film.pause()
+    film.hidden=true
+    desc.textContent='正在从本机读取对照视频…'
+    film.onloadedmetadata=()=>{film.hidden=false;desc.textContent=b.dataset.note}
+    film.onerror=()=>{film.hidden=true;desc.textContent='本机缺少视频或当前浏览器无法播放。文件位置为 '+b.dataset.path+'。公开仓库保留下方的测试结果。'}
+    film.preload='auto'
+    film.src='../'+b.dataset.path
+    film.load()
+  })
+}

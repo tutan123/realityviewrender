@@ -77,14 +77,14 @@ def export_case(scene,folder):
     return loaded
 
 
-def load_aligned(root,cache=CACHE,*,empty=False,adapter=None):
+def load_aligned(root,cache=CACHE,*,empty=False,adapter=None,stream_weights=False):
     upstream(root)
     from realityview import PROMPT
     prompt='' if empty else PROMPT
     context=(get_text(ROOT/'assets/empty_umt5.npy').to(DTYPE).cpu() if empty
              else cached_context(cache,prompt))
     vae=original_vae()
-    pipe=load_pipe(root,ROOT/'1.3b_2step.safetensors')
+    pipe=load_pipe(root,ROOT/'1.3b_2step.safetensors',stream_weights=stream_weights)
     if adapter is not None:
         from rvr.core.student import install
         install(pipe.dit,adapter,weights_only=True)

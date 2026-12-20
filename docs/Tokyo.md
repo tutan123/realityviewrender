@@ -2,7 +2,7 @@
 
 更新见 [V15 原始权重与学生步数实验](versions/V15.md)。本页“官方”使用作者的生成组件和本地空文本缓存，六路投影来自本项目。V15 将固定黑车提示与几何重建分开复测，保留这里的历史数字。
 
-[离线对比页](../reports/08-japan.html) · [分路线数字](../benchmarks/japan-v14.json) · [V14 短窗](versions/V14.md) · [V13 DMD](versions/V13.md) · [路线图](../TODO.md)
+[离线对比页](../reports/archive/08-japan.html) · [分路线数字](../benchmarks/japan-v14.json) · [V14 短窗](versions/V14.md) · [V13 DMD](versions/V13.md) · [路线图](../TODO.md)
 
 **离线重画质，优先两步加源前摄参考或 V9。离线重吞吐，优先 V10。在线要看 V14 的当前帧更新时间。** V14 是最新训练版本，东京对照没有更新权重。原版和本地模型在跟车盲区都会生成错误车形，V14 在路口尤其容易丢掉斑马线或把车辆抹平。
 

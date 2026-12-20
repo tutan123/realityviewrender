@@ -52,7 +52,11 @@ def prepare(db,site,mode,args):
     from realityview.streaming.reconstruction import Projector
     groups=japan_groups(db,site,STARTS[site],args.frames)
     front=mode=='front'
-    rows=[sources(g,front) for g in groups]
+    # Reuse the held-out front experiment's six sources and calibration for a follow target.
+    wide=mode=='follow_wide'
+    if wide and site not in EXTRA:raise ValueError('Wide follow uses the extra validation trips')
+    rows=[sources(g,front or wide) for g in groups]
+    depth_mode='front' if wide else mode
     site_key='jp'+site
     work=args.cache/'rig'/site_key
     for i,group in enumerate(rows):
@@ -86,7 +90,7 @@ def prepare(db,site,mode,args):
         np.testing.assert_allclose(oracle.targets,np.linalg.inv(target[0])@target,atol=1e-5)
     for i,g in enumerate(rows):
         start=time.perf_counter()
-        data,mask=load_frame(db,g,cams[i],args.cache/'depth'/mode/site_key/f'{i:03d}.npz',
+        data,mask=load_frame(db,g,cams[i],args.cache/'depth'/depth_mode/site_key/f'{i:03d}.npz',
                              args.cache/'masks' if args.segment else None)
         mask_store[i]=mask
         cache={i:data}
@@ -147,7 +151,7 @@ if __name__=='__main__':
     p.add_argument('--segment',action='store_true')
     p.add_argument('--frames',type=int,choices=range(17,38),default=37)
     p.add_argument('--sites',nargs='+',default=['15367','1341','2144'],choices=STARTS)
-    p.add_argument('--modes',nargs='+',default=['follow','front'],choices=['follow','front'])
+    p.add_argument('--modes',nargs='+',default=['follow','front'],choices=['follow','front','follow_wide'])
     a=p.parse_args()
     upstream(a.official)
     cv2.setNumThreads(1)

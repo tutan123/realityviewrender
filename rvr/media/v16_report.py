@@ -263,7 +263,7 @@ header h1{{font-size:clamp(36px,4vw,58px)}}.bar .wrap{{gap:6px}}.bar a{{letter-s
         ('P1','连续轨迹与延迟','带真实位姿的多条 60 秒记录。记录世界坐标漂移与观测到画布的 P95。')])
     html+='</section><footer>V16 · 仅用于研究和回放，生成画面可能包含虚构内容。<a href="#home">返回顶部 ↑</a></footer></main></body></html>'
     if not clips and ('data:video/' in html or '<video' in html):raise ValueError('Media in public edition')
-    dest=ROOT/'index.html' if clips else Path('reports/10-v16.html')
+    dest=ROOT/'index.html' if clips else Path('reports/archive/10-v16.html')
     dest.write_text(html,encoding='utf8',newline='\n')
     print(dest,dest.stat().st_size)
 

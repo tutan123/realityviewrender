@@ -166,7 +166,7 @@ python -m realityview.inference --config realityview/config/examples.yaml --scen
 @media(max-width:650px){#v20player{padding:12px}#v20player .row{gap:6px}#v20player .row button{font-size:14px}}
 .steps,#strip{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}.steps b,#strip b{flex:1 0 112px;background:#d9eee6;border-top:3px solid #147164;padding:12px;font-size:.9em}.steps b:last-child,#strip b:last-child{background:#f6e6d2;border-color:#ad5628}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#18363e;color:#e6f8f5;padding:18px;border-radius:10px}input,select{max-width:100%;padding:6px;border:1px solid #89a9a5;border-radius:6px}#length{width:90px}.entry,.sources a{overflow-wrap:anywhere} .entry summary{font-size:.97em}.choices{margin-top:22px}#lanes{min-height:85px}header svg{width:100%;max-height:340px}#files{margin-top:18px}.entry[hidden]{display:none!important} .row label{min-width:0}section{overflow-wrap:anywhere} @media(max-width:650px){.wrap{padding-inline:16px}.bar button{padding:4px 6px}.bar a{font-size:14px}}</style>
 <body><nav class="bar"><div class="wrap"><a href="#top">DriveRender　/　11</a><span>源码导读　·　1179cbd</span><div class="row"><button id="font">大字阅读</button><button id="print">打印</button></div><i id="progress"></i></div></nav>
-<header id="top"><div class="wrap"><div><div class="eyebrow">TECHNICAL ATLAS　/　论文 V3　·　官方实现</div><h1>从行车记录<br>到<em>虚拟跟车</em></h1><p>沿一张投影图走进 DriveRender。先看模型有哪些现场证据，再看它如何补洞，以及怎样把生成步骤压缩到一两步。</p><div class="row"><span class="badge">9 个章节</span><span class="badge">86 个源码文件</span><button class="badge" id="watchV20" type="button" aria-haspopup="dialog">看 V20 效果视频 ▶</button><a class="badge" href="13-chain.html#v20">V20 对照报告 ↗</a></div></div>
+<header id="top"><div class="wrap"><div><div class="eyebrow">TECHNICAL ATLAS　/　论文 V3　·　官方实现</div><h1>从行车记录<br>到<em>虚拟跟车</em></h1><p>沿一张投影图走进 DriveRender。先看模型有哪些现场证据，再看它如何补洞，以及怎样把生成步骤压缩到一两步。</p><div class="row"><span class="badge">9 个章节</span><span class="badge">86 个源码文件</span><button class="badge" id="watchV20" type="button" aria-haspopup="dialog">看 V20 效果视频 ▶</button><a class="badge" href="09-base.html#v21">V21 与官方对照 ↗</a><a class="badge" href="02-progress.html#v21">项目进展与 V21 视频 ↗</a></div></div>
 <figure><svg viewBox="0 0 450 278" role="img" aria-label="观测转为点云，再投影到虚拟机位。目标、几何和历史进入视频模型"><rect width="450" height="278" rx="16" fill="#17373f"/>
 <g fill="#cbefe7" font-size="14"><text x="20" y="32">01　多视角观测</text><text x="268" y="32">02　彩色点云</text><text x="255" y="254">03　目标视角投影</text><text x="20" y="254">04　新视角视频</text></g>
 <g stroke="#7deac8" fill="none" stroke-width="2"><path d="M116 84H244l-10 -7m10 7-10 7M333 118v32l-7 -9m7 9 7-9M257 196H139l10 -7m-10 7 10 7"/>
@@ -185,7 +185,7 @@ python -m realityview.inference --config realityview/config/examples.yaml --scen
 <p id="v20caption" aria-live="polite"></p>
 <video id="v20clip" controls muted playsinline preload="auto" hidden></video>
 <p id="v20error" role="status" hidden></p>
-<div class="row foot"><a href="13-chain.html#v20">查看 V20 实验报告 ↗</a>
+<div class="row foot"><a href="09-base.html#v20">查看 V20 实验报告 ↗</a>
 <a id="v20long" hidden>打开本机影像版 ↗</a>
 <span>此处展示本项目实验，视频来自本机 output/v20 目录。</span></div>
 </dialog>

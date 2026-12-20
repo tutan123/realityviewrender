@@ -1,6 +1,6 @@
 # 官方、V15 和 V18 的全链路复核
 
-[59 项逐站对照与权重表](../reports/13-chain.html) · [包含旧实验的完整版](../reports/09-base.html) · [官方 86 个 Python 文件索引](../reports/11-official.html)
+[59 项逐站对照与权重表](../reports/09-base.html#flowaudit) · [V21 三方对照](../reports/09-base.html#v21) · [官方 86 个 Python 文件索引](../reports/11-official.html)
 
 本机影像版分别在 `output/audit/index.html` 和 `output/base15/study.html`。第一份带三列对照、早期 V15 六格视频、原相机与掩码、五片噪声轮换试验。所有新录制内容均为离线回放。公开版只包含技术说明、源码链接和汇总数据。
 

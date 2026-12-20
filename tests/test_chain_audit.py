@@ -41,7 +41,7 @@ class ChainAuditTests(unittest.TestCase):
         for r in rows:
             self.assertLessEqual(sum(r['kept_by_camera']),r['points_valid'])
             self.assertLessEqual(r['observed'],r['total'])
-        for path in ('reports/13-chain.html','reports/09-base.html'):
+        for path in ('reports/archive/13-chain.html','reports/09-base.html'):
             html=Path(path).read_text(encoding='utf8')
             for mark in ('data:image/','data:video/','<video ','<img '):
                 self.assertNotIn(mark,html)

@@ -7,6 +7,7 @@ from pathlib import Path
 import markdown
 from bs4 import BeautifulSoup
 from media import ROOT, MEDIA, prepare, uri
+from progress21 import summary as progress21
 
 HERE = Path(__file__).resolve().parent
 UPSTREAM = 'https://github.com/tutan123/realityviewrender'
@@ -24,8 +25,8 @@ def find(group, width, codec='wan', variant='baseline', nfe=2, length=5, src='pu
 def clip(name):
     _,caption,times = MEDIA[name]
     buttons=''.join(f'<button data-cue="{t}">{t} 秒</button>' for t in times)
-    duration='31.7' if name=='v4-rolling' else '5.7'
-    aspect={'v3-scale':'1632/604','v4-rolling':'1632/604','v5-depth':'1328/920',
+    duration={'v4-rolling':'31.7','v8-compare':'11.4'}.get(name,'5.7')
+    aspect={'v7-handoff':'1440/838','v8-compare':'1440/768','v3-scale':'1632/604','v4-rolling':'1632/604','v5-depth':'1328/920',
             'v5-da3':'1280/736','v5-moge':'1280/736','v6-speed':'1328/918','v6-window':'1328/950'}
     return f'''<figure class="clip" style="--ar:{aspect.get(name,'1504/760')}"><video controls playsinline preload="none" aria-label="{caption}"
         poster="@@POSTER-{name}@@" src="@@VIDEO-{name}@@"></video>
@@ -82,8 +83,8 @@ def roadmap():
         ('01','固定真实评测集','同一六路片段关闭两路做对照。加入长弯、夜间和并线，按道路分离训练与测试。','记录 60 秒连续片段的黄线漂移、车辆交接漏帧和重影次数。'),
         ('02','标定相机与修复侧向交接','验证时钟、内外参和畸变。融合车速、视觉运动和车辆三维轨迹。','检查静态点重投影误差及 P90，单独统计动态物体和侧面盲区。'),
         ('03','建立因果回放','按真实时间戳送入输入，去掉全段平滑和段尾参考，给队列设上限。','测采集到展示的 P50、P95、积压和丢帧。暂停输入后不得继续显示旧车为新观测。'),
-        ('04','蒸馏出一步学生','固定两步教师和条件，先过拟合少量端点，再用学生历史训练。','同分辨率比较一步、两步和四步，在口径一致时检查质量与速度。'),
-        ('05','训练短窗和更小的学生','条件只编码一次。比较 1–2 帧交付与当前长窗，按预算单独核算生成器和视觉前端。','以每秒 24 张新生成画面和 P95 低于 100 毫秒为目标，另报 30 FPS 的差距。'),
+        ('04','检验跟车一步学生','扩充不同路型和相机位姿，比较首窗、续窗和滚动误差。','同分辨率比较一步、两步和四步，在口径一致时检查质量与速度。'),
+        ('05','训练短窗和更小的学生','条件只编码一次。比较 1–2 帧交付与当前长窗，按预算单独核算生成器和视觉前端。','先稳定交付每秒 5 张新图，再验证 10–20 张。同步报告首帧与 P95 延迟。'),
     ]
     return '<div class="todo">'+''.join(f'''<article><span>{n}</span><div><h3>{title}</h3><p>{action}</p>
         <p><strong>验收</strong>　{check}</p></div></article>''' for n,title,action,check in work)+'</div>'
@@ -131,6 +132,9 @@ def article(markup,source_dir):
         else:
             table.wrap(soup.new_tag('div',attrs={'class':'tablebox','tabindex':'0'}))
     for a in soup.select('a[href]'):
+        if a['href'].startswith('report:'):
+            a['href']=a['href'].removeprefix('report:')
+            continue
         if a['href'].startswith(('https://','#')):
             continue
         if a['href']=='realtime.md':
@@ -139,6 +143,7 @@ def article(markup,source_dir):
             relative=(source_dir/a['href']).resolve().relative_to(ROOT).as_posix()
             a['href']=UPSTREAM+'/blob/main/'+relative
     widgets={
+        'v21summary':lambda:progress21(ROOT),
         'throughput':speed, 'depthgallery':gallery, 'ledger':tasks, 'roadmap':roadmap, 'simulation':simulator,
         'pipeline':lambda:flow([('同步','四路或六路'),('定位','车速与视觉'),('投影','深度和遮挡'),('补全','视频扩散'),('合成','虚拟车身')]),
         'training':lambda:flow([('相同输入','噪声与条件'),('冻结教师','两次去噪'),('训练学生','一次预测'),('自回放','修正漂移')]),
@@ -222,7 +227,11 @@ def sections(is_plan):
     else:
         markup=(HERE/'history.md').read_text(encoding='utf-8')
         index=[('pipeline','生成流程'),('v1','V1　单相机'),('v2','V2　多路输入'),('v3','V3　尺度校正'),
-               ('v4','V4　长片测试'),('v5','V5　深度与边角'),('v6','V6　生成提速'),('limits','当前不足'),
+               ('v4','V4　长片测试'),('v5','V5　深度与边角'),('v6','V6　生成提速'),
+               ('v7','V7–8　旁车与一步'),('v9','V9–10　学生模型'),('v11','V11–12　作者代码'),
+               ('v13','V13–14　短窗与蒸馏'),('v15','V15–16　画质基线'),
+               ('v17','V17–18　新图刷新'),('v19','V19　对照复测'),
+               ('v20','V20　完整窗口'),('v21','V21　首窗和历史'),('limits','当前不足'),
                ('todo','待办与验收'),('train','训练与加速')]
     blocks=re.split(r'^## ',markup,flags=re.M)[1:]
     assert len(index)==len(blocks)
@@ -237,7 +246,7 @@ def sections(is_plan):
 def build(is_plan):
     nav,body=sections(is_plan)
     if is_plan:
-        filename,other,more='01-realtime','02-progress','项目全程'
+        filename,other,more='01-realtime','../02-progress','项目全程'
         title='实时生成与一步后训练'
         headline='实时生成与<br>一步后训练'
         intro='保留完整几何条件，先降低编解码与历史计算的成本。下一步，用两步教师训练一步学生，再让短窗口只依赖已到达的画面。'
@@ -245,13 +254,15 @@ def build(is_plan):
         numbers=[('2.43','FPS','640 × 368 两步预览'),('12.37','FPS','320 × 192 两步预览'),('3.31','秒','10 fps 输入模拟首帧')]
         note='前两项只计生成阶段。首帧延迟取另一轮 320 × 192 测试，尚未实现端到端实时生成。'
     else:
-        filename,other,more='02-progress','01-realtime','实时训练方案'
+        filename,other,more='02-progress','archive/01-realtime','实时训练方案'
         title='项目进展与待办事项'
         headline='从行车录像到<br>车外跟车视角'
-        intro='从一张图的视角旋转，到四路和六路录像的连续生成。沿着六个阶段看画面如何改善，哪些误差还在，以及接下来如何验证。'
+        intro='从单张照片到六路重建，再到一步生成。沿着同一辆旁车，分清几何、窗口历史和采样步数各自影响了什么。'
         deck='02　项目进展'
-        numbers=[('V1–V6','','六个实验阶段'),('31.7','秒','连续生成 317 帧'),('17','项','开发与验证记录')]
-        note='截至 V6，离线流程已跑通。车辆交接、相机标定和低延迟连续生成仍需验证。'
+        numbers=[('V1–V21','','完整实验历程'),('V15','','跟车画质基线 · 两步'),('2.61','张/秒','V18 四路最新观测 · 双解码')]
+        note='同一张 RTX 3060，整窗吞吐和浏览器收到新画面的速率不可混用。画质以车辆是否完整、轨迹是否连续为先。'
+    shortcuts='' if is_plan else '<div class="jump21"><a href="#v21">最新 V21 ↓</a><a href="#v20">V20 对照 ↓</a><a href="11-official.html">官方导读 ↗</a></div>'
+    provenance='基于' if is_plan else 'V7–V21 数据见 <a href="'+UPSTREAM+'/tree/main/benchmarks">各版本评测记录</a>。早期部分基于'
     metrics=''.join(f'<div><b>{v}<small>{u}</small></b><span>{d}</span></div>' for v,u,d in numbers)
     style=(HERE/'style.css').read_text(encoding='utf-8')
     script=(HERE/'reader.js').read_text(encoding='utf-8')
@@ -262,19 +273,19 @@ def build(is_plan):
 <header><div class="wrap">
 <a class="wordmark" href="#top"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
 <rect width="36" height="36" rx="9" fill="#0b554d"/><path fill="#ade5c4" d="M4 28 14 8h2l-5 20zm28 0L22 8h-2l5 20z"/><path stroke="#fff" stroke-width="2" d="M18 9v3m0 3v4m0 4v5"/></svg>Reality View Render</a>
-<div class="actions"><a class="companion" href="{other}.html">{more} ↗</a>
+<div class="actions"><a class="companion" href="{'../02-progress.html' if is_plan else '09-base.html#v21'}">{'项目全程' if is_plan else '版本对比'} ↗</a>
 <button id="size" aria-pressed="false">放大文字</button><button id="print">打印</button></div>
 <progress max="1" value="0" aria-label="阅读进度"></progress></div></header>
 <main class="wrap" id="top">
-<div class="cover"><div class="hero-copy"><div class="edition">{deck}　 /　 2026.12.18</div>
-<h1>{headline}</h1><p>{intro}</p></div><div class="hero-image">
+<div class="cover"><div class="hero-copy"><div class="edition">{deck}　 /　 {'2026.12.18' if is_plan else '2026.12.20'}</div>
+<h1>{headline}</h1><p>{intro}</p>{shortcuts}</div><div class="hero-image">
 <img alt="公开六路录像生成的车外跟车画面" src="@@COVER@@"><span>V5　/　公开六路　·　DA3</span></div></div>
 <div class="numbers">{metrics}</div><p class="context">{note}</p>
 <div class="layout"><aside><nav aria-label="章节目录"><strong>阅读目录</strong>{nav}</nav></aside>
 <div class="sections">{body}
 <footer><h2>素材与记录</h2>
-<p>基于 <a href="{UPSTREAM}/tree/c2e13ad">V6 代码和实测记录</a>、<a href="https://arxiv.org/abs/2611.40556">DriveRender 论文</a>与公开权重。非官方实现，结果仅用于研究和可视化。</p>
-<p>视频来自 cfahlgren1 的 <a href="https://huggingface.co/datasets/cfahlgren1/tesla-fsd-drive-5min">Tesla FSD Drive 5 min</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。经过同步、裁切、深度投影、生成、部分自车合成、标注和压缩。只嵌入公开衍生片段，四路实车仅列统计结果。</p>
+<p>{provenance} <a href="{UPSTREAM}/tree/c2e13ad">V6 代码和实测记录</a>、<a href="https://arxiv.org/abs/2611.40556">DriveRender 论文</a>与公开权重。非官方实现，结果仅用于研究和可视化。</p>
+<p>早期公开样片来自 cfahlgren1 的 <a href="https://huggingface.co/datasets/cfahlgren1/tesla-fsd-drive-5min">Tesla FSD Drive 5 min</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。经过同步、裁切、深度投影、生成、部分自车合成、标注和压缩。只嵌入公开衍生片段，四路实车仅列统计结果。</p>
 <p>本页可单独离线阅读。引用和代码链接需联网，切换另一份报告时请将两份文件放在一起。</p>
 <div class="end"><a href="{other}.html">{more} ↗</a><a href="#top">回到开头 ↑</a></div></footer></div></div></main>
 <script>{script}</script></body></html>'''
@@ -286,11 +297,14 @@ def build(is_plan):
         return uri(prepare(stem)[kind=='POSTER'])
     page=re.sub(r'@@([\w-]+)@@',insert,page)
     assert '@@' not in page and '{{' not in page
-    path=HERE.parent/(filename+'.html')
+    path=(HERE.parent/'archive' if is_plan else HERE.parent)/(filename+'.html')
     path.write_bytes(page.encode('utf-8'))
     print(path.name,f'{path.stat().st_size/1e6:.2f} MB',page.count('<video'),'videos')
 
 
 if __name__=='__main__':
-    build(True)
+    import argparse
+    p=argparse.ArgumentParser()
+    p.add_argument('--progress-only',action='store_true')
+    if not p.parse_args().progress_only:build(True)
     build(False)
