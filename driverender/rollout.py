@@ -2,6 +2,8 @@
 
 import math
 import random
+import time
+from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 
@@ -11,6 +13,10 @@ import torch
 from .inference_cache import PointCache
 from .streaming import video_frames, video_tensor
 from .utils.geometry.camera import get_plucker_embedding
+
+
+def _phase(trace, name, **fields):
+    return trace.span(name, **fields) if trace is not None else nullcontext()
 
 
 def window_plan(num_frames, window_latents=5, *, pad_last_window=False):
@@ -79,7 +85,7 @@ def encode_references(pipe, sample, indices, height, width):
 
 
 @torch.inference_mode()
-def generate(pipe, sample, prompt, steps, sampler, seed, writer, *, early_frames=False):
+def generate(pipe, sample, prompt, steps, sampler, seed, writer, *, early_frames=False, trace=None):
     """Stream exactly the input frame count to the caller's video writer."""
     height, width = 480, 832
     frame_count = len(sample["point_cloud_video"])
@@ -96,12 +102,14 @@ def generate(pipe, sample, prompt, steps, sampler, seed, writer, *, early_frames
         else []
         for _, _, p0, p1 in windows
     ]
-    context = pipe.encode_prompt(prompt)
+    with _phase(trace, "prompt_encode"):
+        context = pipe.encode_prompt(prompt)
     # References are encoded before opening the PC stream's persistent VAE cache.
-    references = [
-        encode_references(pipe, sample, picks, height, width) if picks else (None, None)
-        for picks in indices
-    ]
+    with _phase(trace, "reference_encode"):
+        references = [
+            encode_references(pipe, sample, picks, height, width) if picks else (None, None)
+            for picks in indices
+        ]
 
     result = generate_windows(
         pipe,
@@ -117,6 +125,7 @@ def generate(pipe, sample, prompt, steps, sampler, seed, writer, *, early_frames
         prefetch=True,
         early_frames=early_frames,
         point_paths=getattr(sample["point_cloud_video"], "paths", None),
+        trace=trace,
     )
     result["reference_indices"] = indices
     return result
@@ -138,11 +147,13 @@ def generate_windows(
     prefetch=False,
     early_frames=False,
     point_paths=None,
+    trace=None,
 ):
     """Request each padded window on demand, keeping VAE state and history alive."""
     height, width = 480, 832
     history, written = None, 0
-    text_kv = pipe.dit.prepare_text(context) if context is not None else None
+    with _phase(trace, "text_kv_prepare"):
+        text_kv = pipe.dit.prepare_text(context) if context is not None else None
     cache = (
         PointCache(pipe.point_cache, point_paths, windows)
         if point_paths and pipe.point_cache
@@ -153,44 +164,62 @@ def generate_windows(
         ThreadPoolExecutor(max_workers=1) if prefetch and len(windows) > 1 else None
     )
     pending = None
+
+    def read_window(index_, start, end):
+        if trace is None:
+            return get_window(start, end)
+        wall_start = time.perf_counter()
+        result = get_window(start, end)
+        trace.record_interval(
+            "window_read", wall_start, time.perf_counter(), window=index_
+        )
+        return result
+
     try:
         for index, (z0, z1, p0, p1) in enumerate(windows):
             first = index == 0
-            rgb, alpha, motion, intrinsics, targets = (
-                pending.result() if pending is not None else get_window(p0, p1)
-            )
-            if reader is not None and index + 1 < len(windows):
-                pending = reader.submit(get_window, *windows[index + 1][2:])
-            if cache is not None and cache.latents is not None:
-                points = cache.latents[:, :, z0:z1].to(pipe.device).contiguous()
-            else:
-                points = pipe.vae.streaming_encode(
-                    video_tensor(rgb, pipe), include_head=first
+            with _phase(trace, "window_wait", window=index):
+                rgb, alpha, motion, intrinsics, targets = (
+                    pending.result() if pending is not None else read_window(index, p0, p1)
                 )
+            if reader is not None and index + 1 < len(windows):
+                pending = reader.submit(
+                    read_window, index + 1, *windows[index + 1][2:]
+                )
+            if cache is not None and cache.latents is not None:
+                with _phase(trace, "points_cache_slice", window=index):
+                    points = cache.latents[:, :, z0:z1].to(pipe.device).contiguous()
+            else:
+                with _phase(trace, "points_encode", window=index):
+                    points = pipe.vae.streaming_encode(
+                        video_tensor(rgb, pipe), include_head=first
+                    )
             # The first latent covers one frame. All later latents end on every fourth frame.
             poses = slice(0 if first else 3, None, 4)
-            camera = camera_tokens(
-                pipe,
-                intrinsics[poses],
-                targets[poses],
-                height,
-                width,
-                pipe.device,
-            )
+            with _phase(trace, "camera_tokens", window=index):
+                camera = camera_tokens(
+                    pipe,
+                    intrinsics[poses],
+                    targets[poses],
+                    height,
+                    width,
+                    pipe.device,
+                )
             ref_latents, ref_rays = references[index] if references else (None, None)
-            output = pipe(
-                points=points,
-                alpha=alpha,
-                motion=motion,
-                history=history,
-                camera=camera,
-                references=ref_latents,
-                reference_camera=ref_rays,
-                text_kv=text_kv,
-                seed=seed,
-                steps=steps,
-                sampler=sampler,
-            )
+            if trace is None:
+                output = pipe(
+                    points=points, alpha=alpha, motion=motion, history=history,
+                    camera=camera, references=ref_latents, reference_camera=ref_rays,
+                    text_kv=text_kv, seed=seed, steps=steps, sampler=sampler,
+                )
+            else:
+                with trace.scope(window=index), trace.span("denoise"):
+                    output = pipe(
+                        points=points, alpha=alpha, motion=motion, history=history,
+                        camera=camera, references=ref_latents, reference_camera=ref_rays,
+                        text_kv=text_kv, seed=seed, steps=steps, sampler=sampler,
+                        trace=trace,
+                    )
             history = output[:, :, -3:]
             # Keep the full denoising window for conditioning. The causal decoder
             # only needs latent groups that contribute to real output frames.
@@ -204,13 +233,14 @@ def generate_windows(
                 else (pipe.vae.streaming_decode(latents),)
             )
             decoded_count = 0
-            for decoded in chunks:
-                count = min(decoded.shape[2], valid - decoded_count)
-                if count > 0:
-                    for frame in video_frames(decoded[:, :, :count]):
-                        writer.append_data(frame)
-                        written += 1
-                decoded_count += decoded.shape[2]
+            with _phase(trace, "vae_decode_emit", window=index):
+                for decoded in chunks:
+                    count = min(decoded.shape[2], valid - decoded_count)
+                    if count > 0:
+                        for frame in video_frames(decoded[:, :, :count]):
+                            writer.append_data(frame)
+                            written += 1
+                    decoded_count += decoded.shape[2]
             expected = groups * 4 - head
             if decoded_count != expected:
                 raise RuntimeError(
@@ -230,6 +260,8 @@ def generate_windows(
         raise RuntimeError(f"Generated {written} frames, expected {frame_count}")
     if cache is not None:
         cache.finish()
+    if trace is not None:
+        trace.note("rollout_end", frames=written)
     return dict(
         frames=written,
         padded_input_frames=windows[-1][3] - frame_count,

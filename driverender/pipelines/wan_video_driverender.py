@@ -1,5 +1,6 @@
 # Adapted for DriveRender inference from DiffSynth-Studio (Apache-2.0).
 from collections import OrderedDict
+from contextlib import nullcontext
 
 import numpy as np
 import torch
@@ -73,6 +74,7 @@ class DriveRenderPipeline(torch.nn.Module):
         seed,
         steps,
         sampler,
+        trace=None,
     ):
         first = history is None
         encoder = self.dit.latent_encoder
@@ -108,24 +110,28 @@ class DriveRenderPipeline(torch.nn.Module):
         # Standalone callers may supply raw T5 features instead of the clip cache.
         if context is not None:
             text_kv = self.dit.prepare_text(context)
-        window = self.dit.prepare_window(
-            x,
-            history,
-            history_mask,
-            points,
-            point_mask,
-            camera,
-            references,
-            reference_camera,
-        )
+        with (trace.span("prepare_window") if trace is not None else nullcontext()):
+            window = self.dit.prepare_window(
+                x,
+                history,
+                history_mask,
+                points,
+                point_mask,
+                camera,
+                references,
+                reference_camera,
+            )
         self.scheduler = FlowMatchScheduler(steps, sampler, seed)
         cache = {} if self.dit.history_cross_attn else None
         timesteps = self.scheduler.timesteps.to(points)
         for index, timestep in enumerate(timesteps):
             inputs = (x, timestep.reshape(1), text_kv, *window)
-            if self.dit_graph is None:
-                velocity = self.dit.denoise(*inputs, cache)
-            else:
-                velocity = self.dit_graph(*inputs, reuse_conditions=index > 0)
+            context = (trace.span("denoise_step", step=index, t=float(timestep.item()))
+                       if trace is not None else nullcontext())
+            with context:
+                if self.dit_graph is None:
+                    velocity = self.dit.denoise(*inputs, cache)
+                else:
+                    velocity = self.dit_graph(*inputs, reuse_conditions=index > 0)
             x = self.scheduler.step(velocity, index, x)
         return x

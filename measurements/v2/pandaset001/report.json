@@ -1,0 +1,730 @@
+{
+  "mode": "new-v2-diagnostic",
+  "official": "1179cbd",
+  "base": "new-v1 cd38513",
+  "input": "realityview\\examples\\pandaset\\001",
+  "frames": 37,
+  "max_frames": 37,
+  "seed": 0,
+  "checkpoint": "F:\\AgenticRobot\\DriveRender\\1.3b_2step.safetensors",
+  "resolution": [
+    832,
+    480
+  ],
+  "load_seconds": 3.224765899940394,
+  "total_seconds": 47.98959829995874,
+  "script_seconds": 52.07624660001602,
+  "run": {
+    "frames": 37,
+    "padded_input_frames": 0,
+    "windows": 2,
+    "denoiser_calls": 4,
+    "scheduler_timesteps": [
+      1000.0,
+      833.3333129882812
+    ],
+    "reference_indices": [
+      [],
+      []
+    ]
+  },
+  "times_to_caller": [
+    19.493314,
+    20.548931,
+    20.548967,
+    20.548972,
+    20.548974,
+    21.495953,
+    21.495984,
+    21.495988,
+    21.495991,
+    22.443865,
+    22.443895,
+    22.443899,
+    22.443901,
+    23.390543,
+    23.390573,
+    23.390577,
+    23.390579,
+    44.153765,
+    44.153798,
+    44.153802,
+    44.153806,
+    45.105072,
+    45.105107,
+    45.105111,
+    45.105113,
+    46.080062,
+    46.080097,
+    46.0801,
+    46.080102,
+    47.033713,
+    47.033746,
+    47.03375,
+    47.033756,
+    47.987786,
+    47.987818,
+    47.987822,
+    47.987824
+  ],
+  "display": null,
+  "panels": {
+    "alpha_fraction": [
+      0.8071839943910256,
+      0.8065880408653846,
+      0.8013296274038462,
+      0.7944886818910256,
+      0.7896158854166667,
+      0.7908678886217949,
+      0.8089267828525641,
+      0.8393504607371794,
+      0.8723307291666667,
+      0.8945838341346154,
+      0.9044746594551282,
+      0.8938551682692307,
+      0.8772010216346153,
+      0.8753054887820513,
+      0.8774038461538461,
+      0.8782827524038461,
+      0.8785907451923077,
+      0.8833759014423077,
+      0.8856720753205128,
+      0.8843073918269231,
+      0.8855518830128205,
+      0.8738957331730769,
+      0.8443609775641026,
+      0.8121719751602564,
+      0.8124949919871794,
+      0.8222831530448718,
+      0.8358273237179488,
+      0.8541942107371795,
+      0.8575721153846154,
+      0.8573592748397436,
+      0.8535331530448718,
+      0.844608874198718,
+      0.8343925280448717,
+      0.8342272636217949,
+      0.8472981770833333,
+      0.8606896033653846,
+      0.8757186498397436
+    ],
+    "motion_fraction": [
+      0.028911258012820514,
+      0.038752003205128206,
+      0.03775040064102564,
+      0.04106820913461538,
+      0.04012920673076923,
+      0.03783553685897436,
+      0.03726963141025641,
+      0.03536658653846154,
+      0.0705704126602564,
+      0.08840394631410256,
+      0.08573217147435898,
+      0.08047876602564102,
+      0.06378205128205128,
+      0.06315104166666667,
+      0.0638897235576923,
+      0.06200420673076923,
+      0.06627604166666666,
+      0.05791266025641026,
+      0.059232271634615384,
+      0.061701221955128206,
+      0.06456330128205129,
+      0.0679061498397436,
+      0.07124649439102564,
+      0.07462189503205129,
+      0.07601412259615385,
+      0.07769431089743589,
+      0.08001051682692308,
+      0.08206129807692308,
+      0.08212640224358975,
+      0.07977013221153846,
+      0.07524539262820513,
+      0.07165464743589743,
+      0.07079577323717949,
+      0.07122646233974358,
+      0.07349008413461539,
+      0.07565604967948718,
+      0.07236578525641026
+    ],
+    "panels": [
+      "output\\new-v2\\pandaset001\\panels\\frame_0000.png",
+      "output\\new-v2\\pandaset001\\panels\\frame_0016.png",
+      "output\\new-v2\\pandaset001\\panels\\frame_0020.png",
+      "output\\new-v2\\pandaset001\\panels\\frame_0021.png",
+      "output\\new-v2\\pandaset001\\panels\\frame_0028.png",
+      "output\\new-v2\\pandaset001\\panels\\frame_0036.png"
+    ],
+    "source_camera_available": false
+  },
+  "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e",
+  "trace": {
+    "start": 0.0,
+    "events": [
+      {
+        "name": "input_inspect",
+        "start": 4e-05,
+        "end": 0.03531,
+        "seconds": 0.03527
+      },
+      {
+        "name": "input_load",
+        "start": 0.035343,
+        "end": 0.054679,
+        "seconds": 0.019336
+      },
+      {
+        "name": "prompt_encode",
+        "start": 0.056646,
+        "end": 0.057188,
+        "seconds": 0.000542
+      },
+      {
+        "name": "reference_encode",
+        "start": 0.057211,
+        "end": 0.057217,
+        "seconds": 6e-06
+      },
+      {
+        "name": "text_kv_prepare",
+        "start": 0.057256,
+        "end": 0.206601,
+        "seconds": 0.149345
+      },
+      {
+        "name": "window_read",
+        "start": 0.206988,
+        "end": 0.335967,
+        "seconds": 0.128979,
+        "window": 0
+      },
+      {
+        "name": "window_wait",
+        "start": 0.206986,
+        "end": 0.336066,
+        "seconds": 0.12908,
+        "window": 0
+      },
+      {
+        "name": "window_read",
+        "start": 0.336763,
+        "end": 0.487238,
+        "seconds": 0.150474,
+        "window": 1
+      },
+      {
+        "name": "points_encode",
+        "start": 0.33686,
+        "end": 2.893054,
+        "seconds": 2.556193,
+        "window": 0
+      },
+      {
+        "name": "camera_tokens",
+        "start": 2.893101,
+        "end": 2.93158,
+        "seconds": 0.038479,
+        "window": 0
+      },
+      {
+        "name": "prepare_window",
+        "start": 2.939633,
+        "end": 2.951797,
+        "seconds": 0.012163,
+        "window": 0
+      },
+      {
+        "name": "denoise_step",
+        "start": 2.952178,
+        "end": 11.066355,
+        "seconds": 8.114177,
+        "step": 0,
+        "t": 1000.0,
+        "window": 0
+      },
+      {
+        "name": "denoise_step",
+        "start": 11.067214,
+        "end": 19.163945,
+        "seconds": 8.096731,
+        "step": 1,
+        "t": 832.0,
+        "window": 0
+      },
+      {
+        "name": "denoise",
+        "start": 2.931631,
+        "end": 19.164277,
+        "seconds": 16.232646,
+        "window": 0
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 19.493323,
+        "end": 19.493323,
+        "seconds": 0.0,
+        "frame": 0
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 20.548942,
+        "end": 20.548942,
+        "seconds": 0.0,
+        "frame": 1
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 20.548967,
+        "end": 20.548967,
+        "seconds": 0.0,
+        "frame": 2
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 20.548972,
+        "end": 20.548972,
+        "seconds": 0.0,
+        "frame": 3
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 20.548974,
+        "end": 20.548974,
+        "seconds": 0.0,
+        "frame": 4
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 21.49596,
+        "end": 21.49596,
+        "seconds": 0.0,
+        "frame": 5
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 21.495984,
+        "end": 21.495984,
+        "seconds": 0.0,
+        "frame": 6
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 21.495989,
+        "end": 21.495989,
+        "seconds": 0.0,
+        "frame": 7
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 21.495992,
+        "end": 21.495992,
+        "seconds": 0.0,
+        "frame": 8
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 22.443873,
+        "end": 22.443873,
+        "seconds": 0.0,
+        "frame": 9
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 22.443896,
+        "end": 22.443896,
+        "seconds": 0.0,
+        "frame": 10
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 22.443899,
+        "end": 22.443899,
+        "seconds": 0.0,
+        "frame": 11
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 22.443901,
+        "end": 22.443901,
+        "seconds": 0.0,
+        "frame": 12
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 23.390551,
+        "end": 23.390551,
+        "seconds": 0.0,
+        "frame": 13
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 23.390574,
+        "end": 23.390574,
+        "seconds": 0.0,
+        "frame": 14
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 23.390577,
+        "end": 23.390577,
+        "seconds": 0.0,
+        "frame": 15
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 23.390581,
+        "end": 23.390581,
+        "seconds": 0.0,
+        "frame": 16
+      },
+      {
+        "name": "vae_decode_emit",
+        "start": 19.164344,
+        "end": 23.390673,
+        "seconds": 4.226329,
+        "window": 0
+      },
+      {
+        "name": "window_wait",
+        "start": 23.390743,
+        "end": 23.391339,
+        "seconds": 0.000595,
+        "window": 1
+      },
+      {
+        "name": "points_encode",
+        "start": 23.391358,
+        "end": 26.165796,
+        "seconds": 2.774438,
+        "window": 1
+      },
+      {
+        "name": "camera_tokens",
+        "start": 26.165904,
+        "end": 26.166847,
+        "seconds": 0.000943,
+        "window": 1
+      },
+      {
+        "name": "prepare_window",
+        "start": 26.173654,
+        "end": 26.179516,
+        "seconds": 0.005862,
+        "window": 1
+      },
+      {
+        "name": "denoise_step",
+        "start": 26.179886,
+        "end": 34.656789,
+        "seconds": 8.476904,
+        "step": 0,
+        "t": 1000.0,
+        "window": 1
+      },
+      {
+        "name": "denoise_step",
+        "start": 34.65719,
+        "end": 43.201224,
+        "seconds": 8.544035,
+        "step": 1,
+        "t": 832.0,
+        "window": 1
+      },
+      {
+        "name": "denoise",
+        "start": 26.166873,
+        "end": 43.201568,
+        "seconds": 17.034695,
+        "window": 1
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 44.153774,
+        "end": 44.153774,
+        "seconds": 0.0,
+        "frame": 17
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 44.153798,
+        "end": 44.153798,
+        "seconds": 0.0,
+        "frame": 18
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 44.153803,
+        "end": 44.153803,
+        "seconds": 0.0,
+        "frame": 19
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 44.153806,
+        "end": 44.153806,
+        "seconds": 0.0,
+        "frame": 20
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 45.105082,
+        "end": 45.105082,
+        "seconds": 0.0,
+        "frame": 21
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 45.105108,
+        "end": 45.105108,
+        "seconds": 0.0,
+        "frame": 22
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 45.105111,
+        "end": 45.105111,
+        "seconds": 0.0,
+        "frame": 23
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 45.105115,
+        "end": 45.105115,
+        "seconds": 0.0,
+        "frame": 24
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 46.08007,
+        "end": 46.08007,
+        "seconds": 0.0,
+        "frame": 25
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 46.080097,
+        "end": 46.080097,
+        "seconds": 0.0,
+        "frame": 26
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 46.0801,
+        "end": 46.0801,
+        "seconds": 0.0,
+        "frame": 27
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 46.080103,
+        "end": 46.080103,
+        "seconds": 0.0,
+        "frame": 28
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 47.033721,
+        "end": 47.033721,
+        "seconds": 0.0,
+        "frame": 29
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 47.033746,
+        "end": 47.033746,
+        "seconds": 0.0,
+        "frame": 30
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 47.033751,
+        "end": 47.033751,
+        "seconds": 0.0,
+        "frame": 31
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 47.033756,
+        "end": 47.033756,
+        "seconds": 0.0,
+        "frame": 32
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 47.987794,
+        "end": 47.987794,
+        "seconds": 0.0,
+        "frame": 33
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 47.987819,
+        "end": 47.987819,
+        "seconds": 0.0,
+        "frame": 34
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 47.987822,
+        "end": 47.987822,
+        "seconds": 0.0,
+        "frame": 35
+      },
+      {
+        "name": "rgb_to_caller",
+        "start": 47.987824,
+        "end": 47.987824,
+        "seconds": 0.0,
+        "frame": 36
+      },
+      {
+        "name": "vae_decode_emit",
+        "start": 43.201646,
+        "end": 47.987914,
+        "seconds": 4.786268,
+        "window": 1
+      },
+      {
+        "name": "rollout_end",
+        "start": 47.988778,
+        "end": 47.988778,
+        "seconds": 0.0,
+        "frames": 37
+      },
+      {
+        "name": "capture_complete",
+        "start": 47.989601,
+        "end": 47.989601,
+        "seconds": 0.0,
+        "frames": 37
+      },
+      {
+        "name": "panels_after_run",
+        "start": 48.549816,
+        "end": 52.07617,
+        "seconds": 3.526354
+      }
+    ],
+    "summary": {
+      "input_inspect": {
+        "count": 1,
+        "total_s": 0.03527,
+        "min_s": 0.03527,
+        "median_s": 0.03527,
+        "max_s": 0.03527
+      },
+      "input_load": {
+        "count": 1,
+        "total_s": 0.019336,
+        "min_s": 0.019336,
+        "median_s": 0.019336,
+        "max_s": 0.019336
+      },
+      "prompt_encode": {
+        "count": 1,
+        "total_s": 0.000542,
+        "min_s": 0.000542,
+        "median_s": 0.000542,
+        "max_s": 0.000542
+      },
+      "reference_encode": {
+        "count": 1,
+        "total_s": 6e-06,
+        "min_s": 6e-06,
+        "median_s": 6e-06,
+        "max_s": 6e-06
+      },
+      "text_kv_prepare": {
+        "count": 1,
+        "total_s": 0.149345,
+        "min_s": 0.149345,
+        "median_s": 0.149345,
+        "max_s": 0.149345
+      },
+      "window_read": {
+        "count": 2,
+        "total_s": 0.279453,
+        "min_s": 0.128979,
+        "median_s": 0.139727,
+        "max_s": 0.150474
+      },
+      "window_wait": {
+        "count": 2,
+        "total_s": 0.129675,
+        "min_s": 0.000595,
+        "median_s": 0.064838,
+        "max_s": 0.12908
+      },
+      "points_encode": {
+        "count": 2,
+        "total_s": 5.330631,
+        "min_s": 2.556193,
+        "median_s": 2.665316,
+        "max_s": 2.774438
+      },
+      "camera_tokens": {
+        "count": 2,
+        "total_s": 0.039422,
+        "min_s": 0.000943,
+        "median_s": 0.019711,
+        "max_s": 0.038479
+      },
+      "prepare_window": {
+        "count": 2,
+        "total_s": 0.018025,
+        "min_s": 0.005862,
+        "median_s": 0.009012,
+        "max_s": 0.012163
+      },
+      "denoise_step": {
+        "count": 4,
+        "total_s": 33.231847,
+        "min_s": 8.096731,
+        "median_s": 8.29554,
+        "max_s": 8.544035
+      },
+      "denoise": {
+        "count": 2,
+        "total_s": 33.267341,
+        "min_s": 16.232646,
+        "median_s": 16.633671,
+        "max_s": 17.034695
+      },
+      "rgb_to_caller": {
+        "count": 37,
+        "total_s": 0.0,
+        "min_s": 0.0,
+        "median_s": 0.0,
+        "max_s": 0.0
+      },
+      "vae_decode_emit": {
+        "count": 2,
+        "total_s": 9.012597,
+        "min_s": 4.226329,
+        "median_s": 4.506298,
+        "max_s": 4.786268
+      },
+      "rollout_end": {
+        "count": 1,
+        "total_s": 0.0,
+        "min_s": 0.0,
+        "median_s": 0.0,
+        "max_s": 0.0
+      },
+      "capture_complete": {
+        "count": 1,
+        "total_s": 0.0,
+        "min_s": 0.0,
+        "median_s": 0.0,
+        "max_s": 0.0
+      },
+      "panels_after_run": {
+        "count": 1,
+        "total_s": 3.526354,
+        "min_s": 3.526354,
+        "median_s": 3.526354,
+        "max_s": 3.526354
+      }
+    }
+  }
+}
