@@ -25,6 +25,10 @@
 
 **决策：默认仍 V15两步+refs（画质）/ V21首窗一步+续窗两步（折中）/ V21全一步（速度）。** Q6–Q8 80步作为待扩数据验证的真实前摄质量候选；S1/ S1b为最快一步研究候选；S2/S3只作消融。下一步优先：扩独立数据/原生分辨率/长窗；不要用小数据结果直接切默认。
 
+### 14B 教师方案（2026-12-21，待开发机执行）
+
+见 [14B 当教师：可行性调研与开发机执行方案](docs/training-special/14B-teacher-plan.md)。官方 HF 已发布 `14b_1step/2step/4step` 各约30.70GB（DMD sampler；HF revision `2bf75383…`，官方 repo `1179cbd`）。**首选教师候选是 14B-4step，不是1步；但必须先在我们同条件输入/参考/种子上与 V15、Q6–Q8 bake-off；论文的通用得分不等于我们跟车结果。** 3060 不加载14B：只在大显存开发机冻结推理生成 endpoint 缓存（每窗约0.3MB，56窗约17–34MB），拷回3060训练1.3B学生 S5（最后10块rank16、6.31M参数、峰值约6.37GB），同seed与S1/S4对照。考虑容量差与14B为独立DMD few-step权重，先用 Eq.9最后一级2→1 endpoint PSR，不把它当连续flow teacher，不先上flow-map/JVP/DMD训练。默认不动。
+
 ## 官方精读后的第一优先（2026-12-20，待做）
 
 完整理由、动作与验收门见 [论文×官方代码精读报告](reports/13-paper-code.html)、[A1–A6 改进计划](docs/official/our-improvement-plan.md) 与 [V15 路线复核/训练与 pipeline 方案](docs/official/v15-route-analysis.md)。当前画质锚点是 V15 两步（加源参考最好）；速度最佳是 V21 全一步；综合折中是 V21 首窗一步+续窗两步；V22 阴性不替换默认。

@@ -4,6 +4,8 @@
 
 配套：[第一轮 Q/S 记录](Q-S-training-log.md) · [训练特辑 15](../../reports/15-training-special.html) · [训练特辑 14](../../reports/14-training-special.html) · 汇总 JSON `benchmarks/q_s_round2.json`
 
+下一步教师升级方案：[14B 当教师：可行性调研与开发机执行方案](14B-teacher-plan.md)。
+
 ## 1. 补完 S2 step40 的成片评估（原主机内存失败）
 
 从 `output/s/s2-self-b20-29/best-step0040.safetensors` 重新跑 `rvr.experiments.q_eval --steps 1`，六站均成功，无 NaN/OOM。S2 是“用学生自己生成的首窗末3潜帧作为续窗 history，再让 V15 两步教师在这份 history 上给目标”的有监督自回放（不是 Eq.10 DMD）。
