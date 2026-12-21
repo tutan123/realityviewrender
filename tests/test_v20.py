@@ -59,6 +59,8 @@ class RepositoryTests(unittest.TestCase):
         self.assertNotIn("model", index)
         for folder in ["docs", "reports", "rvr", "examples"]:
             for f in Path(folder).rglob("*.md"):
+                if "sources" in f.parts:
+                    continue  # mirrored external README/source snapshots keep upstream-relative links
                 self.check_page(f, index)
         for f in [Path("README.md"), Path("TODO.md")]:
             self.check_page(f, index)
@@ -66,6 +68,7 @@ class RepositoryTests(unittest.TestCase):
     def check_page(self, f, index):
         text = f.read_text(encoding="utf-8-sig")
         for link in re.findall(r"\]\(([^ )]+)\)", text):
+            link = link.strip("<>")  # Markdown permits <destination with spaces>
             if ":" not in link and not link.startswith("#"):
                 self.assertTrue((f.parent / link.split("#")[0]).exists(), (f, link))
         for name in re.findall(r"python run\.py ([a-z][a-z_0-9]*)", text):

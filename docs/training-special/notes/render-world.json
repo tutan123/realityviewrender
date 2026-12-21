@@ -1,0 +1,668 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-20",
+  "language": "zh-CN",
+  "companion_markdown": "docs/training-special/notes/render-world.md",
+  "scope": "Research notes on FlashRender, Waypoint-2, and GenOne, with explicit separation of paper-reported facts, table values, arithmetic by this reader, repo verification, and application analysis for DriveRender RealityView.",
+  "evidence_conventions": {
+    "paper_reported": "Author claims or method statements located by paper section/page.",
+    "table_value": "Numbers transcribed from the paper tables; not independently reproduced.",
+    "repo_check": "Read from public source/model card or repository listing on 2026-12-20; mutable external state.",
+    "our_analysis": "Arithmetic or judgment by this reader, not a result reported by any paper.",
+    "page_numbers": "Physical PDF page numbers matching the PAGE markers in the extracted text."
+  },
+  "papers": {
+    "flashrender": {
+      "metadata": {
+        "title": "FlashRender: Few-Step Generative Rendering via Camera-Controlled Video MeanFlow",
+        "authors": ["Byeongjun Park", "Byung-Hoon Kim", "Hyungjin Chung"],
+        "affiliations": ["EverEx", "Yonsei University", "Korea University"],
+        "arxiv": "2609.03563v1",
+        "primary_category": "cs.CV",
+        "submission_date": "2026-09-03",
+        "pages": 24,
+        "venue_status_in_paper": "Preprint",
+        "pdf_path": "papers/training-special/flashrender-2609.03563.pdf",
+        "text_path": "papers/training-special/text/flashrender-2609.03563.txt",
+        "pdf_bytes": 49941342,
+        "pdf_sha256": "4405863e693371e53a7eb877a4c2ac5505ffc028966787512d9cdcf16757bffa",
+        "project_page": "https://byeongjun-park.github.io/FlashRender/",
+        "official_code": "https://github.com/byeongjun-park/FlashRender"
+      },
+      "problem_and_task": {
+        "task": "Given a source video V_src and target camera trajectory P_tgt, synthesize a target retake V_tgt of the same scene along the new trajectory, preserving source content/dynamics and plausibly filling unseen regions. This is camera-controlled video-to-video generative rendering / dynamic NVS, not text-only generation or pure reconstruction.",
+        "source": "FR p.1 Fig.1, p.2 §1, p.4 §4.1",
+        "claimed_goal": "Match multi-step generative rendering in quality and geometric consistency using 25x lower sampling cost, with better camera controllability including OOD target trajectories.",
+        "source_goal": "FR p.1 Abstract, p.2 §1, p.9 §6",
+        "identified_failure_mode": "Sampling-step-dependent camera control: with identical source video and target trajectory, changing the number of denoising steps changes realized camera movement, scene scale, and spatial grounding of dynamic objects. Clean source-token to noisy target-token correspondences then have to be re-established at each timestep, increasing trajectory curvature and making few-step shortcut learning harder.",
+        "source_failure_mode": "FR p.2 §1, p.4 §4.1, p.16–19 Appendix B/C.3, Figs.3,7,8,11,13",
+        "implicit_vs_explicit": "FlashRender explicitly follows the implicit generative-rendering paradigm: train on (source video, target camera trajectory, target video) without an external warping model at inference. Explicit methods first backproject with estimated depth and reproject along target cameras, then refine; FlashRender has no depth/point-cloud/coverage warp stream.",
+        "source_paradigm": "FR p.2–3 §2; p.4 §4.1"
+      },
+      "method": {
+        "base_and_inputs": {
+          "paper_backbone": "Fine-tuned from Wan2.1-1.3B-CamCtrl",
+          "paper_training_resolution_frames": "81 frames, 480x832",
+          "paper_source": "FR p.4 §4.1; p.15 Appendix A",
+          "repo_backbone_more_specific": "PAI/Wan2.1-Fun-V1.1-1.3B-Control-Camera; HF model config base_model is alibaba-pai/Wan2.1-Fun-V1.1-1.3B-Control-Camera",
+          "repo_source": "FR repo configs/base.yaml, download_model.py, HF config.json; local temp clone HEAD fb8ac6b21a80e3d3befc9a0b664648b791e6ee75",
+          "code_dit_shape": "Wan DiT converter for 1.3B PAI control-camera v1.1: 30 layers, hidden 1536, 12 heads, FFN 8960, patch [1,2,2], in_dim 32, 24-channel camera adapter. This is code metadata, not a total parameter count claimed by the paper.",
+          "source_video_representation": "Clean source video is VAE-encoded into latents and supplied as a context stream. It is not warped pixels or a 3D proxy. Relative source-to-target camera poses are also supplied to the source stream."
+        },
+        "camera_and_position_conditioning": [
+          {
+            "name": "Plucker target-camera embeddings with RoCE",
+            "detail": "Target camera parameters are converted to Plucker rays and used for token-level camera conditioning. Both source and target token streams use camera-conditioned rotary phase shifts (RoCE) and shared 3D RoPE indices; target trajectory conditions both streams. Repository ray_condition computes 6D (o cross d, d); a pixel-unshuffle/residual SimpleAdapter embeds 24-channel camera inputs.",
+            "source": "FR p.4–5 §4.1 Fig.2; repo diffsynth/models/wan_video_camera_controller.py, wan_video_dit.py"
+          },
+          {
+            "name": "Frame-wise relative pose on source latent",
+            "detail": "Add an embedding of P_src^-1 P_tgt to each source-video latent frame, expressing each source frame in its corresponding target-view coordinate. P_src is given or estimated by ViPE. Paper describes a learned relative-pose embedding; code uses a 48-to-dim-to-dim MLP and per-block source/target relative-pose tokens.",
+            "source": "FR p.4–5 §4.1 Fig.2; p.15–16 §A; repo flashrender_utils/model_utils.py L26-L54, diffsynth/models/wan_video_dit.py L215-L227"
+          },
+          {
+            "name": "Shared token self-attention",
+            "detail": "Paper: source and target video latents are concatenated along token dimension and processed with a shared 3D RoPE in self-attention. The camera phases align matching temporal positions across these two streams.",
+            "source": "FR p.4 §4.1 Fig.2"
+          },
+          {
+            "name": "Text conditioning",
+            "detail": "Text is injected through cross-attention; multi-step baseline uses CFG scale 5. Captioning for evaluation uses BLIP. Details omitted from Fig.2 for clarity. CFG is baked into few-step predictions during distillation.",
+            "source": "FR p.4 Fig.2 caption; p.6 §4.2; p.16 §A; repo inference.py"
+          }
+        ],
+        "reta": {
+          "full_name": "Representation Transformation and Alignment",
+          "goal": "Transform the clean source-video hidden representation toward target-view features so that source-to-target correspondence is encoded once in the source stream instead of being rebuilt at every denoising timestep.",
+          "layer": "Output hidden features of the 8th DiT block, source stream only (latents tuple split takes source features).",
+          "source_features": "x_src = f_theta(V_src), intermediate source-video hidden tokens.",
+          "target_features": "y_tgt = stopgrad(f_VGGT(V_tgt)), frozen VGGT features of the ground-truth target training video, further processed by a single global self-attention layer with camera tokens to separate static background and dynamic objects.",
+          "projector": "Lightweight 3D convolution h_phi on source features.",
+          "objective": "L_RETA(theta,phi) = -E[ (1/N) sum_n sim(h_phi(x_src[n]), y_tgt[n]) ], with sim cosine similarity.",
+          "stage1_total_loss": "L1 = L_CFM + 0.1 * L_RETA",
+          "why_it_helps": "Without RETA the clean source features retain source-view structure and the noisy target stream must repeatedly infer source-to-target correspondence, which varies with noise timestep. RETA anchors transformed source features to timestep-independent target-view structure, stabilizing camera control across sampling budgets and lowering denoising trajectory curvature. This provides an easier trajectory for MeanFlow shortcuts.",
+          "curvature": "C(t_i) = || (zhat_i - zhat_{i-1})/(t_i - t_{i-1}) - (X1 - X0) ||_2^2; measured on the 50-step trajectory. Fig.3 reports lower curvature with RETA throughout sampling; Fig.8(b) compares implicit baselines.",
+          "training_only": "RETA is an auxiliary alignment loss. Paper Stage 3 does not use RETA for either student or fake-score model. Repo inference does not construct alignment_loss, and loaded state dict drops alignment_loss.* keys. VGGT is therefore training-time supervision, not an inference geometry encoder or explicit warp.",
+          "paper_source": "FR p.5 §4.1 Eq.8 and Fig.2–3; p.6 §4.2–4.3; p.16 §A; p.19 §C.3; p.21 Fig.14",
+          "repo_check": {
+            "vggt": "facebook/VGGT-1B via VGGT.from_pretrained in flashrender_utils/vggt_alignment_loss.py L14-L18",
+            "projector": "nn.Conv3d(dim, vggt_model.embed_dim, kernel_size=(1,3,3), padding=(0,1,1))",
+            "feature_path": "Images reshaped to 518x518; VGGT.shortcut_forward(images, num_layers=1); patch tokens with camera tokens; first frame repeated x4 then temporal interpolate; spatial interpolate to latent grid; L2 normalize source and target; negative dot-product mean.",
+            "commit": "fb8ac6b21a80e3d3befc9a0b664648b791e6ee75"
+          }
+        },
+        "meanflow_stage2": {
+          "definition": "u(z_t,r,t) = 1/(t-r) integral_r^t v(z_tau,tau) d tau; identity u(z_t,r,t) = v(z_t,t) - (t-r) d/dt u(z_t,r,t).",
+          "flow_transition": "z_r = z_t - (t-r) u_theta(z_t,r,t)",
+          "finite_difference": "JVP term replaced by finite differences of u at shifted latents/timesteps with delta_t about 0.005; shifted latents use instantaneous-velocity predictions. iMF-style residual stabilization and adaptive weight w = 1/(||Delta||_2^2 + C), C latent dimension.",
+          "timestep_conditioning": "Interpolated timestep embedding e_rt = 0.75 emb_t(t) + 0.25 emb_r(r); emb_r initialized from emb_t.",
+          "cfg_baked": "Target finite velocity bakes CFG with omega=5: (epsilon - x) + (1 - 1/omega)[u(z_t,t,t|c)-u(z_t,t,t|empty)]. This allows one student forward per flow transition at inference.",
+          "timestep_sampling": "Two independent U(0,1) variables, sigma_i = s*u_i/(1+(s-1)u_i) with s=5; t=max, r=min; additionally r=t with probability 0.5 and r=0 with probability 0.1.",
+          "stage2_training": "Resume from Stage 1, retain RETA, 20k iterations, lr 3e-5, update timestep embedding, relative-pose encoding, self/cross attention; text-conditioning dropout 0.1.",
+          "source": "FR p.3–4 §3 Eq.2–5; p.5–6 §4.2 Eq.9–11; p.15–16 §A; Algorithm 1"
+        },
+        "stage3_on_policy_flow_map_distillation": {
+          "teacher": "Frozen multi-step Stage 1 flow model trained with RETA.",
+          "student": "Stage 2 MeanFlow model.",
+          "schedule": "Fixed four flow transitions at inference schedule (t1,t2,t3)=(0.249,0.499,0.749), endpoints 1 and 0; rollout with gradients then DMD/VSD plus adversarial refinement.",
+          "losses": "DMD gradient using real-score teacher vs trainable fake-score initialized from teacher; adversarial loss from frozen teacher block features with softplus(-D(f_fake)), lambda_GAN=0.03. L3 = L_DMD + lambda_GAN * L_GAN.",
+          "updates": "5k iterations, student lr 1e-5, fake-score and discriminator lr 1e-5; one student update per four fake-score/discriminator updates; no RETA for student or fake-score in Stage 3.",
+          "repo_config": "whole_chain_grad true, student_update_freq 5, sigma_shift 5.0, GAN feature_indices [15,22,29], R1 regularization; these are optional implementation details beyond paper.",
+          "source": "FR p.6 §4.3 Eq.12–14; p.16 §A Algorithm 2; p.18 Table4; repo configs/base.yaml"
+        }
+      },
+      "architecture": {
+        "type": "Camera-controlled video diffusion/flow-matching DiT with dual source/target streams and text cross-attention.",
+        "base_parameter_count": "1.3B base (Wan2.1 camera-controlled variant); total added adapter/alignment params not reported.",
+        "resolution": "480x832",
+        "training_frames": 81,
+        "inference_examples_frames": [49, 81, 121],
+        "eval_frame_handling": "DyCheck uses first 81 frames. DAVIS evaluation uses 50 source videos and 10 target trajectories (500 cases). Paper trajectory increments are defined per number F of source frames; repository supports variable eval_frames and crops to 4k+1 frames.",
+        "target_only_output": "The model generates target stream latents; clean source stream is conditioning. Repo uses Wan VAE for cond_video and output decode; target/source latent streams feed camera-adapter and self-attention.",
+        "vae_text": "Uses Wan-family VAE and UMT5 text encoder from the camera-control base; repo inference loads base diffusion weights, text encoder, Wan VAE and CLIP components from PAI base. VAE is excluded from Table 1 runtime per caption ('only video generative models').",
+        "source": "FR p.1 Fig.1; p.4–5 §4.1; p.6–9 §5; p.15–16 §A; repo configs/base.yaml, inference.py"
+      },
+      "training": {
+        "datasets": ["MultiCamVideo", "SynCamVideo"],
+        "dataset_links": ["https://huggingface.co/datasets/KwaiVGI/MultiCamVideo-Dataset", "https://huggingface.co/datasets/KlingTeam/SynCamVideo-Dataset"],
+        "hardware": "8 x RTX PRO 6000 GPUs",
+        "global_batch_size": 8,
+        "total_wall_clock": "about two weeks for all three stages",
+        "stages": [
+          {"stage": 1, "iterations": 20000, "lr": 1e-4, "notes": "RETA lambda 0.1 at layer 8; only relative pose, self-attention, cross-attention and new modules trained; text dropout 0.1."},
+          {"stage": 2, "iterations": 20000, "lr": 3e-5, "notes": "MeanFlow fine-tuning; retain RETA; timestep embedding, relative pose, self/cross attention updated; text dropout 0.1."},
+          {"stage": 3, "iterations": 5000, "lr": 1e-5, "notes": "On-policy flow-map DMD + GAN; fake-score lr 1e-5; discriminator lr 1e-5; RETA off for student/fake-score."}
+        ],
+        "evaluation_protocol": {
+          "davis": "50 source videos x 10 target trajectories from ReDirector = 500 cases; multi-step 2x50 NFE with CFG; few-step 4 NFE.",
+          "dycheck": "OOD input/target trajectories, first 81 source frames; only implicit methods compared because explicit need extra scene-scale data such as LiDAR.",
+          "metrics": ["VBench Aesthetic Quality", "VBench Imaging Quality", "Dyn-MEt3R (higher better)", "MEt3R (lower better)", "TransErr (lower better)", "RotErr (lower better)", "PSNR", "LPIPS"],
+          "source": "FR p.6–9 §5, Tables 1–3"
+        },
+        "source": "FR p.15–16 Appendix A"
+      },
+      "metrics": {
+        "table1_davis": {
+          "source": "FR p.7 Table 1",
+          "columns": ["method", "type", "nfe", "runtime_min", "aesthetic", "imaging", "dyn_met3r", "met3r", "trans_err", "rot_err"],
+          "rows": [
+            {"method": "CogNVS", "type": "Explicit", "nfe": "2x50", "runtime_min": 2.2, "aesthetic": 0.2160, "imaging": 0.4300, "dyn_met3r": 0.6845, "met3r": 0.4036, "trans_err": 0.0768, "rot_err": 10.878},
+            {"method": "TrajectoryCrafter", "type": "Explicit", "nfe": "2x50", "runtime_min": 1.9, "aesthetic": 0.5046, "imaging": 0.6071, "dyn_met3r": 0.7338, "met3r": 0.3272, "trans_err": 0.0697, "rot_err": 9.115},
+            {"method": "Vista4D", "type": "Explicit", "nfe": "2x50", "runtime_min": 75.9, "aesthetic": 0.5095, "imaging": 0.6527, "dyn_met3r": 0.7812, "met3r": 0.3123, "trans_err": 0.0223, "rot_err": 2.371},
+            {"method": "GCD", "type": "Implicit", "nfe": "2x50", "runtime_min": 2.4, "aesthetic": 0.3998, "imaging": 0.4928, "dyn_met3r": 0.6898, "met3r": 0.4438, "trans_err": 0.1062, "rot_err": 22.853},
+            {"method": "ReCamMaster", "type": "Implicit", "nfe": "2x50", "runtime_min": 6.5, "aesthetic": 0.5064, "imaging": 0.6461, "dyn_met3r": 0.7857, "met3r": 0.3472, "trans_err": 0.0292, "rot_err": 2.347},
+            {"method": "ReDirector", "type": "Implicit", "nfe": "2x50", "runtime_min": 6.5, "aesthetic": 0.5149, "imaging": 0.6668, "dyn_met3r": 0.8477, "met3r": 0.3073, "trans_err": 0.0165, "rot_err": 1.666},
+            {"method": "GeoAlign", "type": "Implicit", "nfe": "2x50", "runtime_min": 6.5, "aesthetic": 0.5250, "imaging": 0.6683, "dyn_met3r": 0.8532, "met3r": 0.3111, "trans_err": 0.0149, "rot_err": 1.495},
+            {"method": "FlashRender-MS", "type": "Implicit", "nfe": "2x50", "runtime_min": 6.5, "aesthetic": 0.5214, "imaging": 0.6625, "dyn_met3r": 0.8491, "met3r": 0.3059, "trans_err": 0.0143, "rot_err": 1.486},
+            {"method": "NeoVerse", "type": "Explicit", "nfe": 4, "runtime_min": 0.5, "aesthetic": 0.5012, "imaging": 0.6715, "dyn_met3r": 0.7523, "met3r": 0.3619, "trans_err": 0.0343, "rot_err": 3.495},
+            {"method": "ReDirector-FS", "type": "Implicit", "nfe": 4, "runtime_min": 0.2, "aesthetic": 0.5038, "imaging": 0.6437, "dyn_met3r": 0.8351, "met3r": 0.3492, "trans_err": 0.0179, "rot_err": 1.746},
+            {"method": "GeoAlign-FS", "type": "Implicit", "nfe": 4, "runtime_min": 0.2, "aesthetic": 0.5083, "imaging": 0.6478, "dyn_met3r": 0.8465, "met3r": 0.3161, "trans_err": 0.0158, "rot_err": 1.528},
+            {"method": "FlashRender", "type": "Implicit", "nfe": 4, "runtime_min": 0.2, "aesthetic": 0.5182, "imaging": 0.6654, "dyn_met3r": 0.8571, "met3r": 0.3071, "trans_err": 0.0122, "rot_err": 1.236}
+          ],
+          "notes": "FS variants apply the authors' MeanFlow/on-policy recipe to ReDirector and GeoAlign. Runtime is measured only for video generative models. FlashRender final is best in Dyn-MEt3R, TransErr and RotErr, not in Aesthetic or Imaging; it does not dominate every cell or its own multi-step MS. Table values only; no error bars."
+        },
+        "table2_ablation": {
+          "source": "FR p.8 Table 2",
+          "columns": ["variant", "aesthetic", "imaging", "dyn_met3r", "met3r", "trans_err", "rot_err"],
+          "rows": [
+            {"variant": "FlashRender-MS + DMD2", "aesthetic": 0.5166, "imaging": 0.6629, "dyn_met3r": 0.8447, "met3r": 0.3190, "trans_err": 0.0129, "rot_err": 1.544},
+            {"variant": "FlashRender-MS + DMD2 + DFD", "aesthetic": 0.5213, "imaging": 0.6535, "dyn_met3r": 0.8556, "met3r": 0.3138, "trans_err": 0.0126, "rot_err": 1.324},
+            {"variant": "FlashRender (full)", "aesthetic": 0.5182, "imaging": 0.6654, "dyn_met3r": 0.8571, "met3r": 0.3071, "trans_err": 0.0122, "rot_err": 1.236},
+            {"variant": "RETA -> VideoREPA", "aesthetic": 0.5079, "imaging": 0.6434, "dyn_met3r": 0.8451, "met3r": 0.3390, "trans_err": 0.0163, "rot_err": 1.514},
+            {"variant": "w/o RETA", "aesthetic": 0.5150, "imaging": 0.6558, "dyn_met3r": 0.8513, "met3r": 0.3367, "trans_err": 0.0139, "rot_err": 1.685},
+            {"variant": "w/o MeanFlow (skip stage 2)", "aesthetic": 0.5132, "imaging": 0.6312, "dyn_met3r": 0.8444, "met3r": 0.3215, "trans_err": 0.0128, "rot_err": 1.294},
+            {"variant": "w/o distillation (skip stage 3)", "aesthetic": 0.5140, "imaging": 0.6580, "dyn_met3r": 0.8564, "met3r": 0.3119, "trans_err": 0.0143, "rot_err": 1.311}
+          ],
+          "our_reading": "Removing RETA degrades MEt3R .3071->.3367 and RotErr 1.236->1.685; replacing with VideoREPA is worse. Removing MeanFlow hurts imaging/Dyn-MEt3R; removing fixed-step on-policy refinement hurts camera errors. All three components contribute but table is single-run evidence."
+        },
+        "table3_dycheck": {
+          "source": "FR p.9 Table 3",
+          "columns": ["method", "nfe", "aesthetic", "imaging", "dyn_met3r", "met3r", "psnr", "lpips"],
+          "rows": [
+            {"method": "GCD", "nfe": "2x50", "aesthetic": 0.3459, "imaging": 0.4381, "dyn_met3r": 0.7184, "met3r": 0.5387, "psnr": 9.56, "lpips": 0.697},
+            {"method": "ReCamMaster", "nfe": "2x50", "aesthetic": 0.4122, "imaging": 0.7203, "dyn_met3r": 0.8320, "met3r": 0.3717, "psnr": 10.69, "lpips": 0.678},
+            {"method": "ReDirector", "nfe": "2x50", "aesthetic": 0.4191, "imaging": 0.7225, "dyn_met3r": 0.7781, "met3r": 0.3845, "psnr": 10.82, "lpips": 0.655},
+            {"method": "GeoAlign", "nfe": "2x50", "aesthetic": 0.4187, "imaging": 0.7372, "dyn_met3r": 0.6803, "met3r": 0.3403, "psnr": 10.56, "lpips": 0.664},
+            {"method": "ReDirector-FS", "nfe": 4, "aesthetic": 0.3954, "imaging": 0.6088, "dyn_met3r": 0.8039, "met3r": 0.4315, "psnr": 10.02, "lpips": 0.684},
+            {"method": "GeoAlign-FS", "nfe": 4, "aesthetic": 0.3915, "imaging": 0.6155, "dyn_met3r": 0.8204, "met3r": 0.4071, "psnr": 10.21, "lpips": 0.680},
+            {"method": "FlashRender", "nfe": 4, "aesthetic": 0.4454, "imaging": 0.7487, "dyn_met3r": 0.8424, "met3r": 0.3323, "psnr": 10.47, "lpips": 0.669}
+          ],
+          "notes": "FlashRender highest visual/geometric scores in this OOD test, PSNR below multi-step ReDirector 10.82; authors attribute scene-scale mismatch. Best LPIPS among few-step entries but not over multi-step."
+        },
+        "table4_stage3_objective": {
+          "source": "FR p.18 Table 4",
+          "rows": [
+            {"training_loss": "L_DMD + L_MF (AnyFlow-style)", "aesthetic": 0.5142, "imaging": 0.6600, "dyn_met3r": 0.8492, "met3r": 0.3093, "trans_err": 0.0161, "rot_err": 1.427},
+            {"training_loss": "L_DMD + L_GAN (ours)", "aesthetic": 0.5182, "imaging": 0.6654, "dyn_met3r": 0.8571, "met3r": 0.3071, "trans_err": 0.0122, "rot_err": 1.236}
+          ]
+        },
+        "speed_headline": {
+          "source": "FR p.1 Fig.1 caption and labels; p.7 Table 1",
+          "hardware": "single NVIDIA B200 GPU",
+          "resolution": "480x832",
+          "nfe": 4,
+          "examples": [
+            {"input_frames": 49, "trajectory": "Arc right", "runtime_seconds": 5},
+            {"input_frames": 81, "trajectory": "Arc left", "runtime_seconds": 10},
+            {"input_frames": 121, "trajectory": "Zoom out", "runtime_seconds": 21}
+          ],
+          "our_arithmetic_rgb_fps": {"49_frames": 9.8, "81_frames": 8.1, "121_frames": 5.76},
+          "table1_runtime_min": {"FlashRender_MS_2x50": 6.5, "FlashRender_4NFE": 0.2},
+          "sampling_cost_ratio": "100/4 = 25x fewer network evaluations in the headline NFE sense; wall-clock table ratio 6.5/0.2 = 32.5x from rounded 0.2-min value and not a precise acceleration estimate.",
+          "critical_caveats": [
+            "Offline full-clip generation, not streaming or camera-to-screen latency.",
+            "B200 is a datacenter GPU; no consumer-GPU FlashRender measurement is reported.",
+            "Fig.1 values are for video generative model; Table1 note excludes upstream BLIP captioning, ViPE pose estimation, loading and possibly VAE; repo inference actually invokes BLIP-2 2.7B and ViPE before generation.",
+            "Runtime is not broken down into DiT/VAE/decoder portions; no peak VRAM, cold-start, p95 or CUDA Graph data.",
+            "4 NFE is the demonstrated setting; paper explicitly says 2 NFE degrades substantially (p.20 §C.4)."
+          ]
+        }
+      },
+      "limitations": [
+        {"text": "Performance degrades substantially when sampling is reduced further; 2-NFE MeanFlow cannot adequately mitigate discretization error and later on-policy distillation is also limited.", "source": "FR p.20 §C.4 and Fig.13"},
+        {"text": "Still underperforms dedicated 4D reconstruction methods in localizing dynamic objects under moving input cameras.", "source": "FR p.20 §C.4 Future direction"},
+        {"text": "Streaming/autoregressive real-time generative rendering is future work, not delivered.", "source": "FR p.20 §C.4"},
+        {"text": "No explicit depth/point-cloud/occlusion constraints; implicit camera-controlled model can drift/hallucinate OOD and scale mismatch; PSNR on DyCheck lower than multi-step ReDirector.", "source": "FR p.2–3 §2, p.9 Table3 and §5.3"},
+        {"text": "Reported main results are single-run table values without variance/confidence intervals; speed measured on B200 only; 0.2-min runtime only one decimal and hardware not independently restated at Table1."},
+        {"text": "RETA train-only, but full three-stage training includes large frozen VGGT feature extraction and several teacher/student models; full end-to-end training cost/VRAM not reported."},
+        {"text": "Paper calls base Wan2.1-1.3B-CamCtrl; repo/HF identifies the more specific PAI Wan2.1-Fun-V1.1-1.3B-Control-Camera. Exact total params of adapters and RETA projector are not reported."}
+      ],
+      "release": {
+        "code_available": true,
+        "code_url": "https://github.com/byeongjun-park/FlashRender",
+        "repo_checked": "2026-12-20",
+        "repo_head_commit": "fb8ac6b21a80e3d3befc9a0b664648b791e6ee75",
+        "repo_commit_date": "2026-09-08",
+        "license": "Apache-2.0",
+        "paper_mentions_project_page_url": "https://byeongjun-park.github.io/FlashRender/",
+        "readme_markers": ["ICLR 2027 official PyTorch implementation badge; paper PDF itself only says Preprint", "Training scripts for all three stages", "Inference and evaluation scripts", "Dataset download links and feature extraction scripts"],
+        "weights_available": true,
+        "weights_host": "https://huggingface.co/byeongjun-park/FlashRender",
+        "weights_license": "apache-2.0",
+        "checkpoints": [
+          {"stage": 1, "file": "epoch_20.safetensors", "bytes": 1543319280, "recommended_sampling": "50 steps, inference_mode=mul"},
+          {"stage": 2, "file": "meanflow_epoch_20.safetensors", "bytes": 1582672592, "recommended_sampling": "4 steps, inference_mode=any"},
+          {"stage": 3, "file": "onpolicy_epoch_5.safetensors", "bytes": 1657823568, "recommended_sampling": "4 steps, inference_mode=any; final/default model"}
+        ],
+        "weights_format": "Partial trainable parameter subset only, not standalone checkpoint; bf16 except relative-pose tokens/RoPE phase MLPs fp32; load strict=False after adjust_to_FlashRender onto separately downloaded PAI base model.",
+        "base_model_hf_id": "alibaba-pai/Wan2.1-Fun-V1.1-1.3B-Control-Camera",
+        "data": "MultiCamVideo and SynCamVideo public dataset pages linked in README; not bundled; verify each dataset/third-party model license before use.",
+        "repo_check_source": "GitHub README, configs/base.yaml, download_model.py, train.py, inference.py, flashrender_utils/vggt_alignment_loss.py; HF model card/config.json/file API"
+      },
+      "drive_render_applicability": {
+        "best_fit": "Training recipe for few-step camera-controlled rendering: relative pose/camera-conditioned representation alignment, curvature reduction before MeanFlow, fixed-step on-policy DMD/GAN refinement.",
+        "not_a_drop_in_speedup": "FlashRender is offline full-source-video retake on B200; DriveRender RealityView is causal-ish windowed driving NVS with explicit projected geometry. Hardware, NFE accounting, input availability, VAE/upstream costs differ; no measured 3060 number for FlashRender.",
+        "camera_conditioning_lesson": "Target-conditioned RoCE for both streams plus frame-wise source-to-target relative pose aligns corresponding source/target latent positions. DriveRender already has per-stream Plucker rays and shared target RoPE for target/geometry; adding relative pose for causal reference/history streams would need a distinct correspondence definition and training, not a direct copy.",
+        "representation_alignment_lesson": "RETA is a training-only source-stream feature alignment to frozen target-view geometry features. DriveRender training has target videos and could in principle test auxiliary cosine alignment of intermediate source/reference/history features to target-view visual geometry features; VGGT-1B training cost/VRAM and domain mismatch are real, and no driving evidence exists.",
+        "geometry_difference": "FlashRender learns camera transformation implicitly from aligned representation; DriveRender G stream supplies pixel-aligned recorded-scene point-cloud projections and validity/motion masks, which is stronger hard anchoring for unseen vehicle/dynamic areas. FlashRender's VGGT use at training is not a replacement for explicit warping.",
+        "recommended_use": "First measure step-dependent camera error/curvature of existing DriveRender few-step models; only then test an auxiliary alignment regularizer or fixed-step on-policy refinement on a small training branch. Do not claim the 4-NFE B200 seconds transfer to RTX3060."
+      }
+    },
+    "waypoint2": {
+      "metadata": {
+        "title": "Waypoint-2: A Separable Causal Video World Model for Real-Time Streaming on Consumer Devices",
+        "authors": ["Jerry Xiong", "Rajit Rajpal", "Andrew Lapp", "Shahbuland Matiana", "Mithun Hunsur", "Liew Wei Pyn", "Anmol Agarwal", "Ryan Craig", "Scottie Fox", "Chris Foster", "Elizabeth DaCruz", "Carson Poole", "Irene Park", "David Rossi", "Spencer Frazier", "Louis Castricato"],
+        "affiliation": "Overworld",
+        "equal_contribution_first_seven": true,
+        "arxiv": "2612.08135v1",
+        "primary_category": "cs.CV",
+        "submission_date": "2026-12-01",
+        "pages": 15,
+        "venue_status_in_paper": "Preprint",
+        "pdf_path": "papers/training-special/waypoint2-2612.08135.pdf",
+        "text_path": "papers/training-special/text/waypoint2-2612.08135.txt",
+        "pdf_bytes": 5970328,
+        "pdf_sha256": "2d5dc3c865b75bf1a5288b57abf3f8d7518644368f7199a6b35cbfbebe745055",
+        "project_page": "https://over.world/waypoint-2"
+      },
+      "problem_and_task": {
+        "task": "Real-time interactive autoregressive video world model on consumer GPUs, generating 720p gameplay/egocentric video conditioned on text, keyboard, mouse and scroll input.",
+        "autoregressive_factorization": "p_theta(x_1:T | a_1:T, c_1:T) = product_t p_theta(x_t | x_<t, a_<=t, c_<=t).",
+        "latent_time": "Each latent frame corresponds to tau=4 consecutive RGB frames; each latent step is paired with 4 per-RGB-frame action vectors (binary held-key masks, R^2 mouse displacement, scalar scroll).",
+        "why_raw_inputs": "Camera-pose parameterizations cannot express actions that do not move the camera, such as object interaction; Waypoint-2 instead conditions on raw keyboard/mouse input and supports text.",
+        "not_applicable_claim": "Not a driving NVS or camera-pose controller: there is no target camera pose, explicit geometry stream, reference view, or multiview consistency guarantee in the method/evaluation.",
+        "source": "WP2 p.1–3 §1–3 Eq.1; p.7 §5"
+      },
+      "architecture": {
+        "autoencoder": {
+          "type": "Custom causal video autoencoder, loosely HDiT; encoder processes chunks independently, decoder is causal on previous reconstruction.",
+          "input_chunk": "4 consecutive 720x1280 RGB frames",
+          "latent": "15x32x128, unit RMS along channels; 180x compression relative to RGB pixels",
+          "decoder_conditioning": "Each decoder level blends an embedding of the corresponding patch from the previous reconstructed frame; last reconstructed frame is carried to next chunk; no skip connections; both encoder/decoder have four hierarchical levels.",
+          "loss": "Smoothed L1-like stop-gradient p-norm pixel loss with p=0.5, epsilon=1e-3 plus 0.2 * DINOv2 ViT-B/14 perceptual feature loss.",
+          "training": "First randomly noise-corrupted latents while training encoder; then freeze encoder, disable latent noising and fine-tune autoregressive decoder for reconstruction fidelity.",
+          "reconstruction_results": {
+            "source": "WP2 p.5 Table 2, 5000 held-out 33-frame clips",
+            "columns": ["model", "resolution", "compression", "psnr", "ssim", "lpips", "fvd"],
+            "rows": [
+              {"model": "TAEHV (Waypoint-1.5)", "resolution": "512x1024 then resized back to 720p", "compression": "96x", "psnr": 31.01, "ssim": 0.8956, "lpips": 0.1058, "fvd": 16.95},
+              {"model": "Waypoint-2 AE", "resolution": "720x1280", "compression": "180x", "psnr": 34.70, "ssim": 0.9354, "lpips": 0.1005, "fvd": 4.530}
+            ]
+          },
+          "source": "WP2 p.3–5 §4 Eq. on d(xhat,x), Fig.2, Table2"
+        },
+        "scd": {
+          "full_name": "Separable Causal Diffusion",
+          "decomposition": "h_t = E(x_<t, a_<=t, c_<=t); vhat_t = D(x_t^sigma, sigma, h_t). Encoder summarizes prior context/actions/prompt once per latent frame; decoder denoises current frame at every step and attends only within current frame.",
+          "encoder": {
+            "layers": 30,
+            "width": 1536,
+            "heads": "24 query, 12 key-value",
+            "parameters_billion": 0.78,
+            "attention": "Frame-causal across latent frames, full-context KV cache of 64 latent frames plus 4 pinned frames; also attends within each frame.",
+            "output": "Normalized context embeddings projected by two linear projections into spatial context tokens and conditioning context tokens; added/combined with current noisy latent embedding in decoder."
+          },
+          "decoder": {
+            "layers": 16,
+            "width": 1536,
+            "heads": 12,
+            "parameters_billion": 0.45,
+            "features": "Strictly intra-frame attention, 8 U-Net-style long skip connections, value residuals from first attention layer mixed into later layers with learned per-layer weights, AdaLN noise modulation, velocity output."
+          },
+          "total_trainable_parameters": "1.49B excluding frozen text encoder and autoencoder (Table4). Paper p.7 also says encoder 52%, decoder 30%, rest autoencoder, which conflicts in scope with Table4 exclusion wording; exact remainder breakdown not independently established here.",
+          "tokens_per_latent_frame": "512 = 480 spatial + 28 text + 4 control",
+          "conditioning": ["Qwen3.5-4B frozen text encoder, hidden states from 9 layers", "4-layer text connector with 64 thinking registers and 28 output registers, produces fixed text tokens + global vector", "one control token per RGB frame from held keys/mouse displacement/scroll", "source frame-rate embedding", "noise-level embedding: encoder sees context noise level, decoder sees current noise level via AdaLN", "learned BOS embedding added to every encoder input and used for first slot, enabling T2I without video context"],
+          "positional_encoding": "2D GGRoPE in space and 1D RoPE in time",
+          "output_resolution": "720x1280",
+          "pipeline_name": "SCD is the architecture; MeanFlow is used only in final distillation, not the name of the whole runtime."
+        },
+        "memory_and_cost": {
+          "states": "Encoder KV cache over 64 rolling latent frames plus 4 pinned frames (BOS plus early frames); decoder has no cross-frame KV cache and only sees h_t, current noisy frame, conditioning tokens. Autoencoder decoder carries last reconstructed frame for temporal detail.",
+          "steady_state_context": "64 latent frames plus 4 pinned latent frames; each latent frame covers 4 RGB frames. Stage IV trained up to 256 latent frames (~17 seconds of video).",
+          "pinned_frames": "Stage IV keeps BOS and first few frames pinned; their temporal positions are remapped to remain inside context window. Paper p.11 Fig.9 reports BOS receives ~1.4x average cached-frame attention after window full; each other pinned frame ~0.5x; much comes from first 4 encoder layers, plus attention-sink-like heads.",
+          "cost_formula": "Per latent frame: C_SCD = C_E + N C_D; one encoder pass appends newest frame keys/values, N decoder passes, plus one autoencoder decode. A single-stream model with same layers attends full context at all N steps.",
+          "flops_per_latent_frame_table3": {
+            "source": "WP2 p.7 Table 3, matrix multiplies in transformer layers only, full context 64+4 latent frames",
+            "columns": ["N", "SCD_TFLOPs", "single_stream_same_46_layers_TFLOPs", "ratio", "equal_cost_single_stream_depth"],
+            "rows": [
+              {"N": 1, "scd": 4.57, "single_stream": 6.30, "ratio": 1.4, "equal_cost_depth": 34},
+              {"N": 2, "scd": 5.06, "single_stream": 12.60, "ratio": 2.5, "equal_cost_depth": 19},
+              {"N": 4, "scd": 6.04, "single_stream": 25.20, "ratio": 4.2, "equal_cost_depth": 11},
+              {"N": 8, "scd": 8.00, "single_stream": 50.39, "ratio": 6.3, "equal_cost_depth": 7},
+              {"N": 16, "scd": 11.92, "single_stream": 100.79, "ratio": 8.5, "equal_cost_depth": 5},
+              {"N": 48, "scd": 27.58, "single_stream": 302.36, "ratio": 11.0, "equal_cost_depth": 4}
+            ]
+          },
+          "encoder_vs_decoder": "One encoder pass 4.08 TFLOPs, 80% attention over cached context; one decoder step 0.49 TFLOPs. At N=4: encoder + 4 decoder = 4.08+4*0.49=6.04. Measured latency shares: encoder 63–66%, four decoder steps about 25%, autoencoder decoding remaining about 10%.",
+          "source": "WP2 p.5–7 §5 Eq.5, Fig.3–4; p.7 Table3; p.9 Fig.6"
+        }
+      },
+      "training": {
+        "objective": "Flow matching: x_t^sigma=(1-sigma)x_t+sigma*epsilon, velocity target epsilon-x_t, MSE; integrate dx^sigma/dsigma=v_theta from sigma=1 to 0.",
+        "optimizer": "NorMuon lr 1e-3 momentum .95 weight decay .01 for 2D weight matrices; AdamW lr 1e-4 beta (.9,.95) weight decay .01 for zero/one-dimensional parameters, embeddings, input/output projections.",
+        "data": "Gameplay and egocentric real-world footage plus multimodal internet data for the curriculum; no dataset names, hours, filtering or rights details, or training accelerator-hours disclosed.",
+        "stages": [
+          {"stage": "I T2I decoder pretraining", "attention": "none across frames; decoder only", "window_latents": 1, "clip_length": 1, "global_batch": 64, "decoder_draws_K": 1, "self_flow_token_ratio": 0.2, "steps": 350000, "detail": "Encoder absent/uninitialized; decoder receives learnable BOS embedding and text; adds self-distillation loss aligning intermediate decoder features with EMA teacher on less-noisy input."},
+          {"stage": "II bidirectional video pretraining (short then long)", "attention": "bidirectional across frames", "window_latents": [8, 64], "clip_length": [8, 64], "global_batch": 64, "decoder_draws_K": 1, "self_flow_token_ratio": 0.1, "steps": [425000, 50000], "detail": "Joint encoder+decoder; encoder zero-init AdaLN gates/output projection; encoder inputs noised, at most 2 clean seed frames; shift frame index by one so encoder frame t-1 informs decoder frame t; independent text/control dropout."},
+          {"stage": "III causal adaptation (short then long)", "attention": "frame-causal in encoder", "window_latents": [8, 64], "clip_length": [8, 64], "global_batch": [16, 32], "decoder_draws_K": 4, "self_flow_token_ratio": 0, "steps": [25000, 50000], "detail": "Teacher forcing with clean past frames; reuses one encoder context across multiple independent decoder noise draws; self-flow auxiliary disabled. Raw KDD/JEDi quality worsens vs bidirectional teacher, later recovered by long-context and on-policy distillation."},
+          {"stage": "IV long context with pinned frames", "attention": "frame-causal", "window_latents": "64 plus 4 pinned", "clip_length": "144 to 256 latent frames", "global_batch": 32, "decoder_draws_K": 1, "self_flow_token_ratio": 0, "steps": 50000, "detail": "Rolling window plus pinned BOS/early frames, positional remapping, sequence grows to 256 latent frames (~17 s video). Designed to reduce temporal drift."}
+        ],
+        "distillation": "Final student generates each latent frame in 4 denoising steps. First train with MeanFlow loss while distilling classifier-free guidance for text and controls into its prediction so inference needs one forward per step. Then refine with on-policy autoregressive rollouts as in Self-Forcing: distribution-matching distillation against frozen causal teacher and trainable critic; rollouts sampled without gradients then re-processed in parallel with gradients enabled as in Solaris. Distillation steps/batch/learning rate/hardware not reported.",
+        "source": "WP2 p.3 §3 Eq.2–4; p.7–9 §6; p.14 Table9; p.8 final Distillation paragraph"
+      },
+      "metrics": {
+        "reconstruction_table2": "See architecture.autoencoder.reconstruction_results",
+        "stage1_t2i_table6": {
+          "source": "WP2 p.9 Table 6; 10,000 held-out prompts; 50 Euler steps, CFG5, no schedule shift",
+          "rows": [
+            {"model": "Real images autoencoded", "fid": 1.49, "siglip2": 7.51},
+            {"model": "Stage I decoder", "fid": 10.29, "siglip2": 8.55}
+          ],
+          "note": "Lower FID better; higher SigLIP2 better. AE reconstruction baseline provides lower bound on achievable FID in latent space."
+        },
+        "video_quality_table7": {
+          "source": "WP2 p.10 Table 7; 256 held-out 2-second gameplay clips; KDD/JEDi lower is better",
+          "columns": ["model", "text_and_controls", "text_only", "controls_only", "seedless"],
+          "rows": [
+            {"model": "End of Stage II (bidirectional)", "text_and_controls": [0.39, 0.09], "text_only": [1.12, 0.55], "controls_only": [0.48, 0.10], "seedless": [1.07, 0.19]},
+            {"model": "End of Stage III (causal)", "text_and_controls": [1.43, 0.18], "text_only": [1.18, 0.44], "controls_only": [1.46, 0.18], "seedless": [1.47, 0.21]},
+            {"model": "End of Stage IV (long context)", "text_and_controls": [1.67, 0.22], "text_only": [1.76, 0.43], "controls_only": [1.62, 0.21], "seedless": [1.66, 0.26]},
+            {"model": "Distilled model", "text_and_controls": [0.45, 0.09], "text_only": [0.97, 0.34], "controls_only": [0.53, 0.09], "seedless": [1.50, 0.24]},
+            {"model": "Waypoint-1.5 inference engine", "text_and_controls": null, "text_only": null, "controls_only": [0.66, 0.22], "seedless": null},
+            {"model": "Waypoint-2 inference engine", "text_and_controls": [0.67, 0.10], "text_only": [0.65, 0.51], "controls_only": [0.65, 0.09], "seedless": [0.72, 0.16]}
+          ],
+          "our_reading": "Final distilled model approaches bidirectional Stage II on text+controls but not all settings; engine measurements are separate from raw distilled-model measurements; seedless quality degrades relative to seeded rollouts."
+        },
+        "throughput_table5": {
+          "source": "WP2 p.9 Table 5, BF16 FPS; Waypoint-1.5 numbers taken from prior paper",
+          "hardware_note": "Generation-only for both models measured starting from empty cache and excluding decoding. Final column is Waypoint-2 including autoencoder decoding with full context window.",
+          "columns": ["gpu", "waypoint1_5_generation_only", "waypoint2_generation_only_720p", "waypoint2_with_decoding_720p"],
+          "rows": [
+            {"gpu": "RTX PRO 6000 Blackwell", "w15_gen": 87.76, "w2_gen": 123.42, "w2_decode": 101.04},
+            {"gpu": "RTX 5090", "w15_gen": 66.28, "w2_gen": 89.80, "w2_decode": 74.62},
+            {"gpu": "RTX 4090", "w15_gen": 66.60, "w2_gen": 71.67, "w2_decode": 59.08},
+            {"gpu": "RTX 3090", "w15_gen": 21.60, "w2_gen": 35.12, "w2_decode": 28.58},
+            {"gpu": "RTX 3070", "w15_gen": 14.45, "w2_gen": 20.50, "w2_decode": 16.87},
+            {"gpu": "RTX 3060", "w15_gen": 8.80, "w2_gen": 14.28, "w2_decode": 11.72},
+            {"gpu": "H200 datacenter reference", "w15_gen": 168.86, "w2_gen": 234.80, "w2_decode": 151.53}
+          ],
+          "headline": "74.62 FPS on RTX 5090 at 720p including decoding; abstract rounds to 75 FPS. Waypoint-1.5 is 1.28B 512x1024, Waypoint-2 is 1.49B 720x1280. Generated RGB FPS is 4x latent-frame rate.",
+          "comparison_caveat": "Faster than Waypoint-1.5 on every GPU applies to generation-only same-mode columns. With decoding, Waypoint-2 on RTX 4090 is 59.08 FPS; Waypoint-1.5's number is generation-only excluding decoding. Do not compare mixed scopes as same. Table1's 63 FPS for Waypoint-1.5 is a prior-paper rounded cross-system number from old measurement."
+        },
+        "latency_fig6": {
+          "source": "WP2 p.9 Fig.6; steady-state per latent frame including encoder, four decoder steps and autoencoder decode",
+          "approximate_ms": {"H200": 26.4, "RTX_PRO_6000": 39.6, "RTX_5090": 53.6, "RTX_4090": 67.7, "RTX_3090": 139.9},
+          "budget_reference": "Dashed line is 60 RGB fps budget 66.7 ms per RGB frame; figures are author measurements, no cold start/scheduling/display latency."
+        },
+        "control_fidelity_table8": {
+          "source": "WP2 p.10 Table 8; 104 held-out four-second gameplay windows, real first frame + recorded inputs",
+          "columns": ["model", "key_f1_up", "mouse_direction_error_deg_down", "rotation_agreement_up"],
+          "rows": [
+            {"model": "Real video reference", "key_f1": 0.86, "mouse_error_deg": 2.0, "rotation_agreement": 0.88},
+            {"model": "Waypoint-1.5", "key_f1": 0.88, "mouse_error_deg": 4.3, "rotation_agreement": 0.64},
+            {"model": "Waypoint-2", "key_f1": 0.91, "mouse_error_deg": 1.8, "rotation_agreement": 0.87}
+          ],
+          "instruments": "Inverse dynamics model predicts held keys/mouse direction from generated video; Depth Anything 3 estimates camera rotation. Comparable to real gameplay, not a driving safety or metric-camera evaluation."
+        }
+      },
+      "limitations": [
+        {"text": "Memory is limited to current attention window; extending memory beyond window, longer rollouts, quantizing for smaller GPUs, and additional input devices are future work.", "source": "WP2 p.11–12 §8"},
+        {"text": "Qualitative rollouts shown for 30 seconds; Stage IV training up to 256 latent frames (~17 s); no long-duration quantitative drift or geometry benchmark. RTX3060 with decoding only 11.72 FPS, so not real-time on all consumer GPUs.", "source": "WP2 p.11 Fig.8; p.14 Table9; p.9 Table5"},
+        {"text": "No camera pose, 3D consistency, driving, multi-view NVS or target trajectory control; controls are keyboard/mouse/text in gameplay/egocentric distribution.", "source": "WP2 p.2 §1, p.3 §3, p.9–10 metrics"},
+        {"text": "Training dataset identities/hours/rights, training compute, peak VRAM, p95 cold-start latency and distillation steps/hyperparameters are undisclosed.", "source": "WP2 full paper: no such section; p.8 final distillation paragraph only qualitative"},
+        {"text": "Table4 excludes autoencoder from 1.49B while p.7 says remainder parameter share is autoencoder; scope is ambiguous. Encoder/decoder 0.78B/0.45B numbers are explicit."}
+      ],
+      "release": {
+        "official_source_found": false,
+        "checked": "2026-12-20",
+        "project_page": "https://over.world/waypoint-2",
+        "evidence": "No Waypoint-2 weights/code in paper. Existing same-day check plus this reader's remote checks: Overworldai/world_engine remote tags highest 1.5.6; Hugging Face models by Overworld include Waypoint-1, Waypoint-1.1, Waypoint-1.5 variants and IDM models but no Waypoint-2. Project page is live but no downloadable Waypoint-2 implementation found.",
+        "existing_cross_check": "docs/training/notes/driving_world.md"
+      },
+      "drive_render_applicability": {
+        "concept": "Factor a shared denoising DiT into an expensive context encoder run once per latent frame with causal KV cache and a lightweight intra-frame decoder run every denoising step. Put most capacity in the encoder to fit more parameters under a fixed frame budget.",
+        "direct_transfer": "Not drop-in. DriveRender's Wan-based four-stream DiT jointly attends H (history), Z (noisy target), G (projected geometry + masks), R (references) at every NFE. These interactions are trained in existing weights and G/Z pixel alignment is central to its scene anchoring. Splitting context from denoising requires redesign and retraining; cannot just load current weights.",
+        "temporal_granularity_mismatch": "Waypoint-2 generates one latent frame (4 RGB frames) per SCD cycle from past context. DriveRender denoises about 5 target latent frames jointly per window (first window 17 RGB frames, later 20 after causal VAE), with history up to 3 latents and per-window geometry/reference streams. Treating all 5 target latents as one current frame would keep most work in the decoder; generating latent frames one by one changes window planning, VAE cache cadence and temporal consistency training.",
+        "gain_shrinks_at_low_nfe": "WP2 Table3 ideal same-depth ratio is 1.4x at N=1, 2.5x at N=2, 4.2x at N=4. DriveRender official baseline is 2 steps and project explores 1 step, so the architectural upside is far below headline 4.2x and excludes autoencoder/upstream geometry. At one step, most compute is one encoder pass; caching is less valuable.",
+        "geometry_risk": "A shallow decoder seeing only compressed context h_t loses direct repeated access to dense G/R tokens unless K/V caches or cross-attention are preserved. This may hurt occlusion boundaries, thin structures, dynamic vehicles and metric camera-consistent layout. WP2 evaluates gameplay texture/control only; no evidence SCD preserves driving geometry.",
+        "memory_quality_tradeoff": "SCD caches 64+4 latent frames per layer (much longer than DriveRender's 3 history latents plus per-window G/R). Memory grows with sequence/tokens/heads and tasks; SCD reduces repeated compute, not cache size. Waypoint-2 causal adaptation had a large raw quality drop vs bidirectional training and needed long-context training and on-policy DMD to recover; seedless rollouts still worse. Long rollouts beyond 30 s not quantified.",
+        "near_term_lessons": "Cache fixed prompt/geometry/reference context, continue profiling stage costs, consider pinned first-window anchors as a drift-control ablation if token/RoPE budget permits, and prioritize on-policy few-step refinement. Existing per-window condition caching is not the same as skipping transformer layers and does not deliver 4.2x.",
+        "recommendation": "No local 12GB RTX3060 from-scratch SCD four-stream project. Only investigate a context-cached architecture branch if profiling shows repeated static-condition attention dominates, training compute exists, and geometry metrics are included in acceptance."
+      }
+    },
+    "genone": {
+      "metadata": {
+        "title": "GenOne: Generate Once, Render Multiple Views for Multi-Camera Driving Video Generation",
+        "authors": ["Tianyu Liu", "Kunming Luo", "Weitao Xiong", "Yingshuang Zou", "Jiahao Lu", "Jiayi Xu", "Zekai Gu", "Haiping Wang", "Wei Wu", "Maosheng Ye", "Tongyi Cao", "Yuan Liu", "Ping Tan"],
+        "affiliations": ["The Hong Kong University of Science and Technology", "DeepRoute.AI", "Tsinghua University"],
+        "corresponding_authors": ["Yuan Liu", "Ping Tan"],
+        "arxiv": "2611.41524v1",
+        "primary_category": "cs.CV",
+        "submission_date": "2026-11-30",
+        "pages": 19,
+        "venue_status_in_paper": "Preprint",
+        "pdf_path": "papers/training-special/genone-2611.41524.pdf",
+        "text_path": "papers/training-special/text/genone-2611.41524.txt",
+        "pdf_bytes": 27230454,
+        "pdf_sha256": "dc12826fd1957f8ee2a1d72942b2550a892482c11615ddc8e46e1ca27fa287d8",
+        "project_page": "https://lty2226262.github.io/genone/"
+      },
+      "problem_and_task": {
+        "problem": "Conventional multi-camera video generation keeps N camera-specific latent sequences; every camera's video redundantly synthesizes the same road and vehicles and denser cross-view attention costs O(N^2) in camera count per denoising step. Need shared scene representation and cheaper multi-view generation.",
+        "idea": "Generate once in a compact global scene-token sequence Z, then render requested camera views with ray-and-timestamp queries; for fixed duration denoiser token count/self-attention cost is independent of output camera count, while decoder/render work still grows with views.",
+        "not_explicit_3d_reconstruction": "Z is a learned compact latent learned through multi-camera reconstruction with a KL posterior. Rays/timestamps are query/conditioning signals, not hard geometric constraints; no explicit depth, point cloud, BEV, occupancy, Gaussian primitives or z-buffer. It is closer to learned geometry-free neural scene representation / neural NVS.",
+        "source": "GO p.1–3 §1–3.1, Fig.1–2"
+      },
+      "architecture": {
+        "stage1_scene_representation": {
+          "video_vae": "Frozen Wan 2.2 video VAE; 48-channel latents; spatial downsample /16, temporal /4; 33 frames -> 9 latent timesteps.",
+          "encoder": "12 blocks, width 768, 12 heads; Q-Former style aggregation with learned queries per temporal group; first latent step alone, remaining in consecutive pairs => G=1+(T_lat-1)/2=5 groups for T_lat=9.",
+          "queries_and_dimension": {"first_group_queries": 2835, "later_groups_queries": 5670, "groups": 5, "tokens_K": 25515, "token_dim_d": 48, "source": "GO p.12–13 §6.1 Table8"},
+          "encoder_inputs": "Per-view frozen VAE latents, input-camera rays and timestamps via AdaLN, and optional Gaussian obstacle masks concatenated in channel dimension (four frame-aligned mask maps per latent step). Encoder predicts diagonal-Gaussian posterior over Z, sampled during training.",
+          "decoder": "12 blocks, width 768, 12 heads; for each requested target view, target calibrated ray maps (3D origin + 3D direction = 6 channels) and timestamps are embedded as queries; SRT-style cross-attend to shared Z keys/values; predicts per-view video latents; frozen VAE decodes RGB.",
+          "token_count_independent_of_views": "K determined by duration and per-group query budget, not input camera count N. Floats/pixel = K*d/(H*W*T*N) = 1.28e-2 for seven cameras, versus 7 separate Wan VAE latent streams 5.12e-2.",
+          "stage1_loss": "L_Stage1 = 3 L_rec + 2 L_LPIPS + 3 L_obj + 2 L_Haar + 0.15 L_GAN + 1e-7 L_KL (supplement Eq.3). L_rec squared RGB on valid pixels; LPIPS VGG; L_obj foreground-weighted RGB L1; Haar one-level high-frequency L1; PatchGAN masked hinge; KL regularizes posterior to N(0,I). Coefficients annealed to listed values.",
+          "stage1_optimization": "8-bit AdamW final lr 3e-5; training resolution 96x192 -> 480x864; single frames -> clips up to 129 frames; cosine decay; BF16 mixed precision. Decoder trained with variable query prefix budget; 50% samples keep prefix log-uniform 128..full width rounded to multiple of 8.",
+          "sources": "GO p.3–4 §3.2 Fig.3; p.12–13 §6.1–6.2 Eq.3 Table8"
+        },
+        "region_aware_capacity_allocation": {
+          "mechanism": "Project annotated 3D vehicle boxes into each camera; make 2D Gaussian per box centered at projected center with covariance from projected box points; per-pixel maximum across boxes gives soft mask M. Concatenate M channels with VAE latent encoder input; weight RGB reconstruction with M. Training randomly zeroes encoder input masks 10% while foreground loss keeps masks; reconstruction inference uses zero mask input. Does not increase token count or explicitly resample tokens.",
+          "foreground_loss": "L_obj = sum_{t,n,p} M_{t,n,p} * l1(xhat_{t,n,p}, x_{t,n,p}) / (sum_{t,n,p} M_{t,n,p} + delta)",
+          "ablation": {
+            "source": "GO p.8 Table6",
+            "columns": ["setting", "foreground_psnr_db"],
+            "rows": [{"setting": "w/o Mask", "fg_psnr": 27.96}, {"setting": "Binary BBox", "fg_psnr": 29.52}, {"setting": "Gaussian Heatmap (Ours)", "fg_psnr": 29.78}]
+          },
+          "token_budget_ablation": "Using same checkpoint at inference, retaining 75%/50%/25% scene-token queries drops PSNR by 0.65/1.53/2.89 dB on average relative to full budget; qualitative scenes still similar at 25%. Evidence of lossy compact bottleneck.",
+          "source": "GO p.4 §3.3 Eq.1; p.7–8 and Fig.7–8, Tables6"
+        },
+        "stage2_flow_matching_in_Z_space": {
+          "frozen": "Stage1 scene encoder, scene decoder, Wan 2.2 VAE frozen.",
+          "velocity_network": "DiT-style predictor: 20 blocks, width 1536, 12 heads, 48-d scene-token inputs; 0.78B parameters includes DiT + 3D box/class encoders, excludes frozen scene encoder/decoder/VAE.",
+          "flow": "Z_s=(1-s)Z+s*epsilon, s in [0,1]; train v_theta(Z_s,s,C) to epsilon-Z with squared L2. L_gen = L_FM + 0.05 L_REPA. REPA projects features after 10th DiT block from 1536 to 48 dimensions and aligns to stop-gradient scene-token target features.",
+          "condition_C": "Tokens from initial t=0 observations of three cameras (left, front, rear-right) encoded by frozen scene encoder, plus embeddings of full-clip 3D object boxes and class labels including future timestamps. Initial tokens concatenated with noisy target Z tokens; both interact in DiT self-attention; velocity read out only from target tokens. Object observations are projected into calibrated cameras, encoded class/projected geometry/rays within each box, pooled across cameras into object token per latent time step. Gated cross-attention lets target scene tokens attend to same-latent-timestep object tokens.",
+          "target_camera_role": "Target camera rays/timestamps are not part of Stage2 condition C; they are used afterward by frozen scene decoder to query sampled Z for requested views. Therefore new views reuse same Z and need no second flow sampling pass.",
+          "training": "AdamW lr 8e-4, cosine decay, BF16 mixed precision; clip lengths T in {9,17,25,33} with probabilities .2,.2,.2,.4; conditions dropped independently p=0.1.",
+          "guidance_and_sampling": "Compositional CFG: v_guided = v_U + w_o(v_O - v_U) + w_s(v_SO - v_O), w_o=3.0, w_s=1.5; U none, O object-only, SO full; 35 DPM-Solver++(2M) steps.",
+          "source": "GO p.4 §3.4 Eq.2; p.7 §4.3; p.12–13 §6.3 Eq.4–5; p.13 §6.3"
+        }
+      },
+      "training": {
+        "dataset": "NVIDIA PhysicalAI Autonomous Vehicles training split: 153,625 20-second training clips, about 853.5 hours raw video; evaluate 99 held-out clips.",
+        "eval_protocol": "33 frames, 7 cameras, 10 FPS, per-view 480x864, matched FOV. t=0 three context cameras left/front/rear-right; other four rig cameras decoded as novel views. All baselines get same 3D boxes.",
+        "accelerator_and_hours": [
+          {"stage": 1, "accelerators": "384 PPU-ZW810E", "wall_clock_hours": 390.3, "accelerator_hours_derived": 149875.2, "derivation": "384*390.3 by this reader; paper reports 390.3 h wall clock"},
+          {"stage": 2, "accelerators": "384 PPU-ZW810E", "wall_clock_hours": 195.3, "accelerator_hours_reported": 74995.2, "source": "GO p.5 §4.1; supplement p.14 §9.1"}
+        ],
+        "cross_dataset": "Waymo/Argoverse only qualitative reconstruction after fine-tuning 2500 steps; not Stage2 generation generalization benchmark.",
+        "source": "GO p.5 §4.1; p.12–14 supplement §6.2–6.4, §7, §9.1"
+      },
+      "metrics": {
+        "table1_reconstruction": {
+          "source": "GO p.5 Table1; static/dynamic multi-camera reconstruction; floats/pixel lower better; PSNR/SSIM higher, LPIPS lower",
+          "columns": ["method", "floats_per_pixel", "static_psnr", "static_ssim", "static_lpips", "dynamic_psnr", "dynamic_ssim", "dynamic_lpips"],
+          "rows": [
+            {"method": "GAE (non-queryable ceiling)", "floats_per_pixel": "3.27e-1", "static_psnr": 34.84, "static_ssim": 0.95, "static_lpips": 0.11, "dynamic_psnr": 34.09, "dynamic_ssim": 0.96, "dynamic_lpips": 0.09},
+            {"method": "Cosmos 3 (Wan 2.2) ceiling", "floats_per_pixel": "5.12e-2", "static_psnr": 33.97, "static_ssim": 0.94, "static_lpips": 0.07, "dynamic_psnr": 32.77, "dynamic_ssim": 0.95, "dynamic_lpips": 0.06},
+            {"method": "4DGT", "floats_per_pixel": 75.0, "static_psnr": 20.26, "static_ssim": 0.56, "static_lpips": 0.48, "dynamic_psnr": 18.93, "dynamic_ssim": 0.53, "dynamic_lpips": 0.50},
+            {"method": "MoVieS", "floats_per_pixel": 10.74, "static_psnr": 25.92, "static_ssim": 0.77, "static_lpips": 0.25, "dynamic_psnr": 25.15, "dynamic_ssim": 0.76, "dynamic_lpips": 0.24},
+            {"method": "GLD", "floats_per_pixel": 7.83, "static_psnr": 24.57, "static_ssim": 0.65, "static_lpips": 0.33, "dynamic_psnr": 23.49, "dynamic_ssim": 0.64, "dynamic_lpips": 0.34},
+            {"method": "SceneTok", "floats_per_pixel": "1.52e-2", "static_psnr": 21.88, "static_ssim": 0.59, "static_lpips": 0.43, "dynamic_psnr": null, "dynamic_ssim": null, "dynamic_lpips": null},
+            {"method": "GenOne", "floats_per_pixel": "1.28e-2", "static_psnr": 30.52, "static_ssim": 0.86, "static_lpips": 0.17, "dynamic_psnr": 29.07, "dynamic_ssim": 0.86, "dynamic_lpips": 0.16}
+          ],
+          "our_reading": "Best among queryable baselines and far more compact than Gaussian methods; still below non-queryable ceiling GAE/Cosmos3 by about 4 dB, so shared Z is lossy."
+        },
+        "table2_reconstruction_cross_view": {
+          "source": "GO p.6 Table2, MEt3R lower better",
+          "columns": ["method", "static_met3r", "dynamic_met3r"],
+          "rows": [
+            {"method": "4DGT", "static": 0.7558, "dynamic": 0.7526},
+            {"method": "MoVies", "static": 0.5909, "dynamic": 0.5693},
+            {"method": "GLD", "static": 0.7801, "dynamic": 0.7804},
+            {"method": "SceneTok", "static": 0.6161, "dynamic": null},
+            {"method": "Ours GenOne", "static": 0.5601, "dynamic": 0.5303}
+          ]
+        },
+        "table3_generation_runtime": {
+          "source": "GO p.7 Table3; p.12–13 §6.4. Aggregate GPU time summed over GPUs used by each method, averaged over clips; starts after model loading with input tensors ready; excludes dataset reading/output writing.",
+          "columns": ["method", "noisy_latent_tokens", "sampling_aggregate_gpu_time", "total_inference_aggregate_gpu_time", "gpus"],
+          "rows": [
+            {"method": "Cosmos 2.5-MV 35 steps", "tokens": 408000, "sampling": "27 min 2 s", "sampling_seconds": 1622, "total": "31 min 9 s", "total_seconds": 1869, "gpus": "8 x NVIDIA H20"},
+            {"method": "Cosmos 3-MV 35 steps", "tokens": 102000, "sampling": "10 min 48 s", "sampling_seconds": 648, "total": "12 min 46 s", "total_seconds": 766, "gpus": "8 x NVIDIA H20"},
+            {"method": "HorizonDrive 4 steps w/ DMD", "tokens": 408000, "sampling": "3 min 19 s", "sampling_seconds": 199, "total": "3 min 52 s", "total_seconds": 232, "gpus": "1 x NVIDIA H20 per supplement"},
+            {"method": "GenOne per-view-token profile 35 steps", "tokens": 102060, "sampling": "29 min 14 s", "sampling_seconds": 1754, "total": "31 min 32 s", "total_seconds": 1892, "gpus": "1 x NVIDIA H20; profiled runtime only, not trained to convergence"},
+            {"method": "GenOne shared Z 35 steps", "tokens": 25515, "sampling": "2 min 49 s", "sampling_seconds": 169, "total": "3 min 35 s", "total_seconds": 215, "gpus": "1 x NVIDIA H20"}
+          ],
+          "speedup_arithmetic": {"vs_per_view_sampling": 10.4, "vs_cosmos_2_5_sampling_aggregate": 9.6, "vs_cosmos_3_sampling_aggregate": 3.8, "vs_per_view_total": 8.8, "vs_cosmos_3_total": 3.56, "note": "Derived by this reader from rounded table times. 10.4x is the clean within-model sampling comparison; others mix GPUs/architecture."},
+          "wallclock_critical": "Aggregate GPU time is not single-request wall time. Cosmos methods use 8 H20 concurrently, so ideal wall-clock sampling might be ~3.38 min for Cosmos2.5 and ~1.35 min for Cosmos3 versus GenOne 2.82 min sampling; actual scaling/communication not measured. GenOne uses 8x less hardware than those baselines and is much cheaper in aggregate GPU time, but is not simply fastest wall latency against all.",
+          "per_view_profile_caveat": "102,060-token per-view-token variant uses same 0.78B DiT backbone and is profiled for runtime only; not trained to convergence. Evidence supports shorter token sequence computational savings, not matched-compute-quality equivalence."
+        },
+        "table4_generation_consistency": {
+          "source": "GO p.7 Table4; lower better; generated RGB evaluated by frozen VGGT and MEt3R",
+          "columns": ["method", "met3r", "depth_alignment", "rgb_alignment"],
+          "rows": [
+            {"method": "Cosmos 2.5", "met3r": 0.60, "depth_alignment": 0.46, "rgb_alignment": 0.14},
+            {"method": "Cosmos 3", "met3r": 0.60, "depth_alignment": 0.45, "rgb_alignment": 0.14},
+            {"method": "MagicDrive-v2", "met3r": 0.60, "depth_alignment": 0.49, "rgb_alignment": 0.16},
+            {"method": "Ours GenOne", "met3r": 0.58, "depth_alignment": 0.41, "rgb_alignment": 0.13}
+          ],
+          "protocol": "Center crop each view to square and bilinear resize to 224x224; VGGT jointly processes seven views; six overlapping camera pairs; VGGT predicts depth/cameras to reproject source pixels to paired view; MEt3R uses DUSt3R geometry + DINOv2 cosine; average finite scores per frame and directed pairs."
+        },
+        "table5_generation_quality_params": {
+          "source": "GO p.7 Table5; gFID/gFVD lower better; pooled over evaluation clips, all seven views, t=1..32; one generated sample per clip",
+          "columns": ["method", "params_billion", "gfid", "gfvd"],
+          "rows": [
+            {"method": "MagicDrive-v2", "params_b": 2.04, "gfid": 30.01, "gfvd": 203.81},
+            {"method": "HorizonDrive", "params_b": 1.42, "gfid": 19.33, "gfvd": 188.83},
+            {"method": "Ours GenOne", "params_b": 0.78, "gfid": 19.25, "gfvd": 82.05}
+          ],
+          "caveat": "HorizonDrive is a single-view reference baseline, MagicDrive-v2 fine-tuned on same training data but architecture/pretraining differ; authors call quality competitive, not SOTA proof. GenOne parameter count excludes frozen scene encoder/decoder/VAE."
+        },
+        "table7_output_view_scaling": {
+          "source": "GO p.8 Table7; same sampled scene rendered for each row; single H20; sum includes sampling, rendering and conditioning",
+          "columns": ["views", "sampling_s", "scene_decoder_s", "rgb_vae_decoder_s", "sum_s"],
+          "rows": [
+            {"views": 1, "sampling_s": 168.96, "scene_decoder_s": 0.71, "rgb_decoder_s": 6.40, "sum_s": 176.08},
+            {"views": 3, "sampling_s": 168.96, "scene_decoder_s": 0.87, "rgb_decoder_s": 19.21, "sum_s": 189.04},
+            {"views": 5, "sampling_s": 168.96, "scene_decoder_s": 0.99, "rgb_decoder_s": 32.03, "sum_s": 201.98},
+            {"views": 7, "sampling_s": 168.96, "scene_decoder_s": 1.11, "rgb_decoder_s": 44.84, "sum_s": 214.91}
+          ],
+          "delta_1_to_7": {"total_seconds": 38.83, "rgb_decoder_seconds": 38.43, "scene_decoder_seconds": 0.40, "conclusion": "Added-view cost is almost entirely per-view VAE RGB decoding; generator/denoiser cost stays fixed."}
+        }
+      },
+      "limitations": [
+        {"text": "Fixed calibrated camera rig and 3D bounding-box annotations; Stage2 evaluated only on 33-frame clips with specified future object layout and target-camera trajectory; longer-horizon, streaming, closed-loop rollouts remain future work.", "source": "GO p.14 §9.2"},
+        {"text": "Flexible camera placements/diverse simulation rigs not tested; main quantitative data fixed NVIDIA PhysicalAI rig; Waymo/Argoverse only qualitative reconstruction after fine-tuning.", "source": "GO p.14 §9.2, §7.2"},
+        {"text": "Stage2 per-view-token baseline is only profiled for runtime, not trained to convergence; cannot attribute quality difference to shared-vs-per-view at matched compute. External comparisons differ in scale/pretraining/conditioning; system-level evidence.", "source": "GO p.14 §9.1"},
+        {"text": "Shared compact scene latent is lossy: reconstruction below non-queryable ceiling; retaining 25% tokens loses 2.89 dB; vehicle foreground needs special mask weighting.", "source": "GO p.5 Table1; p.7–8 token-budget/Table6"},
+        {"text": "Aggregate GPU time is not wall latency; 35-step sampling minutes per 3 s clip; extra output views increase RGB VAE decoding nearly linearly; not real-time or streaming.", "source": "GO p.7 Table3; p.8 Table7; supplement §6.4"},
+        {"text": "Official code/weights unavailable at snapshot; code promised for future GenOne v2 release; no LICENSE found in README-only repo.", "source": "Official project page and GitHub README, checked 2026-12-20"}
+      ],
+      "release": {
+        "code_available": false,
+        "weights_available": false,
+        "official_project_page": "https://lty2226262.github.io/genone/",
+        "official_repo_linked_by_project": "https://github.com/lty2226262/GenOne",
+        "repo_checked": "2026-12-20",
+        "repo_head_commit": "576cb1089e771e664d1c728a2c2fa499ace36ab9",
+        "repo_commit_date": "2026-12-08",
+        "repo_contents": ["README.md", ".git"],
+        "readme_status": "Code and checkpoints are coming soon; developing GenOne v2 with faster pixel-space decoder predicting pixels directly instead of Wan VAE latents; plan to open-source in future; checkpoint badge Coming Soon.",
+        "queried_url_404": "https://github.com/lty2226262/GenOneView",
+        "correction": "Task brief named lty2226262/GenOneView; this URL returned HTTP 404. Official project page links lty2226262/GenOne, which exists but is README-only. Do not cite GenOneView as released official code.",
+        "license_found": false,
+        "source_note": "Public webpage/raw README/temporary shallow clone listing."
+      },
+      "drive_render_applicability": {
+        "promise_for_multiview": "One sampled scene variable shared by all camera queries reduces duplicated synthesis and may improve cross-view coherence; output-view count no longer multiplies denoiser tokens or flow passes. Relevant to multi-camera driving data generation or multi-view orbit outputs at a fixed synchronized scene time.",
+        "why_not_realityview_orbit_directly": "GenOne evaluates held-out cameras within the same calibrated seven-camera training rig, with three initial context views and future 3D vehicle boxes. RealityView chase/orbit virtual cameras leave that rig's pose distribution and need unseen side/roof/occluded regions. Ray queries are soft conditioning, not hard projective geometry, so arbitrary camera orbits and occlusion are unvalidated.",
+        "geometry_conflict": "DriveRender's geometry stream G supplies pixel-aligned recorded point-cloud projections with validity/dynamic masks at every denoising step. Replacing per-window target Z+G with one compact learned Z discards explicit scene anchoring and may degrade occlusion boundaries/dynamic vehicles. GenOne masks and future boxes partially compensate but are additional labels/conditions not available in current RealityView inputs. Best combine as auxiliary shared representation/teacher while retaining G/R, not replace rigid constraints.",
+        "runtime_cost_conflict": "GenOne is offline 35-step minutes, non-causal, no rolling KV/streaming VAE. Per-view RGB decoding dominates added-view time; orbit interaction requires low latency, so shared denoising alone does not make it real-time.",
+        "training_cost": "Requires two-stage encoder/decoder plus flow DiT at hundreds of PPU/GPU hours; official code/weights unavailable; no local RTX3060 feasibility. Do not plan official GenOne fine-tuning now.",
+        "near_term_lessons": ["Foreground/vehicle-weighted reconstruction or feature-mask supervision can be tested cheaply with existing projected masks, monitoring background regression.", "Use multi-view consistency metrics (MEt3R, VGGT depth/RGB alignment) for multi-camera outputs, not just per-view FID/FVD.", "Treat generated extra-camera data as pseudo-data/teacher signals, not ground truth; prefer calibrated held-out real cameras/simulators."],
+        "long_term_option": "If official code/weights/license/data become available, consider shared-scene-latent auxiliary objective or offline multi-view teacher; evaluate matched-compute per-view baselines, arbitrary virtual camera trajectories, dynamic vehicles, outside-rig coverage, and RGB decoder-inclusive latency."
+      }
+    }
+  },
+  "synthesis": {
+    "comparison": [
+      {"axis": "Contribution", "flashrender": "Training recipe for few-step camera-controlled implicit rendering", "waypoint2": "Inference architecture SCD: expensive context once, cheap denoising decoder every step", "genone": "Shared scene-token random variable generated once, ray-conditioned rendering of many cameras/views"},
+      {"axis": "Camera control", "flashrender": "Explicit target/source pose via Plucker RoCE + relative pose; camera quality measured", "waypoint2": "No camera-pose control; raw keyboard/mouse", "genone": "Input/target calibrated camera rays and timestamps; target rays query decoder"},
+      {"axis": "Explicit geometry", "flashrender": "No inference warp/depth; frozen VGGT alignment only during training", "waypoint2": "None", "genone": "Rays as queries + projected 3D box Gaussian masks; no hard geometry/occupancy/depth"},
+      {"axis": "Compute strategy", "flashrender": "Reduce NFE to 4 via RETA-aligned low-curvature trajectory, MeanFlow, on-policy DMD/GAN", "waypoint2": "Amortize context encoder over N denoising steps; cache past KV; 4-step distilled", "genone": "One shared Z with 25,515 tokens instead of 102,060 per-view tokens; 35-step flow and per-view rendering"},
+      {"axis": "Reported speed", "flashrender": "B200 480x832 4NFE: 5/10/21 s for 49/81/121 frames; 0.2 min table vs 6.5 min multi-step", "waypoint2": "RTX5090 74.62 RGB FPS incl decode at 720p; RTX3060 11.72; N=4 4.2x FLOPs vs same-depth single stream", "genone": "One H20: 2:49 sampling, 3:35 total per 3 s 7-cam clip; within-model 10.4x sampling vs per-view profile"},
+      {"axis": "Main caveat", "flashrender": "Offline, B200 only, no consumer/real-time evidence, no explicit geometry, 2NFE degrades", "waypoint2": "Not camera/NVS; gains shrink at N=1–2; 3060 not real-time; code weights unavailable", "genone": "Aggregate GPU time not wall; not causal/real-time; fixed rig/future boxes; extra view RGB decode expensive; code weights unavailable"},
+      {"axis": "DriveRender fit", "flashrender": "Direct training-method inspiration; test curvature/step consistency and auxiliary alignment", "waypoint2": "Architectural research precedent; full SCD four-stream requires retrain, not drop-in", "genone": "Long-term multi-view shared-representation/teacher; cannot replace G or solve arbitrary orbit now"}
+    ],
+    "drive_render_recommended_sequence": [
+      {"priority": "P0 no training", "action": "Measure NFE-dependent camera/scene inconsistency and trajectory curvature of existing one/two/four-step DriveRender outputs; profile per-window condition prep, DiT layers, VAE encode/decode separately.", "signal": "If step dependence and repeated static-condition cost are material, proceed; otherwise stop architecture investment.", "basis": "FlashRender failure diagnosis/Fig.8/Fig.16; Waypoint-2 cost decomposition/Table3; local A1 timing."},
+      {"priority": "P1 small training", "action": "Try auxiliary train-only feature alignment (source/reference/history intermediate features toward target-view frozen geometry features) alongside existing flow-matching/LoRA; ablate no-alignment and random projection; do not add VGGT at inference.", "signal": "Lower curvature, improved few-step camera/reprojection/dynamic localization without background regression. Needs external training compute; not proven on driving.", "basis": "FlashRender RETA Eq.8/Table2; our analysis flags domain/architecture mismatch."},
+      {"priority": "P1 cheap drift control", "action": "Ablate pinned initial generated anchor alongside rolling history, with correct RoPE/masks and controlled token budget; measure long-run drift/boundary jumps.", "signal": "Lower accumulated drift without quality/geometry regression; otherwise stop.", "basis": "Waypoint-2 StageIV pinned frames/Fig.9; not tested for driving or four streams."},
+      {"priority": "P2 long-term architecture", "action": "Only if profiling justifies and compute/data available, study context-cached four-stream variant that preserves G/Z/R interaction, or shared multi-view latent auxiliary branch; compare at matched compute and NFE, include geometry metrics and RGB-decoder-inclusive latency.", "signal": "Real measured wall-time gain at N=1–2/4 with preserved MEt3R/depth/reprojection/dynamic quality.", "basis": "Waypoint-2 SCD limited gains at N=1–2 and missing driving evidence; GenOne lossy latent/fixed rig/runtime caveats."}
+    ],
+    "missing_facts": {
+      "flashrender": ["Total added trainable params and per-module counts", "Multiple seeds/error bars", "Consumer GPU speed, peak VRAM, encoder/decoder/VAE time split", "End-to-end latency including captioning/pose/camera fitting/loading", "Real-world arbitrary camera trajectory success rates", "2-NFE quality beyond qualitative/curves", "RETA layer/VGGT choice sensitivity (only layer8 reported)", "Dataset license compatibility audit"],
+      "waypoint2": ["Dataset names/hours/rights", "Total training compute/hardware", "Distillation iteration counts/hyperparameters/teacher data", "Peak memory and p95/cold-start latency", "Quantitative rollouts >30 s and geometry/3D consistency", "Official code/weights/license", "Exact parameter remainder reconciliation"],
+      "genone": ["Released code/weights/license; correct repo is README-only", "Arbitrary camera pose generalization and outside-rig coverage", "Streaming/causal/long-horizon/closed-loop generation", "Variation across random seeds and uncertainty", "Matched-compute trained per-view baseline quality", "Wall-clock concurrency measurement for multi-GPU baselines", "Peak VRAM/memory and encoder posterior sampling details for Stage2", "Input pre-processing/loading latency in reported total"],
+      "drive_render_comparison": ["No new DriveRender experiments run for this note", "Cross-paper speed is not hardware-normalized", "RETA/SCD/GenOne-style methods have no driving NVS evidence yet"]
+    }
+  },
+  "sources": {
+    "papers_local": [
+      {"key": "FR", "path": "papers/training-special/flashrender-2609.03563.pdf", "text": "papers/training-special/text/flashrender-2609.03563.txt"},
+      {"key": "WP2", "path": "papers/training-special/waypoint2-2612.08135.pdf", "text": "papers/training-special/text/waypoint2-2612.08135.txt"},
+      {"key": "GO", "path": "papers/training-special/genone-2611.41524.pdf", "text": "papers/training-special/text/genone-2611.41524.txt"}
+    ],
+    "web_checked_2026_12_20": [
+      "https://github.com/byeongjun-park/FlashRender",
+      "https://raw.githubusercontent.com/byeongjun-park/FlashRender/main/README.md",
+      "https://huggingface.co/byeongjun-park/FlashRender",
+      "https://huggingface.co/byeongjun-park/FlashRender/raw/main/config.json",
+      "https://github.com/lty2226262/GenOne",
+      "https://raw.githubusercontent.com/lty2226262/GenOne/main/README.md",
+      "https://lty2226262.github.io/genone/",
+      "https://github.com/lty2226262/GenOneView (HTTP 404)",
+      "https://over.world/waypoint-2",
+      "https://github.com/Overworldai/world_engine (tags <=1.5.6)",
+      "https://huggingface.co/api/models?author=Overworld (no Waypoint-2)"
+    ],
+    "drive_render_local_read_only": [
+      "docs/official/paper-reading.md",
+      "docs/official/release-and-gaps.md",
+      "docs/experiments/A1-official-runtime.md",
+      "docs/experiments/A2-geometry-reference.md",
+      "docs/realtime.md",
+      "docs/training/notes/driving_world.md"
+    ]
+  }
+}

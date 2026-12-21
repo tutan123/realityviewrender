@@ -1,0 +1,107 @@
+{
+ "v01": {
+  "sig": "eb11d7066260ab599170900db6cd3e816ea89768384f767710a40cda247cea62",
+  "encoded_at": "2026-12-20T12:47:04+00:00",
+  "encode_seconds": 0.35
+ },
+ "v02": {
+  "sig": "63e1c09da2054e2813b4def1ce445dea7972566c071e7e2fe6fdb4251cf88557",
+  "encoded_at": "2026-12-20T12:47:06+00:00",
+  "encode_seconds": 0.78
+ },
+ "v03": {
+  "sig": "3ce9f2f891da6e634a3d4edb26833dcee1a7210b5fe6c730779d98c1fbca8d46",
+  "encoded_at": "2026-12-20T12:47:07+00:00",
+  "encode_seconds": 0.54
+ },
+ "v04": {
+  "sig": "5d3977bda5d25f8c08fa1c77c20bc09bc2231fcfc88026a64ff206da63e15b19",
+  "encoded_at": "2026-12-20T12:47:10+00:00",
+  "encode_seconds": 1.91
+ },
+ "v05": {
+  "sig": "581434ba24abae106ed7f5ae5ba5044807427a12c312cba08e56b1ad67872000",
+  "encoded_at": "2026-12-20T12:47:12+00:00",
+  "encode_seconds": 0.73
+ },
+ "v06": {
+  "sig": "7fe0c770330aef67b057dc0a50edcc55912ec4c1650b199d56e25c9aea5f3b51",
+  "encoded_at": "2026-12-20T12:47:14+00:00",
+  "encode_seconds": 0.66
+ },
+ "v07": {
+  "sig": "857bd3d23273d5b637e6ebb1ced85d4b85e795e91613ff10a61ce415f7b2f558",
+  "encoded_at": "2026-12-20T12:47:15+00:00",
+  "encode_seconds": 0.55
+ },
+ "v08": {
+  "sig": "57dae8a7ec7c1a511fac67dd0739a8e1bae38cdb84612a0e10c734e6c82cba88",
+  "encoded_at": "2026-12-20T12:47:16+00:00",
+  "encode_seconds": 0.85
+ },
+ "v09": {
+  "sig": "6849da4aa6c0ecbde60a37cd78f3a14e5abbda2bf7732baa0a44597b8317b67e",
+  "encoded_at": "2026-12-20T12:47:18+00:00",
+  "encode_seconds": 0.95
+ },
+ "v10": {
+  "sig": "3fee34bc1c23383fd4b202cc67ec7e16bfd2b92fea39087f7e3598f0138c6f65",
+  "encoded_at": "2026-12-20T12:47:20+00:00",
+  "encode_seconds": 0.68
+ },
+ "v11": {
+  "sig": "1ab828ddbc110552702ed3ed50bd24976e3a34b36a44632213ff446a3baf23f2",
+  "encoded_at": "2026-12-20T12:47:21+00:00",
+  "encode_seconds": 0.27
+ },
+ "v12": {
+  "sig": "4178796fc4665d525ab486fd5400b9e19b6b959a387e5245465c81363d9b4c38",
+  "encoded_at": "2026-12-20T12:47:22+00:00",
+  "encode_seconds": 0.5
+ },
+ "v13": {
+  "sig": "cbcc918fb198df99dc002f75e8807dbf0216169da902b2eb755fd37f90df5847",
+  "encoded_at": "2026-12-20T12:47:23+00:00",
+  "encode_seconds": 0.79
+ },
+ "v14": {
+  "sig": "90284ff46fe898c4664870b08211b84d2858f987f0202c87aa6928f2c2f07e7a",
+  "encoded_at": "2026-12-20T12:47:25+00:00",
+  "encode_seconds": 0.75
+ },
+ "v15": {
+  "sig": "d6e79cb3b3748ae57f22008218dbd223c5fe72bf26f775e2175196571b9303e3",
+  "encoded_at": "2026-12-20T12:47:26+00:00",
+  "encode_seconds": 0.99
+ },
+ "v16": {
+  "sig": "9507669f563d47b7ec489dabb53d503a2fc1881e3f74507510b4d9d18b4fc881",
+  "encoded_at": "2026-12-20T12:47:28+00:00",
+  "encode_seconds": 0.37
+ },
+ "v17": {
+  "sig": "ea2e833de770f029bc79451bc81a89266dfbc0774bfc41d1a0156f78d750611e",
+  "encoded_at": "2026-12-20T12:47:30+00:00",
+  "encode_seconds": 2.07
+ },
+ "v18": {
+  "sig": "1594fa793f592775670991d1ff7ca3625598699c9eaa2a04a8e41d41bf467d58",
+  "encoded_at": "2026-12-20T12:47:32+00:00",
+  "encode_seconds": 0.68
+ },
+ "v19": {
+  "sig": "55441ccc6d0d18b24e3a8c7bb8258d28ade453668fa34e177d5cda2298471f34",
+  "encoded_at": "2026-12-20T12:47:34+00:00",
+  "encode_seconds": 1.22
+ },
+ "v20": {
+  "sig": "6c91967602ab8fd3aaafc519228e1de581243037534790e6debb55f617e66f70",
+  "encoded_at": "2026-12-20T12:47:36+00:00",
+  "encode_seconds": 0.94
+ },
+ "v21": {
+  "sig": "f32a2f5407e9040ea98bd7c0d7749322a4d91c0b12e7691b9d73e88a27d33dd3",
+  "encoded_at": "2026-12-20T12:47:38+00:00",
+  "encode_seconds": 0.97
+ }
+}

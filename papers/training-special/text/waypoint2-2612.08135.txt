@@ -1,0 +1,812 @@
+=== PAGE 1 ===
+Waypoint-2: A Separable Causal Video World Model
+for Real-Time Streaming on Consumer Devices
+Jerry Xiong∗ Rajit Rajpal∗ Andrew Lapp∗ Shahbuland Matiana∗ Mithun Hunsur∗
+Liew Wei Pyn∗ Anmol Agarwal∗ Ryan Craig Scottie Fox Chris Foster
+Elizabeth DaCruz Carson Poole Irene Park David Rossi Spencer Frazier Louis Castricato
+Overworld
+∗Equal contribution
+/gl⌢beProject Page
+Abstract
+We presentWaypoint-2: a real-time interactive video world model trained on
+gameplay and egocentric real-world footage that generates 720p video on consumer
+GPUs from text, keyboard, and mouse input. Waypoint-2 uses Separable Causal
+Diffusion (SCD), which factorizes a causal video diffusion transformer (DiT)
+into an encoder and a lightweight decoder. The encoder summarizes the context
+once per frame, while the decoder attends only to the current frame and runs at
+every denoising step. This factorization places most of the model’s capacity in the
+encoder, whose computation is performed only once per frame. As a result, a larger
+model can fit within a fixed frame-rate budget. The factorization also supports a
+staged training procedure: We first pretrain the decoder on text-to-image (T2I) data,
+then train the encoder and decoder jointly on bidirectional video, before converting
+the model to causal generation. On anRTX 5090, Waypoint-2 generates 720p
+video at75 FPS, including decoding. Under the same benchmark, Waypoint-2 runs
+faster than Waypoint-1.5 on every GPU tested, despite having more parameters and
+generating higher-resolution video.
+Figure 1: Waypoint-2 is a 1.49B parameter world model that generates autoregressive 720p video in
+real time on a single consumer GPU, supporting text, keyboard, and mouse inputs.
+Preprint.
+arXiv:2612.08135v1  [cs.CV]  1 Dec 2026
+
+=== PAGE 2 ===
+1 Introduction
+Video diffusion world models have demonstrated the capability to generate high-fidelity, interactive,
+and explorable worlds [13, 18, 29, 33], but often rely on datacenter hardware to enable real-time
+interaction. In Waypoint-1.5 [28], we demonstrated that a 1.28B-parameter world model can run in
+real time on consumer GPUs. In this work, we introduce Waypoint-2, which builds on Waypoint-1.5
+with increased model capacity, higher generation fidelity, and support for text conditioning, while
+further improving throughput on consumer hardware.
+Waypoint-2 is based on the combination of several advancements in model architecture and pre-
+training. First, we develop a video autoencoder, described in Section 4, with a highly compressed
+latent space, optimizing trade-offs between diffusability, reconstruction fidelity, and latency. Next,
+we introduce an improved diffusion architecture, detailed in Section 5, based on Separable Causal
+Diffusion (SCD) [4]. SCD decouples context processing and denoising by separating the model
+into two components: a temporally causal encoder that summarizes past context, player inputs, and
+the text prompt into a unified representation, and a diffusion decoder that denoises the next frame
+conditional on the encoder’s output. Compared to a typical diffusion model, where the cost of each
+denoising pass scales with the total depth, the SCD encoder’s computational cost is incurred only once
+per frame, enabling greater overall model capacity within the same inference-time latency budget.
+To leverage multimodal internet data, we introduce a multi-stage training curriculum for Waypoint-2.
+First, due to separability, we find that the decoder can be pretrained independently of the encoder
+for text-to-image (T2I) generation, by replacing the encoder output with a learnable beginning-of-
+sequence (BOS) embedding. This stage induces some baseline capability in the decoder for denoising
+visual data, along with a broader understanding of text and visual correspondences. Second, the
+encoder and decoder are trained jointly for bidirectional text-to-video generation. Third, the model is
+adapted for causal generation by introducing framewise-causal masking to the encoder’s attention.
+Fourth, the model is finetuned for long-sequence generation with a rolling context window. The
+resulting model is then distilled into a few-step generator, reducing inference latency. Additional
+training details are described in Section 6.
+Many world models parameterize actions via camera pose [ 2, 18, 29, 39, 44], which is unable to
+represent actions that do not move the camera (e.g., interacting with objects). Only a few models
+take raw input directly [23, 29, 32, 37]. By training on both real-world egocentric video data and
+gameplay footage, Waypoint-2 enables real-time video generation conditional on text prompts as
+well as low-level keyboard/mouse inputs.
+Our contributions are summarized as follows:
+• We introduce Waypoint-2, a video world model that supports real-time 720p generation,
+controllable via text and raw keyboard/mouse input.
+• Waypoint-2 runs at 75 FPS on an RTX 5090, outperforming Waypoint-1.5 in terms of
+inference throughput while demonstrating improved generation quality and controllability.
+• We introduce the first high-resolution, interactive world model using separable causal
+diffusion, to our knowledge.
+• We develop a multi-stage training curriculum that progresses from text-to-image pretraining
+of the decoder to bidirectional, causal, and long-context video training.
+Table 1: Comparison with existing world models. Reported FPS are based on varying hardware and
+settings. Waypoint models are measured in BF16 end-to-end.
+Model Resolution Parameters Action input Hardware Video FPS
+HY-World 1.5 [32, 33] 720p 8.3B keys, camera pose 8 H800 24
+Hunyuan-GameCraft [18] 720p 13B camera motion not stated 6.6
+LingBot-World-Fast [29] 480p 14B keys, camera pose 1 GPU node 16
+Genie 3 [13] 720p not disclosed navigation, text 8 H100 24
+Matrix-Game 3.0 [37] 720p 5B keyboard, mouse 8 GPUs 40
+Matrix-Game 3.5 [26] 704×1280 5B camera pose, text 1 H100 20
+Waypoint-1.5 [28] 512×1024 1.28B keyboard, mouse 1 RTX 5090 63
+Waypoint-2 (Ours) 720p 1.49B keyboard, mouse, text 1 RTX 5090 75
+2
+
+=== PAGE 3 ===
+2 Related Work
+World models originated in reinforcement learning as learned simulators in which an agent can train
+its policy [14]. Subsequently, diffusion models enabled high-fidelity learned simulators for individual
+games [3, 27, 35], which have since been extended to open-ended worlds [ 10, 11, 13, 29, 33, 44],
+physical AI [17, 24], and multiplayer environments and agent-training settings [ 1, 30]. Many of
+these models take the user’s input as camera motion or pose [2, 18, 29, 39, 44]. Matrix-Game [37],
+Yume1.5 [23], LingBot-World (Act) [29], WorldPlay [32] and Waypoint-1.5 [28] instead condition
+on raw keyboard and mouse input, and Waypoint-1.5 showed that such a model can run in real time
+on consumer GPUs.
+Initially, video diffusion models generated whole clips at once, with every frame attending to every
+other [6, 15, 36]. However, interactive use requires generating one frame at a time in a streaming
+fashion. Self-Forcing [16] and other works [9, 40] distill many-step bidirectional models into few-step
+causal models using distribution matching distillation (DMD) [41, 42], and condition on their own
+rollouts during training to reduce autoregressive drift. These methods cut the number of denoising
+steps, but every step still runs the whole network over the frame and its context. Bai et al. [4] found
+much of this work to be redundant: early layers compute nearly the same features at every step, and
+deep layers barely attend across frames. Their Separable Causal Diffusion (SCD) therefore runs a
+causal encoder once per frame and a lightweight decoder, which attends only within the frame, at
+every step. They demonstrated the method both by training on low-resolution video from scratch and
+by finetuning a T2V backbone. Waypoint-2 is, to our knowledge, the first interactive world model
+built on it.
+3 Problem Formulation
+Letx1,...,x T denote the latent frames from a video autoencoder (Section 4). Each latent frame
+corresponds toτ= 4 consecutive video frames. Since the player’s input is recorded at every video
+frame, each latent framext is paired withτ actionsat = (a (1)
+t ,...,a (τ)
+t ), each of which consists of
+a binary mask for keys held, a vector in R2 for the mouse displacement, and a scalar scroll-wheel
+input. A text promptct describes the scene and may vary over the course of a rollout. A world model
+generates latent frames autoregressively, conditioning on all preceding frames, actions, and prompts:
+pθ(x1:T|a 1:T,c 1:T ) =
+TY
+t=1
+pθ(xt|x <t, a≤t, c≤t).(1)
+We parameterize a generative model for the conditional distribution,pθ(xt|x <t, a≤t, c≤t), via flow
+matching [21]. Given a clean latent frame xt and a noise level σ∈[0,1] , a noisy latent frame is
+sampled by linearly interpolatingxt with Gaussian noise:
+xσ
+t = (1−σ)x t +σε, ε∼N(0,I).(2)
+A model,vθ, is trained to predict the velocityε−x t from the noisy frame by minimizing a mean-
+squared-error (MSE) loss:
+Lflow =E t,σ,ε
+h
+∥vθ(xσ
+t,σ,x <t,a≤t,c≤t)−(ε−x t)∥2
+i
+.(3)
+During inference, we samplex(1)
+t from the standard Gaussian distribution, and integrate the velocity
+field
+dxσ
+t
+dσ =v θ(xσ
+t,σ,x <t,a≤t,c≤t)(4)
+fromσ= 1 toσ= 0 to obtain the generated latent frame. In practice, we approximate this integral
+via Euler’s method, usingN iterative sampling steps corresponding toN distinct noise levels. After
+pretraining, the accuracy of this approximation can be improved by distillingvθ itself to approximate
+the integral of the learned velocity field [ 12], enabling accurate sampling with fewer steps and
+reduced latency.
+4 Autoencoder
+Waypoint-2 uses a custom causal video autoencoder with a highly compressed latent space, designed
+to improve efficiency and diffusability. Each chunk of 4 consecutive720×1280 frames is encodedin-
+dependentlyinto a 15×32 grid of latent tokens with 128 channels each, giving an overall compression
+3
+
+=== PAGE 4 ===
+encoder decoder
+space-to-channel + linear
+linear + channel-to-space
+input chunk
+xt, . . . , xt+3
+conv
+block attention
+block
+zt
+latent
+15×32×128
+unit RMS
++
+previous frame
+ˆxt−1
+48×40patches
+24×20patches
+neighborhood
+attention blocks
+lerp
+neighborhood
+attention blocks
+reconstruction
+ˆxt, . . . ,ˆxt+3
+last frame, carried to the next chunk
+Figure 2:Autoencoder architecture.Each chunk of four frames is encoded independently into a
+15×32×128 latent with unit RMS along the channel dimension. The decoder reconstructs each
+chunk from the latent conditional on the final frame of the previous reconstruction. The encoder and
+decoder both consist of four hierarchical levels; for clarity, only two of the four levels are shown.
+ratio of 180×. We observe that latents produced by existing chunk-causal encoders for video diffusion
+exhibit high temporal redundancy across chunk boundaries, so removing temporal processing from
+the encoder has little to no impact on reconstruction quality while reducing wasted compute and
+simplifying the architecture. We note that a latent space that genuinely compresses information across
+chunk boundaries may demonstrate reduced diffusability compared to chunkwise-independent latents.
+In particular, reducing the temporal redundancy of the latent space may increase its intrinsic dimen-
+sionality and make it more difficult for the world model to interpret previously generated context.
+However, causal decoding can improve reconstruction quality regardless of whether the encoder
+conditions on previous frames. Since the encoding is lossy, the decoder must fill in high-frequency
+details missing from the latent with plausible generations. Having the decoder condition on its
+own previous reconstructions enables it to generate high-frequency details that are consistent across
+time. Existing video autoencoders commonly use causal convolutions to condition on previous
+latents, rather than previous reconstructions. This approach has relatively limited expressivity, but
+can be parallelized across time. However, for our application of streaming interactive inference, this
+parallelizability provides no benefit. So, our decoder conditions on the final frame of the previous
+reconstruction, looping its last output back to the input during both training and inference.
+The decoder is trained with a combination of a smoothed L1 pixel loss and a perceptual feature-
+matching loss. Both terms use thep-norm
+d(ˆx,x) = ∥ˆx−x∥2
+2
+sg{(∥ˆx−x∥2
+2 +ϵ)p},
+where sg denotes the stop-gradient operator, and we use ϵ= 10 −3 and p= 0.5 . The overall
+autoencoder training loss is given by
+LAE =d(ˆx,x) +λ perceptuald(ϕ(ˆx),ϕ(x)).
+Here,x denotes the original frame, ˆxits reconstruction, andϕ a perceptual feature extractor (where
+we use DINOv2 ViT-B/14 [25]). The coefficientλperceptual = 0.2 controls the weight of the perceptual
+loss relative to the reconstruction loss.
+The architecture of our autoencoder is loosely based on HDiT [ 8], and consists of a series of
+hierarchical blocks with downsampling and upsampling layers between adjacent levels of the encoder
+and decoder, respectively. Each block contains pre-norm residual sub-blocks, including a spatial
+mixing layer (either convolutional or attention-based) and an MLP. Instead of skip connections, each
+decoder level blends its hidden state with an embedding of the corresponding patch from the previous
+reconstructed frame. Latents are normalized to unit RMS along the channel dimension during both
+training and inference. During encoder training, the latents are corrupted with Gaussian noise at a
+randomly sampled noise level. In a separate finetuning phase, the encoder is frozen, latent noising is
+disabled, and only the autoregressive decoder is trained to maximize reconstruction fidelity.
+4
+
+=== PAGE 5 ===
+The autoencoder architecture is summarized in Figure 2, and evaluation metrics for reconstruction
+quality are provided in Table 2. We compare the Waypoint-2 autoencoder with TAEHV [ 5], the
+autoencoder used in Waypoint-1.5. Qualitative examples are provided in Appendix B.
+Table 2: Reconstruction quality on 5000 held-out video clips (720×1280 resolution, 33 frames each).
+Waypoint-1.5 downsampled videos to512×1024before encoding them with TAEHV , then resized
+outputs back to 720p. The Waypoint-2 autoencoder natively encodes 720p inputs with a higher
+compression ratio, resulting in approximately the same latent dimensionality. FVD [34] is evaluated
+by dividing each reconstruction into two clips of 16 frames each, resulting in 10K total samples.
+Autoencoder Resolution Compression PSNR↑SSIM↑LPIPS↓FVD↓
+TAEHV [5]512×102496×31.01 0.8956 0.1058 16.95
+Waypoint-2 AE720×1280180×34.70 0.9354 0.1005 4.530
+5 World Model Architecture
+Separable Causal DiffusionSCD [ 4] factorizes the velocity networkvθ, trained with the objective
+in Equation (3), into an encoder E that propagates information across time and a decoder D that
+performs denoising (Figure 3).
+ht =E(x <t, a≤t, c≤t),ˆv t =D(x σ
+t, σ, ht).(5)
+The encoder runs once per latent frame, mapping the history of previous latents and actions to a
+context embeddinght. The decoder then denoises framet conditioned onht, attending only within
+that frame, and is evaluated at every denoising step. Unlike the original SCD formulation, which
+trains the encoder causally, we first train the encoder with bidirectional attention and then finetune it
+for causal generation (Section 6).
+promptc ≤t, controlsa ≤t,
+FPS,σ ctx,σ curr
+conditioning
+encoder
+context latents
+x<t
+encoder
+patchify
+context tokens
+SCD
+encoder
+frame-causal
+context
+embeddingh t
++ SCD
+decoder
+intra-frame
+predicted velocity
+ˆvt
+current latentsx σ
+t
+decoder
+patchify
+conditioning
+tokens
+context
+modulation
+current
+modulation
+Figure 3:Waypoint-2 architecture.The conditioning encoder turns the prompt, controls, frame rate
+and noise levels into conditioning tokens and modulation vectors. The SCD Encoder processes past
+latents and their conditioning tokens once per frame using frame-causal attention and a KV-cache.
+Its context embedding is combined with the noisy latent embedding of the current frame. The SCD
+decoder then predicts the velocity at each denoising step, attending only within the current frame.
+Encoder ArchitectureThe encoder produces an embedding of the preceding context, which is
+then passed to the decoder to generate the next frame. Specifically, input tokens corresponding to
+framet−1 are mapped to a context embedding used to denoise framet, with a learned BOS input
+embedding for the first timestep. Each token always attends to all tokens in the same frame, while
+attention across frames depends on the current stage of the training curriculum (Section 6). In Stage II,
+the encoder processes noisy versions of all frames using bidirectional attention. In Stage III, attention
+is causally masked, and the encoder receives clean past frames as input. In Stage IV , its attention
+is further restricted to a rolling window of recent frames and a small set of pinned frames retained
+from the beginning of the rollout. The encoder’s output embeddings are normalized and passed to the
+decoder through two linear projections, one for the spatial tokens and one for the conditioning tokens.
+5
+
+=== PAGE 6 ===
+Decoder ArchitectureThe decoder generates the next frame by combining its context embedding
+with the noised latent and the frame’s conditioning tokens (Figure 4). The embedding of the noised
+latent tokens is added to the context embedding and processed via strictly intra-frame attention.
+The decoder’s 16 layers are joined by 8 U-Net style skip connections, and value residuals from the
+first attention layer are mixed into later layers with learned per-layer weights [ 43]. The decoder
+is modulated by the noise level via AdaLN and outputs a velocity prediction, optimizing the flow
+matching loss specified in Equation (3).
+(a) SCD encoder encoder block (i= 1,...,30)
+context
+tokens
+block1 . . . blockN norm
+spatial ctx proj
+cond. ctx proj
+context
+embedding+ +
+N×6proj (α,β,γ) context frame
+modulation
+xi
+frame-causal attn
++
+MLP
++
+xi+1
+KV cache
+AdaLN mod.
+(b) SCD decoder decoder block (i= 1,...,16)
+context
+emb.
+current tokens
++ block1 . . . blockN norm unpatchify
+predicted
+velocity
+skip: block i→block N−i
++ +
+N×6proj (α,β,γ) current frame
+modulation
+xi
+intra-frame attn
++
+MLP
++
+xi+1
+V1
+V1
+AdaLN mod.
+Figure 4:SCD encoder and decoder .(a) The encoder processes context tokens using frame-causal
+attention, caches the resulting keys and values, and projects its normalized output to produce a
+context embedding. (b) The decoder adds the context embedding to the embedding of the noised
+latents of the current frame and predicts the velocity, with intra-frame attention, skip connections,
+and value residuals.
+ConditioningWaypoint-2 is conditioned on the following signals:
+• Text.Qwen 3.5 encodes the prompt, and a small transformer with learned register tokens
+condenses its hidden states into a fixed set of text tokens and a global vector.
+• Controls.The model uses one control token per video frame, derived from the held keys,
+mouse displacement, and scroll direction.
+• Frame rate.The model receives an embedding of the source frame rate, allowing it to train
+on clips recorded at different rates.
+• Noise level.The noise level of the frame being denoised modulates the decoder, and the
+noise level of the context frames modulates the encoder.
+BOS embeddingsThe first frame of a rollout has no preceding frame for the encoder to read. This
+slot is therefore filled with a learned BOS embedding, which is also added to every other encoder
+input. This design allows for text-to-image (T2I) generation in the absence of preceding video
+context. Because T2I generation and video generation share the same parameters, the decoder can be
+pretrained independently (Section 6).
+Cost AnalysisAt inference, each latent frame requires one encoder pass over the newest frame,
+N decoder passes and one autoencoder decode. The encoder pass also appends the frame’s keys
+and values to the cache. Excluding the autoencoder, the cost of a latent frame is thereforeCSCD =
+CE +NC D, where CE and CD denote the costs of one encoder pass and one decoder pass.
+Conversely, a single-stream model, such as Waypoint-1.5 runs every layer with full-context attention
+at every denoising step, incurring its entire costNtimes per frame.
+6
+
+=== PAGE 7 ===
+Table 3 quantifies this difference for the configuration in Table 4 with a full cache. An encoder pass
+costs 4.08 TFLOPs, 80% of which is attention over the cached context, while a decoder step costs
+only 0.49 TFLOPs. With the four denoising steps used at inference, a latent frame therefore costs
+6.0 TFLOPs. Running the same 46 layers as a single stream would cost 25.2 TFLOPs, or 4.2 times
+as much. A single-stream model with equivalent capacity, layer dimensions, and per-frame cost to
+Waypoint-2 would support only 11 layers at a higher per-frame latency.
+Table 3: Forward cost per latent frame in TFLOPs, at steady state with a full context of 64 frames plus
+4 pinned frames. We count the matrix multiplications in the transformer layers. The single-stream
+model has the same 46 layers but runs all of them at every step, each attending to the full context.
+N= 1N= 2N= 4N= 8N= 16N= 48
+SCD (encoder once, decoderNtimes) 4.57 5.06 6.04 8.00 11.92 27.58
+Single stream, same layers 6.30 12.60 25.20 50.39 100.79 302.36
+Ratio 1.4×2.5×4.2×6.3×8.5×11.0×
+Single-stream depth at equal cost 34 19 11 7 5 4
+This cost decomposition favors placing more layers in the encoder while keeping the decoder as
+shallow as quality permits. In Waypoint-2, the encoder accounts for 52% of the model’s parameters,
+while the decoder accounts for 30%, and the rest for the autoencoder. Only the decoder runs at every
+denoising step while the encoder is only run once per generated frame. The same asymmetry helps
+during training, where one encoder pass can serve several decoder noise draws (Section 6). The
+number of tokens per frame, set by the autoencoder (Section 4), scales both terms. Measurements on
+real GPUs (Figure 6) broadly agree with the FLOP estimates in Table 3. The encoder accounts for
+63–66% of the latency per latent frame, close to its 68% share of the FLOPs. The four decoder steps
+account for about 25% of the latency, and autoencoder decoding accounts for the remaining 10%.
+Table 4: Waypoint-2 model configuration.
+Component Value
+Trainable parameters 1.49B, excluding the frozen text encoder and the autoencoder
+Encoder 30 layers, width 1536, 24 query and 12 key-value heads, 0.78B parameters
+Decoder 16 layers, width 1536, 12 heads, long skip connections, 0.45B parameters
+MLP expansion4×, SiLU
+Cross-frame attention frame-causal, window of 64 latent frames plus 4 pinned frames
+Text encoder Qwen3.5-4B (frozen), hidden states from 9 layers
+Text connector 4 layers, 64 thinking registers, 28 output registers
+Tokens per latent frame 512 (480 spatial, 28 text, 4 control)
+Output resolution720×1280
+Latent frame15×32×128, covering 4 perceptual frames
+Control rate one control vector per perceptual frame
+Positional encoding 2D GGRoPE (space) and 1D RoPE (time)
+Noise conditioning AdaLN with a shared projection and per-layer biases
+6 Training
+Waypoint-2 training is divided into four stages, including text-to-image pretraining, bidirectional
+video pretraining, causal video adaptation, and long-context finetuning. An overview of the training
+pipeline is provided in Figure 5. In all four stages, the model is trained via the flow matching objective
+defined in Equation (3) and optimized using NorMuon [19] for most matrix parameters and AdamW
+for zero- and one-dimensional parameters, embeddings, and input/output projections.
+Stage I: Text-to-Image Decoder PretrainingIn the first stage, the SCD diffusion decoder and text-
+conditioning module are pretrained on paired text and image data. The encoder is left uninitialized
+and does not provide an input to the decoder. Instead, the decoder receives as input a learnable BOS
+embedding and effectively parameterizes a text-to-image (T2I) DiT. This stage induces some baseline
+capability for image denoising in the diffusion decoder, as well as general knowledge for text and
+visual correspondences. To improve training efficiency, we use the self-distillation loss from Chefer et
+7
+
+=== PAGE 8 ===
+STAGE I
+text-to-image
+no encoder layers
+decoder
+1 latent frame
+STAGE II
+bidirectional video
+encoder
+decoder
+8→64latents
+STAGE III
+causal video
+encoder
+decoder
+8→64latents
+STAGE IV
+long context
+encoder
+decoder
+144→256latents
+latent attended pinned latent masked
+Figure 5:Training curriculum.The decoder is first trained alone on images, and the encoder is
+added in Stage II. Grids show which latents each latent can attend to, with rows for the latent being
+generated and columns for the latents it sees. Attention across latents moves from bidirectional to
+causal, and the last stage trains with a rolling window and pinned latents.
+al. [7], which aligns intermediate decoder features with features from an exponential-moving-average
+(EMA) teacher evaluated on a less noisy version of the input.
+Stage II: Bidirectional Video PretrainingSimilar to prior works that distill bidirectional video
+diffusion models to causal generators [42], we proceed with a stage of text-to-video training with
+bidirectional attention in the encoder. We instantiate the encoder with zero-initialized AdaLN gates
+and output projection weights, such that no information passes between frames. At this point, each
+frame of a generated video is essentially generated independently.
+Training proceeds with the standard flow matching loss on videos. Encoder inputs are noised, with
+all frames in a clip sharing the same noise level, except for a prefix of at most two clean seed frames.
+The length of the training videos is gradually increased over the course of this stage. To emulate the
+same input structure used for later causal fine-tuning stages, encoder inputs are shifted forward by
+one timestep; in other words, tokens for framet−1 , passed as input to the encoder, are mapped to
+context embeddings the decoder uses to generate framet. Dropout for text and control conditioning
+is applied independently, enabling guidance to be applied separately for the two conditioning signals.
+Stage III: Causal AdaptationWe adapt the bidirectional video diffusion model into a causal
+generator by training with teacher forcing, with a frame-causal attention mask in the encoder. Since a
+single forward pass with the decoder is cheap compared to the encoder, we amortize encoder compute
+by re-using its context embeddings across multiple independent draws for the decoder’s input noise.
+As in Stage II, the length of the training clips is gradually increased over this stage. Unlike the
+preceding stages, the self-flow auxiliary loss is disabled starting from Stage III.
+Stage IV: Long Context with Pinned FramesThe last pretraining stage trains with the cache
+layout desired during inference. Older frames leave a rolling window, while the BOS slot and the first
+few frames stay pinned and remain visible to every later frame for the purpose of avoiding temporal
+drift. The temporal positions assigned to the pinned frames are remapped so that their positional
+distance from the current frame remains within the context window. Sequences grow to 256 latent
+frames, about 17 seconds of video.
+DistillationFinally, we distill the causal model into a student that generates each frame in four
+denoising steps, using a custom scheme built on recent few-step distillation methods. The student is
+first trained with a MeanFlow [12] loss, while distilling classifier-free guidance (CFG) for text and
+controls into its predictions so that inference requires only a single forward pass per step. We then
+refine the student by training with on-policy autoregressive rollouts, as in Self-Forcing [16], using
+distribution matching distillation [41] against a frozen causal teacher and a trainable critic. Similar to
+Solaris [30], we sample each rollout without gradients and then re-process it in parallel with gradients
+enabled, improving training throughput.
+8
+
+=== PAGE 9 ===
+7 Experiments
+PerformanceIn Table 5, we report the inference-time throughput of Waypoint-2 across GPUs,
+with Waypoint-1.5 results provided as a reference. A breakdown of the latency of generating one
+latent frame is provided in Figure 6.
+Table 5: Throughput across consumer GPUs, in frames per second. Generation-only throughput for
+both models is measured in BF16, starting from an empty cache and excluding decoding. Waypoint-
+1.5 results are taken from [28]. The final column reports Waypoint-2 throughput including autoencoder
+decoding, measured with a full context window.
+Generation only(FPS)With decoding(FPS)
+Hardware Waypoint-1.5 Waypoint-2 (720p) Waypoint-2 (720p)
+RTX PRO 6000 Blackwell 87.76 123.42 101.04
+RTX 5090 66.28 89.80 74.62
+RTX 4090 66.60 71.67 59.08
+RTX 3090 21.60 35.12 28.58
+RTX 3070 14.45 20.50 16.87
+RTX 3060 8.80 14.28 11.72
+H200 (datacenter, for reference) 168.86 234.80 151.53
+0 25 50 75 100 125 150
+Latency per latent frame (ms)
+H200 (datacenter)
+RTX PRO 6000
+RTX 5090
+RTX 4090
+RTX 3090
+60 fps budget (66.7 ms)
+Encoder pass Decoder, 4 steps Autoencoder decode
+26.4 ms
+39.6 ms
+53.6 ms
+67.7 ms
+139.9 ms
+Figure 6:Latency breakdown across model components.Latency per latent frame on consumer
+GPUs and, for reference, a datacenter H200, including the encoder pass, four denoising steps, and
+autoencoder decoding. The dashed line marks the 66.7 ms budget for 60 RGB frames per second.
+Table 6: Stage I T2I quality on 10,000 held-
+out prompts. 50 Euler steps, CFG scale 5, no
+schedule shift.
+Model FID↓SigLIP 2↑
+Real images, autoencoded 1.49 7.51
+Stage I decoder 10.29 8.55
+Generation QualityTable 6 and Figure 7 show text-to-image quality after Stage I. The decoder
+reaches an FID of 10.3 compared to 1.5 for real images passed through the autoencoder. This
+reconstruction baseline provides a lower bound on the FID achievable by a generator operating in
+this latent space. The generated samples also achieve a higher SigLIP 2 score than the real images
+(8.55 versus 7.51), indicating stronger text–image alignment under this metric. We generate the
+samples using classifier-free guidance (CFG) with a scale of 5. This setting favors prompt adherence
+9
+
+=== PAGE 10 ===
+over sample diversity and can increase FID. Table 7 reports video quality by training stage and
+conditioning mode, and Figure 8 shows qualitative rollouts.
+The image shows a large
+blue and white container
+ship sailing on ...
+The image shows a large
+building with a fountain in
+the middle of it, ...
+The image shows a white
+plate topped with a
+delicious-looking ...
+The image shows a
+construction site with a
+large excavator in the ...
+The image shows a white
+car parked in a garage next
+to other cars, ...
+The image shows a wooden
+cart filled with vegetables
+sitting on top of ...
+The image shows a wren
+perched atop a bird feeder
+filled with seeds, with ...
+The image shows a monarch
+caterpillar on a milkweed
+flower, ...
+Figure 7:Stage I samples.T2I samples from the decoder after Stage I, at 720p with 50 steps and a
+guidance scale of 5. Prompts are captions of held-out images, shortened here.
+Table 7: Video quality on 256 held-out two-second gameplay clips, as KDD [31] / JEDi [22] (lower
+is better).
+Model Text and controls Text only Controls only Seedless
+End of Stage II (bidirectional) 0.39 / 0.09 1.12 / 0.55 0.48 / 0.10 1.07 / 0.19
+End of Stage III (causal) 1.43 / 0.18 1.18 / 0.44 1.46 / 0.18 1.47 / 0.21
+End of Stage IV (long context) 1.67 / 0.22 1.76 / 0.43 1.62 / 0.21 1.66 / 0.26
+Distilled model 0.45 / 0.09 0.97 / 0.34 0.53 / 0.09 1.50 / 0.24
+Waypoint-1.5 [28], inference engine n/a n/a 0.66 / 0.22 n/a
+Waypoint-2, inference engine 0.67 / 0.10 0.65/0.51 0.65 / 0.09 0.72 / 0.16
+Control FidelityWe evaluate control fidelity using two video-based models. An inverse dynamics
+model (IDM) predicts keyboard and mouse actions for each frame. Depth Anything 3 [20] estimates
+camera rotation. The metrics are computed for 104 held-out four-second windows in which the player
+moves and turns. Each world model is seeded with the real first frame and driven by the recorded
+input. Waypoint-2 is the only text-conditioned model and also receives the caption. Waypoint-2
+achieves control-fidelity scores comparable to those measured on real gameplay. The IDM predicts
+the held keys and mouse-motion direction from Waypoint-2’s generated video at least as accurately
+as it does from real footage. Estimated camera rotation also tracks mouse motion closely, with a
+rotation-agreement score of 0.87, compared with 0.88 for real video. Waypoint-1.5 adheres to the
+recorded mouse motion less accurately, exhibiting more than twice the directional error and lower
+rotation agreement.
+Table 8: Control fidelity on held-out four-second windows. Key F1 compares IDM’s WASD
+predictions with input keys. Mouse direction error is median angle between predicted and input
+mouse motion. Rotation agreement is median correlation between yaw from DA3 and mouse motion.
+Model Key F1↑Mouse direction error↓Rotation agreement↑
+Real video (reference) 0.86 2.0 ◦ 0.88
+Waypoint-1.5 [28] 0.88 4.3 ◦ 0.64
+Waypoint-20.91 1.8 ◦ 0.87
+10
+
+=== PAGE 11 ===
+0 s 7.5 s 15 s 22.5 s 30 s
+−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−→
+Figure 8:Waypoint-2 autoregressive rollouts.Each row is a 30-second rollout.
+We study how the encoder uses BOS in text-conditional rollouts of the distilled model without seed
+frames, using captions of held-out clips and scripted input (Figure 11, walking forward while turning).
+Every later frame keeps attending to BOS (Figure 9a). Once the window is full, BOS receives 1.4
+times as much attention as an average cached frame. Each of the other three pinned frames receives
+approximately half as much attention as BOS. Most of this attention comes from the first four encoder
+layers, which give BOS 3.5 times the average share (Figure 9b). A few heads that resemble the
+attention sinks of language models [38] also contribute. One of them places about half of its attention
+on BOS.
+10−1 100
+time within the run (s)
+10−2
+10−1
+attention mass
+window full
+(a) Attention to BOS within a run
+uniform share per frame
+BOS, layers 1-4
+BOS, all layers
+other pinned frame
+5 10 15 20 25 30
+encoder layer
+0
+1
+2
+3
+4
+5BOS mass / uniform share
+(b) By layer, 4.5-8 s
+Figure 9:BOS token.(a) Attention that the encoder places on BOS and on other pinned frames within
+a run, averaged over eight rollouts, with share each frame would receive under uniform attention. (b)
+BOS attention by encoder layer once the window is full, relative to uniform share.
+8 Conclusion
+We presented Waypoint-2, a real-time video world model built on SCD. Encoding the context once
+per frame and denoising with a shallow decoder allows most of the model’s parameters to reside in
+the encoder, which runs only once per frame. The factorization also supports decoder pretraining on
+text-to-image data. Waypoint-2 generates 720p video from text, keyboard and mouse input at 75 FPS
+11
+
+=== PAGE 12 ===
+on an RTX 5090, including decoding. Its control-fidelity metrics are comparable to those measured
+on real gameplay. After distillation into a four-step model, its video quality approaches that of the
+bidirectional Stage II model. Future work includes extending memory beyond the current attention
+window, supporting longer rollouts, quantizing the model for smaller GPUs, and incorporating
+additional input devices.
+References
+[1] Anmol Agarwal, Pranay Meshram, Sumer Singh, Saurav Suman, Andrew Lapp, Shahbuland
+Matiana, Louis Castricato, and Spencer Frazier. Combat: Conditional world models for
+behavioral agent training.arXiv preprint arXiv:2603.00825, 2026.
+[2] AlayaWorld Team. Alayaworld: Long-horizon and playable video world generation.arXiv
+preprint arXiv:2607.06291, 2026.
+[3] Eloi Alonso, Adam Jelley, Vincent Micheli, Anssi Kanervisto, Amos Storkey, Tim Pearce, and
+François Fleuret. Diffusion for world modeling: Visual details matter in atari.Advances in
+Neural Information Processing Systems, 37, 2024.
+[4] Xingjian Bai, Guande He, Zhengqi Li, Eli Shechtman, Xun Huang, and Zongze Wu. Causality
+in video diffusers is separable from denoising. InConference on Computer Vision and Pattern
+Recognition 2026, 2026.
+[5] Ollin Boer Bohan. TAEHV: Tiny AutoEncoder for Hunyuan Video. https://github.com/
+madebyollin/taehv, 2025. Accessed: 2026-06-10.
+[6] Tim Brooks, Bill Peebles, Connor Holmes, Will DePue, Yufei Guo, Li Jing, David Schnurr,
+Joe Taylor, Troy Luhman, Eric Luhman, Clarence Ng, Ricky Wang, and Aditya Ramesh.
+Video generation models as world simulators. 2024. URL https://openai.com/research/
+video-generation-models-as-world-simulators.
+[7] Hila Chefer, Patrick Esser, Dominik Lorenz, Dustin Podell, Vikash Raja, Vinh Tong, Antonio
+Torralba, and Robin Rombach. Self-supervised flow matching for scalable multi-modal synthesis.
+arXiv preprint arXiv:2603.06507, 2026.
+[8] Katherine Crowson, Stefan Andreas Baumann, Alex Birch, Tanishq Mathew Abraham, Daniel Z
+Kaplan, and Enrico Shippole. Scalable high-resolution pixel-space image synthesis with
+hourglass diffusion transformers.arXiv preprint arXiv:2401.11605, 2024.
+[9] Justin Cui, Jie Wu, Ming Li, Tao Yang, Xiaojie Li, Rui Wang, Andrew Bai, Yuanhao Ban, and
+Cho-Jui Hsieh. Self-forcing++: Towards minute-scale high-quality video generation. InThe
+F ourteenth International Conference on Learning Representations, 2026.
+[10] Decart. Oasis: A universe in a transformer, 2024. URL https://oasis-model.github.io/.
+[11] DreamX Team. Dreamx-world 1.0: A general-purpose interactive world model.arXiv preprint
+arXiv:2606.16993, 2026.
+[12] Zhengyang Geng, Mingyang Deng, Xingjian Bai, Zico Kolter, and Kaiming He. Mean flows for
+one-step generative modeling.Advances in Neural Information Processing Systems, 38, 2025.
+[13] Google DeepMind. Genie 3: A new frontier for world models. 2025. URLhttps://deepmind.
+google/discover/blog/genie-3-a-new-frontier-for-world-models/.
+[14] David Ha and Jürgen Schmidhuber. World models.arXiv preprint arXiv:1803.10122, 2018.
+[15] Yoav HaCohen, Nisan Chiprut, Benny Brazowski, Daniel Shalem, Dudu Moshe, Eitan Richard-
+son, Eran Levin, Guy Shiran, Nir Zabari, Ori Gordon, et al. Ltx-video: Realtime video latent
+diffusion.arXiv preprint arXiv:2501.00103, 2024.
+[16] Xun Huang, Zhengqi Li, Guande He, Mingyuan Zhou, and Eli Shechtman. Self forcing:
+Bridging the train-test gap in autoregressive video diffusion.Advances in Neural Information
+Processing Systems, 38, 2025.
+12
+
+=== PAGE 13 ===
+[17] Kairos Team. Kairos: A regret-aware native world-action model stack for physical ai.arXiv
+preprint arXiv:2606.16533, 2026.
+[18] Jiaqi Li, Junshu Tang, Zhiyong Xu, Longhuang Wu, Yuan Zhou, Shuai Shao, Tianbao Yu,
+Zhiguo Cao, and Qinglin Lu. Hunyuan-gamecraft: High-dynamic interactive game video
+generation with hybrid history condition.arXiv preprint arXiv:2506.17201, 2025.
+[19] Zichong Li, Liming Liu, Chen Liang, Weizhu Chen, and Tuo Zhao. Normuon: Making muon
+more efficient and scalable.arXiv preprint arXiv:2510.05491, 2025.
+[20] Haotong Lin, Sili Chen, Junhao Liew, Donny Y Chen, Zhenyu Li, Guang Shi, Jiashi Feng, and
+Bingyi Kang. Depth anything 3: Recovering the visual space from any views.arXiv preprint
+arXiv:2511.10647, 2025.
+[21] Yaron Lipman, Ricky TQ Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. Flow
+matching for generative modeling.arXiv preprint arXiv:2210.02747, 2022.
+[22] Ge Ya Luo, Gian Mario Favero, Zhi Hao Luo, Alexia Jolicoeur-Martineau, and Christopher
+Pal. Beyond FVD: Enhanced evaluation metrics for video generation quality. InInternational
+Conference on Learning Representations, 2025.
+[23] Xiaofeng Mao, Zhen Li, Chuanhao Li, Xiaojie Xu, Kaining Ying, and Kaipeng Zhang. Yume1.5:
+A text-controlled interactive world generation model. InProceedings of the IEEE/CVF Confer-
+ence on Computer Vision and Pattern Recognition, 2026.
+[24] NVIDIA. Cosmos 3: Omnimodal world models for physical ai.arXiv preprint
+arXiv:2606.02800, 2026.
+[25] Maxime Oquab, Timothée Darcet, Théo Moutakanni, Huy V o, Marc Szafraniec, Vasil Khalidov,
+Pierre Fernandez, Daniel Haziza, Francisco Massa, Alaaeldin El-Nouby, et al. Dinov2: Learning
+robust visual features without supervision.arXiv preprint arXiv:2304.07193, 2023.
+[26] Runjia Qian, Zile Wang, Jihai Zhang, Kai Zou, Wei Yu, Jiaxing Li, Zexiang Liu, Yaokun Li, Fei
+Kang, Kaichen Huang, et al. Matrix-game 3.5: Enhancing real-time streaming interactive world
+models with patch memory.arXiv preprint arXiv:2608.29910, 2026.
+[27] Rajit Rajpal. Decoupling appearance and geometry in diffusion world models.arXiv preprint
+arXiv:2610.20625, 2026.
+[28] Rajit Rajpal, Shahbuland Matiana, Liew Wei Pyn, Anmol Agarwal, Ryan Craig, Andrew Lapp,
+Mithun Hunsur, Sami BuGhanem, Scottie Fox, Aaron Sanders, Carson Poole, Irene Park, Dave
+Rossi, Spencer Frazier, and Louis Castricato. Waypoint-1.5: A real-time video world model for
+consumer hardware.arXiv preprint arXiv:2609.37107, 2026.
+[29] Robbyant Team. Advancing open-source world models.arXiv preprint arXiv:2601.20540,
+2026.
+[30] Georgy Savva, Oscar Michel, Daohan Lu, Suppakit Waiwitlikhit, Timothy Meehan, Dhairya
+Mishra, Srivats Poddar, Jack Lu, and Saining Xie. Solaris: Building a multiplayer video world
+model in minecraft.arXiv preprint arXiv:2602.22208, 2026.
+[31] George Stein, Jesse Cresswell, Rasa Hosseinzadeh, Yi Sui, Brendan Ross, Valentin Villecroze,
+Zhaoyan Liu, Anthony L Caterini, Eric Taylor, and Gabriel Loaiza-Ganem. Exposing flaws of
+generative model evaluation metrics and their unfair treatment of diffusion models.Advances in
+Neural Information Processing Systems, 36, 2023.
+[32] Wenqiang Sun, Haiyu Zhang, Haoyuan Wang, Junta Wu, Zehan Wang, Zhenwei Wang, Yunhong
+Wang, Jun Zhang, Tengfei Wang, and Chunchao Guo. Worldplay: Towards long-term geometric
+consistency for real-time interactive world modeling.arXiv preprint arXiv:2512.14614, 2025.
+[33] Team HunyuanWorld. Hy-world 1.5: A systematic framework for interactive
+world modeling with real-time latency and geometric consistency. Technical report,
+2025. URL https://3d-models.hunyuan.tencent.com/world/world1_5/HYWorld_1.
+5_Tech_Report.pdf.
+13
+
+=== PAGE 14 ===
+[34] Thomas Unterthiner, Sjoerd Van Steenkiste, Karol Kurach, Raphael Marinier, Marcin Michalski,
+and Sylvain Gelly. Towards accurate generative models of video: A new metric & challenges.
+arXiv preprint arXiv:1812.01717, 2018.
+[35] Dani Valevski, Yaniv Leviathan, Moab Arar, and Shlomi Fruchter. Diffusion models are
+real-time game engines. InInternational Conference on Learning Representations, 2025.
+[36] Team Wan, Ang Wang, Baole Ai, Bin Wen, Chaojie Mao, Chen-Wei Xie, Di Chen, Feiwu Yu,
+Haiming Zhao, Jianxiao Yang, et al. Wan: Open and advanced large-scale video generative
+models.arXiv preprint arXiv:2503.20314, 2025.
+[37] Zile Wang, Zexiang Liu, Jiaxing Li, Kaichen Huang, Baixin Xu, Fei Kang, Mengyin An, Peiyu
+Wang, Biao Jiang, Yichen Wei, et al. Matrix-game 3.0: Real-time and streaming interactive
+world model with long-horizon memory.arXiv preprint arXiv:2604.08995, 2026.
+[38] Guangxuan Xiao, Yuandong Tian, Beidi Chen, Song Han, and Mike Lewis. Efficient streaming
+language models with attention sinks. InInternational Conference on Learning Representations,
+2024.
+[39] Jiacong Xu, Hanwen Jiang, Zhixin Shu, Kalyan Sunkavalli, Vishal M Patel, and Yiqun Mei.
+Wonder: Video world model done better.arXiv preprint arXiv:2607.26037, 2026.
+[40] Shuai Yang, Wei Huang, Ruihang Chu, Yicheng Xiao, Yuyang Zhao, Xianbang Wang, Muyang
+Li, Enze Xie, Yingcong Chen, Yao Lu, et al. Longlive: Real-time interactive long video
+generation.arXiv preprint arXiv:2509.22622, 2025.
+[41] Tianwei Yin, Michaël Gharbi, Taesung Park, Richard Zhang, Eli Shechtman, Fredo Durand,
+and William T Freeman. Improved distribution matching distillation for fast image synthesis.
+Advances in neural information processing systems, 37, 2024.
+[42] Tianwei Yin, Qiang Zhang, Richard Zhang, William T Freeman, Fredo Durand, Eli Shechtman,
+and Xun Huang. From slow bidirectional to fast autoregressive video diffusion models. In2025
+IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR). IEEE, 2025.
+[43] Zhanchao Zhou, Tianyi Wu, Zhiyun Jiang, Fares Obeid, and Zhenzhong Lan. Value residual
+learning. InProceedings of the 63rd Annual Meeting of the Association for Computational
+Linguistics (V olume 1: Long Papers), 2025.
+[44] Haoyi Zhu, Haozhe Liu, Yuyang Zhao, Tian Ye, Junsong Chen, Jincheng Yu, Tong He, Song
+Han, and Enze Xie. Sana-wm: Efficient minute-scale world modeling with hybrid linear
+diffusion transformer.arXiv preprint arXiv:2605.15178, 2026.
+A Training Hyperparameters
+All stages use NorMuon (learning rate 10−3, momentum 0.95, weight decay 0.01) for 2D weight
+matrices and AdamW (learning rate 10−4,β= (0.9,0.95) , weight decay 0.01) for the remaining
+parameters, with noise levels drawn as in Section 3.
+Table 9: Training hyperparameters by stage. Clip and window lengths are in latent frames. The global
+batch is the number of sequences per optimizer step. In Stage I, a sequence is a pack of up to 64
+images. Steps are optimizer steps. Stage III starts from the Stage II (short) model.
+I II (short) II (long) III (short) III (long) IV
+Attention across frames – bidirectional bidirectional causal causal causal
+Window – 8 64 8 64 64, plus 4 pinned
+Clip length 1 8 64 8 64 144 to 256
+Global batch 64 64 64 16 32 32
+Decoder drawsK1 1 1 4 4 1
+Self-Flow token ratio 0.2 0.1 0.1 off off off
+Clean seed frames – up to 2 up to 2 – – –
+Text dropout 0.1 0.1 0.1 0.1 0.1 0.1
+Control dropout – 0.1 0.5 0.1 0.1 0.1
+Steps 350k 425k 50k 25k 50k 50k
+14
+
+=== PAGE 15 ===
+B Autoencoder Reconstructions
+Figure 10 shows held-out frames reconstructed by the Waypoint-2 autoencoder and by TAEHV , the
+autoencoder of Waypoint-1.5.
+Ground truth Waypoint-2 autoencoder T AEHV (Waypoint-1.5)
+Figure 10:Autoencoder reconstructions.Held-out frames (left), reconstructions by the Waypoint-2
+autoencoder (middle) and by TAEHV , the autoencoder of Waypoint-1.5 (right). Boxes mark the
+zoomed crops.
+C Additional Samples
+Figure 11 shows the first frames generated by the distilled model from text prompts, without seed
+images. Each rollout begins with the BOS token.
+From a first-person perspective, a
+player actively uses a handheld ...
+A first-person view navigates a
+stylized tropical pirate island, ...
+A first-person perspective
+captures a journey through a
+dense, ...
+A first-person shooter sequence
+features a player wielding a ...
+A first-person view follows a
+player exploring a dark,
+abandoned ...
+A first-person horror sequence
+set on a dark rural farm at
+night, ...
+A first-person view immerses the
+viewer in a World War II-era ...
+From a first-person view in a
+realistic survival game, a player
+uses a ...
+Figure 11:Text-to-image samples from the distilled model.First frames generated from text
+prompts without seed images using four denoising steps at 720p.
+15

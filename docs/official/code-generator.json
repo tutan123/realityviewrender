@@ -1,0 +1,522 @@
+{
+  "schema": "driverender-official-generator-audit/v1",
+  "task": "task-7",
+  "audit": {
+    "repo_head": "1179cbd",
+    "canonical_root": "F:\\AgenticRobot\\driverender_github\\DriveRender-official",
+    "package_root": "F:\\AgenticRobot\\driverender_github\\DriveRender-official\\DriveRender",
+    "citation_convention": "driverender/<mod>:<lines> relative to package_root; realityview/... preprocess/... tests/... README.md likewise. paper.txt:<lines> is local extracted paper text, not official repo.",
+    "method": "static line-by-line reading plus local array/hash inspection; no network, no model API, no weight loading",
+    "duplicate_copy_finding": {
+      "summary": "Windows case-insensitive checkout merges outer tracked driverender/ with nested clone directory DriveRender/. Outer-tracked package files land at DriveRender-official/DriveRender/<mod>.py; nested clone tracked package is DriveRender-official/DriveRender/driverender/<mod>.py. All compared core files are byte-identical (full SHA-256). Root-level copies are not a semantic variant.",
+      "equal_sha256_prefix16": {
+        "rollout.py": "9926EB7D1DCB4483",
+        "cli.py": "63A75E7D8E59CD71",
+        "loading.py": "33440FCB507A2A9C",
+        "dataset.py": "584654F39A0F3F74",
+        "streaming.py": "234ECF857F5D7979",
+        "inference_cache.py": "D4F6AFD0626FBE7D",
+        "acceleration.py": "C518D3DF8925BE42",
+        "assets.py": "E0711445EF3C3886",
+        "attention.py": "20107F24399995F0",
+        "diffusion/flow_match.py": "F6DC07AE26C339CA",
+        "pipelines/wan_video_driverender.py": "C84C8AE3DE110A9B",
+        "models/wan_video_dit.py": "99ED3A3C51407F64",
+        "models/fused_rope.py": "F48F1543D1B3E7D6",
+        "models/latent_encoder.py": "9644A2AD97D21A7E",
+        "models/wan_video_vae.py": "53D22354EB43610E",
+        "models/wan_video_text_encoder.py": "19AC4409ACD063F0",
+        "configs/model_configs.py": "EE53E46378CED733",
+        "configs/driverender.yaml": "AF35BADC6C50DA10",
+        "configs/models.json": "B24A7620A679A6F0"
+      },
+      "root_vs_driverender_same_name_files": "28 compared, 0 differences",
+      "entry_evidence": ["inference.py:1-7", "pyproject.toml:30-32", "pyproject.toml:37-39"],
+      "actual_used_copy": "Either root resolves to identical bytes; inference.py imports driverender.cli. Canonical citations use driverender/... which is reachable at DriveRender-official/DriveRender/driverender/ and matches DriveRender-official/DriveRender/<mod>.py byte-for-byte."
+    }
+  },
+  "modules": [
+    {
+      "id": "entry",
+      "path": "inference.py",
+      "role": "Thin CLI entry",
+      "key_points": ["from driverender.cli import main; if __name__ == '__main__': main()"],
+      "evidence": ["inference.py:1-7"]
+    },
+    {
+      "id": "cli",
+      "path": "driverender/cli.py",
+      "role": "Argument parsing, model/steps/checkpoint/sampler resolution, input validation, pipeline loading, per-case generation and writer/run.json",
+      "inputs": ["--cases/--shift-m, --scene, --config, --data-root, --device, --max-frames, --dry-run, generation options"],
+      "outputs": ["generated.mp4", "run.json (non-RealityView only)"],
+      "key_points": [
+        "CHECKPOINTS maps lowercase filename -> (model, int steps) from configs/models.json",
+        "--steps is required; choices are sorted distinct steps from CHECKPOINTS = {1,2,4}",
+        "resolve_model: known checkpoint filename validates size+steps; custom filename requires --model; default sampler from models.json; default output outputs/driverender/{model}_{steps}step; default checkpoint checkpoints/<filename>",
+        "run_cases: id validation, inspect_input, validate_case, CUDA/BF16 checks, checkpoint existence, YAML config, overwrite guard, fixed_prompt only if all cases are RealityView types, torch.manual_seed(seed) per case, partial mp4 then rename, run.json for non-RealityView"
+      ],
+      "evidence": ["driverender/cli.py:12-20", "driverender/cli.py:23-120", "driverender/cli.py:123-128", "driverender/cli.py:131-148", "driverender/cli.py:151-186", "driverender/cli.py:188-203", "driverender/cli.py:206-242", "driverender/cli.py:245-350"]
+    },
+    {
+      "id": "dataset",
+      "path": "driverender/dataset.py",
+      "role": "Lazy RGB frames, strict prepared-input validation, manifest checks, sample loading and anchor normalization",
+      "inputs": ["prepared case folder: meta.json?, frames_src?, frames_pc, masks.npz, camera_pose.npz"],
+      "outputs": ["inspect_input info dict; load_sample sample dict"],
+      "key_points": [
+        "FrameSequence lazy PIL->RGB, numeric stem sort",
+        "inspect_input requires >=17 frames, 480x832, masks shape match, uint8 packed alpha/dynamic of ceil(P/8)",
+        "RealityView types = orbit360, follow, realityview; require only frames_pc, cam_c2w_world, intrinsics; prompt forced to REALITYVIEW_PROMPT",
+        "non-RealityView requires frames_src+frames_pc and cam_c2w_world+cam_c2w_src_world; prompt = prompts[0] or prompt",
+        "load_sample: target=inv(target[0])@target, source=inv(target[0])@source, float32; intrinsics float32; unpackbits masks to bool (N,480,832); history_video None for RealityView else frames_src"
+      ],
+      "evidence": ["driverender/dataset.py:10-13", "driverender/dataset.py:16-42", "driverender/dataset.py:45-136", "driverender/dataset.py:139-158", "driverender/dataset.py:161-195"]
+    },
+    {
+      "id": "streaming_pixels",
+      "path": "driverender/streaming.py",
+      "role": "Pixel tensor conversion in/out of VAE",
+      "key_points": ["video_tensor: uint8 RGB (F,480,832,3) -> BF16 (1,3,F,480,832) in [-1,1] via pixels*(2/255)-1", "video_frames: clamp(-1,1), (x+1)*255/2, permute to (F,480,832,3), CPU uint8"],
+      "evidence": ["driverender/streaming.py:7-17"]
+    },
+    {
+      "id": "rollout",
+      "path": "driverender/rollout.py",
+      "role": "Window planning, random reference selection, reference VAE/Plucker encoding, autoregressive streaming loop, history update, decode trimming, video writer append, report",
+      "key_points": [
+        "window_plan latent_count=ceil((N+3)/4); 5 latents/window; p0=max(0,4*z0-3), p1=4*z1-3; optional last-window padding",
+        "generate: pad_last_window only when sampler==euler and history_video is None; random.Random(seed) for refs; encode_prompt once; encode refs before persistent VAE stream cache",
+        "generate_windows: PointCache only if point_paths and pipe.point_cache; prepare_text once per clip; prefetch next window with ThreadPoolExecutor(1); clear VAE cache at start/finally; camera sampling slice(0 if first else 3,None,4); history=output[:,:,-3:]; valid/head/groups decode slicing; writer append exactly valid frames; assert written==frame_count; denoiser_calls=windows*steps"
+      ],
+      "evidence": ["driverender/rollout.py:16-34", "driverender/rollout.py:37-78", "driverender/rollout.py:82-121", "driverender/rollout.py:125-227"]
+    },
+    {
+      "id": "pipeline",
+      "path": "driverender/pipelines/wan_video_driverender.py",
+      "role": "pack_masks, prompt encoding/LRU, initial noise/history, prepare once per window, per-window scheduler and denoising loop",
+      "key_points": [
+        "pack_masks stacks [alpha] or [alpha,motion], repeats first mask 3x when first, rearranges c (f t)(h y)(w x)->1(c t y x) f h w with t=4,y=8,x=8 => (1,512|256,f,60,104)",
+        "encode_prompt uses UMT5 tokenizer 512 max_length, T5 output masked_fill 0 on pad, caches CPU context LRU max 32; text_encoder None + different prompt raises",
+        "forward: first=history is None; count=2 only first and not null_history and use_history_stream; noise from per-window seeded torch.Generator(float32)->points dtype; x=noise[:1]; first history=noise[1:2,:,:3] or zeros_like(x[:,:,:3]); later history passed from rollout; history_mask only if source mask_patchify exists; prepare_window once; FlowMatchScheduler per window; x updated only; returns x"
+      ],
+      "evidence": ["driverender/pipelines/wan_video_driverender.py:11-17", "driverender/pipelines/wan_video_driverender.py:23-59", "driverender/pipelines/wan_video_driverender.py:61-131"]
+    },
+    {
+      "id": "flow_match",
+      "path": "driverender/diffusion/flow_match.py",
+      "role": "FlowMatchScheduler with euler and dmd inference branches",
+      "key_points": ["sigmas=5*linspace(1,0,steps+1)/(1+4*linspace); timesteps=sigmas[:-1]*1000", "euler: sample+velocity*(next_sigma-sigma)", "dmd: clean=sample-sigma*velocity; last step returns clean; else re-noise (1-next_sigma)*clean+next_sigma*randn with per-scheduler seeded torch.Generator", "one step both branches = x-v"],
+      "evidence": ["driverender/diffusion/flow_match.py:5-26"]
+    },
+    {
+      "id": "dit",
+      "path": "driverender/models/wan_video_dit.py",
+      "role": "WanModel/DiTBlock/Attention/Head, 3D RoPE get_freqs, text KV preparation, optional history cross-attention, attention backend selection, denoise",
+      "key_points": [
+        "config defaults use_history_stream=True, history_cross_attn=False",
+        "DIT config selects patch_embedding Conv3d(16,dim,kernel=stride=[1,2,2]); text_embedding, time_embedding, time_projection, blocks, Head(dim,16,patch_size)",
+        "prepare_text returns (num_layers,2,1,512,dim) by project_kv(norm_k k, v)",
+        "prepare_window: latent_encoder encodes history/points; cameras=[camera,camera], insert zeros_like(history[...,:6]) if history-in-sequence, append ref camera; ref tokens use source_patch_embedding",
+        "denoise token order [history|target|points|refs]; get_freqs time coords history 0..H-1, target/geometry H..H+f-1, refs H+f+8+4i; rotary tables keyed by (grid,f_src,history_in_sequence,n_ref,device,fused_rope); last block Q slice=target segment while K/V stay full; head 16*64 then unpatchify",
+        "DiTBlock adds cam_encoder(6->dim)(camera) after modulated norm1 before self-attn; text cross-attn per layer; optional history cross-attn with cache"
+      ],
+      "evidence": ["driverender/models/wan_video_dit.py:18-81", "driverender/models/wan_video_dit.py:102-122", "driverender/models/wan_video_dit.py:139-174", "driverender/models/wan_video_dit.py:177-228", "driverender/models/wan_video_dit.py:231-261", "driverender/models/wan_video_dit.py:264-459"]
+    },
+    {
+      "id": "latent_encoder",
+      "path": "driverender/models/latent_encoder.py",
+      "role": "patchify plus RGB+mask patch embeddings for points and history/references",
+      "key_points": ["LatentEncoder.use_motion_mask default True; channels=(2 if motion else 1)*4*8*8", "source_patch_embedding and point_cloud_patch_embedding each RGBMaskPatchEmbedding modes wan_patch_embed (own PatchEmbedding), wan_patch_embed_frozen (base), zero_init", "mask_patchify Conv3d(mask_channels->dim,kernel=stride[1,2,2]); tokens=tokens+mask_tokens; refs use source_patch_embedding with mask=None"],
+      "evidence": ["driverender/models/latent_encoder.py:6-84"]
+    },
+    {
+      "id": "fused_rope",
+      "path": "driverender/models/fused_rope.py",
+      "role": "Triton fused FP32 Q/K rotary",
+      "key_points": ["interleaved (real,imag) pairs; factor=(row%S)*HEAD+(pair*2)%HEAD; FP32 rotation written to BF16 outputs; factors contiguous (seq,128) float32"],
+      "evidence": ["driverender/models/fused_rope.py:8-40"]
+    },
+    {
+      "id": "wan_video_vae",
+      "path": "driverender/models/wan_video_vae.py",
+      "role": "Causal 3D VAE encoder/decoder with streaming feature caches, latent scaling constants",
+      "key_points": [
+        "CACHE_T=2; CausalConv3d temporal padding past side; _cached_conv updates stable storage",
+        "encoder downsampling stages: downsample2d, downsample3d, downsample3d => spatial 8x, temporal 4x; decoder reverse; z_dim 16; Wan dim 96 / Light 24",
+        "encode clears encode cache and truncates clip to 1+floor((T-1)/4)*4 then encode_streaming include_head=True",
+        "encode_streaming: optional single head frame then chunks of 4; conv1 1x1 splits mu; returns (mu-mean)*inv_std",
+        "decode_streaming: z/inv_std+mean; conv2 per latent frame; cached decoder yields 1 frame for first latent then 4 per later latent",
+        "mean/std 16 constants literal; not persistent state_dict buffers; clear_cache clears decode+encode; graph_factory factory"
+      ],
+      "evidence": ["driverender/models/wan_video_vae.py:7-49", "driverender/models/wan_video_vae.py:84-118", "driverender/models/wan_video_vae.py:195-264", "driverender/models/wan_video_vae.py:271-345", "driverender/models/wan_video_vae.py:348-409"]
+    },
+    {
+      "id": "wan_video_text_encoder",
+      "path": "driverender/models/wan_video_text_encoder.py",
+      "role": "UMT5-XXL encoder reimplementation plus HuggingFace tokenizer wrapper",
+      "key_points": ["vocab 256384 dim 4096 dim_attn 4096 ffn 10240 heads 64 layers 24 buckets 32", "unscaled T5 dot-product attention with relative position buckets, pad mask added as finfo.min", "tokenizer: html.unescape twice + ftfy.fix_text + whitespace collapse; padding max_length truncation max_length=512 add_special_tokens=True; returns input_ids, attention_mask"],
+      "evidence": ["driverender/models/wan_video_text_encoder.py:40-61", "driverender/models/wan_video_text_encoder.py:90-121", "driverender/models/wan_video_text_encoder.py:124-164"]
+    },
+    {
+      "id": "plucker",
+      "path": "driverender/utils/geometry/camera.py",
+      "role": "World-space Plucker ray embedding at DiT patch centers",
+      "key_points": ["30x52 grid for 480x832: u=(col+0.5)*16, v=(row+0.5)*16; dir=[(u-cx)/fx,(v-cy)/fy,1] normalized; rotate by R^T; origins camera centers; moments=cross(o,d); cat(moments,directions); flatten -> (1,T*1560,6)"],
+      "evidence": ["driverender/utils/geometry/camera.py:6-22"]
+    },
+    {
+      "id": "loading",
+      "path": "driverender/loading.py",
+      "role": "Weight loaders, VAE backend selection, student_config inference, full pipeline construction, optional prompt cache and acceleration configuration",
+      "key_points": ["_weights safetensors or torch.load weights_only with optional state_dict/module/model_state unwrap", "load_vae dim96 wan, dim24 light, hybrid light conv2+decoder", "student_config matches patch_embedding.weight.shape[0] to DIT_CONFIGS dim, validates model_size", "load_pipeline use_text=not disable_text_cross_attn; model_assets; cache_enabled=cache_dir is not None and fixed_prompt is not None; VAE cuda graph/channels last defaults fixed_prompt is not None; prompt cache read (1,512,4096); meta-device construction then strict assign load; bfloat16; eval requires_grad False; configure_vae/configure_dit"],
+      "evidence": ["driverender/loading.py:14-61", "driverender/loading.py:64-165"]
+    },
+    {
+      "id": "assets",
+      "path": "driverender/assets.py",
+      "role": "Shared Wan/LightVAE file discovery",
+      "key_points": ["DEFAULT_WAN_DIR checkpoints/Wan2.1; DEFAULT_LIGHT_VAE checkpoints/lightvaew2_1.safetensors; WAN_VAE Wan2.1_VAE.pth; TEXT_ENCODER models_t5_umt5-xxl-enc-bf16.pth; TOKENIZER google/umt5-xxl", "_required_wan_files: Wan VAE unless backend light; if use_text: text encoder, tokenizer_config.json, spiece.model", "model_assets validates required files (plus light path for non-wan); default_wan_dir prefers shared dir then legacy Wan2.1-T2V-{size} dirs based on model order"],
+      "evidence": ["driverender/assets.py:5-9", "driverender/assets.py:12-18", "driverender/assets.py:21-45"]
+    },
+    {
+      "id": "attention_backend",
+      "path": "driverender/attention.py",
+      "role": "Optional native FA2/FA3 import discovery from env-isolated build dirs",
+      "key_points": ["extension_dir=<repo>/.envs/attention/<cache_tag>-torch<ver>-cuda<ver>/<backend>", "tries normal install then local dir; FA3 flash_attn_3.flash_attn_interface/flash_attn_interface; FA2 flash_attn; requires callable flash_attn_func"],
+      "evidence": ["driverender/attention.py:10-40"]
+    },
+    {
+      "id": "acceleration",
+      "path": "driverender/acceleration.py",
+      "role": "DiT CUDA Graph replay, torch.compile of blocks/project_kv, fused RoPE install, VAE CUDA Graph and channels-last",
+      "key_points": ["DiTGraph signature=(shape,dtype,device)*args; allocate fixed buffers once; 3 warmup then capture on 4th; replay return clone; changed signature eager pass; reuse_conditions copies only first 2 args (x,timestep)", "configure_dit: fused_rope sets rotate_qk on each self_attn and dit.fused_rope=True; compile_dit compiles block.cross_attn.project_kv and whole block (triton.cudagraphs False); dit_cuda_graph rejects history_cross_attn", "VAEGraph: calls<=2 eager, 3rd warmup side stream, 4th capture, later replay; shape mismatch eager; fresh per clear_cache", "configure_vae: optional channels_last_3d/2d conversion; vae.model.graph_factory=VAEGraph or None"],
+      "evidence": ["driverender/acceleration.py:6-57", "driverender/acceleration.py:60-81", "driverender/acceleration.py:84-127"]
+    },
+    {
+      "id": "inference_cache",
+      "path": "driverender/inference_cache.py",
+      "role": "On-disk bf16 tensor cache with embedded checksums for RealityView prompt and whole-clip point latents",
+      "key_points": ["fingerprint=(resolved path,size,mtime_ns,ctime_ns)", "entry key sha256(json([\"v1-bf16\",torch.__version__,*inputs])); path root/kind/<hex>.safetensors", "read_tensor requires exact shape, bf16 and checksum key present; invalid -> warning + None", "write_tensor atomic temp-dir replace, stores {sha256(tensor uint8): tensor}; errors warn only", "PointCache whole clip only shape (1,16,windows[-1][1],60,104); path None if any input missing; finish writes cat(chunks,dim=2) only on full miss; key=(encoder fingerprint,windows,paths fingerprints)"],
+      "evidence": ["driverender/inference_cache.py:14-88"]
+    },
+    {
+      "id": "configs",
+      "path": "driverender/configs/",
+      "role": "Model architecture constants, default yaml, model registry",
+      "key_points": ["DIT_CONFIGS 1.3b dim1536 ffn8960 heads12 layers30; 14b dim5120 ffn13824 heads40 layers40; shared patch_size [1,2,2], in/out 16, freq 256, text 4096, eps 1e-6", "driverender.yaml: source masks false, point masks true, motion true, null_history false", "models.json: repo_id jxugl777/DriveRender; 14b sampler dmd checkpoints 1,2,4; 1.3b sampler euler checkpoints 2,4"],
+      "evidence": ["driverender/configs/model_configs.py:1-13", "driverender/configs/driverender.yaml:1-7", "driverender/configs/models.json:1-20"]
+    },
+    {
+      "id": "package_init",
+      "path": "driverender/__init__.py, driverender/__main__.py, driverender/diffusion/__init__.py",
+      "role": "Package version and __main__ shim; diffusion exports FlowMatchScheduler",
+      "key_points": ["__version__ 0.1.0", "__main__ calls cli.main"],
+      "evidence": ["driverender/__init__.py:1-3", "driverender/__main__.py:1-3", "driverender/diffusion/__init__.py:1-1"]
+    },
+    {
+      "id": "scripts",
+      "path": "scripts/check_environment.py, scripts/install.py",
+      "role": "BF16/RoPE/attention preflight and optional FlashAttention builder",
+      "key_points": ["check_environment verifies official NVIDIA CUDA torch, GPU, BF16 matmul, imports, preferred backend, fused RoPE zero-angle identity, ffmpeg", "install.py pins flash-attention v2.8.3 archive sha256 and cutlass commit sha256, builds FA3 SM90 with restricted flags or installs flash-attn==2.8.3 to <repo>/.envs/attention/<abi>/<backend>"],
+      "evidence": ["scripts/check_environment.py:10-44", "scripts/install.py:17-75", "scripts/install.py:77-179"]
+    },
+    {
+      "id": "realityview_inference",
+      "path": "realityview/inference.py",
+      "role": "Prepared RealityView directory entry reusing driverender.cli.run_cases",
+      "key_points": ["prepared_inputs or --input-dir/--example -> cases id parent_folder_name, input_dir resolved, scene folder.name, type realityview", "otherwise input_root/case type mapping orbit->orbit360 follow->follow with num_frames=frame_count(cfg)"],
+      "evidence": ["realityview/inference.py:10-46", "realityview/__init__.py:36-39", "realityview/config.py:15"]
+    },
+    {
+      "id": "realityview_streaming",
+      "path": "realityview/streaming/__main__.py, plan.py, pipeline.py, cache.py, reconstruction.py",
+      "role": "Live Pi3X reconstruction -> per-window projection npz cache -> generate_windows -> mp4",
+      "key_points": ["build_parser uses single_frame=True defaults temporal causal history_frames 0 hole_mode None; main sets coverage_warping False; StreamPlan uses window_plan(count,pad_last_window=sampler=='euler'); projection ranges clip stop=min(p1,count) stored as {start:06d}-{stop:06d}.npz", "run validates runtime, torch.manual_seed, TemporaryDirectory atomic movie replace", "window_source spawns reconstruct worker only for missing windows; ProjectedWindows waits queue then read_window", "generate loads pipeline fixed_prompt=PROMPT, encode_prompt, imageio writer, generate_windows(prefetch=not plan.missing, point_paths=projection npz paths)", "read_window validates uint8 rgb, packed masks, float intr/poses, dynamic subset alpha; pads tail by last real row", "cache_folder signature sha256(yaml cfg minus gmos_*, output_root, depth_window, depth_overlap, motion_source, projection_workers)[:16]; single_v2"],
+      "evidence": ["realityview/streaming/__main__.py:13-93", "realityview/streaming/plan.py:18-57", "realityview/streaming/pipeline.py:16-155", "realityview/streaming/cache.py:12-95", "realityview/streaming/reconstruction.py:25-121"]
+    },
+    {
+      "id": "realityview_prepare_render",
+      "path": "realityview/prepare.py, render.py, config.py, __init__.py",
+      "role": "Offline RealityView projection/preparation, coverage-aware warping, vehicle composite, prompt constant",
+      "key_points": ["projection_stream computes target/pose/intrinsics for orbit or follow, loads sedan GLB layer, warps and composites", "prepare.render_scene writes frames_pc/%04d.png, camera_pose.npz (cam_c2w_world,intrinsics), masks.npz (alpha packbits, dynamic packbits, shape)", "render.project implements coverage mask update; eligible_holes + fill_static; motion>weight*0.5; composite sets alpha=ok|visible and motion=(dynamic&ok)|visible", "PROMPT constant literal; frame_count requires int >=17; CASE_TYPES orbit->orbit360 follow->follow"],
+      "evidence": ["realityview/prepare.py:25-157", "realityview/render.py:97-163", "realityview/config.py:12-15", "realityview/config.py:50-73", "realityview/__init__.py:36-39"]
+    },
+    {
+      "id": "preprocess_prepare_cases",
+      "path": "preprocess/prepare_cases.py",
+      "role": "Copies prepared cases into portable inference bundle; not a reprojection/training data generator",
+      "key_points": ["inspect_input/validate_case each source; copy images + masks.npz (shape,alpha,dynamic only) + camera_pose.npz (cam_c2w_world,cam_c2w_src_world,intrinsics only); write clean meta.json with project scene camera type lanechange num_frames height width shift_x trajectory_frame frames_src frames_pc masks cameras prompts; sha256 copy verification"],
+      "evidence": ["preprocess/prepare_cases.py:58-180"]
+    },
+    {
+      "id": "tests",
+      "path": "tests/",
+      "role": "CPU mocked unit tests plus CUDA-gated acceleration/VAE tests",
+      "key_points": ["test_rollout checks tail padding, causal conv, decode groups for N=1,17,18,21,22,37,80", "test_acceleration checks rotary cache, last-block slice, cached conditions, fused rope, graphs", "test_inference_cache checks key invalidation/corruption/live publication", "test_vae_options checks wan dir, defaults, attention priority, LightVAE hybrid, streaming cache, VAE graph", "test_lane_change checks signed offset counts; test_realityview_inference checks prepared CLI; test_realityview_streaming checks schedules/caches/projector masks"],
+      "evidence": ["tests/test_rollout.py:13-107", "tests/test_acceleration.py:59-203", "tests/test_inference_cache.py:17-78", "tests/test_vae_options.py:15-161", "tests/test_lane_change.py:9-33", "tests/test_realityview_inference.py:11-45", "tests/test_realityview_streaming.py:19-181"]
+    }
+  ],
+  "runtime_flow": {
+    "lane_change": [
+      {"step": 0, "where": "inference.py:1-7", "input": "CLI argv", "output": "driverender.cli.main(argv)", "preconditions": ["driverender importable"]},
+      {"step": 1, "where": "driverender/cli.py:206-242", "input": "--cases PATH or --shift-m in {-4,-3,3,4}; --scene filter", "output": "cases list from manifest['cases']", "preconditions": ["manifest exists; CLI source group required"]},
+      {"step": 2, "where": "driverender/cli.py:151-186", "input": "--model optional, --steps required in {1,2,4}, --checkpoint optional, --sampler optional", "output": "resolved model/steps/sampler/checkpoint/output/wan_dir", "preconditions": ["known filename conflicts checked; custom filename requires --model; seed in [0,2^32)"]},
+      {"step": 3, "where": "driverender/cli.py:255-275", "input": "args.data_root/case['input_dir']", "output": "info=inspect_input(folder,max_frames); validate_case(case,info['meta']); infos", "preconditions": ["folder exists; >=17 frames 480x832; meta shift_x==shift_m; unique safe ids; max_frames 0 or >=17"]},
+      {"step": 4, "where": "driverender/cli.py:276-309", "input": "args, infos, config YAML", "output": "pipe loaded on cuda BF16; fixed_prompt=None for shifts", "preconditions": ["CUDA available; NVIDIA torch; is_bf16_supported; checkpoint file exists; output not exists unless --overwrite; Wan files pass model_assets"]},
+      {"step": 5, "where": "driverender/cli.py:310-328; driverender/dataset.py:161-195", "input": "info", "output": "sample dict: history_video frames_src, point_cloud_video frames_pc, bool alpha/motion masks, float32 anchor-normalized target/source poses, float32 intrinsics", "preconditions": ["imageio available; torch.manual_seed(seed)"]},
+      {"step": 6, "where": "driverender/rollout.py:82-121", "input": "pipe, sample, prompt, steps, sampler, seed, writer", "output": "windows plan; contexts; per-window references (latents (1,16,2,60,104), rays (1,3120,6)); generate_windows report + reference_indices", "preconditions": ["sample history_video is not None for refs; prompt from meta prompts[0]"]},
+      {"step": 7, "where": "driverender/rollout.py:125-227", "input": "windows, get_window=prepared_window, context, refs, writer", "output": "mp4 frames appended: exactly N frames at 480x832; report frames/padded_input_frames/windows/denoiser_calls/scheduler_timesteps", "preconditions": ["VAE encoder cache clear initially; reference encodes happened before; point cache optional"]},
+      {"step": 8, "where": "driverender/pipelines/wan_video_driverender.py:61-131", "input": "points, alpha, motion, history, camera, ref_latents, ref_rays, text_kv, seed, steps, sampler", "output": "denoised latent output (1,16,f,60,104)", "preconditions": ["first window history None; config null_history false; use_history_stream true default"]},
+      {"step": 9, "where": "driverender/models/wan_video_dit.py:418-459; driverender/diffusion/flow_match.py:15-26", "input": "x, timestep, text_kv, history, points, camera, ref, history_cache", "output": "velocity (1,16,f,60,104); x updated per step; only x changes", "preconditions": ["FlowMatchScheduler(steps,sampler,seed) per window; timesteps sigmas[:-1]*1000"]},
+      {"step": 10, "where": "driverender/models/wan_video_vae.py:302-310; driverender/rollout.py:193-206", "input": "output[:,:,:groups]", "output": "decoded frames (1,3,groups*4-head,480,832) BF16; only first valid frames written", "preconditions": ["decoder streaming cache from prior windows; first window empty cache gives 1+4*(groups-1)=4*groups-3 frames"]},
+      {"step": 11, "where": "driverender/streaming.py:15-17; driverender/rollout.py:204-206; driverender/cli.py:314-327", "input": "decoded tensor", "output": "uint8 RGB numpy frames appended to imageio writer; partial mp4 renamed generated.mp4", "preconditions": ["written==frame_count asserted"]},
+      {"step": 12, "where": "driverender/cli.py:329-350", "input": "result dict + args + config", "output": "run.json with project/model/case/prompt/steps/sampler/seed/fps/height/width/checkpoint/wan_dir/config/attention_backend/vae/light_vae_path/fused_rope/compile_dit/dit_cuda_graph + report fields", "preconditions": ["non-RealityView only"]}
+    ],
+    "realityview_prepared": [
+      {"step": 0, "where": "realityview/inference.py:10-46", "input": "--config yaml --scene [--example|--input-dir] model steps", "output": "cases list with id f'{folder.parent.name}_{folder.name}', input_dir resolved, scene folder.name, type realityview", "preconditions": ["prepared_inputs paths relative to yaml config dir; fixed projections reject trajectory/num_frames overrides (config.py:249-264,233-246)"]},
+      {"step": 1, "where": "driverender/cli.py:245-309", "input": "cases, args", "output": "pipe loaded with fixed_prompt=infos[0]['prompt']", "preconditions": ["prepared dir has frames_pc continuous 0..count-1, masks.npz, camera_pose.npz (world+intrinsics only); no meta.json needed"]},
+      {"step": 2, "where": "driverender/dataset.py:45-136,161-195", "input": "folder", "output": "info prompt=REALITYVIEW_PROMPT; sample history_video=None source_cam_c2w=None", "preconditions": ["count from masks shape or meta; >=17 480x832; no frames_src"]},
+      {"step": 3, "where": "driverender/loading.py:85-165", "input": "fixed_prompt non None; cache_dir (default .cache/driverender) if --inference-cache", "output": "cache_enabled True -> prompt cache read/write; text_encoder discarded after caching; point_cache set; vae_cuda_graph/L channels_last default True", "preconditions": ["model assets files; light_vae_path if --vae light*"]},
+      {"step": 4, "where": "driverender/rollout.py:82-121,125-227", "input": "pipe sample fixed prompt", "output": "generate_windows windows with pad_last_window True if sampler euler (history None); references all (None,None); same writer/loop; no run.json", "preconditions": ["PointCache uses frames_pc PNG paths and windows; loadable from disk if whole-clip cache exists"]}
+    ],
+    "realityview_streaming": [
+      {"step": 0, "where": "realityview/streaming/__main__.py:64-93", "input": "--config dataset yaml --scene one ID trajectory follow/orbit etc", "output": "args; cfg coverage_warping=False; plan", "preconditions": ["num_frames cfg int >=17 default 80; --cache-only plan.check; output not exists unless --overwrite; dry-run prints only"]},
+      {"step": 1, "where": "realityview/streaming/plan.py:18-57", "input": "args,cfg,scene_label", "output": "count; windows=window_plan(count,pad_last_window=sampler=='euler'); projection map start->Projection(start,stop=min(end,count),path); missing; output path", "preconditions": ["cache_folder signature; projection npz named start-stop with real stops; if none missing ProjectedWindows reads cache"]},
+      {"step": 2, "where": "realityview/streaming/pipeline.py:41-73,142-155", "input": "args,cfg,plan", "output": "validated runtime, torch.manual_seed(seed), temp movie, window_source context, generate, temp replace dest", "preconditions": ["CUDA + BF16; model_assets; checkpoint exists; if missing needs vehicle GLB + Pi3X model.safetensors"]},
+      {"step": 3, "where": "realityview/streaming/pipeline.py:76-139", "input": "plan, missing", "output": "ProjectedWindows source; spawn reconstruct worker for missing windows; pipe fixed_prompt=PROMPT; context=encode_prompt(PROMPT); generate_windows(prefetch=not plan.missing, point_paths=npz paths)", "preconditions": ["reconstruct writes each missing window atomically then queues start; read_window validates and pads tail by last real projection frame"]},
+      {"step": 4, "where": "realityview/streaming/reconstruction.py:25-121; realityview/render.py:154-163", "input": "Pi3X per-timestamp RGB+depth, poses, vehicle mesh", "output": "projected rgb, alpha coverage, dynamic visible ego vehicle mask; intrinsics float32, poses anchor-normalized float32; window npz", "preconditions": ["per-timestamp independent=True; streaming coverage_warping False and history_frames=0; vehicle layer composite; cache.write_window atomic"]}
+    ],
+    "symbols_named_in_task_but_absent": [
+      {"task_name": "VideoDataset", "actual": "driverender.dataset.FrameSequence + inspect_input + load_sample (driverender/dataset.py:16-31,45-136,161-195)"},
+      {"task_name": "generate_stream", "actual": "driverender.rollout.generate (82-121) + generate_windows (125-227); no generate_stream symbol"}
+    ]
+  },
+  "tensors_shapes": {
+    "conventions": {
+      "B": 1,
+      "N": "actual generated frame count (after --max-frames); >=17",
+      "F_or_L": "pixel frames per requested window (17 first, 20 full later, 4r tail)",
+      "f": "latent frames per window: 5 first/full, r tail; latent_count=ceil((N+3)/4)",
+      "C_lat": 16,
+      "latent_spatial": [60, 104],
+      "diT_patch_grid": [30, 52],
+      "hw": 1560,
+      "euler_pad_rule": "pad_last_window = (sampler=='euler' and sample['history_video'] is None) in rollout.generate; StreamPlan pads when sampler=='euler'",
+      "tail_padding": "prepared_window pads frames with last video frame; masks/intrinsics/poses clip index to N-1"
+    },
+    "items": [
+      {"name": "resolved RGB frame", "shape": "(F,480,832,3)", "dtype": "uint8", "evidence": ["driverender/dataset.py:27-31", "driverender/dataset.py:186-195"]},
+      {"name": "packed alpha/dynamic arrays", "shape": "alpha,dynamic: (ceil(N*480*832/8),) uint8; unpacked (N,480,832) bool; masks['shape'] int64 (N,480,832)", "dtype": "uint8 / bool", "evidence": ["driverender/dataset.py:51-55", "driverender/dataset.py:71-75", "driverender/dataset.py:178-184"]},
+      {"name": "target_cam_c2w/source_cam_c2w", "shape": "(N,4,4)", "dtype": "float32", "notes": "target = inv(cam_c2w_world[0]) @ cam_c2w_world; source = same anchor @ cam_c2w_src_world; source None for RealityView", "evidence": ["driverender/dataset.py:163-177"]},
+      {"name": "target_intrinsics", "shape": "(N,4) [fx,fy,cx,cy]", "dtype": "float32", "evidence": ["driverender/dataset.py:115-121", "driverender/dataset.py:177"]},
+      {"name": "prepared_window tuple", "shape": "(rgb (L,480,832,3), alpha (L,480,832) bool, motion bool, intrinsics (L,4), targets (L,4,4))", "dtype": "uint8/bool/float32", "evidence": ["driverender/rollout.py:37-51"]},
+      {"name": "video_tensor(rgb,pipe)", "shape": "(1,3,L,480,832)", "dtype": "bfloat16 [-1,1]", "notes": "pixels*(2/255)-1 then permute(3,0,1,2).unsqueeze(0)", "evidence": ["driverender/streaming.py:7-12"]},
+      {"name": "points latent", "shape": "(1,16,f,60,104)", "dtype": "bfloat16", "notes": "(mu-mean)*inv_std normalized", "evidence": ["driverender/models/wan_video_vae.py:312-328", "driverender/rollout.py:162-167"]},
+      {"name": "reference latents", "shape": "(1,16,2,60,104)", "dtype": "bfloat16", "notes": "one 1-frame VAE encode per reference concatenated in time; fewer only if span <= count", "evidence": ["driverender/rollout.py:32-34", "driverender/rollout.py:65-78"]},
+      {"name": "camera Plucker tokens (window)", "shape": "(1, f*1560, 6)", "dtype": "bfloat16", "notes": "moments(3)+directions(3), patch centers u/v = (idx+0.5)*16", "evidence": ["driverender/rollout.py:54-62", "driverender/utils/geometry/camera.py:6-22"]},
+      {"name": "reference rays", "shape": "(1, 2*1560, 6)", "dtype": "bfloat16", "notes": "target intrinsics at reference indices + source_cam_c2w at those indices, anchored world coords", "evidence": ["driverender/rollout.py:65-78"]},
+      {"name": "point_mask (pack_masks default)", "shape": "(1,512,f,60,104)", "dtype": "bfloat16 0/1", "notes": "channels c*4*8*8, c=[alpha,motion]; first window prepends 3 copies of frame-0 mask giving 20 slots=5*4", "evidence": ["driverender/pipelines/wan_video_driverender.py:11-17"]},
+      {"name": "point_mask when use_motion_mask=False", "shape": "(1,256,f,60,104)", "dtype": "bfloat16", "notes": "alpha only", "evidence": ["driverender/pipelines/wan_video_driverender.py:13-17", "driverender/models/latent_encoder.py:60-71"]},
+      {"name": "history initial first window", "shape": "(1,16,3,60,104)", "dtype": "bfloat16", "notes": "noise[1:2,:,:3] if count==2 else zeros_like(x[:,:,:3]); null_history true => zeros", "evidence": ["driverender/pipelines/wan_video_driverender.py:85-101"]},
+      {"name": "history later windows", "shape": "(1,16,3,60,104)", "dtype": "bfloat16", "notes": "output[:,:,-3:] from previous window", "evidence": ["driverender/rollout.py:192"]},
+      {"name": "history_mask only if source masks enabled", "shape": "(1,512,3,60,104) or (1,256,3,60,104)", "dtype": "bfloat16", "notes": "zeros; non-first first 256 channels=1", "evidence": ["driverender/pipelines/wan_video_driverender.py:102-106"]},
+      {"name": "DiT history tokens", "shape": "(1,3*1560,dim)", "dtype": "bfloat16", "notes": "present when history in sequence (default)", "evidence": ["driverender/models/latent_encoder.py:73-84", "driverender/models/wan_video_dit.py:426-435"]},
+      {"name": "DiT target tokens", "shape": "(1,f*1560,dim)", "dtype": "bfloat16", "notes": "patchified noisy latent via Conv3d patch_embedding", "evidence": ["driverender/models/wan_video_dit.py:286-288", "driverender/models/wan_video_dit.py:423"]},
+      {"name": "DiT geometry tokens", "shape": "(1,f*1560,dim)", "dtype": "bfloat16", "notes": "RGB patch tokens + mask patch tokens", "evidence": ["driverender/models/latent_encoder.py:42-54", "driverender/models/latent_encoder.py:73-84"]},
+      {"name": "DiT reference tokens", "shape": "(1,n_ref*1560,dim)", "dtype": "bfloat16", "notes": "source_patch_embedding RGB only; n_ref=2 lane-change / 0 RealityView", "evidence": ["driverender/models/wan_video_dit.py:373-386"]},
+      {"name": "concatenated DiT sequence", "shape": "(1,(H+f+f+n_ref)*1560,dim), H=3 default", "dtype": "bfloat16", "notes": "default lanechange first window 15*1560=23400 tokens; RealityView first window 13*1560=20280 tokens", "evidence": ["driverender/models/wan_video_dit.py:430-435"]},
+      {"name": "rotary table", "shape": "(seq,1,64) complex128 non-fused or (seq,128) float32 fused", "dtype": "complex128/float32", "notes": "3D axes f=44,h=42,w=42 at head_dim 128; per (grid,f_src,history_in_sequence,n_ref,device,fused) cache", "evidence": ["driverender/models/wan_video_dit.py:102-113", "driverender/models/wan_video_dit.py:231-261", "driverender/models/wan_video_dit.py:436-445"]},
+      {"name": "velocity output", "shape": "(1,16,f,60,104)", "dtype": "bfloat16", "notes": "Head Linear(dim,64) -> unpatchify(1x2x2) -> (1,16,f,60,104)", "evidence": ["driverender/models/wan_video_dit.py:217-228", "driverender/models/wan_video_dit.py:320-330", "driverender/models/wan_video_dit.py:458-459"]},
+      {"name": "decoded RGB tensor", "shape": "(1,3,G,480,832) where G=groups*4-head", "dtype": "bfloat16", "notes": "written frames saved as CPU uint8 (F,480,832,3)", "evidence": ["driverender/models/wan_video_vae.py:302-310", "driverender/streaming.py:15-17", "driverender/rollout.py:193-205"]},
+      {"name": "text context raw", "shape": "(1,512,4096)", "dtype": "bfloat16", "notes": "pad positions masked to zero after T5; cache shape asserts this", "evidence": ["driverender/pipelines/wan_video_driverender.py:52-56", "driverender/loading.py:109"]},
+      {"name": "prepared text KV", "shape": "(num_layers,2,1,512,dim)", "dtype": "bfloat16", "notes": "2=(key,value); dim 1536/5120", "evidence": ["driverender/models/wan_video_dit.py:332-342"]},
+      {"name": "text token ids/attention mask", "shape": "(1,512) each", "dtype": "int64 tensor", "notes": "padding max_length=512 truncation; add_special_tokens True", "evidence": ["driverender/models/wan_video_text_encoder.py:150-164"]}
+    ]
+  },
+  "schedules": {
+    "window_plan": {
+      "code": "driverender/rollout.py:16-29",
+      "latent_count": "math.ceil((num_frames + 3) / 4)",
+      "window_latents_default": 5,
+      "for_start": "range(0, latent_count, window_latents)",
+      "end_rule": "end = start+5; if not pad_last_window: end=min(end,latent_count)",
+      "pixel_range": "p0=max(0,4*start-3); p1=4*end-3",
+      "first_17_derivation": "N>=17 => latent_count>=5; first window end=5, include_head=True encodes frame 0 as 1 latent then four 4-frame groups: 1+4*4=17 pixel frames; p1=4*5-3=17",
+      "continuation_20_derivation": "subsequent full windows include_head=False: 5 latents * 4 pixel frames/latent = 20; ranges [17,37),[37,57),...; p0=4*5-3=17,p1=4*10-3=37",
+      "tail_rule": "unpadded end=latent_count => r=latent_count-start latents (1..5), 4r pixel frames; padded end=start+5 => always 20 requested frames (padding copied from last real frame)",
+      "pad_switch": "generate(): pad_last_window = sampler=='euler' and sample['history_video'] is None (driverender/rollout.py:87-90); StreamPlan(): pad_last_window=args.sampler=='euler' (realityview/streaming/plan.py:23)",
+      "why_pad": "comment: a short final window can introduce color artifacts in reference-free Euler runs (driverender/rollout.py:86-87)",
+      "examples": [
+        {"N": 17, "mode": "cut=pad(same)", "latent_count": 5, "windows": [[0,5,0,17]], "last_valid_over_requested": "17/17", "padded_input_frames": 0},
+        {"N": 18, "mode": "cut", "latent_count": 6, "windows": [[0,5,0,17],[5,6,17,21]], "last_valid_over_requested": "1/4", "padded_input_frames": 3},
+        {"N": 18, "mode": "pad", "latent_count": 6, "windows": [[0,5,0,17],[5,10,17,37]], "last_valid_over_requested": "1/20", "padded_input_frames": 19},
+        {"N": 21, "mode": "cut", "latent_count": 6, "windows": [[0,5,0,17],[5,6,17,21]], "last_valid_over_requested": "4/4", "padded_input_frames": 0},
+        {"N": 22, "mode": "cut", "latent_count": 7, "windows": [[0,5,0,17],[5,7,17,25]], "last_valid_over_requested": "5/8", "padded_input_frames": 3},
+        {"N": 22, "mode": "pad", "latent_count": 7, "windows": [[0,5,0,17],[5,10,17,37]], "last_valid_over_requested": "5/20", "padded_input_frames": 15},
+        {"N": 37, "mode": "cut=pad(same)", "latent_count": 10, "windows": [[0,5,0,17],[5,10,17,37]], "last_valid_over_requested": "20/20", "padded_input_frames": 0},
+        {"N": 38, "mode": "cut", "latent_count": 11, "windows": [[0,5,0,17],[5,10,17,37],[10,11,37,41]], "last_valid_over_requested": "1/4", "padded_input_frames": 3},
+        {"N": 38, "mode": "pad", "latent_count": 11, "windows": [[0,5,0,17],[5,10,17,37],[10,15,37,57]], "last_valid_over_requested": "1/20", "padded_input_frames": 19, "test_evidence": "tests/test_realityview_streaming.py:85-93"},
+        {"N": 80, "mode": "cut", "latent_count": 21, "windows": [[0,5,0,17],[5,10,17,37],[10,15,37,57],[15,20,57,77],[20,21,77,81]], "last_valid_over_requested": "3/4", "padded_input_frames": 1},
+        {"N": 80, "mode": "pad", "latent_count": 21, "windows": [[0,5,0,17],[5,10,17,37],[10,15,37,57],[15,20,57,77],[20,25,77,97]], "last_valid_over_requested": "3/20", "padded_input_frames": 17},
+        {"N": 159, "mode": "cut", "latent_count": 41, "windows": "9 windows starts 0..40 step5; last [40,41,157,161]", "last_valid_over_requested": "2/4", "padded_input_frames": 2},
+        {"N": 159, "mode": "pad", "latent_count": 41, "windows": "8 full starts 0..35; last [40,45,157,177]", "last_valid_over_requested": "2/20", "padded_input_frames": 18}
+      ],
+      "report_padded_input_frames": "windows[-1][3]-frame_count (driverender/rollout.py:223); includes all repeat last-frame slots of final window only"
+    },
+    "sigma_schedules": {
+      "code": "driverender/diffusion/flow_match.py:11-13",
+      "formula": "u=torch.linspace(1.0,0.0,steps+1); sigmas=5*u/(1+4*u); timesteps=sigmas[:-1]*1000",
+      "values": {
+        "1": {"sigmas": [1.0,0.0], "timesteps": [1000.0]},
+        "2": {"sigmas": [1.0,0.833333,0.0], "timesteps": [1000.0,833.3333]},
+        "4": {"sigmas": [1.0,0.9375,0.833333,0.625,0.0], "timesteps": [1000.0,937.5,833.3333,625.0]}
+      },
+      "note": "timesteps are passed .to(points) (bfloat16) in pipeline line 123; values above are float32 linspace rounded"
+    },
+    "samplers": {
+      "euler": {"code": "driverender/diffusion/flow_match.py:17-18", "update": "x + velocity*(next_sigma - sigma)", "one_step": "x - velocity"},
+      "dmd_inference": {"code": "driverender/diffusion/flow_match.py:19-26", "update": "clean=sample-sigma*velocity; if last step return clean; else noise=torch.randn(sample.shape,generator=self.generator,dtype=torch.float32).to(sample); return (1-next_sigma)*clean+next_sigma*noise", "one_step": "x - velocity", "misleading_name": "not paper Eq.10 DMD training; no teacher/aux/gradient"},
+      "scheduler_creation": "per window in driverender/pipelines/wan_video_driverender.py:121 FlowMatchScheduler(steps,sampler,seed); assigned to self.scheduler",
+      "loop": "driverender/pipelines/wan_video_driverender.py:123-130: timesteps=self.scheduler.timesteps.to(points); for index,timestep: velocity=dit.denoise(*inputs, cache) or dit_graph(*inputs,reuse_conditions=index>0); x=scheduler.step(velocity,index,x)",
+      "model_defaults": {"14b": "dmd", "1.3b": "euler", "source": "driverender/configs/models.json:4-18"},
+      "denoiser_calls": "len(windows)*steps (driverender/rollout.py:225); scheduler_timesteps last window's list (226)"
+    },
+    "initial_noise_and_history": {
+      "code": "driverender/pipelines/wan_video_driverender.py:77-106",
+      "first": "history arg is None",
+      "count": "2 if first and not null_history and dit.use_history_stream else 1",
+      "noise": "torch.randn((count,*points.shape[1:]), generator=torch.Generator().manual_seed(seed), dtype=torch.float32).to(points); x=noise[:1]",
+      "first_history": "if count==2: noise[1:2,:,:3] (1,16,3,60,104); else zeros_like(x[:,:,:3])",
+      "later_history": "rollout passes previous output[:,:,-3:] (driverender/rollout.py:192)",
+      "null_history": "only suppresses first-window noise-draw history, making it zeros; later windows still use generated history",
+      "torch_manual_seed": "driverender/cli.py:311 per case, plus per-window torch.Generator(seed) for noise and FlowMatchScheduler; python random.Random(seed) separate for reference selection",
+      "history_cross_attn_variant": "driverender/models/wan_video_dit.py:365-371,428-429; memory is history tokens + history_pos_proj(sinusoidal time positions); cache dict allocated pipeline line 122; configure_dit rejects DiT graph when history_cross_attn (driverender/acceleration.py:78-81)",
+      "use_history_stream_false_variant": "pipeline line 95-96 sets history=None; denoise f_src=f; get_freqs history_in_sequence False => current=time[f:2f]; target/geometry positions f..2f-1 (not 0..f-1)"
+    },
+    "vae_cache_and_groups": {
+      "encode_cache": "driverender/models/wan_video_vae.py:29-49,312-328: CACHE_T=2 past frames per CausalConv3d layer; chunks: 1 head frame then groups of 4; include_head first window",
+      "decode_cache": "driverender/models/wan_video_vae.py:302-310: conv2(z).split(1,dim=2) each latent frame -> decoder with shared feat cache; empty cache first latent gives 1 frame, each later gives 4",
+      "clear_cache": "rollout.generate_windows:149 pipe.vae.clear_cache() at start and 216 in finally; VideoVAE_.clear_cache clears both decode and encode feat maps and graph callables (wan_video_vae.py:334-345)",
+      "references_reset_encoder": "VAE.encode clears encode cache (wan_video_vae.py:292-296); rollout encodes all references before stream (rollout.py:100-104)",
+      "encode_alignment": "encode_streaming raises if (T-start)%4!=0 (wan_video_vae.py:312-319); rollout supplies 17 first (start=1 ->16 divisible) / 20 / 4r",
+      "decode_groups_formula": "valid=min(p1,frame_count)-p0; head=3 if first else 0; groups=(valid+head+3)//4; decoded=streaming_decode(output[:,:,:groups]); expected=groups*4-head; write decoded[:,:,:valid] (driverender/rollout.py:193-205)",
+      "example_groups_test": {"N":[1,17,18,21,22,37,80], "pad":true, "expected_groups":[[1],[5],[5,1],[5,1],[5,2],[5,5],[5,5,5,5,1]], "evidence":"tests/test_rollout.py:77-107"},
+      "first_decode_expected": "first window groups=5 (N>=17): 5*4-3=17 decoded frames",
+      "history_slice": "output[:,:,-3:] retains last 3 latent frames; first window latents map frames [0],[1-4],[5-8],[9-12],[13-16], so last3 = latents for 5-16"
+    },
+    "reference_selection": {
+      "code": "driverender/rollout.py:32-34,91-104",
+      "rng": "random.Random(seed); separate from torch generators; consumed across windows in order",
+      "span": "list(range(p0,p1)) pixel-frame range of each window (first 0..16; later 17..36 etc); NOT z/latent range",
+      "rule": "return span if len(span)<=count(2) else sorted(rng.sample(span,count))",
+      "clip": "indices=[min(i,frame_count-1) for i in ...]; only for padded indices",
+      "branch": "only if sample['history_video'] is not None; RealityView -> [] every window",
+      "encode": "each index -> pipe.vae.encode(video_tensor([history_video[i]],pipe)) -> (1,16,1,60,104); cat dim=2 -> (1,16,2,60,104); rays from target_intrinsics[indices]+source_cam_c2w[indices] (rollout.py:65-78)",
+      "ray_pose_note": "reference Plucker rays use source camera pose and target intrinsics in target-anchored world frame"
+    },
+    "camera_frame_sampling": {
+      "code": "driverender/rollout.py:168-177",
+      "rule": "poses = slice(0 if first else 3, None, 4) on window intrinsics/targets arrays of length p1-p0",
+      "first_window_indices": [0,4,8,12,16],
+      "later_full_window_local_indices": [3,7,11,15,19],
+      "tail": "r indices for 4r frames -> r camera frames",
+      "shape": "(1, f*1560, 6) per window",
+      "shared": "prepare_window uses same camera tensor for target and geometry streams; history cameras zeros; reference cameras = ref rays"
+    }
+  },
+  "config_variants": [
+    {"name": "shipped default yaml", "values": {"dit.latent_encoder.use_source_masks": false, "dit.latent_encoder.use_point_cloud_masks": true, "dit.latent_encoder.use_motion_mask": true, "inference.null_history": false}, "evidence": ["driverender/configs/driverender.yaml:1-7"]},
+    {"name": "implicit WanModel defaults", "values": {"dit.use_history_stream": true, "dit.history_cross_attn": false}, "evidence": ["driverender/models/wan_video_dit.py:284-285"]},
+    {"name": "implicit text switch", "values": {"dit.disable_text_cross_attn": false}, "notes": "true => loading.use_text False => model_assets does not require T5/tokenizer, text_encoder None, cross-attn skipped", "evidence": ["driverender/loading.py:87-93", "driverender/models/wan_video_dit.py:208-209", "driverender/pipelines/wan_video_driverender.py:46-51"]},
+    {"name": "latent_encoder modes", "values": {"source_init_mode": "wan_patch_embed default (also wan_patch_embed_frozen, zero_init)", "point_cloud_init_mode": "wan_patch_embed default (same alternatives)", "use_source_masks": "required key", "use_point_cloud_masks": "required key"}, "evidence": ["driverender/models/latent_encoder.py:28-54", "driverender/models/latent_encoder.py:57-71"]},
+    {"name": "use_motion_mask false", "effect": "mask channels 256 (alpha only); history_mask 256; pack_masks gets motion=None", "evidence": ["driverender/models/latent_encoder.py:60-71", "driverender/pipelines/wan_video_driverender.py:80-83"]},
+    {"name": "use_source_masks true", "effect": "history_mask built (1,512|256,3,60,104); first zeros; non-first first 256 channels=1; added via source mask_patchify", "evidence": ["driverender/pipelines/wan_video_driverender.py:102-106", "driverender/models/latent_encoder.py:42-54,62-71"]},
+    {"name": "use_history_stream false", "effect": "rollout passes history but pipeline discards to None; count=1; tokens [Z,G,(R)]; cameras [target,geometry,(ref)]; RoPE positions f..2f-1 when history None", "evidence": ["driverender/pipelines/wan_video_driverender.py:95-96", "driverender/models/wan_video_dit.py:426-435", "driverender/models/wan_video_dit.py:243-247"]},
+    {"name": "history_cross_attn true", "effect": "history not in sequence; separate history_attn per block cross-attends memory with per-layer KV cache; history tokens get sinusoidal pos projection; DiT CUDA graph must be disabled", "evidence": ["driverender/models/wan_video_dit.py:193-195,210-213,317-318,365-371", "driverender/pipelines/wan_video_driverender.py:122", "driverender/acceleration.py:78-81"]},
+    {"name": "null_history true", "effect": "first-window history zeros rather than noise[1:2,:,:3]; count=1; later windows unaffected", "evidence": ["driverender/pipelines/wan_video_driverender.py:85-101", "driverender/loading.py:138"]},
+    {"name": "model-size variants", "values": {"1.3b": {"dim":1536,"ffn_dim":8960,"num_heads":12,"num_layers":30,"default_sampler":"euler","steps":[2,4]}, "14b": {"dim":5120,"ffn_dim":13824,"num_heads":40,"num_layers":40,"default_sampler":"dmd","steps":[1,2,4]}, "shared": {"patch_size":[1,2,2],"in_dim":16,"out_dim":16,"freq_dim":256,"text_dim":4096,"eps":1e-6}}, "evidence": ["driverender/configs/model_configs.py:1-13", "driverender/configs/models.json:1-20"]},
+    {"name": "sampler override", "values": {"cli": "--sampler choices dmd|euler; otherwise model['sampler']"}, "notes": "allowed for any model/steps; no restriction beyond choices", "evidence": ["driverender/cli.py:39-43", "driverender/cli.py:162-186"]},
+    {"name": "VAE backend", "values": {"wan": "WanVideoVAE dim96 encode+decode", "light-decoder": "Wan dim96 encoder + Light dim24 conv2/decoder", "light": "Light dim24 encoder+decoder"}, "default": "wan", "evidence": ["driverender/cli.py:106-117", "driverender/loading.py:25-45"]},
+    {"name": "VAE flags defaults depend on fixed_prompt", "values": {"vae_cuda_graph": "None -> fixed_prompt is not None", "vae_channels_last": "None -> fixed_prompt is not None"}, "evidence": ["driverender/loading.py:94-99", "driverender/cli.py:84-93"]},
+    {"name": "attention backend", "values": {"auto": "probe FA3 if major==9 & available, then FA2 if major>=8 & available, fallback sdpa", "sdpa": "forced", "fa2": "explicit requires installed/supported/probe", "fa3": "explicit requires installed/supported/probe"}, "evidence": ["driverender/models/wan_video_dit.py:18-67", "driverender/cli.py:60-65"]},
+    {"name": "inference cache", "enabled_when": "cache_dir is not None and fixed_prompt is not None -> RealityView only by CLI", "evidence": ["driverender/loading.py:99-109", "driverender/cli.py:94-105,131-148,303-309"]},
+    {"name": "vae.backend config (non-CLI callers)", "notes": "load_pipeline vae_backend=None reads config.vae.backend default wan; CLI always passes args.vae default 'wan'", "evidence": ["driverender/loading.py:85", "driverender/cli.py:134-148"]}
+  ],
+  "paper_code_mapping": [
+    {"paper": "Eq.1 task V=R_theta(I,P_tar,c_text)", "paper_lines": "paper.txt:238-252", "code_status": "conceptual; inference realizes via prepared projections + fixed/meta prompt + autoregressive video", "code_evidence": ["driverender/cli.py:206-242", "driverender/rollout.py:82-121", "driverender/dataset.py:122-129"]},
+    {"paper": "Eq.2 coverage-aware warping G<-M*G+(1-M)*W_i->t; dynamic from corresponding frame, static others", "paper_lines": "paper.txt:356-371", "code_status": "partially implemented for RealityView offline preparation; streaming disables coverage warping; lane-change training data reprojection absent", "code_evidence": ["realityview/render.py:97-151", "realityview/prepare.py:65-75", "realityview/streaming/__main__.py:70-71", "preprocess/prepare_cases.py:1-184"]},
+    {"paper": "Eq.3 joint text+geometry guidance distillation; 3 teacher evals combined v_hat; alpha=w_text/(w_text+w_g); w_text=2.0,w_g=1.5; student MSE", "paper_lines": "paper.txt:407-422,1208-1222,1351-1354", "code_status": "MISSING (paper-only training). No guidance weights, CFG, condition dropout, teacher, or 3-pass combination; inference does one velocity call per step on full conditioning.", "code_evidence": ["driverender/pipelines/wan_video_driverender.py:121-130", "driverender/models/wan_video_dit.py:208-209", "driverender/cli.py:23-120", "search: AdamW=0,optimizer=0,teacher=0,PSR=0,backward(=0 across repo"]},
+    {"paper": "PSR Eq.9 v*_j=(z_tau_j - z^T_j,2)/(sigma_tau_j - sigma_tau_j+1); single student update reproduces two teacher updates; 32->16->8->4->2->1", "paper_lines": "paper.txt:423-433,1223-1248,1354-1361", "code_status": "MISSING (paper-only training). No PSR/teacher/velocity target code; inference merely loads baked 1/2/4-step checkpoints and runs corresponding FlowMatchScheduler steps.", "code_evidence": ["driverender/cli.py:32-38,162-186", "driverender/configs/models.json:4-18", "driverender/diffusion/flow_match.py:5-26"]},
+    {"paper": "Eq.10 geometry-anchored rollout DMD: S=3 consecutive windows -> 15 latent segment; frozen bidirectional teacher + auxiliary denoiser; g_DMD=(xhat_phi-xhat_psi)/mean(|z-xhat_psi|); student MSE to z-g_DMD; aux separate flow-matching on detached outputs", "paper_lines": "paper.txt:434-468,1249-1285,1362-1366", "code_status": "MISSING (paper-only training). Repo dmd is only inference sampler: clean=x-sigma*v then Gaussian re-noise (no teacher/aux/gradient). No bidirectional teacher, aux denoiser, DMD target, backprop; rollout decorated @torch.inference_mode().", "code_evidence": ["driverender/diffusion/flow_match.py:19-26", "driverender/rollout.py:81,124", "driverender/pipelines/wan_video_driverender.py:121-131", "search: teacher=0, dmd only sampler/help/test names"]},
+    {"paper": "Eq.4 four streams X=[H;Z;G;R], separate patch embeddings, refs share history embedding, each ref 1 latent frame, masks added to geometry, joint self-attn, text cross-attn, velocity only for target", "paper_lines": "paper.txt:1122-1143", "code_status": "IMPLEMENTED at inference (default config source masks off so only point-cloud geometry gets alpha+motion mask; history mask optional)", "code_evidence": ["driverender/models/wan_video_dit.py:286-288,332-388,423-435,450-458", "driverender/models/latent_encoder.py:57-84", "driverender/pipelines/wan_video_driverender.py:11-17", "driverender/rollout.py:65-78"]},
+    {"paper": "Eq.5 history update h_{k+1}=Tail_Lh([h_k,zhat_k]); generated latents used directly; Lz=5,Lh=3", "paper_lines": "paper.txt:1144-1157,473-476,1324-1327", "code_status": "IMPLEMENTED at inference: history=output[:,:,-3:]; previous output last 3 latent frames passed; no decode/re-encode", "code_evidence": ["driverender/rollout.py:183,192", "driverender/pipelines/wan_video_driverender.py:77-120"]},
+    {"paper": "Eq.6-8 frame-aligned 3D RoPE: history (i,u,v); target/geometry share (H_k+j,u,v); refs (H_k+Lz+8+4m,u,v)", "paper_lines": "paper.txt:1170-1201", "code_status": "IMPLEMENTED at inference. Default H=3,f=5,n_ref=2 gives history 0..2, target/geometry 3..7, refs 16,20.", "code_evidence": ["driverender/models/wan_video_dit.py:102-122,231-261,436-451"]},
+    {"paper": "frozen causal VAE/text encoder/DiT; first frame 1 latent then each 4 frames 1 latent; first chunk decodes 4L-3, later 4L", "paper_lines": "paper.txt:1122-1123,1158-1169", "code_status": "IMPLEMENTED at inference: pipe eval requires_grad False; streaming_encode include_head; streaming_decode cache behavior", "code_evidence": ["driverender/loading.py:146", "driverender/models/wan_video_vae.py:292-328", "driverender/rollout.py:193-204"]},
+    {"paper": "reference token gets Plucker ray from its intrinsics/pose; projected to hidden, added before self-attn in every block", "paper_lines": "paper.txt:387-397", "code_status": "IMPLEMENTED at inference: source_cam_c2w[indices]+target_intrinsics[indices] Plucker -> reference_camera -> cam_encoder in every DiTBlock", "code_evidence": ["driverender/rollout.py:65-78", "driverender/utils/geometry/camera.py:6-22", "driverender/models/wan_video_dit.py:191,203,362-388"]},
+    {"paper": "supervised training: 3 consecutive AR windows x 5 latents, 3 history latents, 2 references; teacher forcing; average flow-matching loss; AdamW wd 0.01; 384x672 20k then 480x832 10k; conditioning dropout p(0.2 each), refs 0.15, first history noise p0.8, point-latent noise interpolation p0.5 coeff0.1; Qwen3-VL prompts; 78,876 sequences", "paper_lines": "paper.txt:1287-1349,1322-1385", "code_status": "MISSING (training paper-only). Inference shares architecture/data conventions but has no training loop, dropout, optimizer, loss, or prompt generator. First-window history in code is seeded noise or zeros, not replicated first frame.", "code_evidence": ["README.md:34", "driverender/pipelines/wan_video_driverender.py:85-101", "search: no optimizer/loss/AdamW/backward/teacher"]}
+  ],
+  "missing_training_components": [
+    {"component": "training entry / loop / trainer", "status": "absent from released repo", "evidence": ["README.md:34", "repo has no train*.py / trainer; only inference CLI driverender/cli.py and preprocessing/realityview tools", "search: no optimizer/loss/AdamW/backward/teacher code"]},
+    {"component": "flow-matching supervised loss and AdamW optimizer", "status": "absent", "evidence": ["paper.txt:1322-1349", "search: AdamW=0, optimizer=0, backward(=0, standalone loss=0"]},
+    {"component": "Eq.3 joint text & geometry guidance distillation (teacher 3 evals, guided velocity, weights 2.0/1.5, student MSE)", "status": "absent", "evidence": ["paper.txt:407-422,1208-1222,1351-1354", "driverender/pipelines/wan_video_driverender.py:121-130 single full-condition pass", "driverender/cli.py:23-120 no guidance args"]},
+    {"component": "PSR progressive step reduction / Eq.9 velocity target / 32->1 schedule training", "status": "absent", "evidence": ["paper.txt:423-433,1223-1248,1354-1361", "repo only loads released 1/2/4-step checkpoints via --steps choices", "driverender/cli.py:32-38,162-186"]},
+    {"component": "geometry-anchored rollout distillation / Eq.10 DMD / auxiliary denoiser / bidirectional teacher / 400-step stage", "status": "absent", "evidence": ["paper.txt:434-468,1249-1285,1362-1366", "driverender/diffusion/flow_match.py:19-26 is inference re-noising only", "driverender/rollout.py:81,124 inference_mode", "search: teacher=0"]},
+    {"component": "training data generation: double reprojection shift/cross-camera pairs, static/dynamic point selection, Qwen3-VL prompt generation, 78,876 sequences", "status": "absent; README promises future tools", "evidence": ["paper.txt:1287-1321", "README.md:34", "preprocess/prepare_cases.py:1-184 only copies prepared cases", "preprocess/* only raw dataset extraction (images/lidar/pose/dynamic masks)"]},
+    {"component": "conditioning dropout, first-window history replacement p=0.8, point-latent noise interpolation p=0.5 coeff 0.1", "status": "absent in code (training-time only)", "evidence": ["paper.txt:1336-1349", "driverender/pipelines/wan_video_driverender.py:85-106"]},
+    {"component": "teacher weights / EMA / optimizer states / distillation checkpoints", "status": "absent; released only student inference safetensors", "evidence": ["driverender/configs/models.json:1-20", "driverender/loading.py:48-61 expects patch_embedding.weight only", "README.md:84-98"]}
+  ],
+  "discrepancies": [
+    {"id": "D1", "summary": "README omits 1.3b_4step in model table/download commands while models.json lists it and CLI supports it; README comparison images mention 1.3B 4 steps.", "evidence": ["README.md:87", "README.md:93-98", "README.md:156", "README.md:330", "README.md:336", "driverender/configs/models.json:12-18", "driverender/cli.py:15-20,32-38"]},
+    {"id": "D2", "summary": "Training code is not released; README:34 says future update. Paper Eq.3/9/10 and all training stages are paper-only.", "evidence": ["README.md:34", "paper.txt:407-468,1204-1285,1322-1385", "repo keyword search"]},
+    {"id": "D3", "summary": "Code's `dmd` sampler is inference clean+renoise, not paper Eq.10 DMD update; naming collision.", "evidence": ["driverender/diffusion/flow_match.py:19-26", "driverender/configs/models.json:5", "paper.txt:1269-1278"]},
+    {"id": "D4", "summary": "Paper training first-window history replicates initial frame and replaces with Gaussian noise p=0.8; code first window uses seeded noise[1:2,:,:3] or zeros, never frame replication/random 0.8.", "evidence": ["paper.txt:1344-1346", "driverender/pipelines/wan_video_driverender.py:85-101"]},
+    {"id": "D5", "summary": "Paper training uses two references per window; RealityView inference uses zero references (history_video None -> indices []), lane-change uses 2; README itself notes RealityView is an early preview not trained at scale.", "evidence": ["paper.txt:1324-1327", "driverender/rollout.py:93-104", "driverender/dataset.py:186-189", "README.md:89"]},
+    {"id": "D6", "summary": "README says replaced FP64 RoPE with fused FP32; non-fused fallback rope_apply still casts to float64/complex128; fused is default on.", "evidence": ["README.md:290", "driverender/models/wan_video_dit.py:116-122", "driverender/cli.py:66-71"]},
+    {"id": "D7", "summary": "configs/driverender.yaml only exposes 4 leaf switches; several behavior switches are implicit .get defaults; use_source_masks/use_point_cloud_masks are required direct-index keys.", "evidence": ["driverender/configs/driverender.yaml:1-7", "driverender/models/wan_video_dit.py:284-285", "driverender/loading.py:85-87", "driverender/models/latent_encoder.py:60-71"]},
+    {"id": "D8", "summary": "assets._required_wan_files checks only tokenizer_config.json and spiece.model; README also downloads tokenizer.json and special_tokens_map.json; default_wan_dir completeness check may accept a folder without them.", "evidence": ["driverender/assets.py:12-18,21-30", "README.md:104-110"]},
+    {"id": "D9", "summary": "padded_input_frames is windows[-1][3]-N (requested input frames), not number of produced frames; produced frames always N. Padded tail consumes VAE/DiT for full window but decode only first groups covering valid frames.", "evidence": ["driverender/rollout.py:193-205,221-227", "driverender/pipelines/wan_video_driverender.py:87-90"]},
+    {"id": "D10", "summary": "null_history only makes first-window history zeros; later windows still use generated history. Each-window initial noise generator is reseeded with same seed (not a single growing torch RNG); random.Random(seed) for refs advances independently.", "evidence": ["driverender/pipelines/wan_video_driverender.py:85-101,121", "driverender/rollout.py:91-104"]},
+    {"id": "D11", "summary": "When use_history_stream=False, RoPE time coords start at f (time[f:2f]) not 0; history_cross_attn=True conflicts with default dit_cuda_graph=True (configure_dit raises).", "evidence": ["driverender/models/wan_video_dit.py:426-435,243-247", "driverender/acceleration.py:78-81"]},
+    {"id": "D12", "summary": "reference_indices picks sorted random sample of 2 frame indices from window pixel span with random.Random(seed), not fixed first/last; padded sampled indices clip to N-1.", "evidence": ["driverender/rollout.py:32-34,91-98"]},
+    {"id": "D13", "summary": "VAE.encode() clears encoder cache; references are intentionally encoded before persistent point-cloud streaming encoder starts. Reordering would break causality cache.", "evidence": ["driverender/rollout.py:100-104", "driverender/models/wan_video_vae.py:292-296"]},
+    {"id": "D14", "summary": "Text pad zero-fill happens only after T5 output; cross-attention has no key padding mask, so all 512 padded/zero keys attend. Cache shape is fixed (1,512,4096).", "evidence": ["driverender/pipelines/wan_video_driverender.py:52-56", "driverender/models/wan_video_dit.py:155-174,208-209", "driverender/loading.py:109"]},
+    {"id": "D15", "summary": "Default use_source_masks=false makes pipeline history_mask branch unreachable; history tokens carry only RGB VAE latent patch embedding in default yaml (paper's mask add is on geometry only in code default).", "evidence": ["driverender/configs/driverender.yaml:1-5", "driverender/pipelines/wan_video_driverender.py:102-106", "driverender/models/latent_encoder.py:75-84"]},
+    {"id": "D16", "summary": "Offline RealityView prepare camera_pose npz arrays are floating but not explicitly float32 (shipped examples float64); load_sample casts to float32, streaming Projector explicitly casts. Do not assume stored dtype is float32.", "evidence": ["realityview/prepare.py:133-137", "driverender/dataset.py:166-177", "realityview/streaming/reconstruction.py:61-62", "local array inspection: examples float64"]},
+    {"id": "D17", "summary": "README/task naming mismatch: no VideoDataset or generate_stream in repo; real symbols FrameSequence/inspect_input/load_sample and generate/generate_windows.", "evidence": ["driverender/dataset.py:16-31,45-136,161-195", "driverender/rollout.py:82-227"]},
+    {"id": "D18", "summary": "README --dry-run claims no weights/CUDA; true (imports torch only after dry-run return), but inspect_input still validates files and masks on CPU. --overwrite guard checks only generated.mp4/run.json for shifts; streaming checks plan.output exists.", "evidence": ["driverender/cli.py:271-276,295-302", "realityview/streaming/__main__.py:87-88"]}
+  ],
+  "weights": {
+    "official_registry": {"repo_id": "jxugl777/DriveRender", "source": "driverender/configs/models.json:1-20", "models": {"14b": {"sampler": "dmd", "checkpoints": {"1": "14b_1step.safetensors", "2": "14b_2step.safetensors", "4": "14b_4step.safetensors"}}, "1.3b": {"sampler": "euler", "checkpoints": {"2": "1.3b_2step.safetensors", "4": "1.3b_4step.safetensors"}}}},
+    "readme_links": ["README.md:84-98", "README.md:100-130", "README.md:186-193", "README.md:298-309"],
+    "shared_wan_expected_files": ["Wan2.1_VAE.pth", "models_t5_umt5-xxl-enc-bf16.pth", "google/umt5-xxl/spiece.model", "google/umt5-xxl/tokenizer.json", "google/umt5-xxl/tokenizer_config.json", "google/umt5-xxl/special_tokens_map.json"],
+    "shared_required_by_assets_py": ["Wan2.1_VAE.pth (unless vae backend light)", "models_t5_umt5-xxl-enc-bf16.pth (if use_text)", "google/umt5-xxl/tokenizer_config.json (if use_text)", "google/umt5-xxl/spiece.model (if use_text)", "light_vae_path (if backend != wan)"],
+    "default_paths": {"wan_dir": "checkpoints/Wan2.1", "light_vae": "checkpoints/lightvaew2_1.safetensors", "checkpoint_dir": "checkpoints", "evidence": ["driverender/assets.py:5-9", "driverender/cli.py:184-185"]},
+    "lightvae_download": "hf download lightx2v/Autoencoders lightvaew2_1.safetensors --local-dir checkpoints (README.md:303-307)",
+    "third_party_for_realityview_preparation": ["Pi3X checkpoints/Pi3X", "GMOS-S checkpoints/gmos", "SAM2.1 Hiera-L", "sedan mesh checkpoints/realityview/sedan.glb"],
+    "non_official_local_hf_snapshot_sha256": {
+      "warning": "From F:/AgenticRobot/DriveRender/assets/tree.json + repo.json (local HF metadata snapshot), NOT official repo lines; revision 855676dfc9df14343b7d2b7de4f4a2a01607b078",
+      "1.3b_2step.safetensors": {"bytes": 2987079232, "sha256": "7fdeb3f7041f98e84a84e15bbe27d1f6c5b0028d2ad2ee5a85b2497c708fad24"},
+      "1.3b_4step.safetensors": {"bytes": 2987079232, "sha256": "e833cfc0b85ef351b0970d326d18c805659108fddc296309b0f02add3765845d"},
+      "14b_1step.safetensors": {"bytes": 30699855856, "sha256": "baf39d770ab9612cec79c381539ca831fabd2792a9c910762ab4856a5c65e4dc"},
+      "14b_2step.safetensors": {"bytes": 30699855856, "sha256": "28f1ec61941d81785f89f1859c52f22c93f20043c92ce1359eeafc9ebc905801"},
+      "14b_4step.safetensors": {"bytes": 30699855856, "sha256": "56a18d98caf8ac12038aa44825202320ab92b4aef6deda4bf5e63d631b1ce67c"}
+    }
+  },
+  "search_evidence_training_absence": {
+    "scope": "all *.py,*.md,*.yaml,*.json,*.txt in DriveRender-official (outer + nested duplicate copies; .git excluded)",
+    "hits": {"AdamW": 0, "optimizer": 0, "backward(": 0, "teacher": 0, "PSR": 0, "standalone loss": 0, "distill": "README only", "dmd": "configs/models.json:5; diffusion/flow_match.py:7,22; cli.py:41; tests CLI args only", "requires_grad": "loading.py:146 only (.requires_grad_(False))", "training": "only data split names, Pi3X graph.py:48 is_training=True, README:34 future release"},
+    "important_notes": ["'loss' substring hits are variables gloss in realityview/vehicle.py:54,69 and prose, not a loss function", "is_training=True at realityview/streaming/graph.py:48 is Pi3X internal encoder flag, not DriveRender training", "'student' occurs only in CLI help/loading error/latent_encoder docstring as released student checkpoint label"]
+  },
+  "additional_file_pitfalls": {
+    "realityview_prepared_no_meta": "inspect_input creates default meta type realityview, scene folder.name, count/height/width from masks shape when meta.json absent (driverender/dataset.py:48-62); shipped examples have no meta.json.",
+    "realityview_prompt_source": "realityview/__init__.py:36-39 literal PROMPT; dataset.py:122-124 forces it for all RealityView types; streaming pipeline.py:12,119-122 uses same constant.",
+    "lane_change_prompt_source": "meta prompts[0] or prompt string; actual strings live in downloaded dataset, not repo; prepare_cases.py:126 writes prompts=[info['prompt']].",
+    "realityview_motion_mask": "visible ego vehicle silhouette after composite: motion=(dynamic&ok)|visible; Projector initializes motion all False (realityview/render.py:154-163; reconstruction.py:45-62).",
+    "streaming_projection_cache": "per-window npz rgb/alpha/dynamic/intrinsics/poses; real ranges [start,stop) with stop=min(p1,count); padding applied at read time by last-frame index (realityview/streaming/cache.py:40-79).",
+    "run_json_only_lanechange": "driverender/cli.py:329-350 skips run.json for RealityView case types."
+  },
+  "deliverable_paths": {
+    "markdown": "F:\\AgenticRobot\\DriveRender\\docs\\official\\code-generator.md",
+    "json": "F:\\AgenticRobot\\DriveRender\\docs\\official\\code-generator.json"
+  }
+}

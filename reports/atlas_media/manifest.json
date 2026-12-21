@@ -1,0 +1,1886 @@
+{
+  "schema": "drive-render-atlas-media/1",
+  "generated_by": "reports/src/collect_atlas_media.py",
+  "generated_at": "2026-12-20T13:00:15+00:00",
+  "project_root": "F:\\AgenticRobot\\DriveRender",
+  "paths_relative_to": "repository root",
+  "format": "mp4",
+  "encoding": {
+    "video_codec": "libx264",
+    "profile": "high",
+    "pix_fmt": "yuv420p",
+    "crf": 24,
+    "preset": "slow",
+    "max_side_px": 960,
+    "upscale": false,
+    "faststart": true,
+    "audio": null,
+    "fps_and_duration": "preserved (passthrough timestamps; VFR kept for V14)",
+    "shot_format": "JPEG q=2, one frame extracted from delivered clip at poster_time_s"
+  },
+  "provenance_status_values": {
+    "historic_existing": "existing historic artifact in examples/ or output/ (delivered clip is a web transcode)",
+    "embedded_extracted": "source recovered by decoding a data URI embedded in a report HTML (unused: no selected source needed this)",
+    "derived_web_copy": "delivered clip derived from a saved historic frame artifact rather than an existing video (V11 only)",
+    "missing": "no attributable historic video; available_closest_evidence would list the nearest honest evidence"
+  },
+  "summary": {
+    "versions": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "V10",
+      "V11",
+      "V12",
+      "V13",
+      "V14",
+      "V15",
+      "V16",
+      "V17",
+      "V18",
+      "V19",
+      "V20",
+      "V21"
+    ],
+    "counts": {
+      "total": 21,
+      "available": 21,
+      "missing": 0,
+      "historic_existing": 20,
+      "embedded_extracted": 0,
+      "derived_web_copy": 1
+    },
+    "missing_versions": [],
+    "comparison_clips": 19,
+    "fps_note_clips": 9,
+    "bytes": {
+      "clips": 48689401,
+      "shots": 1791806,
+      "embedded_scan": 11069,
+      "delivered_total": 50481207
+    },
+    "qa_all_passed": true,
+    "embedded_audit": {
+      "reports_scanned": 14,
+      "embedded_videos": 14,
+      "embedded_image_payloads": 16,
+      "by_caption_version": {
+        "V5": 6,
+        "V3": 1,
+        "V4": 1,
+        "V6": 4,
+        "V7": 1,
+        "V8": 1
+      },
+      "file": "reports/atlas_media/audit/embedded_scan.json"
+    },
+    "attribution_note": "Public Tesla FSD Drive 5 min clips (cfahlgren1, CC BY 4.0) appear in V2-V8, V10 and V13; nuScenes mini (non-commercial research) in V9 and V18; Turing Motors Japan Open Driving Dataset Sample in V12, V15, V16 and V19-V21; private local drives in V11, V14 and V17 only for local research. See per-item attribution. The atlas is for offline research evidence only, not for driving decisions.",
+    "caveats": [
+      "V11: no previously encoded V11 video existed; clips/v11.mp4 is H.264-encoded from the saved V11 enhanced frames output/v11/local-v11.npy (marked derived_web_copy).",
+      "V17: no V17-only encoded video exists; clips/v17.mp4 is the shared four-panel V17/V18 replay output/v18/replay.mp4 from the V18 report (marked is_comparison and shared_source_with V18).",
+      "V1/V2 have no embedded copies in reports/; their evidence are real local output files from the V1/V2 period (see original JSONs / V2 notes and per-item evidence_refs).",
+      "FPS is not uniformly 10 fps: V1=5, V2=30 (interpolated display), V14=VFR~2.43, V16=2.5, V18=2.5, V19/V20/V21=5; see fps_note and has_fps_notes.",
+      "No official stand-alone baseline was added as a separate clip; an official two-step panel appears in V15 quality.mp4, and output/v21/official.mp4 or output/compare18/official-v18.mp4 can be used if a separate baseline is wanted."
+    ]
+  },
+  "versions": [
+    {
+      "version": "V1",
+      "id": "v01",
+      "title": "V1 · 单图原地右转 5°：几何输入、两步与四步",
+      "source_video": "output/compare.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/yaw2.mp4",
+        "output/yaw4.mp4",
+        "output/yaw2.json",
+        "output/yaw4.json",
+        "output/yaw2_warp.mp4",
+        "output/yaw4_warp.mp4"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v01.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v01.jpg",
+      "poster_time_s": 1.8,
+      "duration_s": 3.4,
+      "resolution": "960x216",
+      "fps_orig_or_delivered": 5.0,
+      "has_fps_notes": true,
+      "fps_note": "原片与成品均为 5 fps（17 帧 / 3.4 秒），非 10 fps；这是对同一旋转过程的三栏帧序列。",
+      "is_comparison": true,
+      "description": "三栏从左到右分别是原地右转 5° 的几何输入（右侧留白）、DriveRender 1.3B 两步成片和四步成片。看右侧树木、路牌与旁车在纯旋转视角下如何被补全。局限：素材是论文示例图 sample.jpg 的单帧测试，只有虚拟原地旋转，无真实平移视差、遮挡或跟车真值，画面几乎静止；原片为 5 fps 并排对照，非 10 fps。",
+      "provenance_status": "historic_existing",
+      "attribution": "本项目 V1 初始验证（RTX 3060 12 GB，sample.jpg，seed 42，832×480、17 帧，10 fps 源输出）；output/compare.mp4 是 yaw2/yaw4 的并排对照。",
+      "why_selected": "唯一同时呈现几何输入、两步与四步的 V1 总结片；output/yaw2.json 与 yaw4.json 的 21.57 s、42.41 s 去噪耗时、832×480 / 17 帧 / yaw 5.0 与 docs/legacy.md 的 V1 表逐项吻合，compare.mp4 中/右栏与 yaw2/yaw4 帧的 MAE≈5/255。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1920,
+        "height": 434,
+        "fps": 5.0,
+        "r_frame_rate": "5/1",
+        "avg_frame_rate": "5/1",
+        "frames": 17,
+        "duration_s": 3.4,
+        "bytes": 1080598,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 216,
+        "pix_fmt": "yuv420p",
+        "fps": 5.0,
+        "r_frame_rate": "5/1",
+        "avg_frame_rate": "5/1",
+        "frames": 17,
+        "decoded_frames": 17,
+        "duration_s": 3.4,
+        "bytes": 87616,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 216,
+        "mean_luma": 118.095,
+        "std_luma": 76.989,
+        "min_luma": 0.0,
+        "max_luma": 254.36,
+        "dark_fraction": 0.0219,
+        "bytes": 42262
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          11.114,
+          10.607
+        ],
+        "max_sample_diff": 11.114
+      },
+      "evidence_refs": [
+        "docs/legacy.md（RTX 3060 12 GB 实测 / 单相机推理）",
+        "git b0cec28:README.md",
+        "output/yaw2.json",
+        "output/yaw4.json",
+        "output/compare.mp4 画面标签（几何输入 / 2 步 / 4 步）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V2",
+      "id": "v02",
+      "title": "V2 · 四路与六路同屏：增加左右 B 柱相机",
+      "source_video": "output/TeslaCam/V2/Four-vs-Six.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/TeslaCam/V2/说明.md",
+        "output/TeslaCam/V2/four.mp4",
+        "output/TeslaCam/V2/six.mp4",
+        "output/TeslaCam/V2/coverage.jpg",
+        "output/TeslaCam/说明.md"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v02.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v02.jpg",
+      "poster_time_s": 2.6,
+      "duration_s": 5.7,
+      "resolution": "960x540",
+      "fps_orig_or_delivered": 30.0,
+      "has_fps_notes": true,
+      "fps_note": "原片与成品均为 30 fps（171 帧 / 5.7 秒）；V2 展示版由 10 fps、640×368 的 57 帧模型输出经光流插帧与三维车身合成，非 10 fps。",
+      "is_comparison": true,
+      "description": "上排左为四路（前、后、左右后侧摄）、右为六路（增加左右 B 柱）的同一时刻跟车目标视图，下方六格是同步输入。对比两侧树线、左侧路面和右侧银车的补全差异，可见投影空洞、接缝与程序化自车。局限：相机参数、深度和运动轨迹均为近似估计，自车为示意模型；30 fps 是光流插帧后的展示版，模型原始输出为 640×368@10 fps、57 帧，非 10 fps；黄线偏移几乎未变（四路 1.69 px、六路 1.68 px），且无真实车外机位真值。",
+      "provenance_status": "historic_existing",
+      "attribution": "公开素材 cfahlgren1 / Tesla FSD Drive 5 min clip_02（CC BY 4.0）；本项目裁切、重投影、生成、合成与排版；片内只有公开六路素材。",
+      "why_selected": "V2 的主题就是从四路扩展到六路；Four-vs-Six.mp4 直接同屏两版并列出六个输入，V2/说明.md 记录的覆盖率（82.3%→98.5%）与黄线数字见于 history.md 的 V2 节。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30.0,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "frames": 171,
+        "duration_s": 5.7,
+        "bytes": 7052985,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 540,
+        "pix_fmt": "yuv420p",
+        "fps": 30.0,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "frames": 171,
+        "decoded_frames": 171,
+        "duration_s": 5.7,
+        "bytes": 987222,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 540,
+        "mean_luma": 85.531,
+        "std_luma": 57.356,
+        "min_luma": 0.0,
+        "max_luma": 254.15,
+        "dark_fraction": 0.0082,
+        "bytes": 92210
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          13.348,
+          13.346
+        ],
+        "max_sample_diff": 13.348
+      },
+      "evidence_refs": [
+        "output/TeslaCam/V2/说明.md",
+        "output/TeslaCam/说明.md",
+        "reports/src/history.md（V2）",
+        "mtime 2026-12-17 23:25（早于 V3 提交 cd51d4e 00:27）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V3",
+      "id": "v03",
+      "title": "V3 · 路面尺度与车速校正历史帧尺度对照",
+      "source_video": "examples/v3-scale.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "examples/v3-scale.jpg",
+        "output/TeslaCam/V3/public-scale.mp4",
+        "reports/02-progress.html（内嵌副本）"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v03.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v03.jpg",
+      "poster_time_s": 2.8,
+      "duration_s": 5.7,
+      "resolution": "960x356",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "左右两栏同为公开六路、同运镜、同种子、DA3 与两步模型：左为“V3 / 路面尺度”，右为“V3 / 车速校正历史帧尺度”。看左侧黄线、车道线、前方银车轮廓与远处路面在哪一栏更稳。局限：静态点更对齐不等于生成车道线绝对正确（黄线绝对偏移仍约 1.7 px，相邻帧变化 0.20→0.13 px）；缺少绝对深度与车外真值。",
+      "provenance_status": "historic_existing",
+      "attribution": "公开素材 cfahlgren1 / Tesla FSD Drive 5 min（CC BY 4.0），clip_02 同步片段；本项目 V3 处理。",
+      "why_selected": "V3 的主改动（车速与深度同一尺度）正体现在这两栏对照中；这是 examples/ 的公开样片，reports/02-progress.html 也内嵌同一片。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1632,
+        "height": 604,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "duration_s": 5.7,
+        "bytes": 2887657,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 356,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "decoded_frames": 57,
+        "duration_s": 5.7,
+        "bytes": 747520,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 356,
+        "mean_luma": 100.748,
+        "std_luma": 50.642,
+        "min_luma": 3.86,
+        "max_luma": 253.94,
+        "dark_fraction": 0.0001,
+        "bytes": 66275
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          16.609,
+          17.635
+        ],
+        "max_sample_diff": 17.635
+      },
+      "evidence_refs": [
+        "examples/README.md",
+        "reports/src/media.py（v3-scale cue 2.8）",
+        "reports/02-progress.html",
+        "docs/legacy.md（V3 多相机实验）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V4",
+      "id": "v04",
+      "title": "V4 · 31.7 秒长片：固定尺度与滚动尺度",
+      "source_video": "examples/v4-rolling.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "examples/v4-rolling.jpg",
+        "output/TeslaCam/V4/public-rolling-compare.mp4",
+        "output/TeslaCam/V4/public-31s.mp4",
+        "reports/02-progress.html（内嵌副本）"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v04.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v04.jpg",
+      "poster_time_s": 12.0,
+      "duration_s": 31.7,
+      "resolution": "960x356",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "左栏为固定尺度、右栏为逐段滚动更新；同一段约 891 米、317 帧、15 个窗口边界连续生成。看车辆交织处、路口和左侧白车是否随窗口漂移。局限：路段以直路为主；滚动尺度对静态点略好，但黄线帧间波动略增（0.13→0.16 px），检测不出投影与生成一起漂移的情况，滚动更新仅保留为可选项。",
+      "provenance_status": "historic_existing",
+      "attribution": "公开素材 cfahlgren1 / Tesla FSD Drive 5 min（CC BY 4.0）；本项目 V4 长片生成与并排排版。",
+      "why_selected": "V4 的代表性长片，也是 V3–V8 公开样片中最长的一条；完整保留 31.7 秒、15 个窗口边界，不截断。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1632,
+        "height": 604,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 317,
+        "duration_s": 31.7,
+        "bytes": 16243473,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 356,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 317,
+        "decoded_frames": 317,
+        "duration_s": 31.7,
+        "bytes": 4053157,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 356,
+        "mean_luma": 101.893,
+        "std_luma": 51.704,
+        "min_luma": 3.58,
+        "max_luma": 253.94,
+        "dark_fraction": 0.0001,
+        "bytes": 67623
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          19.07,
+          14.266
+        ],
+        "max_sample_diff": 19.07
+      },
+      "evidence_refs": [
+        "examples/README.md",
+        "reports/src/media.py（v4-rolling cue 12.0）",
+        "reports/src/history.md（V4）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V5",
+      "id": "v05",
+      "title": "V5 · 上角修复：原始镜像补图 vs 静态历史投影+可见性检查",
+      "source_video": "examples/v5-corners.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "examples/v5-corners.jpg",
+        "examples/v5-da3.mp4",
+        "examples/v5-models.mp4",
+        "examples/v5-hybrid-compare.mp4",
+        "reports/02-progress.html（内嵌副本）"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v05.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v05.jpg",
+      "poster_time_s": 2.8,
+      "duration_s": 5.7,
+      "resolution": "960x486",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "上排左为旧版 V4 原始上角补图，右为 V5“静态历史投影 + 可见性检查”；下排四格分别放大两版左上/右上角。看旧版把树木、路牌重复到画面上角的问题在 V5 是否消失，以及仍残留的形变。局限：修复只让可信静态深度进入投影，空白仍交给生成器；侧向观测与真实位置仍缺，画面可能漏车/变窄。V5.1 的 MoGe-3/深度对照不在本条，另见 examples/v5-models.mp4、v5-hybrid-compare.mp4。",
+      "provenance_status": "historic_existing",
+      "attribution": "公开素材 cfahlgren1 / Tesla FSD Drive 5 min（CC BY 4.0）；本项目 V5 处理。",
+      "why_selected": "V5 的主结论是上角镜像伪影修复；v5-corners 直接同帧对照旧版与修复版并放大两个上角，而 hero 片 v5-da3 只是单版展示。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1504,
+        "height": 760,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "duration_s": 5.7,
+        "bytes": 3504671,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 486,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "decoded_frames": 57,
+        "duration_s": 5.7,
+        "bytes": 1043174,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 486,
+        "mean_luma": 100.064,
+        "std_luma": 52.689,
+        "min_luma": 0.51,
+        "max_luma": 254.36,
+        "dark_fraction": 0.0001,
+        "bytes": 90778
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          18.265,
+          19.976
+        ],
+        "max_sample_diff": 19.976
+      },
+      "evidence_refs": [
+        "examples/README.md",
+        "reports/src/media.py（v5-corners cue 2.8）",
+        "reports/src/history.md（V5）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V6",
+      "id": "v06",
+      "title": "V6 · 速度与画质取舍：640×368 四格提速对照",
+      "source_video": "examples/v6-speed.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "examples/v6-speed.jpg",
+        "examples/v6-window.mp4",
+        "reports/02-progress.html（内嵌副本）",
+        "reports/archive/01-realtime.html（内嵌副本）"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v06.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v06.jpg",
+      "poster_time_s": 4.8,
+      "duration_s": 5.7,
+      "resolution": "960x664",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "四格为同一 640×368 公开六路片段的不同提速与失败对照：左上原始两步 1.24 FPS；右上轻量编解码、历史与参考隔点采样的两步优化版 2.43 FPS；左下几何减半的失败案例 1.77 FPS；右下直接跳步 1.85 FPS。看右侧车道、近车与路沿是否在提速后丢失或变形。局限：FPS 为 RTX 3060 上模型常驻的生成吞吐，不含加载/深度/投影/显示；跳步与短窗是负面对照，未训练新权重。",
+      "provenance_status": "historic_existing",
+      "attribution": "公开素材 cfahlgren1 / Tesla FSD Drive 5 min（CC BY 4.0）；本项目 V6 测速与对照排版。",
+      "why_selected": "V6 的核心是测速而非画质提升；此片集中展示原始两步、优化两步与两类失败对照，4.8 秒看右侧车道。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1328,
+        "height": 918,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "duration_s": 5.7,
+        "bytes": 8070893,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 664,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "decoded_frames": 57,
+        "duration_s": 5.7,
+        "bytes": 1522155,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 664,
+        "mean_luma": 98.847,
+        "std_luma": 50.226,
+        "min_luma": 0.36,
+        "max_luma": 254.49,
+        "dark_fraction": 0.0009,
+        "bytes": 135840
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          16.195,
+          17.344
+        ],
+        "max_sample_diff": 17.344
+      },
+      "evidence_refs": [
+        "examples/README.md",
+        "reports/src/media.py（v6-speed cue 4.8）",
+        "reports/src/history.md（V6）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V7",
+      "id": "v07",
+      "title": "V7 · 旁车从前摄进入右侧 B 柱视野：生成与投影对照",
+      "source_video": "examples/v7-handoff.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "examples/v7-handoff.mp4",
+        "examples/README.md",
+        "reports/02-progress.html（内嵌副本）"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v07.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v07.jpg",
+      "poster_time_s": 4.2,
+      "duration_s": 5.7,
+      "resolution": "960x558",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "三列从左到右：四路对照（关闭 B 柱）、六路基线（V5）、六路实验（V7，运动补偿）；上排为生成画面，下排为几何投影，黑色为缺观测。看同一辆旁车进入右侧 B 柱时，四路版轨迹变细/消失、六路基线出现重影、V7 是否接得上车头和车尾。局限：把旧图直接随自车补偿会把移动旁车留成残影；V7 补偿只是实验选项，仍可能出现双影或形体变形。",
+      "provenance_status": "historic_existing",
+      "attribution": "公开素材 cfahlgren1 / Tesla FSD Drive 5 min（CC BY 4.0）；本项目 V7 运动补偿与对照。",
+      "why_selected": "V7 的主题即旁车交接；此片把四路、V5 六路基线与 V7 三列同屏，并生成/投影上下对照，4.2 秒正处交接。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1440,
+        "height": 838,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "duration_s": 5.7,
+        "bytes": 4258689,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 558,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "decoded_frames": 57,
+        "duration_s": 5.7,
+        "bytes": 915293,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 558,
+        "mean_luma": 95.575,
+        "std_luma": 51.801,
+        "min_luma": 0.0,
+        "max_luma": 254.15,
+        "dark_fraction": 0.0517,
+        "bytes": 89086
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          20.067,
+          19.059
+        ],
+        "max_sample_diff": 20.067
+      },
+      "evidence_refs": [
+        "examples/README.md",
+        "reports/src/media.py（v7-handoff cue 4.2）",
+        "reports/src/history.md（V7–V8）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V8",
+      "id": "v08",
+      "title": "V8 · 路边/近车几何改进与一步输出层拟合对照",
+      "source_video": "examples/v8-compare.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "examples/v8-compare.mp4",
+        "examples/README.md",
+        "reports/02-progress.html（内嵌副本）",
+        "docs/versions/V8.md"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v08.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v08.jpg",
+      "poster_time_s": 7.4,
+      "duration_s": 11.4,
+      "resolution": "960x512",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "11.4 秒分两段：前半段比较 V7 底板与 V8 的几何改动（看路边与近车侧边是否更完整）；后半段三栏对照“原始两步 / 直接跳到一步 / 一步·拟合输出层”，上排全图、下排放大右侧车道。局限：V8 是从两步教师学终点的一步学生；直接跳步会让路边纹理和近车变形，拟合输出层只挽回部分；无新机位真值，也不是实时系统。",
+      "provenance_status": "historic_existing",
+      "attribution": "公开素材 cfahlgren1 / Tesla FSD Drive 5 min（CC BY 4.0）；本项目 V8 几何实验与输出层训练。",
+      "why_selected": "V8 同时覆盖本版几何改动与一步后训练的起点，是 examples 和 V8 文档的正式对照片。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1440,
+        "height": 768,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 114,
+        "duration_s": 11.4,
+        "bytes": 11408353,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 512,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 114,
+        "decoded_frames": 114,
+        "duration_s": 11.4,
+        "bytes": 2211261,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 512,
+        "mean_luma": 95.753,
+        "std_luma": 52.708,
+        "min_luma": 0.0,
+        "max_luma": 254.15,
+        "dark_fraction": 0.0009,
+        "bytes": 101072
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          15.003,
+          16.953
+        ],
+        "max_sample_diff": 16.953
+      },
+      "evidence_refs": [
+        "examples/README.md",
+        "reports/src/media.py（v8-compare cue 7.4）",
+        "docs/versions/V8.md"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V9",
+      "id": "v09",
+      "title": "V9 · 留出场景 0103：两步教师、V8、V9、V10 同屏",
+      "source_video": "output/v10/0103.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v10/README.md",
+        "output/v10/heldout/0103-v9.mp4",
+        "output/v10/heldout/0103-v9.json",
+        "output/v10/review.html",
+        "docs/versions/V9-V10.md"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v09.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v09.jpg",
+      "poster_time_s": 4.0,
+      "duration_s": 11.7,
+      "resolution": "960x642",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "2×2 四格：左上“2 STEP / REFERENCE”两步教师、右上 V8、左下“V9 / ONE STEP”、右下“V10 / COMPACT”。nuScenes mini 留出场景 0103，每版 117 帧、6 窗、各用自身历史连续生成，帧号同步。看 V9 对车道线、路口车辆与树影的保真度是否更接近教师。局限：参照是模型教师而非真车外视角，LPIPS 改善不代表几何/漂移被消除；这是 V10 目录内的离线固定窗口评估片，不是实时系统。",
+      "provenance_status": "historic_existing",
+      "attribution": "nuScenes mini 留出场景 0103（非商业研究）；两步教师为公开 DriveRender 1.3B；V8/V9/V10 为本项目训练/回放。",
+      "why_selected": "V9 的主要证据是留出画质；0103 是 V9/V10 评估的四格对照之一，左下格即 V9，同屏有教师与 V8 作参照。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1284,
+        "height": 860,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 117,
+        "duration_s": 11.7,
+        "bytes": 11538302,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 642,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 117,
+        "decoded_frames": 117,
+        "duration_s": 11.7,
+        "bytes": 3021919,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 642,
+        "mean_luma": 99.267,
+        "std_luma": 43.361,
+        "min_luma": 0.14,
+        "max_luma": 255.0,
+        "dark_fraction": 0.0006,
+        "bytes": 107904
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          24.077,
+          21.234
+        ],
+        "max_sample_diff": 24.077
+      },
+      "evidence_refs": [
+        "output/v10/README.md（左上是两步参考，右上 V8，左下 V9，右下 V10）",
+        "output/v10/heldout/metrics.json",
+        "docs/versions/V9-V10.md",
+        "output/v10/0103.mp4 画面标签"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V10",
+      "id": "v10",
+      "title": "V10 · 公开路线高分辨率对照：教师、V8、V9 与紧凑 V10",
+      "source_video": "output/v10/public-640.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v10/README.md",
+        "output/v10/public-320.mp4",
+        "output/v10/public-v10-view.mp4",
+        "output/v10/long.mp4",
+        "docs/versions/V9-V10.md"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v10.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v10.jpg",
+      "poster_time_s": 2.8,
+      "duration_s": 5.7,
+      "resolution": "960x620",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "2×2 四格：左上“2 STEP / REFERENCE”，右上 V8，左下“V9 / ONE STEP”，右下“V10 / COMPACT”；同一公开六路路线、前 57 帧，每格 640×368。看 V10 的轻量编解码与稀疏条件在提速（24.16 FPS，历史口径）的同时，是否让侧边树冠、路面箭头与远车变软。局限：V10 训练只用 320×192，640 是越分辨率回归；离线生成 FPS 不能推断端到端实时；与教师的一致性不是真实车外真值。",
+      "provenance_status": "historic_existing",
+      "attribution": "公开 Tesla FSD Drive 5 min 六路（cfahlgren1，CC BY 4.0）；本项目 V10 自训练/打包学生与 V8/V9 回放。",
+      "why_selected": "output/v10/README.md 指定 public-640.mp4 为公开路线的高分辨率对照；四格完整覆盖 V10 与三个参照，直观呈现速度换来的画质取舍。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1284,
+        "height": 828,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "duration_s": 5.7,
+        "bytes": 7561925,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 620,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "decoded_frames": 57,
+        "duration_s": 5.7,
+        "bytes": 1658279,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 620,
+        "mean_luma": 110.6,
+        "std_luma": 42.917,
+        "min_luma": 0.85,
+        "max_luma": 252.51,
+        "dark_fraction": 0.0007,
+        "bytes": 111236
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          18.462,
+          19.181
+        ],
+        "max_sample_diff": 19.181
+      },
+      "evidence_refs": [
+        "output/v10/README.md",
+        "output/v10/public-640.mp4 画面标签",
+        "docs/versions/V9-V10.md",
+        "reports/src/history.md（V9–V10）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V11",
+      "id": "v11",
+      "title": "V11 · 本车四路输出端保真增强（local 案例）",
+      "source_video": "output/v11/local-v11.npy",
+      "source_video_kind": "npy_frame_stack",
+      "secondary_sources": [
+        "output/v11/raw/local.mp4",
+        "output/v11/raw/local.npy",
+        "output/v11/local-v11.npy",
+        "output/v11/metrics.json",
+        "rvr/evaluation/eval_v11.py",
+        "rvr/live/refine_v11.py"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v11.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v11.jpg",
+      "poster_time_s": 2.8,
+      "duration_s": 5.7,
+      "resolution": "320x192",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": false,
+      "description": "画面是 V11 只作用于已解码 RGB 的因果保真增强输出（本车四路 local 段，57 帧，320×192@10 fps），不是新训练的一步模型，也不修改 DiT 历史。静态高可信区域更贴近源相机几何，动态区域与投影无效区逐像素不变（见 output/v11/metrics.json 的 static / dynamic / holes 分组）；增强幅度克制，旁车与远车仍可能缺失或变形。局限：原 V11 成片没有单独编码成 MP4，此处由历史增强帧阵列 output/v11/local-v11.npy 按 10 fps 重新编码；同目录 raw/local.mp4 是未增强的 V10 基线，不可当作 V11 结果。",
+      "provenance_status": "derived_web_copy",
+      "attribution": "本机私有四路录像（仅本地研究，不公开发布）；V10 生成结果与 V11 Refiner 后处理帧由本项目产出。",
+      "why_selected": "V11 没有既有成片文件，但 output/v11/*-v11.npy 是 eval_v11.py 实际保存的 V11 增强 RGB 帧；local 为最完整的 57 帧四路跟车案例，忠实编码即可代表 V11；raw/local.mp4 为 V10 对照。",
+      "status": "available",
+      "original": {
+        "kind": "npy_frame_stack",
+        "codec": "raw RGB uint8 (.npy)",
+        "width": 320,
+        "height": 192,
+        "fps": 10.0,
+        "frames": 57,
+        "duration_s": 5.7,
+        "bytes": 10506368,
+        "shape": [
+          57,
+          192,
+          320,
+          3
+        ],
+        "dtype": "uint8"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 320,
+        "height": 192,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 57,
+        "decoded_frames": 57,
+        "duration_s": 5.7,
+        "bytes": 227431,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 320,
+        "height": 192,
+        "mean_luma": 114.423,
+        "std_luma": 30.675,
+        "min_luma": 1.14,
+        "max_luma": 241.5,
+        "dark_fraction": 0.0001,
+        "bytes": 11544
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          24.697,
+          24.758
+        ],
+        "max_sample_diff": 24.758
+      },
+      "evidence_refs": [
+        "rvr/evaluation/eval_v11.py（保存 output/v11/<key>-v11.npy）",
+        "output/v11/metrics.json",
+        "output/v11/raw/local.json",
+        "docs/versions/V11-V12.md"
+      ],
+      "qa_passed": true,
+      "derivation_note": "Delivered clip is an H.264 transcode of the saved historic V11 enhanced frames (output/v11/local-v11.npy, uint8 RGB 57x192x320x3, 10 fps). No video file for this V11 result existed; output/v11/raw/local.mp4 is the unenhanced V10 baseline and was not used."
+    },
+    {
+      "version": "V12",
+      "id": "v12",
+      "title": "V12 · 留出机位：实拍、旧教师、V12 无参考与加参考",
+      "source_video": "output/v12/next/tokyo.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v12/next/review.html",
+        "output/v12/next/comparison.mp4",
+        "output/v12/next/white-car.mp4",
+        "output/v12/next/depth.mp4",
+        "output/v12/next/regions.mp4",
+        "rvr/media/review_v12.py"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v12.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v12.jpg",
+      "poster_time_s": 4.2,
+      "duration_s": 7.4,
+      "resolution": "640x384",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "7.4 秒分两段（先夜间、后白天），每段 2×2：左上留出实拍前摄、右上旧两步教师、左下 V12（作者两步实现，无额外参考）、右下 V12 加前摄首尾参考。看作者代码接入后的车道线、车辆与像素细节是否更接近实拍，以及加参考的收益。局限：V12 用了作者 DiT、相机处理、掩码与两步 Euler，但仍沿用本地 Wan VAE、空提示与 320×192 比例，不等同原生 832×480 完整 RealityView；两段留出路线后来参与选型，非全新盲测；作者版本未训练新权重。",
+      "provenance_status": "historic_existing",
+      "attribution": "Turing Motors Japan-Open-Driving-Dataset-Sample 两段（jp4651 / jp1987 留出前摄）；DriveRender 官方代码 5606c4d 对照，本地回放。",
+      "why_selected": "V12 的核心是接入作者实现并做消融；tokyo.mp4 同屏实拍、旧教师与 V12 两种参考策略，含夜/昼两段，是 review.html 的 JAPAN 对照片。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 640,
+        "height": 384,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 74,
+        "duration_s": 7.4,
+        "bytes": 2396110,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 640,
+        "height": 384,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 74,
+        "decoded_frames": 74,
+        "duration_s": 7.4,
+        "bytes": 947335,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 640,
+        "height": 384,
+        "mean_luma": 131.36,
+        "std_luma": 46.288,
+        "min_luma": 1.44,
+        "max_luma": 250.63,
+        "dark_fraction": 0.0,
+        "bytes": 62554
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          59.173,
+          40.006
+        ],
+        "max_sample_diff": 59.173
+      },
+      "evidence_refs": [
+        "rvr/media/review_v12.py（tokyo 四格说明与文件映射）",
+        "output/v12/next/review.html",
+        "docs/versions/V12.md",
+        "reports/src/history.md（V11–V12）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V13",
+      "id": "v13",
+      "title": "V13 · DMD 小规模后训练：V10、仅终点与加入 DMD",
+      "source_video": "output/v13/heldout/v13-cars.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v13/heldout/review.html",
+        "output/v13/heldout/v13-front.mp4",
+        "output/v13/heldout/metrics.json",
+        "rvr/media/review_dmd.py",
+        "docs/versions/V13.md"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v13.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v13.jpg",
+      "poster_time_s": 2.8,
+      "duration_s": 11.4,
+      "resolution": "960x192",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "三列从左到右：V10、仅继续拟合两步终点（endpoint）、终点 + DMD 蒸馏；前 5.7 秒为本车四路 local-full，后 5.7 秒为公开六路 passing-full，三列同种子。看 DMD 是否让车辆轮廓、路沿与纹理更接近或更抖动。局限：仅一次训练随机种子、48 次学生更新的小规模可行性实验；DMD 在 15/15 组降低 LPIPS、14/15 降低跨窗帧差，但 15/15 组像素 MAE 均升高，未替换默认模型；不是完整论文 DMD，辅助网络只拟合速度残差。",
+      "provenance_status": "historic_existing",
+      "attribution": "本机四路录像 + 公开 Tesla FSD Drive 六路（cfahlgren1，CC BY 4.0）；V13 DMD 学生与 V10 适配器为本项目产物。",
+      "why_selected": "V13 的主要结论来自三臂对照；v13-cars.mp4 同屏 V10 / 仅终点 / +DMD 并覆盖四路与六路两段，是 review_dmd.py 给出的第一段 DMD 对照。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 960,
+        "height": 192,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 114,
+        "duration_s": 11.4,
+        "bytes": 3283606,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 192,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 114,
+        "decoded_frames": 114,
+        "duration_s": 11.4,
+        "bytes": 1393271,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 192,
+        "mean_luma": 110.467,
+        "std_luma": 33.377,
+        "min_luma": 0.0,
+        "max_luma": 238.08,
+        "dark_fraction": 0.0006,
+        "bytes": 40560
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          31.819,
+          21.173
+        ],
+        "max_sample_diff": 31.819
+      },
+      "evidence_refs": [
+        "rvr/media/review_dmd.py（v13-cars 三列说明）",
+        "output/v13/heldout/review.html",
+        "docs/versions/V13.md",
+        "reports/src/history.md（V13–V14）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V14",
+      "id": "v14",
+      "title": "V14 · 浏览器逐帧回执节奏的四路跟车实测",
+      "source_video": "output/v14/chase.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v14/review.html",
+        "output/v14/current.mp4",
+        "output/v14/guard.mp4",
+        "output/v14/students.mp4",
+        "output/v14/paced/trace.json",
+        "rvr/media/review_v14.py"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v14.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v14.jpg",
+      "poster_time_s": 31.0,
+      "duration_s": 62.185,
+      "resolution": "320x192",
+      "fps_orig_or_delivered": 2.4282,
+      "has_fps_notes": true,
+      "fps_note": "原片/成品均为 VFR：151 帧 / 62.19 秒，平均约 2.43 fps，非 10 fps；成品保留原逐帧时间戳与全部 151 帧，未等间隔重采样。",
+      "is_comparison": false,
+      "description": "V14 四路在线回放的跟车视角，以浏览器逐帧回执（requestAnimationFrame 确认）的时间戳重建；画面取自 JPEG 传输前 RGB，包含源录像间断，程序化自车为模拟绘制。看画面刷新跟随真实回执节奏（平均约 2.43 次/秒），而不是 10 fps 源速度，并注意长停顿与跳跃。局限：只运行平面投影与车速积分，未跑深度/分割/完整在线位姿；车外视角为合成，不能当实拍真值或驾驶依据；原片为 VFR 约 2.43 fps，非 10 fps，成品保留原时间戳。",
+      "provenance_status": "historic_existing",
+      "attribution": "本机四路行车录像（仅本地研究）与 V14 训练/回放；车身为程序化模型。",
+      "why_selected": "V14 的独特证据是“收到最新观测后按真实节奏交付当前画面”；chase.mp4 就是这份端到端浏览器回执时间线，其余 current/guard/students 是对照或分解。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 320,
+        "height": 192,
+        "fps": 2.428,
+        "r_frame_rate": "11/4",
+        "avg_frame_rate": "15100/6219",
+        "frames": 151,
+        "duration_s": 62.19,
+        "bytes": 3108936,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 320,
+        "height": 192,
+        "pix_fmt": "yuv420p",
+        "fps": 2.4282,
+        "r_frame_rate": "11/4",
+        "avg_frame_rate": "30200/12437",
+        "frames": 151,
+        "decoded_frames": 151,
+        "duration_s": 62.185,
+        "bytes": 1622681,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 320,
+        "height": 192,
+        "mean_luma": 118.107,
+        "std_luma": 32.828,
+        "min_luma": 0.29,
+        "max_luma": 252.24,
+        "dark_fraction": 0.0019,
+        "bytes": 17657
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          25.906,
+          26.983
+        ],
+        "max_sample_diff": 26.983
+      },
+      "evidence_refs": [
+        "rvr/media/review_v14.py（chase 以浏览器回执时间重建，VFR）",
+        "output/v14/review.html",
+        "output/v14/paced/stats.json",
+        "docs/versions/V14.md"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V15",
+      "id": "v15",
+      "title": "V15 · 两步画质基线：原权重、解码器、黑车提示与源参考对照",
+      "source_video": "output/v15/quality.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v15/index.html",
+        "output/v15/quality20.jpg",
+        "output/v15/aligned.mp4",
+        "output/v15/steps.mp4",
+        "output/v15/geometry.mp4",
+        "rvr/media/review_v15.py"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v15.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v15.jpg",
+      "poster_time_s": 5.5,
+      "duration_s": 11.1,
+      "resolution": "960x486",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": false,
+      "fps_note": "",
+      "is_comparison": true,
+      "description": "6 格两排（三个日本站点依次播放）：上排为旧图空提示两步（Upstream / empty / 2）、V10 tiny 一步（V10 / tiny / 1）、V10 同一潜变量改用完整 Wan 解码；下排固定黑车提示后依次为 V15 原始权重两步、原始权重一步、两步加输入参考。看完整 Wan、固定提示与每窗源参考分别把车道线、车辆与视觉伪影改成什么样。局限：320×192 适配回放，非原生 832×480 全链路；作者样例只验证接口与数值一致，不是实拍真值；V15 仍很慢（台场原生 37 帧约 69.75 秒），V14 仍承担实时实验。",
+      "provenance_status": "historic_existing",
+      "attribution": "Turing Motors 日本开放驾驶数据集样本（台场 / 品川 / 涩谷三组）；DriveRender 作者权重与本地 V10/V15 复现。",
+      "why_selected": "V15 把两步画质固定为基线；quality.mp4 同时对照旧空提示、V10、完整 Wan、黑车提示和源参考，是 V15 review 页的第一条片。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 960,
+        "height": 486,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 111,
+        "duration_s": 11.1,
+        "bytes": 9232864,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 486,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 111,
+        "decoded_frames": 111,
+        "duration_s": 11.1,
+        "bytes": 3743952,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 486,
+        "mean_luma": 100.982,
+        "std_luma": 54.461,
+        "min_luma": 0.0,
+        "max_luma": 254.79,
+        "dark_fraction": 0.0035,
+        "bytes": 128213
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          33.289,
+          33.884
+        ],
+        "max_sample_diff": 33.884
+      },
+      "evidence_refs": [
+        "rvr/media/review_v15.py（quality 六格说明）",
+        "rvr/media/media_v15.py（QUALITY 臂定义）",
+        "output/v15/index.html",
+        "docs/versions/V15.md"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V16",
+      "id": "v16",
+      "title": "V16 · 日本留出前摄：V14、仅终点与终点+DMD 四格配对",
+      "source_video": "output/v16/japan.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v16/index.html",
+        "output/v16/mini.mp4",
+        "output/v16/decoder.mp4",
+        "output/v16/road.mp4",
+        "rvr/media/v16_report.py",
+        "docs/versions/V16.md"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v16.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v16.jpg",
+      "poster_time_s": 1.2,
+      "duration_s": 8.0,
+      "resolution": "640x486",
+      "fps_orig_or_delivered": 2.5,
+      "has_fps_notes": true,
+      "fps_note": "原片与成品均为 2.5 fps（5/2，20 帧 / 8 秒慢放），非 10 fps。",
+      "is_comparison": true,
+      "description": "8 秒（20 个当前时刻，2.5 fps 慢放）含两段日本留出前摄，每段 2×2：左上留出实拍前摄、右上 V14（匹配噪声）、左下 V16 仅拟合终点、右下 V16 终点+DMD。看车道线、车辆与轮廓谁更接近实拍，同时留意像素误差可能变大。局限：仅显示当前时刻前缀结果；单噪声级、单窗代理 DMD，非完整论文蒸馏；部分车辆/感知指标改善但像素 MAE 增加、nuScenes 跟车无一致收益，故保留 V15 两步为基线；原片 2.5 fps 非 10 fps。",
+      "provenance_status": "historic_existing",
+      "attribution": "Turing Motors 日本数据（3525 / 18277 留出前摄）；V14/V16 权重与回放为本项目训练。",
+      "why_selected": "V16 的核心对照是仅终点 vs 终点+DMD；japan.mp4 同屏实拍与 V14，再加入两臂 V16，是最直接的依据。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 640,
+        "height": 486,
+        "fps": 2.5,
+        "r_frame_rate": "5/2",
+        "avg_frame_rate": "5/2",
+        "frames": 20,
+        "duration_s": 8.0,
+        "bytes": 1706234,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 640,
+        "height": 486,
+        "pix_fmt": "yuv420p",
+        "fps": 2.5,
+        "r_frame_rate": "5/2",
+        "avg_frame_rate": "5/2",
+        "frames": 20,
+        "decoded_frames": 20,
+        "duration_s": 8.0,
+        "bytes": 856717,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 640,
+        "height": 486,
+        "mean_luma": 100.112,
+        "std_luma": 53.255,
+        "min_luma": 0.93,
+        "max_luma": 252.87,
+        "dark_fraction": 0.0005,
+        "bytes": 90513
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          43.943,
+          29.915
+        ],
+        "max_sample_diff": 43.943
+      },
+      "evidence_refs": [
+        "rvr/media/v16_report.py（japan 四格说明）",
+        "output/v16/index.html",
+        "docs/versions/V16.md",
+        "reports/src/history.md（V15–V16）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V17",
+      "id": "v17",
+      "title": "V17 · 调度与预览对照：最新输入、几何预览（与 V18 同片）",
+      "source_video": "output/v18/replay.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v18/index.html",
+        "output/v17/latest/stats.json",
+        "output/v17/preview/stats.json",
+        "output/v17/hybrid/stats.json",
+        "output/v17/filled/stats.json",
+        "reports/src/update18.py"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v17.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v17.jpg",
+      "poster_time_s": 32.0,
+      "duration_s": 64.0,
+      "resolution": "640x486",
+      "fps_orig_or_delivered": 10.0,
+      "has_fps_notes": true,
+      "fps_note": "原片与成品均为 10 fps（按浏览器回执 10 Hz 采样），非模型生成帧率；V17 的实际生成约每秒 2 张多，不要把 10 fps 当作实时吞吐。",
+      "is_comparison": true,
+      "description": "四格画面：上排左“V17 / latest”最新输入调度、右“V18 / hybrid”双解码融合；下排左“V17 / projection”几何预览、右“V18 / fill preview”补洞预览。格顶时间与相机观测编号按各自浏览器回执对时，10 Hz 采样，四轮使用同一段 62 秒、601 个观测的四路录像。看 V17 的最新输入如何跳过积压、几何预览能多快刷新但同时带错误投影/模糊边缘。局限：本片是 V18 报告中的共享四格回放，V18 两格与 V17 并排，不是 V17 单独成片；10 fps 为回执采样帧率，真实生成仅约每秒 2 张多，不等于实时扩散；含源录像断档，不能验证世界坐标漂移。",
+      "provenance_status": "historic_existing",
+      "attribution": "本机四路录像（仅本地研究）；V17 调度回放与 V18 对照同片。",
+      "why_selected": "output/v17 只有指标与 trace，没有单独成片；V17 的真实画面证据在 output/v18/replay.mp4（update18.py 的第三部片，四格含 V17 的 latest 与 projection）。这是可归属 V17 的唯一成片，明确标注与 V18 共用。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 640,
+        "height": 486,
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 640,
+        "duration_s": 64.0,
+        "bytes": 16255650,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 640,
+        "height": 486,
+        "pix_fmt": "yuv420p",
+        "fps": 10.0,
+        "r_frame_rate": "10/1",
+        "avg_frame_rate": "10/1",
+        "frames": 640,
+        "decoded_frames": 640,
+        "duration_s": 64.0,
+        "bytes": 7022122,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 640,
+        "height": 486,
+        "mean_luma": 91.515,
+        "std_luma": 53.552,
+        "min_luma": 0.0,
+        "max_luma": 252.87,
+        "dark_fraction": 0.0675,
+        "bytes": 77980
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          18.32,
+          19.792
+        ],
+        "max_sample_diff": 19.792
+      },
+      "evidence_refs": [
+        "reports/src/update18.py（replay 四格与文件来源）",
+        "output/v18/index.html",
+        "docs/versions/V17-V18.md",
+        "output/v17/*/stats.json"
+      ],
+      "qa_passed": true,
+      "shared_source_with": [
+        "V18"
+      ]
+    },
+    {
+      "version": "V18",
+      "id": "v18",
+      "title": "V18 · 双解码与投影融合：nuScenes 两段留出跟车",
+      "source_video": "output/v18/mini.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v18/index.html",
+        "output/v18/japan.mp4",
+        "output/v18/replay.mp4",
+        "output/compare18/official-v18.mp4",
+        "reports/src/update18.py"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v18.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v18.jpg",
+      "poster_time_s": 2.8,
+      "duration_s": 24.0,
+      "resolution": "640x486",
+      "fps_orig_or_delivered": 2.5,
+      "has_fps_notes": true,
+      "fps_note": "原片与成品均为 2.5 fps（5/2，60 帧 / 24 秒），非 10 fps；每秒播放 2.5 个当前时刻，是离线逐时刻对照而非实时速度。",
+      "is_comparison": true,
+      "description": "24 秒、60 个当前时刻（2.5 fps 慢放），两段 nuScenes mini 留出跟车：每段 2×2 左上 V15 离线两步教师、右上 V16 仅终点、左下 V18 双解码、右下 V18 再融合投影。看双解码是否带回更清楚的细节、投影融合是否稳定；也注意 0916 等失败时刻里路面/车辆被抹平或画成碎块。局限：无跟车目标视角实拍真值；双解码/融合为可选实验，未替换默认，日本额外检测框从 8 增到 18，收益不一致；原片 2.5 fps 非 10 fps。",
+      "provenance_status": "historic_existing",
+      "attribution": "nuScenes mini 两段留出场景 0103 / 0916（非商业研究）；V18 双解码与投影融合实验，V15 教师与 V16 权重同屏。",
+      "why_selected": "V18 的核心是双解码+投影融合；output/v18/mini.mp4 是 report 的默认片（60 个时刻，覆盖两条路线及 0916 典型失败段），比 japan 的 20 时刻更完整。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 640,
+        "height": 486,
+        "fps": 2.5,
+        "r_frame_rate": "5/2",
+        "avg_frame_rate": "5/2",
+        "frames": 60,
+        "duration_s": 24.0,
+        "bytes": 5321573,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 640,
+        "height": 486,
+        "pix_fmt": "yuv420p",
+        "fps": 2.5,
+        "r_frame_rate": "5/2",
+        "avg_frame_rate": "5/2",
+        "frames": 60,
+        "decoded_frames": 60,
+        "duration_s": 24.0,
+        "bytes": 2747199,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 640,
+        "height": 486,
+        "mean_luma": 87.093,
+        "std_luma": 45.732,
+        "min_luma": 1.0,
+        "max_luma": 254.79,
+        "dark_fraction": 0.0001,
+        "bytes": 74295
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          31.62,
+          31.312
+        ],
+        "max_sample_diff": 31.62
+      },
+      "evidence_refs": [
+        "reports/src/update18.py（下拉默认选中 mini）",
+        "output/v18/index.html",
+        "docs/versions/V17-V18.md",
+        "reports/src/history.md（V17–V18）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V19",
+      "id": "v19",
+      "title": "V19 · PSR 一步蒸馏与按可见度调节细节（合辑）",
+      "source_video": "output/v19/compare.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v19/preview.jpg",
+        "rvr/media/film19.py",
+        "rvr/media/film_official18.py",
+        "docs/versions/V19.md",
+        "reports/src/trial19.py"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v19.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v19.jpg",
+      "poster_time_s": 3.6,
+      "duration_s": 30.0,
+      "resolution": "960x660",
+      "fps_orig_or_delivered": 5.0,
+      "has_fps_notes": true,
+      "fps_note": "原片与成品均为 5 fps（150 帧 / 30 秒慢放），非 10 fps。",
+      "is_comparison": true,
+      "description": "30 秒合辑分两段：前 8 秒为留出路线真实历史下的离线 20 帧窗口（5 fps 慢放），2×2 为前摄实拍、官方两步+源参考、直接一步、V19 同条件 PSR 一步；后 22 秒为官方组件两步、单解码融合、V18 双解码融合、V19 按可见度调节细节的同场景对照。看 PSR 是否把续窗去噪从 2 次推向 1 次，以及可见度加权对实拍感知与动态区的取舍。局限：PSR 只在冻结特征上训练线性输出层增量，未训练整网、未测部署速度，与因果学生适配器不兼容；可见度加权是可选后处理，动态区 MAE 略升、跟车与官方感知距离均增大；部分站点曾用于选型，非全新盲测；原片 5 fps 非 10 fps。",
+      "provenance_status": "historic_existing",
+      "attribution": "Turing Motors 日本留出前摄（3525 / 18277）及本机日本站点；官方组件与本地 V18/V19 回放；仅研究。",
+      "why_selected": "V19 的主要新增是 PSR 与可见度加权；compare.mp4 是 output/v19 唯一成片，涵盖两者，开头 PSR 段有实拍参照。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1328,
+        "height": 912,
+        "fps": 5.0,
+        "r_frame_rate": "5/1",
+        "avg_frame_rate": "5/1",
+        "frames": 150,
+        "duration_s": 30.0,
+        "bytes": 20339036,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 660,
+        "pix_fmt": "yuv420p",
+        "fps": 5.0,
+        "r_frame_rate": "5/1",
+        "avg_frame_rate": "5/1",
+        "frames": 150,
+        "decoded_frames": 150,
+        "duration_s": 30.0,
+        "bytes": 6172628,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 660,
+        "mean_luma": 95.586,
+        "std_luma": 49.454,
+        "min_luma": 0.0,
+        "max_luma": 253.51,
+        "dark_fraction": 0.0029,
+        "bytes": 126325
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          29.904,
+          32.696
+        ],
+        "max_sample_diff": 32.696
+      },
+      "evidence_refs": [
+        "rvr/media/film19.py（PSR 段 CUTS[5:7] 与可见度段）",
+        "docs/versions/V19.md",
+        "reports/src/trial19.py",
+        "output/v19/preview.jpg"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V20",
+      "id": "v20",
+      "title": "V20 · 两窗连续生成：从首帧开始的一步 PSR 与两步+源参考对照",
+      "source_video": "output/v20/closed.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v20/compare.mp4",
+        "output/v20/psr.mp4",
+        "output/v20/jp1341-closed.png",
+        "rvr/media/film20.py",
+        "docs/versions/V20.md",
+        "reports/src/history.md（V20）"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v20.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v20.jpg",
+      "poster_time_s": 4.0,
+      "duration_s": 22.2,
+      "resolution": "960x660",
+      "fps_orig_or_delivered": 5.0,
+      "has_fps_notes": true,
+      "fps_note": "原片与成品均为 5 fps（111 帧 / 22.2 秒慢放），非 10 fps。",
+      "is_comparison": true,
+      "description": "22.2 秒、5 fps 慢放，3 个站点依次为品川 1341、留出 3525 白天、18277 夜间；每段 2×2：左上为基线（品川为 V15 两步无参考，另两段为留出实拍）、右上“两步 + 源参考”、左下“直接一步 + 源参考”、右下“PSR 一步 + 源参考”。看从噪声开始连跑两窗时，PSR 一步能否保住车道结构与右侧旁车，同时留意白车缩小、发紫拖影、轮廓融化。局限：无跟车真值；品川为训练路线，另两段曾多轮选型；两窗连续仅 37 帧，未验证 60 秒滚动；原片 5 fps 非 10 fps，慢放会改变时间观感。",
+      "provenance_status": "historic_existing",
+      "attribution": "Turing Motors 日本行程（品川 1341、3525、18277）；V20 PSR 输出层增量与 V15 官方组件/本地回放；仅研究。",
+      "why_selected": "V20 的核心是从首帧开始连续两窗使用同一 PSR 输出头；closed.mp4 是这条主线的完整片（3 站点 × 4 种配置），直接呈现首窗/续窗的实际部署形态，也是 history.md 中 V20 的首个播放链接。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1328,
+        "height": 912,
+        "fps": 5.0,
+        "r_frame_rate": "5/1",
+        "avg_frame_rate": "5/1",
+        "frames": 111,
+        "duration_s": 22.2,
+        "bytes": 12931841,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 660,
+        "pix_fmt": "yuv420p",
+        "fps": 5.0,
+        "r_frame_rate": "5/1",
+        "avg_frame_rate": "5/1",
+        "frames": 111,
+        "decoded_frames": 111,
+        "duration_s": 22.2,
+        "bytes": 3474813,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 660,
+        "mean_luma": 97.278,
+        "std_luma": 57.439,
+        "min_luma": 0.0,
+        "max_luma": 253.51,
+        "dark_fraction": 0.0169,
+        "bytes": 129932
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          41.81,
+          34.82
+        ],
+        "max_sample_diff": 41.81
+      },
+      "evidence_refs": [
+        "rvr/media/film20.py（closed 四臂标签）",
+        "docs/versions/V20.md",
+        "reports/11-official.html#watch-v20-closed",
+        "reports/src/history.md（V20）"
+      ],
+      "qa_passed": true
+    },
+    {
+      "version": "V21",
+      "id": "v21",
+      "title": "V21 · 分窗输出头对照：V15、V20、V21 一步与两步续窗",
+      "source_video": "output/v21/quality.mp4",
+      "source_video_kind": "mp4",
+      "secondary_sources": [
+        "output/v21/official.mp4",
+        "output/v21/mixed.mp4",
+        "output/v21/history.mp4",
+        "output/v21/jp1341-quality.png",
+        "rvr/media/film21.py",
+        "docs/versions/V21.md",
+        "reports/src/progress21.py"
+      ],
+      "delivered_video": "reports/atlas_media/clips/v21.mp4",
+      "delivered_shot": "reports/atlas_media/shots/v21.jpg",
+      "poster_time_s": 4.0,
+      "duration_s": 22.2,
+      "resolution": "960x660",
+      "fps_orig_or_delivered": 5.0,
+      "has_fps_notes": true,
+      "fps_note": "原片与成品均为 5 fps（111 帧 / 22.2 秒慢放），非 10 fps。",
+      "is_comparison": true,
+      "description": "22.2 秒、5 fps 慢放，依次为品川、留出 3525、留出 18277；四格：左上 V15 两步+两步（加参考）、右上 V20 一步+一步、左下 V21 一步+一步（自生成历史训练）、右下 V21 两步+一步（教师历史训练）。重点看品川第 18–24 帧（约 3.4–4.6 秒）右侧白车的车顶横纹、车门与车窗轮廓，比较只把第二窗加回两步 vs 全部一步。局限：三条行程包含训练路线；全一步平均差仅从 16.06 降到 15.46、边缘 F1 几乎不变、首窗误差略升；无真实车外跟车真值；两窗 37 帧，未验证 60 秒滚动；原片 5 fps 非 10 fps。",
+      "provenance_status": "historic_existing",
+      "attribution": "Turing Motors 日本行程（品川 / 3525 / 18277）；V21 三个输出层增量（首窗 / 教师历史续窗 / 学生历史续窗）冻结主干训练、完整 Wan；仅研究。",
+      "why_selected": "V21 的核心结论是分窗训练与第二窗多一次去噪；quality.mp4 同屏 V15 基线、V20 与 V21 一步/两步续窗四臂，画面逐帧标注首窗/续窗，可直接核对 3.4–4.6 秒白车；也是 history.md 的总结入口之一。",
+      "status": "available",
+      "original": {
+        "kind": "mp4",
+        "codec": "h264",
+        "width": 1328,
+        "height": 912,
+        "fps": 5.0,
+        "r_frame_rate": "5/1",
+        "avg_frame_rate": "5/1",
+        "frames": 111,
+        "duration_s": 22.2,
+        "bytes": 14833583,
+        "pix_fmt": "yuv420p"
+      },
+      "delivered": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 660,
+        "pix_fmt": "yuv420p",
+        "fps": 5.0,
+        "r_frame_rate": "5/1",
+        "avg_frame_rate": "5/1",
+        "frames": 111,
+        "decoded_frames": 111,
+        "duration_s": 22.2,
+        "bytes": 4233656,
+        "faststart": true
+      },
+      "shot_check": {
+        "width": 960,
+        "height": 660,
+        "mean_luma": 99.165,
+        "std_luma": 56.162,
+        "min_luma": 0.0,
+        "max_luma": 253.51,
+        "dark_fraction": 0.0093,
+        "bytes": 127947
+      },
+      "motion_check": {
+        "sample_fractions": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "mean_abs_diff_adjacent_samples": [
+          33.654,
+          34.5
+        ],
+        "max_sample_diff": 34.5
+      },
+      "evidence_refs": [
+        "rvr/media/film21.py（quality 四臂标签）",
+        "docs/versions/V21.md",
+        "reports/src/history.md（V21）",
+        "output/v21/jp1341-quality.png（第 21 帧）"
+      ],
+      "qa_passed": true
+    }
+  ]
+}

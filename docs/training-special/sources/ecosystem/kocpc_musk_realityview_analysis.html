@@ -1,0 +1,879 @@
+<!doctype html>
+<!--[if lt IE 7]> <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en-US" prefix="og: https://ogp.me/ns#"> <![endif]-->
+<!--[if IE 7]>    <html class="no-js lt-ie9 lt-ie8" lang="en-US" prefix="og: https://ogp.me/ns#"> <![endif]-->
+<!--[if IE 8]>    <html class="no-js lt-ie9" lang="en-US" prefix="og: https://ogp.me/ns#"> <![endif]-->
+<!--[if IE 9]>    <html class="no-js lt-ie10" lang="en-US" prefix="og: https://ogp.me/ns#"> <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en-US" prefix="og: https://ogp.me/ns#"> <!--<![endif]-->
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name='viewport' content='width=device-width, initial-scale=1, user-scalable=yes' />
+    <link rel="profile" href="http://gmpg.org/xfn/11" />
+    <link rel="pingback" href="https://en.kocpc.com.tw/xmlrpc.php" />
+    <link rel="alternate" hreflang="en" href="https://en.kocpc.com.tw/archives/28114" />
+<link rel="alternate" hreflang="zh-TW" href="https://www.kocpc.com.tw/archives/704492" />
+			<script type="text/javascript">
+			  var jnews_ajax_url = '/?ajax-request=jnews'
+			</script>
+			<script type="text/javascript">;window.jnews=window.jnews||{},window.jnews.library=window.jnews.library||{},window.jnews.library=function(){"use strict";var e=this;e.win=window,e.doc=document,e.noop=function(){},e.globalBody=e.doc.getElementsByTagName("body")[0],e.globalBody=e.globalBody?e.globalBody:e.doc,e.win.jnewsDataStorage=e.win.jnewsDataStorage||{_storage:new WeakMap,put:function(e,t,n){this._storage.has(e)||this._storage.set(e,new Map),this._storage.get(e).set(t,n)},get:function(e,t){return this._storage.get(e).get(t)},has:function(e,t){return this._storage.has(e)&&this._storage.get(e).has(t)},remove:function(e,t){var n=this._storage.get(e).delete(t);return 0===!this._storage.get(e).size&&this._storage.delete(e),n}},e.windowWidth=function(){return e.win.innerWidth||e.docEl.clientWidth||e.globalBody.clientWidth},e.windowHeight=function(){return e.win.innerHeight||e.docEl.clientHeight||e.globalBody.clientHeight},e.requestAnimationFrame=e.win.requestAnimationFrame||e.win.webkitRequestAnimationFrame||e.win.mozRequestAnimationFrame||e.win.msRequestAnimationFrame||window.oRequestAnimationFrame||function(e){return setTimeout(e,1e3/60)},e.cancelAnimationFrame=e.win.cancelAnimationFrame||e.win.webkitCancelAnimationFrame||e.win.webkitCancelRequestAnimationFrame||e.win.mozCancelAnimationFrame||e.win.msCancelRequestAnimationFrame||e.win.oCancelRequestAnimationFrame||function(e){clearTimeout(e)},e.classListSupport="classList"in document.createElement("_"),e.hasClass=e.classListSupport?function(e,t){return e.classList.contains(t)}:function(e,t){return e.className.indexOf(t)>=0},e.addClass=e.classListSupport?function(t,n){e.hasClass(t,n)||t.classList.add(n)}:function(t,n){e.hasClass(t,n)||(t.className+=" "+n)},e.removeClass=e.classListSupport?function(t,n){e.hasClass(t,n)&&t.classList.remove(n)}:function(t,n){e.hasClass(t,n)&&(t.className=t.className.replace(n,""))},e.objKeys=function(e){var t=[];for(var n in e)Object.prototype.hasOwnProperty.call(e,n)&&t.push(n);return t},e.isObjectSame=function(e,t){var n=!0;return JSON.stringify(e)!==JSON.stringify(t)&&(n=!1),n},e.extend=function(){for(var e,t,n,o=arguments[0]||{},i=1,a=arguments.length;i<a;i++)if(null!==(e=arguments[i]))for(t in e)o!==(n=e[t])&&void 0!==n&&(o[t]=n);return o},e.dataStorage=e.win.jnewsDataStorage,e.isVisible=function(e){return 0!==e.offsetWidth&&0!==e.offsetHeight||e.getBoundingClientRect().length},e.getHeight=function(e){return e.offsetHeight||e.clientHeight||e.getBoundingClientRect().height},e.getWidth=function(e){return e.offsetWidth||e.clientWidth||e.getBoundingClientRect().width},e.supportsPassive=!1;try{var t=Object.defineProperty({},"passive",{get:function(){e.supportsPassive=!0}});"createEvent"in e.doc?e.win.addEventListener("test",null,t):"fireEvent"in e.doc&&e.win.attachEvent("test",null)}catch(e){}e.passiveOption=!!e.supportsPassive&&{passive:!0},e.setStorage=function(e,t){e="jnews-"+e;var n={expired:Math.floor(((new Date).getTime()+432e5)/1e3)};t=Object.assign(n,t);localStorage.setItem(e,JSON.stringify(t))},e.getStorage=function(e){e="jnews-"+e;var t=localStorage.getItem(e);return null!==t&&0<t.length?JSON.parse(localStorage.getItem(e)):{}},e.expiredStorage=function(){var t,n="jnews-";for(var o in localStorage)o.indexOf(n)>-1&&"undefined"!==(t=e.getStorage(o.replace(n,""))).expired&&t.expired<Math.floor((new Date).getTime()/1e3)&&localStorage.removeItem(o)},e.addEvents=function(t,n,o){for(var i in n){var a=["touchstart","touchmove"].indexOf(i)>=0&&!o&&e.passiveOption;"createEvent"in e.doc?t.addEventListener(i,n[i],a):"fireEvent"in e.doc&&t.attachEvent("on"+i,n[i])}},e.removeEvents=function(t,n){for(var o in n)"createEvent"in e.doc?t.removeEventListener(o,n[o]):"fireEvent"in e.doc&&t.detachEvent("on"+o,n[o])},e.triggerEvents=function(t,n,o){var i;o=o||{detail:null};return"createEvent"in e.doc?(!(i=e.doc.createEvent("CustomEvent")||new CustomEvent(n)).initCustomEvent||i.initCustomEvent(n,!0,!1,o),void t.dispatchEvent(i)):"fireEvent"in e.doc?((i=e.doc.createEventObject()).eventType=n,void t.fireEvent("on"+i.eventType,i)):void 0},e.getParents=function(t,n){void 0===n&&(n=e.doc);for(var o=[],i=t.parentNode,a=!1;!a;)if(i){var r=i;r.querySelectorAll(n).length?a=!0:(o.push(r),i=r.parentNode)}else o=[],a=!0;return o},e.forEach=function(e,t,n){for(var o=0,i=e.length;o<i;o++)t.call(n,e[o],o)},e.getText=function(e){return e.innerText||e.textContent},e.setText=function(e,t){var n="object"==typeof t?t.innerText||t.textContent:t;e.innerText&&(e.innerText=n),e.textContent&&(e.textContent=n)},e.httpBuildQuery=function(t){return e.objKeys(t).reduce(function t(n){var o=arguments.length>1&&void 0!==arguments[1]?arguments[1]:null;return function(i,a){var r=n[a];a=encodeURIComponent(a);var s=o?"".concat(o,"[").concat(a,"]"):a;return null==r||"function"==typeof r?(i.push("".concat(s,"=")),i):["number","boolean","string"].includes(typeof r)?(i.push("".concat(s,"=").concat(encodeURIComponent(r))),i):(i.push(e.objKeys(r).reduce(t(r,s),[]).join("&")),i)}}(t),[]).join("&")},e.get=function(t,n,o,i){return o="function"==typeof o?o:e.noop,e.ajax("GET",t,n,o,i)},e.post=function(t,n,o,i){return o="function"==typeof o?o:e.noop,e.ajax("POST",t,n,o,i)},e.ajax=function(t,n,o,i,a){var r=new XMLHttpRequest,s=n,c=e.httpBuildQuery(o);if(t=-1!=["GET","POST"].indexOf(t)?t:"GET",r.open(t,s+("GET"==t?"?"+c:""),!0),"POST"==t&&r.setRequestHeader("Content-type","application/x-www-form-urlencoded"),r.setRequestHeader("X-Requested-With","XMLHttpRequest"),r.onreadystatechange=function(){4===r.readyState&&200<=r.status&&300>r.status&&"function"==typeof i&&i.call(void 0,r.response)},void 0!==a&&!a){return{xhr:r,send:function(){r.send("POST"==t?c:null)}}}return r.send("POST"==t?c:null),{xhr:r}},e.scrollTo=function(t,n,o){function i(e,t,n){this.start=this.position(),this.change=e-this.start,this.currentTime=0,this.increment=20,this.duration=void 0===n?500:n,this.callback=t,this.finish=!1,this.animateScroll()}return Math.easeInOutQuad=function(e,t,n,o){return(e/=o/2)<1?n/2*e*e+t:-n/2*(--e*(e-2)-1)+t},i.prototype.stop=function(){this.finish=!0},i.prototype.move=function(t){e.doc.documentElement.scrollTop=t,e.globalBody.parentNode.scrollTop=t,e.globalBody.scrollTop=t},i.prototype.position=function(){return e.doc.documentElement.scrollTop||e.globalBody.parentNode.scrollTop||e.globalBody.scrollTop},i.prototype.animateScroll=function(){this.currentTime+=this.increment;var t=Math.easeInOutQuad(this.currentTime,this.start,this.change,this.duration);this.move(t),this.currentTime<this.duration&&!this.finish?e.requestAnimationFrame.call(e.win,this.animateScroll.bind(this)):this.callback&&"function"==typeof this.callback&&this.callback()},new i(t,n,o)},e.unwrap=function(t){var n,o=t;e.forEach(t,function(e,t){n?n+=e:n=e}),o.replaceWith(n)},e.performance={start:function(e){performance.mark(e+"Start")},stop:function(e){performance.mark(e+"End"),performance.measure(e,e+"Start",e+"End")}},e.fps=function(){var t=0,n=0,o=0;!function(){var i=t=0,a=0,r=0,s=document.getElementById("fpsTable"),c=function(t){void 0===document.getElementsByTagName("body")[0]?e.requestAnimationFrame.call(e.win,function(){c(t)}):document.getElementsByTagName("body")[0].appendChild(t)};null===s&&((s=document.createElement("div")).style.position="fixed",s.style.top="120px",s.style.left="10px",s.style.width="100px",s.style.height="20px",s.style.border="1px solid black",s.style.fontSize="11px",s.style.zIndex="100000",s.style.backgroundColor="white",s.id="fpsTable",c(s));var l=function(){o++,n=Date.now(),(a=(o/(r=(n-t)/1e3)).toPrecision(2))!=i&&(i=a,s.innerHTML=i+"fps"),1<r&&(t=n,o=0),e.requestAnimationFrame.call(e.win,l)};l()}()},e.instr=function(e,t){for(var n=0;n<t.length;n++)if(-1!==e.toLowerCase().indexOf(t[n].toLowerCase()))return!0},e.winLoad=function(t,n){function o(o){if("complete"===e.doc.readyState||"interactive"===e.doc.readyState)return!o||n?setTimeout(t,n||1):t(o),1}o()||e.addEvents(e.win,{load:o})},e.docReady=function(t,n){function o(o){if("complete"===e.doc.readyState||"interactive"===e.doc.readyState)return!o||n?setTimeout(t,n||1):t(o),1}o()||e.addEvents(e.doc,{DOMContentLoaded:o})},e.fireOnce=function(){e.docReady(function(){e.assets=e.assets||[],e.assets.length&&(e.boot(),e.load_assets())},50)},e.boot=function(){e.length&&e.doc.querySelectorAll("style[media]").forEach(function(e){"not all"==e.getAttribute("media")&&e.removeAttribute("media")})},e.create_js=function(t,n){var o=e.doc.createElement("script");switch(o.setAttribute("src",t),n){case"defer":o.setAttribute("defer",!0);break;case"async":o.setAttribute("async",!0);break;case"deferasync":o.setAttribute("defer",!0),o.setAttribute("async",!0)}e.globalBody.appendChild(o)},e.load_assets=function(){"object"==typeof e.assets&&e.forEach(e.assets.slice(0),function(t,n){var o="";t.defer&&(o+="defer"),t.async&&(o+="async"),e.create_js(t.url,o);var i=e.assets.indexOf(t);i>-1&&e.assets.splice(i,1)}),e.assets=jnewsoption.au_scripts=window.jnewsads=[]},e.setCookie=function(e,t,n){var o="";if(n){var i=new Date;i.setTime(i.getTime()+24*n*60*60*1e3),o="; expires="+i.toUTCString()}document.cookie=e+"="+(t||"")+o+"; path=/"},e.getCookie=function(e){for(var t=e+"=",n=document.cookie.split(";"),o=0;o<n.length;o++){for(var i=n[o];" "==i.charAt(0);)i=i.substring(1,i.length);if(0==i.indexOf(t))return i.substring(t.length,i.length)}return null},e.eraseCookie=function(e){document.cookie=e+"=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;"},e.docReady(function(){e.globalBody=e.globalBody==e.doc?e.doc.getElementsByTagName("body")[0]:e.globalBody,e.globalBody=e.globalBody?e.globalBody:e.doc}),e.winLoad(function(){e.winLoad(function(){var t=!1;if(void 0!==window.jnewsadmin)if(void 0!==window.file_version_checker){var n=e.objKeys(window.file_version_checker);n.length?n.forEach(function(e){t||"10.0.4"===window.file_version_checker[e]||(t=!0)}):t=!0}else t=!0;t&&(window.jnewsHelper.getMessage(),window.jnewsHelper.getNotice())},2500)})},window.jnews.library=new window.jnews.library;</script>
+<!-- Search Engine Optimization by Rank Math - https://rankmath.com/ -->
+<title>Elon Musk personally explains Tesla’s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals - King of Computer Media</title>
+<meta name="description" content="Over the past two days, Tesla released the FSD v15 update, which enables real-time rendering of the external environment on the in-car system, just like the visuals in the GTA game [&hellip;]"/>
+<meta name="robots" content="follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"/>
+<link rel="canonical" href="https://en.kocpc.com.tw/archives/28114" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Elon Musk personally explains Tesla’s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals - King of Computer Media" />
+<meta property="og:description" content="Over the past two days, Tesla released the FSD v15 update, which enables real-time rendering of the external environment on the in-car system, just like the visuals in the GTA game [&hellip;]" />
+<meta property="og:url" content="https://en.kocpc.com.tw/archives/28114" />
+<meta property="og:site_name" content="King of Computer Media" />
+<meta property="article:tag" content="Elon Musk" />
+<meta property="article:tag" content="FSD" />
+<meta property="article:tag" content="FSD v15" />
+<meta property="article:tag" content="Musk" />
+<meta property="article:tag" content="Reality View" />
+<meta property="article:tag" content="Tesla" />
+<meta property="article:section" content="Electric vehicle information" />
+<meta property="og:updated_time" content="2026-11-24T16:22:26+08:00" />
+<meta property="og:image" content="https://en.kocpc.com.tw/wp-content/uploads/2026/11/featured-704298.jpg" />
+<meta property="og:image:secure_url" content="https://en.kocpc.com.tw/wp-content/uploads/2026/11/featured-704298.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="675" />
+<meta property="og:image:alt" content="Elon Musk personally explains Tesla’s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="article:published_time" content="2026-11-24T16:22:17+08:00" />
+<meta property="article:modified_time" content="2026-11-24T16:22:26+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Elon Musk personally explains Tesla’s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals - King of Computer Media" />
+<meta name="twitter:description" content="Over the past two days, Tesla released the FSD v15 update, which enables real-time rendering of the external environment on the in-car system, just like the visuals in the GTA game [&hellip;]" />
+<meta name="twitter:image" content="https://en.kocpc.com.tw/wp-content/uploads/2026/11/featured-704298.jpg" />
+<meta name="twitter:label1" content="Written by" />
+<meta name="twitter:data1" content="KOCPC Editor" />
+<meta name="twitter:label2" content="Time to read" />
+<meta name="twitter:data2" content="5 minutes" />
+<script type="application/ld+json" class="rank-math-schema">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://en.kocpc.com.tw/#organization","name":"King of Computer Media","logo":{"@type":"ImageObject","@id":"https://en.kocpc.com.tw/#logo","url":"https://en.kocpc.com.tw/wp-content/uploads/2026/08/20260803122142_0_c95eba.jpeg","contentUrl":"https://en.kocpc.com.tw/wp-content/uploads/2026/08/20260803122142_0_c95eba.jpeg","caption":"King of Computer Media","inLanguage":"en-US","width":"512","height":"512"}},{"@type":"WebSite","@id":"https://en.kocpc.com.tw/#website","url":"https://en.kocpc.com.tw","name":"King of Computer Media","alternateName":"KOCPC","publisher":{"@id":"https://en.kocpc.com.tw/#organization"},"inLanguage":"en-US"},{"@type":"ImageObject","@id":"https://en.kocpc.com.tw/wp-content/uploads/2026/11/featured-704298.jpg","url":"https://en.kocpc.com.tw/wp-content/uploads/2026/11/featured-704298.jpg","width":"1200","height":"675","inLanguage":"en-US"},{"@type":"BreadcrumbList","@id":"https://en.kocpc.com.tw/archives/28114#breadcrumb","itemListElement":[{"@type":"ListItem","position":"1","item":{"@id":"https://en.kocpc.com.tw","name":"Home"}},{"@type":"ListItem","position":"2","item":{"@id":"https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/electric-vehicle-information","name":"Electric vehicle information"}},{"@type":"ListItem","position":"3","item":{"@id":"https://en.kocpc.com.tw/archives/28114","name":"Elon Musk personally explains Tesla\u2019s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals"}}]},{"@type":"WebPage","@id":"https://en.kocpc.com.tw/archives/28114#webpage","url":"https://en.kocpc.com.tw/archives/28114","name":"Elon Musk personally explains Tesla\u2019s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals - King of Computer Media","datePublished":"2026-11-24T16:22:17+08:00","dateModified":"2026-11-24T16:22:26+08:00","isPartOf":{"@id":"https://en.kocpc.com.tw/#website"},"primaryImageOfPage":{"@id":"https://en.kocpc.com.tw/wp-content/uploads/2026/11/featured-704298.jpg"},"inLanguage":"en-US","breadcrumb":{"@id":"https://en.kocpc.com.tw/archives/28114#breadcrumb"}},{"@type":"Person","@id":"https://en.kocpc.com.tw/author/kocpc_editor","name":"KOCPC Editor","url":"https://en.kocpc.com.tw/author/kocpc_editor","image":{"@type":"ImageObject","@id":"https://secure.gravatar.com/avatar/264123bd9e980b6a4a8e1fab493f4e28c75a85e488da3f4c1cfec1ff2e6c7209?s=96&amp;d=mm&amp;r=g","url":"https://secure.gravatar.com/avatar/264123bd9e980b6a4a8e1fab493f4e28c75a85e488da3f4c1cfec1ff2e6c7209?s=96&amp;d=mm&amp;r=g","caption":"KOCPC Editor","inLanguage":"en-US"},"worksFor":{"@id":"https://en.kocpc.com.tw/#organization"}},{"@type":"BlogPosting","headline":"Elon Musk personally explains Tesla\u2019s World Model and FSD v15 Reality View: a technical analysis of","keywords":["Elon Musk","FSD","FSD v15","Musk","Reality View","Tesla"],"datePublished":"2026-11-24T16:22:17+08:00","dateModified":"2026-11-24T16:22:26+08:00","articleSection":"Electric vehicle information, Latest Technology News","author":{"@id":"https://en.kocpc.com.tw/author/kocpc_editor","name":"KOCPC Editor"},"publisher":{"@id":"https://en.kocpc.com.tw/#organization"},"description":"Over the past two days, Tesla released the FSD v15 update, which enables real-time rendering of the external environment on the in-car system, just like the visuals in the GTA game [&hellip;]","articleBody":"In the past two days, Tesla has launched FSD v15 Update: This update enables real-time rendering of the external scenery on the in-car system, just like GTA graphics. Recently, Elon Musk posted aPost, indicating Tesla How to generate driving visuals in real time on the car. He says Tesla already has a pixel-perfect world model, which it has used since last year for synthetic data generation; the in-car version is a smaller conditional mean-flow model that takes Tesla Universal Vision Encoder (UVE) feature sequences as input.\n\n\nFrom Synthetic Data to Automotive Imagery: The Dual Use of the Same Set of UVE Features\nElon Musk said Tesla had already built a pixel-perfect world model last year for synthetic data generation. The in-car version is a scaled-down version of this world model: it is a conditional mean-flow model based on the latest UVE feature sequence.\n\nIn case anyone is curious: We\u2019ve had a ~pixel-perfect world model since last year, which is critical for synthetic data generation. The (much) smaller version of that in the car is a conditional mean-flow model, based on the recent sequence of Tesla Universal Vision Encoder features, which are the same ones that are plugged into the 3B encoder model that produces the driving actions. We fork off from these UVE features, then run a separate ~1B diffusion model. This takes in the previous reality-view generation with added noise and then denoises it to the current visualization. It then produces a small video chunk (8 images at 36 fps, at the resolution of the UI screen). This work is done by 1/2 of a TRIP engine every UVE frame at 18 hz and is spread over 4 cycles. Currently, the latency is a bit high due to compute constraints, but we have ways to interleave newer UVE features along the diffusion transformer layers to cut roughly 35% of the latency.\n\u2014 Elon Musk (@elonmusk) November 22, 2026\n\nUVE (Universal Vision Encoder) is the new vision encoder for FSD v15. Tesla originally planned to share the same set of UVE features across FSD, Robotaxi, and Optimus (the humanoid robot), with training data consisting of millions of internet videos. Musk revealed that these features are also used by the 3B encoder model to generate driving actions. Tesla then branched off an independent diffusion model with about 1B parameters from this UVE feature sequence, specifically responsible for generating Reality View frames.\nThe scripts for the screen visuals and steering wheel control come from the same visual summary source, but each runs its own independent neural network. Driving actions are generated by a 3B encoder, while the Reality View is rendered by a diffusion model with about 1B parameters. The two branch at the UVE features but run separately.\nReal-time generation mechanism: adding noise, denoising, divided into 4 cycles\nMusk described the generation process as follows: the diffusion model takes the generated result of the previous frame, adds noise, and then denoises it to produce the current visualized image. This is how the image stays coherent from frame to frame, generating coherently frame by frame. The output is a short video clip: 8 images, 36 fps, at the same resolution as the UI screen. Each UVE frame is handled by half a TRIP engine, 18 times per second, in 4 cycles. TRIP is an accelerator in the in-car AI4 computer. At 18 Hz, 4 cycles mean each 8-frame clip takes about 0.22 seconds, which exactly corresponds to 36 fps.\n\nMusk admitted that currently, due to compute resource constraints, visual latency is relatively high\u2014slightly slower than the real road. Tesla plans to address this by interleaving new UVE features into the layers of the diffusion transformer during video generation. Musk expects this to reduce latency by about 35%.\nBackground of the FSD v15 release and the controversy over the \u201c25x improvement\u201d\nFSD v15 began rolling out to Early Access Program (EAP) members on November 21. Tesla officially claims that reworking the vision encoder improved the critical intervention rate by a factor of 25\u2014that is, the number of interventions/takeovers by the driver or safety operator dropped to 1/25 of the original. Tesla has not disclosed which version this is compared with, how many kilometers were used, or how an intervention is defined as \"critical.\"\nIt should be noted that 25x is Tesla's own claim and does not directly equal a reduction in crash rates or safety surpassing human drivers. The critical intervention rate and the actual crash rate are different metrics. Tesla's published Full Self-Driving Vehicle Safety Report focuses mainly on crash counts, classifying crashes in which the airbag or pyrotechnic restraint is deployed as a \"major collision,\" and any FSD activation within five seconds before a crash is counted; it is updated quarterly. Tesla AI head Ashok Elluswamy revealed that the FSD v15 neural network parameters increased from about 1 billion (previous version) to about 10 billion, a 10x scale upgrade.\nTesla also disclosed in its Q2 2026 earnings report that the Early v15 build has accumulated over 380,000 kilometers of unsupervised driving, operating in six cities across two U.S. states, with no major accidents.\n\n\nWhat does Reality View mean for drivers?\nReality View is a core feature of FSD v15.0.1, and its visual style can change as the vehicle moves: Tesla says drivers can see what FSD is about to do and control it. Reality View offers four layouts: full-screen visualization, map, split screen, and a muted, minimalist version.\n\n\n\n\n\r\n\t\r\n\nTesla claims Reality View replaces the previous generation\u2019s approach of rendering vehicles and roads entity by entity with less total computation. The reality remains: the system stays supervised; the driver is responsible and must be ready to take over. The screen helps the driver understand the car\u2019s intentions but does not replace watching the road. In addition, the FSD v15 Reality View feature will not be offered in Europe; the European system is called Assisted Driving and has been approved in 12 European countries.\nConclusion\nTesla\u2019s world model has evolved from last year\u2019s limited-purpose synthetic data generation to real-time in-vehicle image generation. This system ties visual encoding, driving decisions, and the consumer interface into a shared foundation; Reality View specifically represents Tesla pushing FSD\u2019s visual capabilities into mainstream AI4 vehicles. The next things to watch are the full rollout before the December Christmas holidays and the publication of real-world kilometers. At that point, whether drivers and reviewers can verify on their own cars that Reality View truly surpasses the previous generation\u2019s display and whether the \u201c25x\u201d improvement holds will determine whether this technology accelerates FSD progress or is merely an overpackaged interface update.\nSource: KOCPC Chinese","name":"Elon Musk personally explains Tesla\u2019s World Model and FSD v15 Reality View: a technical analysis of","@id":"https://en.kocpc.com.tw/archives/28114#richSnippet","isPartOf":{"@id":"https://en.kocpc.com.tw/archives/28114#webpage"},"image":{"@id":"https://en.kocpc.com.tw/wp-content/uploads/2026/11/featured-704298.jpg"},"inLanguage":"en-US","mainEntityOfPage":{"@id":"https://en.kocpc.com.tw/archives/28114#webpage"}}]}</script>
+<!-- /Rank Math WordPress SEO plugin -->
+
+<link rel='dns-prefetch' href='//platform.x.com' />
+<link rel='dns-prefetch' href='//fonts.googleapis.com' />
+<link rel='preconnect' href='https://fonts.gstatic.com' />
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://en.kocpc.com.tw/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fen.kocpc.com.tw%2Farchives%2F28114" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://en.kocpc.com.tw/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fen.kocpc.com.tw%2Farchives%2F28114&#038;format=xml" />
+<!-- en.kocpc.com.tw is managing ads with Advanced Ads 2.0.34 – https://wpadvancedads.com/ --><script id="kocpc-ready">
+			window.advanced_ads_ready=function(e,a){a=a||"complete";var d=function(e){return"interactive"===a?"loading"!==e:"complete"===e};d(document.readyState)?e():document.addEventListener("readystatechange",(function(a){d(a.target.readyState)&&e()}),{once:"interactive"===a})},window.advanced_ads_ready_queue=window.advanced_ads_ready_queue||[];		</script>
+		<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+ 
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<link rel='stylesheet' id='wp-block-library-css' href='https://en.kocpc.com.tw/wp-includes/css/dist/block-library/style.min.css?ver=7.0.9' media='all' />
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+<style id="create-block-achang-dr-seo-dlc-style-inline-css">
+.flex-grow{flex-grow:1}.achang-dr-seo-dlc-lazybag{padding:.4em}.achang-dr-seo-dlc-lazybag ul:not(.list-no-pic){list-style:none;padding-left:0}.achang-dr-seo-dlc-lazybag ul:not(.list-no-pic) li{list-style:none}.achang-dr-seo-dlc-lazybag figure{margin:0!important;overflow:hidden}.achang-dr-seo-dlc-lazybag .lazybag-img span{background-position:50%;background-size:cover;display:block;padding-top:75%}.achang-dr-seo-dlc-lazybag a,.achang-dr-seo-dlc-lazybag a:link,.achang-dr-seo-dlc-lazybag a:visited{color:inherit;text-decoration:none}.achang-dr-seo-dlc-lazybag a:hover{filter:brightness(1.02)}.achang-dr-seo-dlc-lazybag .lazy-title{font-size:1.2em;font-weight:700;margin:.2em 0 .6em}.achang-dr-seo-dlc-lazybag p{text-align:justify}.achang-dr-seo-dlc-lazybag .lazybag-content{margin-top:1em}.achang-dr-seo-dlc-lazybag .list-content li,.achang-dr-seo-dlc-lazybag .list-no-content li{align-items:center;display:flex}.achang-dr-seo-dlc-lazybag .list-content li:not(:last-of-type),.achang-dr-seo-dlc-lazybag .list-no-content li:not(:last-of-type){margin:0 0 16px}.achang-dr-seo-dlc-lazybag .list-content li .lazybag-img,.achang-dr-seo-dlc-lazybag .list-no-content li .lazybag-img{border:1px solid #e8e8e8;border-radius:4px;flex-shrink:0;margin:0 32px 0 0!important;max-width:210px!important;width:100%}.achang-dr-seo-dlc-lazybag .list-content li .lazy-title,.achang-dr-seo-dlc-lazybag .list-no-content li .lazy-title{flex-grow:1}.achang-dr-seo-dlc-lazybag .list-content li .lazybag-content:after,.achang-dr-seo-dlc-lazybag .list-no-content li .lazybag-content:after{border-bottom:1px solid #dbdbdb;content:"";display:block;margin:10px 0;width:18%}.achang-dr-seo-dlc-lazybag .list-block{list-style:none}.achang-dr-seo-dlc-lazybag .list-block li{border-radius:24px;box-shadow:0 0 6px 0 hsla(0,0%,45%,.25);padding:20px 26px}.achang-dr-seo-dlc-lazybag .list-block li:not(:last-of-type){margin:0 0 30px}.achang-dr-seo-dlc-lazybag .list-block .lazy-title{font-size:1.2em;margin-bottom:.6em}.achang-dr-seo-dlc-lazybag .list-block .lazybag-readmore{text-align:center}.achang-dr-seo-dlc-lazybag .list-slide{list-style:none}.achang-dr-seo-dlc-lazybag .list-slide li{border:1px solid #dbdbdb;border-radius:10px;position:relative}.achang-dr-seo-dlc-lazybag .list-slide li:not(:last-of-type){margin:0 0 30px}.achang-dr-seo-dlc-lazybag .list-slide li .lazy-title{background:rgba(0,0,0,.6);bottom:0;color:#fff;left:0;margin-bottom:0;padding:14px 16px;position:absolute;right:0;text-align:center}.achang-dr-seo-dlc-lazybag .list-grid,.achang-dr-seo-dlc-lazybag .list-grid-full{display:grid;gap:2.4em 1.8em;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none}.achang-dr-seo-dlc-lazybag .list-grid .lazybag-readmore,.achang-dr-seo-dlc-lazybag .list-grid-full .lazybag-readmore{text-align:center}.achang-dr-seo-dlc-lazybag .list-grid-full{gap:1.4em 1em}.achang-dr-seo-dlc-lazybag .list-grid-full li{border-radius:10px;box-shadow:0 0 6.5px 0 hsla(0,0%,70%,.4);display:flex;flex-direction:column;padding:24px 14px}.achang-dr-seo-dlc-lazybag .list-magazine{list-style:none}.achang-dr-seo-dlc-lazybag .list-magazine li{margin-bottom:2.2em!important;position:relative}.achang-dr-seo-dlc-lazybag .list-magazine .lazybag-img{width:100%}.achang-dr-seo-dlc-lazybag .list-magazine .lazybag-img a{display:inline-block;width:57%}.achang-dr-seo-dlc-lazybag .list-magazine li .block{background-color:#fff;border-radius:10px;box-shadow:0 4px 4px 0 hsla(0,0%,70%,.25);padding:2em;position:absolute;top:50%;transform:translateY(-50%);width:54%}.achang-dr-seo-dlc-lazybag .list-magazine li:nth-of-type(2n) .lazybag-img{text-align:right}.achang-dr-seo-dlc-lazybag .list-magazine li:nth-of-type(odd) .block{right:0}.achang-dr-seo-dlc-lazybag .list-magazine li:nth-of-type(2n) .block{left:0}@media screen and (min-width:768px){.achang-dr-seo-dlc-lazybag .list-magazine .lazy-title-sm{display:none}}@media screen and (max-width:767px){.achang-dr-seo-dlc-lazybag figure{max-height:75vw}.achang-dr-seo-dlc-lazybag figure img{aspect-ratio:auto;height:auto}.achang-dr-seo-dlc-lazybag .list-grid,.achang-dr-seo-dlc-lazybag .list-grid-full{grid-template-columns:repeat(1,minmax(0,1fr))}.achang-dr-seo-dlc-lazybag .list-grid .lazy-title,.achang-dr-seo-dlc-lazybag .list-grid-full .lazy-title{text-align:center}.achang-dr-seo-dlc-lazybag .list-content li,.achang-dr-seo-dlc-lazybag .list-no-content li{display:block}.achang-dr-seo-dlc-lazybag .list-content li .lazybag-img,.achang-dr-seo-dlc-lazybag .list-no-content li .lazybag-img{margin:0!important;max-width:none!important}.achang-dr-seo-dlc-lazybag .list-magazine .lazy-title{display:none}.achang-dr-seo-dlc-lazybag .list-magazine .lazybag-img a{width:100%}.achang-dr-seo-dlc-lazybag .list-magazine li{background-color:#fff;border-radius:10px;box-shadow:0 4px 4px 0 hsla(0,0%,70%,.25);padding:2em 1em}.achang-dr-seo-dlc-lazybag .list-magazine li .block{background:none;box-shadow:none;padding:0;position:relative;transform:none;width:auto}.achang-dr-seo-dlc-lazybag .list-magazine .lazybag-content p{color:#9e9e9e}.achang-dr-seo-dlc-lazybag .list-magazine .lazybag-readmore{text-align:center}}
+
+/*# sourceURL=https://en.kocpc.com.tw/wp-content/plugins/achang-dr-seo-dlc/blocks/build/lazybag/style-index.css */
+</style>
+<style id="achang-pencil-box-style-box-style-inline-css">
+.apb-highlighter-highlight{background:linear-gradient(to top,var(--apb-highlighter-color,#fff59d) 60%,transparent 60%);padding:2px 4px}.apb-highlighter-highlight,.apb-highlighter-line{border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;display:inline}.apb-highlighter-line{background:linear-gradient(transparent 40%,hsla(0,0%,100%,0) 40%,var(--apb-highlighter-color,#ccff90) 50%,transparent 70%);padding:3px 6px}.apb-underline{background:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;display:inline;padding-bottom:2px;text-decoration:none}.apb-underline-normal{border-bottom:2px solid var(--apb-underline-color,red);padding-bottom:3px}.apb-underline-wavy{text-decoration-color:var(--apb-underline-color,red);text-decoration-line:underline;-webkit-text-decoration-skip-ink:none;text-decoration-skip-ink:none;text-decoration-style:wavy;text-decoration-thickness:2px;text-underline-offset:3px}.apb-underline-dashed{border-bottom:2px dashed var(--apb-underline-color,red);padding-bottom:3px}.apb-underline-crayon{background:linear-gradient(transparent 40%,hsla(0,0%,100%,0) 40%,var(--apb-underline-color,red) 90%,transparent 95%);border-radius:3px;padding:3px 6px;position:relative}.apb-font-size{display:inline}.apb-style-box{margin:1em 0;position:relative}.apb-style-box .apb-box-title{align-items:center;color:var(--apb-title-color,inherit);display:flex;font-size:var(--apb-title-font-size,1.2em);font-weight:700}.apb-style-box .apb-box-title .apb-title-icon{font-size:1em;margin-right:10px}.apb-style-box .apb-box-title .apb-title-text{flex-grow:1}.apb-style-box .apb-box-content>:first-child{margin-top:0}.apb-style-box .apb-box-content>:last-child{margin-bottom:0}.apb-layout-info{border-color:var(--apb-box-color,#ddd);border-radius:4px;border-style:var(--apb-border-line-style,solid);border-width:var(--apb-border-width,2px)}.apb-layout-info .apb-box-title{background-color:var(--apb-box-color,#ddd);color:var(--apb-title-color,#333);padding:10px 15px}.apb-layout-info .apb-box-content{background-color:#fff;padding:15px}.apb-layout-alert{border:1px solid transparent;border-radius:.375rem;padding:1rem}.apb-layout-alert .apb-box-content,.apb-layout-alert .apb-box-title{background:transparent;padding:0}.apb-layout-alert .apb-box-title{margin-bottom:.5rem}.apb-layout-alert.apb-alert-type-custom{background-color:var(--apb-box-color,#cfe2ff);border-color:var(--apb-border-color,#9ec5fe);border-style:var(--apb-border-line-style,solid);border-width:var(--apb-border-width,1px);color:var(--apb-title-color,#333)}.apb-layout-alert.apb-alert-type-custom .apb-box-title{color:var(--apb-title-color,#333)}.apb-layout-alert.apb-alert-type-info{background-color:#cfe2ff;border-color:#9ec5fe;color:#0a58ca}.apb-layout-alert.apb-alert-type-info .apb-box-title{color:var(--apb-title-color,#0a58ca)}.apb-layout-alert.apb-alert-type-success{background-color:#d1e7dd;border-color:#a3cfbb;color:#146c43}.apb-layout-alert.apb-alert-type-success .apb-box-title{color:var(--apb-title-color,#146c43)}.apb-layout-alert.apb-alert-type-warning{background-color:#fff3cd;border-color:#ffecb5;color:#664d03}.apb-layout-alert.apb-alert-type-warning .apb-box-title{color:var(--apb-title-color,#664d03)}.apb-layout-alert.apb-alert-type-danger{background-color:#f8d7da;border-color:#f1aeb5;color:#842029}.apb-layout-alert.apb-alert-type-danger .apb-box-title{color:var(--apb-title-color,#842029)}.apb-layout-morandi-alert{background-color:var(--apb-box-color,#f7f4eb);border:1px solid var(--apb-box-color,#f7f4eb);border-left:var(--apb-border-width,4px) solid var(--apb-border-color,#d9d2c6);border-radius:.375rem;box-shadow:0 1px 2px 0 rgba(0,0,0,.05);padding:1rem}.apb-layout-morandi-alert .apb-box-title{background:transparent;color:var(--apb-title-color,#2d3748);font-size:var(--apb-title-font-size,1em);font-weight:700;margin-bottom:.25rem;padding:0}.apb-layout-morandi-alert .apb-box-content{background:transparent;color:#4a5568;padding:0}.apb-layout-centered-title{background-color:#fff;border-color:var(--apb-box-color,#ddd);border-radius:4px;border-style:var(--apb-border-line-style,solid);border-width:var(--apb-border-width,2px);margin-top:1.5em;padding:25px 15px 15px;position:relative}.apb-layout-centered-title .apb-box-title{background:var(--apb-title-bg-color,#fff);color:var(--apb-title-color,var(--apb-box-color,#333));left:20px;padding:0 10px;position:absolute;top:-.8em}.apb-layout-centered-title .apb-box-content{background:transparent;padding:0}.wp-block-achang-pencil-box-code-box{border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1);font-family:Consolas,Monaco,Courier New,monospace;margin:1.5em 0;overflow:hidden;position:relative}.wp-block-achang-pencil-box-code-box .apb-code-box-header{align-items:center;border-bottom:1px solid;display:flex;font-size:13px;font-weight:500;justify-content:space-between;padding:12px 16px;position:relative}.wp-block-achang-pencil-box-code-box .apb-code-box-header .apb-code-language{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif}.wp-block-achang-pencil-box-code-box .apb-code-content-wrapper{background:transparent;display:flex;max-height:500px;overflow:hidden;position:relative}.wp-block-achang-pencil-box-code-box .apb-line-numbers{border-right:1px solid;flex-shrink:0;font-size:14px;line-height:1.5;min-width:50px;overflow-y:auto;padding:16px 8px;text-align:right;-webkit-user-select:none;-moz-user-select:none;user-select:none;-ms-overflow-style:none;scrollbar-width:none}.wp-block-achang-pencil-box-code-box .apb-line-numbers::-webkit-scrollbar{display:none}.wp-block-achang-pencil-box-code-box .apb-line-numbers{position:relative;z-index:1}.wp-block-achang-pencil-box-code-box .apb-line-numbers .apb-line-number{display:block;line-height:1.5;white-space:nowrap}.wp-block-achang-pencil-box-code-box .apb-code-box-content{background:transparent;flex:1;font-size:14px;line-height:1.5;margin:0;min-width:0;overflow:auto;padding:16px;position:relative;white-space:pre!important;z-index:0}.wp-block-achang-pencil-box-code-box .apb-code-box-content code{background:transparent;border:none;display:block;font-family:inherit;font-size:inherit;line-height:inherit;margin:0;overflow-wrap:normal!important;padding:0;white-space:pre!important;word-break:normal!important}.wp-block-achang-pencil-box-code-box .apb-code-box-content code .token{display:inline}.wp-block-achang-pencil-box-code-box .apb-copy-button{background:transparent;border:1px solid;border-radius:4px;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;font-size:12px;padding:6px 12px;transition:all .2s ease}.wp-block-achang-pencil-box-code-box .apb-copy-button:hover{opacity:.8}.wp-block-achang-pencil-box-code-box .apb-copy-button:active{transform:scale(.95)}.wp-block-achang-pencil-box-code-box .apb-copy-button.apb-copy-success{animation:copySuccess .6s ease;background-color:#d4edda!important;border-color:#28a745!important;color:#155724!important}.wp-block-achang-pencil-box-code-box .apb-copy-button.apb-copy-error{animation:copyError .6s ease;background-color:#f8d7da!important;border-color:#dc3545!important;color:#721c24!important}.wp-block-achang-pencil-box-code-box .apb-copy-button-standalone{position:absolute;right:12px;top:12px;z-index:1}.apb-code-style-style-1{background:#f8f9fa;border:1px solid #e9ecef}.apb-code-style-style-1 .apb-code-box-header{background:#fff;border-bottom-color:#dee2e6;color:#495057}.apb-code-style-style-1 .apb-line-numbers{background:#f1f3f4;border-right-color:#dee2e6;color:#6c757d}.apb-code-style-style-1 .apb-code-box-content{background:#fff;color:#212529;text-shadow:none}.apb-code-style-style-1 .apb-code-box-content code[class*=language-]{text-shadow:none}.apb-code-style-style-1 .apb-copy-button{background:hsla(0,0%,100%,.8);border-color:#6c757d;color:#495057}.apb-code-style-style-1 .apb-copy-button:hover{background:#f8f9fa;border-color:#495057}.apb-code-style-style-1 .apb-copy-button.apb-copy-success{background:#d4edda;border-color:#28a745;color:#155724}.apb-code-style-style-1 .apb-copy-button.apb-copy-error{background:#f8d7da;border-color:#dc3545;color:#721c24}.apb-code-style-style-1 code .token.cdata,.apb-code-style-style-1 code .token.comment,.apb-code-style-style-1 code .token.doctype,.apb-code-style-style-1 code .token.prolog{color:#5a6b73}.apb-code-style-style-1 code .token.punctuation{color:#666}.apb-code-style-style-1 code .token.boolean,.apb-code-style-style-1 code .token.constant,.apb-code-style-style-1 code .token.deleted,.apb-code-style-style-1 code .token.number,.apb-code-style-style-1 code .token.property,.apb-code-style-style-1 code .token.symbol,.apb-code-style-style-1 code .token.tag{color:#d73a49}.apb-code-style-style-1 code .token.attr-name,.apb-code-style-style-1 code .token.builtin,.apb-code-style-style-1 code .token.char,.apb-code-style-style-1 code .token.inserted,.apb-code-style-style-1 code .token.selector,.apb-code-style-style-1 code .token.string{color:#22863a}.apb-code-style-style-1 code .token.entity,.apb-code-style-style-1 code .token.operator,.apb-code-style-style-1 code .token.url{color:#6f42c1}.apb-code-style-style-1 code .token.atrule,.apb-code-style-style-1 code .token.attr-value,.apb-code-style-style-1 code .token.keyword{color:#005cc5}.apb-code-style-style-1 code .token.class-name,.apb-code-style-style-1 code .token.function{color:#6f42c1}.apb-code-style-style-1 code .token.important,.apb-code-style-style-1 code .token.regex,.apb-code-style-style-1 code .token.variable{color:#e36209}.apb-code-style-style-2{background:#1e1e1e;border:1px solid #333}.apb-code-style-style-2 .apb-code-box-header{background:#2d2d30;border-bottom-color:#3e3e42;color:#ccc}.apb-code-style-style-2 .apb-line-numbers{background:#252526;border-right-color:#3e3e42;color:#858585}.apb-code-style-style-2 .apb-code-box-content{background:#1e1e1e;color:#f0f0f0}.apb-code-style-style-2 .apb-copy-button{background:rgba(45,45,48,.8);border-color:#6c6c6c;color:#ccc}.apb-code-style-style-2 .apb-copy-button:hover{background:#3e3e42;border-color:#ccc}.apb-code-style-style-2 .apb-copy-button.apb-copy-success{background:#0e5132;border-color:#28a745;color:#d4edda}.apb-code-style-style-2 .apb-copy-button.apb-copy-error{background:#58151c;border-color:#dc3545;color:#f8d7da}.apb-code-style-style-2 code .token.cdata,.apb-code-style-style-2 code .token.comment,.apb-code-style-style-2 code .token.doctype,.apb-code-style-style-2 code .token.prolog{color:#6a9955}.apb-code-style-style-2 code .token.punctuation{color:#d4d4d4}.apb-code-style-style-2 code .token.boolean,.apb-code-style-style-2 code .token.constant,.apb-code-style-style-2 code .token.deleted,.apb-code-style-style-2 code .token.number,.apb-code-style-style-2 code .token.property,.apb-code-style-style-2 code .token.symbol,.apb-code-style-style-2 code .token.tag{color:#b5cea8}.apb-code-style-style-2 code .token.attr-name,.apb-code-style-style-2 code .token.builtin,.apb-code-style-style-2 code .token.char,.apb-code-style-style-2 code .token.inserted,.apb-code-style-style-2 code .token.selector,.apb-code-style-style-2 code .token.string{color:#ce9178}.apb-code-style-style-2 code .token.entity,.apb-code-style-style-2 code .token.operator,.apb-code-style-style-2 code .token.url{color:#d4d4d4}.apb-code-style-style-2 code .token.atrule,.apb-code-style-style-2 code .token.attr-value,.apb-code-style-style-2 code .token.keyword{color:#569cd6}.apb-code-style-style-2 code .token.class-name,.apb-code-style-style-2 code .token.function{color:#dcdcaa}.apb-code-style-style-2 code .token.important,.apb-code-style-style-2 code .token.regex,.apb-code-style-style-2 code .token.variable{color:#ff8c00}@keyframes copySuccess{0%{transform:scale(1)}50%{background-color:#28a745;color:#fff;transform:scale(1.1)}to{transform:scale(1)}}@keyframes copyError{0%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}to{transform:translateX(0)}}@media(max-width:768px){.wp-block-achang-pencil-box-code-box .apb-code-box-header{font-size:12px;padding:10px 12px}.wp-block-achang-pencil-box-code-box .apb-line-numbers{font-size:11px;min-width:35px;padding:12px 6px}.wp-block-achang-pencil-box-code-box .apb-code-box-content{font-size:13px;padding:12px}.wp-block-achang-pencil-box-code-box .apb-copy-button{font-size:11px;padding:4px 8px}}@media print{.wp-block-achang-pencil-box-code-box{border:1px solid #000;box-shadow:none}.wp-block-achang-pencil-box-code-box .apb-copy-button{display:none}.wp-block-achang-pencil-box-code-box .apb-code-content-wrapper{max-height:none;overflow:visible}}
+
+/*# sourceURL=https://en.kocpc.com.tw/wp-content/plugins/achang-pencil-box/gutenberg/build/style-index.css */
+</style>
+<link rel='stylesheet' id='jnews-faq-css' href='https://en.kocpc.com.tw/wp-content/plugins/jnews-essential/assets/css/faq.css?ver=12.0.5' media='all' />
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:root :where(.wp-block-icon svg){width: 24px;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-term-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-term-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+<link rel='stylesheet' id='achang-pencil-box-css' href='https://en.kocpc.com.tw/wp-content/plugins/achang-pencil-box/public/css/achang-pencil-box-public.css?ver=1.9.4.1786511231.1.0.0' media='all' />
+<link rel='stylesheet' id='wpa-css-css' href='https://en.kocpc.com.tw/wp-content/plugins/honeypot/includes/css/wpa.css?ver=2.5.1' media='all' />
+<style id="jetpack-stats-inline-css">
+img#wpstats{display:none}
+/*# sourceURL=jetpack-stats-inline-css */
+</style>
+<link rel='stylesheet' id='jnews-parent-style-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/style.css?ver=7.0.9' media='all' />
+<link rel='stylesheet' id='elementor-frontend-css' href='https://en.kocpc.com.tw/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=4.4.3' media='all' />
+<link rel='preload' as='style' onload='this.rel="stylesheet"' id='jeg_customizer_font-css' href='//fonts.googleapis.com/css?family=Noto%20Sans%20TC%3Areguler&#038;display=swap&#038;ver=1.3.2' media='all' />
+<noscript><link rel='stylesheet' id='jeg_customizer_font-css' href='//fonts.googleapis.com/css?family=Noto%20Sans%20TC%3Areguler&#038;display=swap&#038;ver=1.3.2' media='all' />
+</noscript><link rel='stylesheet' id='font-awesome-css' href='https://en.kocpc.com.tw/wp-content/plugins/elementor/assets/lib/font-awesome/css/font-awesome.min.css?ver=4.7.0' media='all' />
+<link rel='preload' as='font' type='font/woff2' crossorigin id='font-awesome-webfont-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/fonts/font-awesome/fonts/fontawesome-webfont.woff2?v=4.7.0' media='all' />
+<link rel='preload' as='font' type='font/woff' crossorigin id='jnews-icon-webfont-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/fonts/jegicon/fonts/jegicon.woff' media='all' />
+<link rel='stylesheet' id='jnews-icon-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/fonts/jegicon/jegicon.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='jscrollpane-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/jquery.jscrollpane.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='oknav-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/okayNav.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='magnific-popup-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/magnific-popup.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='chosen-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/chosen/chosen.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='jnews-main-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/main.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='jnews-pages-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/pages.css?ver=1.0.0' media='all' />
+<link rel='preload' as='style' onload='this.rel="stylesheet"' id='jnews-single-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/single.css?ver=1.0.0' media='all' />
+<noscript><link rel='stylesheet' id='jnews-single-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/single.css?ver=1.0.0' media='all' />
+</noscript><link rel='stylesheet' id='jnews-responsive-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/responsive.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='jnews-pb-temp-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/pb-temp.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='jnews-elementor-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/elementor-frontend.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='jnews-style-css' href='https://en.kocpc.com.tw/wp-content/themes/jnew-child/style.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='jnews-darkmode-css' href='https://en.kocpc.com.tw/wp-content/themes/jnews/assets/css/darkmode.css?ver=1.0.0' media='all' />
+<script id="jquery-core-js" src="https://en.kocpc.com.tw/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://en.kocpc.com.tw/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+<link rel="https://api.w.org/" href="https://en.kocpc.com.tw/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://en.kocpc.com.tw/wp-json/wp/v2/posts/28114" /><meta name="generator" content="WordPress 7.0.9" />
+<!-- <script async type="text/javascript" charset="utf-8" src="https://au.adhacker.online/js/au.js?spj=NJ8SNVD6"></script> -->
+<script async type="text/javascript" charset="utf-8" src="https://au.adhacker.online/js/au.js?spj=3WYST18"></script>
+<script async type='text/javascript' charset='utf-8'  src='//a.breaktime.com.tw/js/au.js?spj=3WYST18'></script>
+<meta name="google-site-verification" content="ytnHAe2TuPr_78J5Mpv_vpV-q9C5htt9WNpg6EHVFtM" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3801907256397861"
+     crossorigin="anonymous"></script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-B20LMKCED0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-B20LMKCED0');
+</script>
+<meta name="generator" content="Elementor 4.4.3; features: e_font_icon_svg, additional_custom_breakpoints; settings: css_print_method-external, google_font-enabled, font_display-swap">
+			<style>
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload),
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload) * {
+					background-image: none !important;
+				}
+				@media screen and (max-height: 1024px) {
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+				@media screen and (max-height: 640px) {
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+			</style>
+			<link rel="icon" href="https://en.kocpc.com.tw/wp-content/uploads/2026/08/20260803122142_0_c95eba-75x75.jpeg" sizes="32x32" />
+<link rel="icon" href="https://en.kocpc.com.tw/wp-content/uploads/2026/08/20260803122142_0_c95eba-350x350.jpeg" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://en.kocpc.com.tw/wp-content/uploads/2026/08/20260803122142_0_c95eba-350x350.jpeg" />
+<meta name="msapplication-TileImage" content="https://en.kocpc.com.tw/wp-content/uploads/2026/08/20260803122142_0_c95eba-350x350.jpeg" />
+<style id="wp-custom-css">
+body.single-post .entry-header .jeg_post_title { /*font-size: 26px !important; */}
+/*
+ *  * CLS problem removed
+* body.single-post .entry-content h2 {
+color: #F14E23;
+    background: url(https://www.koc.com.tw/wp-content/themes/new-sco_plus/images/h3.png) no-repeat;
+    background-size: 40px;
+  line-height: 40px;
+    font-weight: 700;
+    margin: 20px 0;
+    padding: 0 0 0 48px;
+    font-size: 24px;
+}
+*/
+body.single-post .entry-content h3 {
+	color: #F14E55;
+	/* font-size: 20px;*/
+}
+
+.entry-header .jeg_post_title { letter-spacing: 0.1px; }
+.home .Zi_ad_a_H { min-height: 100px; }
+.jeg_post_excerpt p, .content-inner p { letter-spacing: 0.5px; }
+.jeg_viewport { overflow: hidden; }
+.Zi_ad_ar_O_3 { min-height: 1px; }
+[id^="more-"] { /* min-height: 300px; display:block; */ }
+.single_ads { min-height: 300px; }
+
+@media screen and (max-width: 450px) {
+	.single_ads { min-height: 450px; }
+	[id^="more-"] { /* min-height: 450px; display:block; */ }
+}
+
+.jeg_ad { text-align: unset; }
+h4#mayYouLike { font-size: 16px; }
+.jeg_ad p { margin-top: 10px; margin-bottom: 10px; }
+#_popIn_standard_word_pc ._popIn_recommend_art_title a { font-size: 16px; }
+#_popIn_standard_word_pc ._popIn_recommend_article { margin-top: 5px !important; margin-bottom: 5px !important; }
+.jnews_content_bottom_ads { margin-bottom: 5px; }
+.jeg_post_tags { white-space: nowrap; overflow-x: scroll; }
+.jeg_post_tags::-webkit-scrollbar { width: 5px; height: 3px; }
+.jeg_post_tags::-webkit-scrollbar-track { -webkit-border-radius: 50px; border-radius: 50px; margin: 10px 0 5px 0; }
+.jeg_post_tags::-webkit-scrollbar-thumb { -webkit-border-radius: 50px; border-radius: 50px; background: rgb(219, 219, 219); }
+.entry-content iframe.wp-embedded-content { width: 100%; }
+
+@media screen and (max-width: 766px) {
+	[id^="more-"] { /* min-height: 410px; */ display: block; }
+}
+
+@media screen and (min-width: 1200px) {
+	.elementor-widget-jnews_slider_5_elementor { height: 450px; }
+}
+
+@media screen and (max-width: 800px) {
+	.jeg_sidebar { display: none; }
+}
+
+@media screen and (max-width: 450px) {
+	.elementor-widget-jnews_slider_5_elementor { height: 200px; }
+}
+
+/* English desktop header: keep the new 1581Ã300 banner at its native aspect ratio. */
+@media screen and (min-width: 1025px) {
+	/* The English top menu is disabled, but its zero-height text leaked over the banner. */
+	.jeg_header.normal > .jeg_topbar { display: none !important; }
+	/* The banner is 211px high at the current 1140px content width.
+	 * Match the midbar to it so the navigation starts below, not underneath. */
+	.jeg_midbar,
+	.jeg_midbar .jeg_nav_row { height: 211px !important; }
+	.jeg_midbar .jeg_nav_row > .jeg_nav_left { flex: 0 0 100%; max-width: 100%; }
+	.jeg_midbar .jeg_nav_row > .jeg_nav_left > .item_wrap { justify-content: center; }
+	.jeg_midbar .jeg_logo,
+	.jeg_midbar .jeg_logo .site-title,
+	.jeg_midbar .jeg_logo a { display: block; width: 100%; }
+	.jeg_midbar .jeg_logo_img {
+		display: block;
+		width: 100%;
+		height: auto !important;
+		max-height: none !important;
+		object-fit: contain;
+		margin: 0 auto;
+	}
+	.jeg_bottombar .jeg_nav_row { display: flex; }
+	.jeg_bottombar .jeg_nav_left,
+	.jeg_bottombar .jeg_nav_right { width: 0; max-width: none; flex: 0 0 0; }
+	.jeg_bottombar .jeg_nav_center { width: auto; flex: 1 1 auto; }
+}
+
+
+@media (max-width: 767px) {
+  /* English homepage: keep the mobile content stack inside one viewport. */
+  .elementor-982 .elementor-element-76df74f { flex-wrap: wrap !important; gap: 0 !important; }
+  .elementor-982 .elementor-element-contentclear,
+  .elementor-982 .elementor-element-layoutcss { display: none !important; }
+  .elementor-982 .jeg_slider_type_5_wrapper,
+  .elementor-982 .jeg_slider_type_5_wrapper .tns-ovh { overflow: hidden !important; }
+  .elementor-982 .jeg_slider_type_5 .tns-item:not(.tns-slide-active) .jeg_slide_caption { display: none !important; }
+  .elementor-982 .jeg_slider_type_5 .tns-slide-active .jeg_slide_caption { left: 20px !important; right: 20px !important; top: auto !important; bottom: 20px !important; width: auto !important; max-width: calc(100% - 40px) !important; }
+}
+
+</style>
+<link rel="preload" as="image" href="https://www.koc.com.tw/wp-content/themes/new-sco_plus/images/h3.png"></head>
+<body class="wp-singular post-template-default single single-post postid-28114 single-format-standard wp-embed-responsive wp-theme-jnews wp-child-theme-jnew-child jeg_toggle_light jeg_single_tpl_1 jnews jsc_normal elementor-default elementor-kit-15 aa-prefix-kocpc-">
+
+
+    
+    
+    <div class="jeg_ad jeg_ad_top jnews_header_top_ads">
+        <div class='ads-wrapper  '></div>    </div>
+
+    <!-- The Main Wrapper
+    ============================================= -->
+    <div class="jeg_viewport">
+
+        
+        <div class="jeg_header_wrapper">
+            <div class="jeg_header_instagram_wrapper">
+    </div>
+
+<!-- HEADER -->
+<div class="jeg_header normal">
+    <div class="jeg_topbar jeg_container jeg_navbar_wrapper dark">
+    <div class="container">
+        <div class="jeg_nav_row">
+            
+                <div class="jeg_nav_col jeg_nav_left  jeg_nav_grow">
+                    <div class="item_wrap jeg_nav_alignleft">
+                        <div class="jeg_nav_item">
+	<ul class="jeg_menu jeg_top_menu"><li id="menu-item-435" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-435"><a href="https://en.kocpc.com.tw/about">About Us</a></li>
+</ul></div>                    </div>
+                </div>
+
+                
+                <div class="jeg_nav_col jeg_nav_center  jeg_nav_normal">
+                    <div class="item_wrap jeg_nav_aligncenter">
+                                            </div>
+                </div>
+
+                
+                <div class="jeg_nav_col jeg_nav_right  jeg_nav_normal">
+                    <div class="item_wrap jeg_nav_alignright">
+                                            </div>
+                </div>
+
+                        </div>
+    </div>
+</div><!-- /.jeg_container --><div class="jeg_midbar jeg_container jeg_navbar_wrapper normal">
+    <div class="container">
+        <div class="jeg_nav_row">
+            
+                <div class="jeg_nav_col jeg_nav_left jeg_nav_normal">
+                    <div class="item_wrap jeg_nav_alignleft">
+                        <div class="jeg_nav_item jeg_logo jeg_desktop_logo">
+			<div class="site-title">
+			<a href="https://en.kocpc.com.tw/" aria-label="Visit Homepage" style="padding: 0 0 0 0;">
+				<img class='jeg_logo_img' src="https://en.kocpc.com.tw/wp-content/uploads/2026/07/20260731174752_0_9b284f.png" srcset="https://en.kocpc.com.tw/wp-content/uploads/2026/07/20260731174752_0_9b284f.png 1x, https://en.kocpc.com.tw/wp-content/uploads/2026/07/20260731174847_0_e0bd49.png 2x" alt="King of Computer Media"data-light-src="https://en.kocpc.com.tw/wp-content/uploads/2026/07/20260731174752_0_9b284f.png" data-light-srcset="https://en.kocpc.com.tw/wp-content/uploads/2026/07/20260731174752_0_9b284f.png 1x, https://en.kocpc.com.tw/wp-content/uploads/2026/07/20260731174847_0_e0bd49.png 2x" data-dark-src="http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845222-6bde2f8c7e017ae33f71cb56eccd903a.png" data-dark-srcset="http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845222-6bde2f8c7e017ae33f71cb56eccd903a.png 1x, http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845222-6bde2f8c7e017ae33f71cb56eccd903a.png 2x"width="790" height="150">			</a>
+		</div>
+	</div>
+                    </div>
+                </div>
+
+                
+                <div class="jeg_nav_col jeg_nav_center jeg_nav_normal">
+                    <div class="item_wrap jeg_nav_aligncenter">
+                                            </div>
+                </div>
+
+                
+                <div class="jeg_nav_col jeg_nav_right jeg_nav_grow">
+                    <div class="item_wrap jeg_nav_alignright">
+                                            </div>
+                </div>
+
+                        </div>
+    </div>
+</div><div class="jeg_bottombar jeg_navbar jeg_container jeg_navbar_wrapper jeg_navbar_normal jeg_navbar_normal">
+    <div class="container">
+        <div class="jeg_nav_row">
+            
+                <div class="jeg_nav_col jeg_nav_left jeg_nav_grow">
+                    <div class="item_wrap jeg_nav_alignleft">
+                                            </div>
+                </div>
+
+                
+                <div class="jeg_nav_col jeg_nav_center jeg_nav_normal">
+                    <div class="item_wrap jeg_nav_aligncenter">
+                        <div class="jeg_nav_item jeg_main_menu_wrapper">
+<div class="jeg_mainmenu_wrap"><ul class="jeg_menu jeg_main_menu jeg_menu_style_1" data-animation="animate"><li id="menu-item-422" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-422 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw">Home</a></li>
+<li id="menu-item-424" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor menu-item-424 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews">Tech News</a></li>
+<li id="menu-item-425" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-425 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/ai-news-and-tutorials/ai-trends-and-related-news">AI News</a></li>
+<li id="menu-item-426" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-426 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/computer-applications-and-other-tutorials/internet-and-software-applications">Apps &#038; Tutorials</a></li>
+<li id="menu-item-427" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-427 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/communication-expert">Mobile &#038; Telecom</a></li>
+<li id="menu-item-428" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-428 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/lifestyle-and-travel/life">Lifestyle</a></li>
+<li id="menu-item-423" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-423 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/about">About Us</a></li>
+</ul></div></div>
+<!-- Search Icon -->
+<div class="jeg_nav_item jeg_search_wrapper search_icon jeg_search_popup_expand">
+    <a href="#" class="jeg_search_toggle" aria-label="Search Button"><i class="fa fa-search"></i></a>
+    <form action="https://en.kocpc.com.tw/" method="get" class="jeg_search_form" target="_top">
+    <input name="s" class="jeg_search_input" placeholder="Search..." type="text" value="" autocomplete="off">
+	<button aria-label="Search Button" type="submit" class="jeg_search_button btn"><i class="fa fa-search"></i></button>
+</form>
+<!-- jeg_search_hide with_result no_result -->
+<div class="jeg_search_result jeg_search_hide with_result">
+    <div class="search-result-wrapper">
+    </div>
+    <div class="search-link search-noresult">
+        No Result    </div>
+    <div class="search-link search-all-button">
+        <i class="fa fa-search"></i> View All Result    </div>
+</div></div>                    </div>
+                </div>
+
+                
+                <div class="jeg_nav_col jeg_nav_right jeg_nav_normal">
+                    <div class="item_wrap jeg_nav_alignright">
+                                            </div>
+                </div>
+
+                        </div>
+    </div>
+</div></div><!-- /.jeg_header -->        </div>
+
+        <div class="jeg_header_sticky">
+            <div class="sticky_blankspace"></div>
+<div class="jeg_header normal">
+    <div class="jeg_container">
+        <div data-mode="fixed" class="jeg_stickybar jeg_navbar jeg_navbar_wrapper jeg_navbar_normal jeg_navbar_normal">
+            <div class="container">
+    <div class="jeg_nav_row">
+        
+            <div class="jeg_nav_col jeg_nav_left jeg_nav_grow">
+                <div class="item_wrap jeg_nav_alignleft">
+                    <div class="jeg_nav_item jeg_main_menu_wrapper">
+<div class="jeg_mainmenu_wrap"><ul class="jeg_menu jeg_main_menu jeg_menu_style_1" data-animation="animate"><li id="menu-item-422" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-422 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw">Home</a></li>
+<li id="menu-item-424" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor menu-item-424 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews">Tech News</a></li>
+<li id="menu-item-425" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-425 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/ai-news-and-tutorials/ai-trends-and-related-news">AI News</a></li>
+<li id="menu-item-426" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-426 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/computer-applications-and-other-tutorials/internet-and-software-applications">Apps &#038; Tutorials</a></li>
+<li id="menu-item-427" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-427 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/communication-expert">Mobile &#038; Telecom</a></li>
+<li id="menu-item-428" class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-428 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/archives/category/lifestyle-and-travel/life">Lifestyle</a></li>
+<li id="menu-item-423" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-423 bgnav" data-item-row="default" ><a href="https://en.kocpc.com.tw/about">About Us</a></li>
+</ul></div></div>
+                </div>
+            </div>
+
+            
+            <div class="jeg_nav_col jeg_nav_center jeg_nav_normal">
+                <div class="item_wrap jeg_nav_aligncenter">
+                                    </div>
+            </div>
+
+            
+            <div class="jeg_nav_col jeg_nav_right jeg_nav_normal">
+                <div class="item_wrap jeg_nav_alignright">
+                    <!-- Search Icon -->
+<div class="jeg_nav_item jeg_search_wrapper search_icon jeg_search_popup_expand">
+    <a href="#" class="jeg_search_toggle" aria-label="Search Button"><i class="fa fa-search"></i></a>
+    <form action="https://en.kocpc.com.tw/" method="get" class="jeg_search_form" target="_top">
+    <input name="s" class="jeg_search_input" placeholder="Search..." type="text" value="" autocomplete="off">
+	<button aria-label="Search Button" type="submit" class="jeg_search_button btn"><i class="fa fa-search"></i></button>
+</form>
+<!-- jeg_search_hide with_result no_result -->
+<div class="jeg_search_result jeg_search_hide with_result">
+    <div class="search-result-wrapper">
+    </div>
+    <div class="search-link search-noresult">
+        No Result    </div>
+    <div class="search-link search-all-button">
+        <i class="fa fa-search"></i> View All Result    </div>
+</div></div>                </div>
+            </div>
+
+                </div>
+</div>        </div>
+    </div>
+</div>
+        </div>
+
+        <div class="jeg_navbar_mobile_wrapper">
+            <div class="jeg_navbar_mobile" data-mode="fixed">
+    <div class="jeg_mobile_bottombar jeg_mobile_midbar jeg_container normal">
+    <div class="container">
+        <div class="jeg_nav_row">
+            
+                <div class="jeg_nav_col jeg_nav_left jeg_nav_normal">
+                    <div class="item_wrap jeg_nav_alignleft">
+                        <div class="jeg_nav_item">
+    <a href="#" aria-label="Show Menu" class="toggle_btn jeg_mobile_toggle"><i class="fa fa-bars"></i></a>
+</div>                    </div>
+                </div>
+
+                
+                <div class="jeg_nav_col jeg_nav_center jeg_nav_grow">
+                    <div class="item_wrap jeg_nav_aligncenter">
+                        <div class="jeg_nav_item jeg_mobile_logo">
+			<div class="site-title">
+			<a href="https://en.kocpc.com.tw/" aria-label="Visit Homepage">
+				<img class='jeg_logo_img' src="http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png" srcset="http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png 1x, http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png 2x" alt="King of Computer Media"data-light-src="http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png" data-light-srcset="http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png 1x, http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png 2x" data-dark-src="http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png" data-dark-srcset="http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png 1x, http://en.kocpc.com.tw/wp-content/uploads/2026/07/1640845671-3a3728f68b5052648131103dbc04be26.png 2x"width="376" height="84">			</a>
+		</div>
+	</div>                    </div>
+                </div>
+
+                
+                <div class="jeg_nav_col jeg_nav_right jeg_nav_normal">
+                    <div class="item_wrap jeg_nav_alignright">
+                        <div class="jeg_nav_item jeg_search_wrapper jeg_search_popup_expand">
+    <a href="#" aria-label="Search Button" class="jeg_search_toggle"><i class="fa fa-search"></i></a>
+	<form action="https://en.kocpc.com.tw/" method="get" class="jeg_search_form" target="_top">
+    <input name="s" class="jeg_search_input" placeholder="Search..." type="text" value="" autocomplete="off">
+	<button aria-label="Search Button" type="submit" class="jeg_search_button btn"><i class="fa fa-search"></i></button>
+</form>
+<!-- jeg_search_hide with_result no_result -->
+<div class="jeg_search_result jeg_search_hide with_result">
+    <div class="search-result-wrapper">
+    </div>
+    <div class="search-link search-noresult">
+        No Result    </div>
+    <div class="search-link search-all-button">
+        <i class="fa fa-search"></i> View All Result    </div>
+</div></div>                    </div>
+                </div>
+
+                        </div>
+    </div>
+</div></div>
+<div class="sticky_blankspace" style="height: 60px;"></div>        </div>
+
+        <div class="jeg_ad jeg_ad_top jnews_header_bottom_ads">
+            <div class='ads-wrapper  '></div>        </div>
+
+            <div class="post-wrapper">
+
+        <div class="post-wrap post-autoload "  data-url="https://en.kocpc.com.tw/archives/28114" data-title="Elon Musk personally explains Tesla’s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals" data-id="28114"  data-prev="https://en.kocpc.com.tw/archives/28009" >
+
+            
+            <div class="jeg_main ">
+                <div class="jeg_container">
+                    <div class="jeg_content jeg_singlepage">
+
+	<div class="container">
+
+		<div class="jeg_ad jeg_article jnews_article_top_ads">
+			<div class='ads-wrapper  '></div>		</div>
+
+		<div class="row">
+			<div class="jeg_main_content col-md-8">
+				<div class="jeg_inner_content">
+					
+													<div class="jeg_breadcrumbs jeg_breadcrumb_container">
+								<nav aria-label="breadcrumbs" class="rank-math-breadcrumb"><p id="breadcrumbs"><a href="https://en.kocpc.com.tw">Home</a><span class="separator"> - </span><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/electric-vehicle-information">Electric vehicle information</a><span class="separator"> - </span><span class="last">Elon Musk personally explains Tesla’s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals</span></p></nav>							</div>
+						
+						<div class="entry-header">
+							
+							<h1 class="jeg_post_title">Elon Musk personally explains Tesla’s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals</h1>
+
+							
+							<div class="jeg_meta_container"><div class="jeg_post_meta jeg_post_meta_1">
+
+	<div class="meta_left">
+									<div class="jeg_meta_author">
+					<img alt='KOCPC Editor' src='https://secure.gravatar.com/avatar/264123bd9e980b6a4a8e1fab493f4e28c75a85e488da3f4c1cfec1ff2e6c7209?s=80&#038;d=mm&#038;r=g' srcset='https://secure.gravatar.com/avatar/264123bd9e980b6a4a8e1fab493f4e28c75a85e488da3f4c1cfec1ff2e6c7209?s=160&#038;d=mm&#038;r=g 2x' class='avatar avatar-80 photo' height='80' width='80' decoding='async'/>					<span class="meta_text">by</span>
+					<a href="https://en.kocpc.com.tw/author/kocpc_editor">KOCPC Editor</a>				</div>
+					
+					<div class="jeg_meta_date">
+				<a href="https://en.kocpc.com.tw/archives/28114">November 24, 2026</a>
+			</div>
+		
+					<div class="jeg_meta_category">
+				<span><span class="meta_text">in</span>
+					<a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/electric-vehicle-information" rel="category tag">Electric vehicle information</a><span class="category-separator">, </span><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news" rel="category tag">Latest Technology News</a>				</span>
+			</div>
+		
+			</div>
+
+	<div class="meta_right">
+					</div>
+</div>
+</div>
+						</div>
+
+						
+						
+						<div class="jeg_ad jeg_article jnews_content_top_ads "><div class='ads-wrapper  '></div></div>
+						<div class="entry-content no-share">
+							<div class="jeg_share_button share-float jeg_sticky_share clearfix share-monocrhome">
+															</div>
+
+							<div class="content-inner  jeg_link_underline">
+								<p>In the past two days, Tesla has launched <a href="https://www.kocpc.com.tw/archives/tag/fsd-v15" target="_blank" rel="noopener">FSD v15</a> Update: This update enables real-time rendering of the external scenery on the in-car system, just like GTA graphics. Recently, Elon Musk posted a<a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="nofollow noopener noreferrer">Post</a>, indicating <a href="https://www.kocpc.com.tw/archives/tag/tesla" target="_blank" rel="noopener">Tesla</a> How to generate driving visuals in real time on the car. He says Tesla already has a pixel-perfect world model, which it has used since last year for synthetic data generation; the in-car version is a smaller conditional mean-flow model that takes Tesla Universal Vision Encoder (UVE) feature sequences as input.</p>
+<p><img decoding="async" src="https://www.kocpc.com.tw/wp-content/uploads/2026/11/20261122145318_0_a73317.jpg" alt="特斯拉 FSD v15 來了！畫面像 GTA、官方說安全 25 倍，12 項更新與台灣進度一次看 - 電腦王阿達" title=""></p>
+<p><span id="more-28114"></span><div id="kocpc-2472075830" class="kocpc-more kocpc-entity-placement" role="region" aria-label="Advertisements"><script>
+(function () {
+  function loadReadmoreAds() {
+    window.googletag = window.googletag || { cmd: [] };
+
+    var moreNodes = document.querySelectorAll('[id^="more-"]');
+    for (let i = 0; i < moreNodes.length; i++) {
+      var moreNode = moreNodes[i];
+      if (moreNode.getAttribute('data-readmore-ad') === 'show') {
+        continue;
+      }
+
+      var slotId = 'div-gpt-ad-1644571119441-' + i;
+      var wrapper = document.createElement('div');
+      wrapper.className = 'more_ads';
+      wrapper.innerHTML =
+        "<div class='readmoread' style='display:flex;justify-content:center;flex-wrap:wrap;'>" +
+          "<div class='readmore-l' style='margin:20px 0;'>" +
+            "<div class='zi_ad_article_inread_leftbelow Zi_ad_ar_O_1'><div id='" + slotId + "'></div></div>" +
+          "</div>" +
+        "</div>";
+      moreNode.appendChild(wrapper);
+      moreNode.setAttribute('data-readmore-ad', 'show');
+
+      googletag.cmd.push((function (adSlotId) {
+        return function () {
+          googletag.defineSlot('/40655003/BT_ar_O_1', [300, 250], adSlotId)
+            .addService(googletag.pubads());
+          googletag.pubads().enableSingleRequest();
+          googletag.pubads().enableLazyLoad({
+            fetchMarginPercent: 500,
+            renderMarginPercent: 200,
+            mobileScaling: 2.0
+          });
+          googletag.enableServices();
+          googletag.display(adSlotId);
+        };
+      })(slotId));
+    }
+  }
+
+  if (!document.querySelector('script[src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"]')) {
+    var gptScript = document.createElement('script');
+    gptScript.async = true;
+    gptScript.src = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js';
+    document.head.appendChild(gptScript);
+  }
+
+  loadReadmoreAds();
+})();
+</script></div></p>
+<h3>From Synthetic Data to Automotive Imagery: The Dual Use of the Same Set of UVE Features</h3>
+<p>Elon Musk said Tesla had already built a pixel-perfect world model last year for synthetic data generation. The in-car version is a scaled-down version of this world model: it is a conditional mean-flow model based on the latest UVE feature sequence.</p>
+<blockquote class="twitter-tweet">
+<p dir="ltr" lang="en">In case anyone is curious: We’ve had a ~pixel-perfect world model since last year, which is critical for synthetic data generation. The (much) smaller version of that in the car is a conditional mean-flow model, based on the recent sequence of Tesla Universal Vision Encoder features, which are the same ones that are plugged into the 3B encoder model that produces the driving actions. We fork off from these UVE features, then run a separate ~1B diffusion model. This takes in the previous reality-view generation with added noise and then denoises it to the current visualization. It then produces a small video chunk (8 images at 36 fps, at the resolution of the UI screen). This work is done by 1/2 of a TRIP engine every UVE frame at 18 hz and is spread over 4 cycles. Currently, the latency is a bit high due to compute constraints, but we have ways to interleave newer UVE features along the diffusion transformer layers to cut roughly 35% of the latency.</p>
+<p>— Elon Musk (@elonmusk) <a href="https://x.com/elonmusk/status/2124458557525397780?ref_src=twsrc%5Etfw" rel="nofollow">November 22, 2026</a></p>
+</blockquote>
+<p><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script></p>
+<p>UVE (Universal Vision Encoder) is the new vision encoder for FSD v15. Tesla originally planned to share the same set of UVE features across FSD, Robotaxi, and Optimus (the humanoid robot), with training data consisting of millions of internet videos. Musk revealed that these features are also used by the 3B encoder model to generate driving actions. Tesla then branched off an independent diffusion model with about 1B parameters from this UVE feature sequence, specifically responsible for generating Reality View frames.</p>
+<p>The scripts for the screen visuals and steering wheel control come from the same visual summary source, but each runs its own independent neural network. Driving actions are generated by a 3B encoder, while the Reality View is rendered by a diffusion model with about 1B parameters. The two branch at the UVE features but run separately.</p>
+<h3>Real-time generation mechanism: adding noise, denoising, divided into 4 cycles</h3>
+<p>Musk described the generation process as follows: the diffusion model takes the generated result of the previous frame, adds noise, and then denoises it to produce the current visualized image. This is how the image stays coherent from frame to frame, generating coherently frame by frame. The output is a short video clip: 8 images, 36 fps, at the same resolution as the UI screen. Each UVE frame is handled by half a TRIP engine, 18 times per second, in 4 cycles. TRIP is an accelerator in the in-car AI4 computer. At 18 Hz, 4 cycles mean each 8-frame clip takes about 0.22 seconds, which exactly corresponds to 36 fps.</p>
+<p><img loading="lazy" decoding="async" class="alignnone size-full wp-image-704510" src="https://www.kocpc.com.tw/wp-content/uploads/2026/11/20261124145829_0_6d615b.jpg" alt="" width="1280" height="723" title="" srcset="https://www.kocpc.com.tw/wp-content/uploads/2026/11/20261124145829_0_6d615b.jpg 1280w, https://www.kocpc.com.tw/wp-content/uploads/2026/11/20261124145829_0_6d615b-768x434.jpg 768w" sizes="auto, (max-width: 1280px) 100vw, 1280px" /></p>
+<p>Musk admitted that currently, due to compute resource constraints, visual latency is relatively high—slightly slower than the real road. Tesla plans to address this by interleaving new UVE features into the layers of the diffusion transformer during video generation. Musk expects this to reduce latency by about 35%.</p>
+<h3>Background of the FSD v15 release and the controversy over the “25x improvement”</h3>
+<p>FSD v15 began rolling out to Early Access Program (EAP) members on November 21. Tesla officially claims that reworking the vision encoder improved the critical intervention rate by a factor of 25—that is, the number of interventions/takeovers by the driver or safety operator dropped to 1/25 of the original. Tesla has not disclosed which version this is compared with, how many kilometers were used, or how an intervention is defined as &#8220;critical.&#8221;</p>
+<p>It should be noted that 25x is Tesla&#8217;s own claim and does not directly equal a reduction in crash rates or safety surpassing human drivers. The critical intervention rate and the actual crash rate are different metrics. Tesla&#8217;s published Full Self-Driving Vehicle Safety Report focuses mainly on crash counts, classifying crashes in which the airbag or pyrotechnic restraint is deployed as a &#8220;major collision,&#8221; and any FSD activation within five seconds before a crash is counted; it is updated quarterly. Tesla AI head Ashok Elluswamy revealed that the FSD v15 neural network parameters increased from about 1 billion (previous version) to about 10 billion, a 10x scale upgrade.</p>
+<p>Tesla also disclosed in its Q2 2026 earnings report that the Early v15 build has accumulated over 380,000 kilometers of unsupervised driving, operating in six cities across two U.S. states, with no major accidents.</p>
+<p><div class="jeg_video_container jeg_video_content"><iframe title="特斯拉 FSD v15 來了！畫面像 GTA、官方說安全 25 倍，12 項更新與台灣進度一次看" width="500" height="281" src="https://www.youtube.com/embed/SVRDNv-nIoA?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+</p>
+<h3>What does Reality View mean for drivers?</h3>
+<p>Reality View is a core feature of FSD v15.0.1, and its visual style can change as the vehicle moves: Tesla says drivers can see what FSD is about to do and control it. Reality View offers four layouts: full-screen visualization, map, split screen, and a muted, minimalist version.</p>
+<p><img loading="lazy" decoding="async" class="alignnone  wp-image-704509" src="https://www.kocpc.com.tw/wp-content/uploads/2026/11/20261124144823_0_ca49a3.gif" alt="" width="980" height="552" title=""><div id="kocpc-1904025721" class="kocpc-content kocpc-entity-placement" style="margin-left: auto;margin-right: auto;text-align: center;" role="region" aria-label="Advertisements"><div class='kocpc_inread_img3'></div></div><br style="clear: both; display: block; float: none;"/></p>
+<div id="kocpc-3226585448" class="kocpc- kocpc-entity-placement kocpc-highlight-wrapper" data-title="Placement name: 內容; Ads: 文中廣告" role="region" aria-label="贊助商連結">
+<div class="advads-edit-bar advads-edit-appear">
+<a href="https://www.kocpc.com.tw/wp-admin/post.php?post=426847&#038;action=edit" class="advads-edit-button" title="文中廣告" target="_blank" rel="noopener"><span class="dashicons dashicons-edit"></span></a>
+</div>
+<div class="BT_ar_iR_N_s" style="text-align:center;margin:15px"></div>
+</div>
+<div id="kocpc-3378105413" class="kocpc-koc_inread_img3 kocpc-entity-placement kocpc-highlight-wrapper" data-title="Placement name: koc_inread_img3; Ads: koc_inread_img3" role="region" aria-label="贊助商連結">
+<div class="advads-edit-bar advads-edit-appear">
+<a href="https://www.kocpc.com.tw/wp-admin/post.php?post=509995&#038;action=edit" class="advads-edit-button" title="koc_inread_img3" target="_blank" rel="noopener"><span class="dashicons dashicons-edit"></span></a>
+</div>
+<div class='kocpc_inread_img3'>
+</div>
+</div>
+<p>Tesla claims Reality View replaces the previous generation’s approach of rendering vehicles and roads entity by entity with less total computation. The reality remains: the system stays supervised; the driver is responsible and must be ready to take over. The screen helps the driver understand the car’s intentions but does not replace watching the road. In addition, the FSD v15 Reality View feature will not be offered in Europe; the European system is called Assisted Driving and has been approved in 12 European countries.</p>
+<h3>Conclusion</h3>
+<p>Tesla’s world model has evolved from last year’s limited-purpose synthetic data generation to real-time in-vehicle image generation. This system ties visual encoding, driving decisions, and the consumer interface into a shared foundation; Reality View specifically represents Tesla pushing FSD’s visual capabilities into mainstream AI4 vehicles. The next things to watch are the full rollout before the December Christmas holidays and the publication of real-world kilometers. At that point, whether drivers and reviewers can verify on their own cars that Reality View truly surpasses the previous generation’s display and whether the “25x” improvement holds will determine whether this technology accelerates FSD progress or is merely an overpackaged interface update.</p>
+<p><strong>Source:</strong> <a href="https://www.kocpc.com.tw/archives/704492" target="_blank" rel="noopener">KOCPC Chinese</a></p>
+								
+								
+																	<div class="jeg_post_tags"><span>Tags:</span> <a href="https://en.kocpc.com.tw/archives/tag/elon-musk" rel="tag">Elon Musk</a><a href="https://en.kocpc.com.tw/archives/tag/fsd" rel="tag">FSD</a><a href="https://en.kocpc.com.tw/archives/tag/fsd-v15" rel="tag">FSD v15</a><a href="https://en.kocpc.com.tw/archives/tag/musk" rel="tag">Musk</a><a href="https://en.kocpc.com.tw/archives/tag/reality-view" rel="tag">Reality View</a><a href="https://en.kocpc.com.tw/archives/tag/tesla" rel="tag">Tesla</a></div>
+															</div>
+
+
+						</div>
+						
+						
+						<div class="jeg_ad jeg_article jnews_content_bottom_ads "><div class='ads-wrapper  '></div></div><div class="jnews_prev_next_container"></div><div class="jnews_author_box_container "></div><div class="jnews_related_post_container"></div><div class='jnews-autoload-splitter'  data-url="https://en.kocpc.com.tw/archives/28114" data-title="Elon Musk personally explains Tesla’s World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals" data-id="28114"  data-prev="https://en.kocpc.com.tw/archives/28009" ></div><div class="jnews_popup_post_container"></div><div class="jnews_comment_container"></div>
+									</div>
+			</div>
+			
+<div class="jeg_sidebar  jeg_sticky_sidebar col-md-4">
+    <div class="jegStickyHolder"><div class="theiaStickySidebar"><div class="widget widget_block widget_search" id="block-2"><form role="search" method="get" action="https://en.kocpc.com.tw/" class="wp-block-search__button-outside wp-block-search__text-button wp-block-search"    ><label class="wp-block-search__label" for="wp-block-search__input-1" >Search</label><div class="wp-block-search__inside-wrapper" ><input class="wp-block-search__input" id="wp-block-search__input-1" placeholder="" value="" type="search" name="s" required /><button aria-label="Search" class="wp-block-search__button wp-element-button" type="submit" >Search</button></div></form></div><div class="widget widget_block" id="block-3"><div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow"><h2 class="wp-block-heading">Recent Posts</h2><ul class="wp-block-latest-posts__list wp-block-latest-posts"><li><a class="wp-block-latest-posts__post-title" href="https://en.kocpc.com.tw/archives/29575">Meta Releases Muse Realtime Voice, a Voice Model That Can Hand Off Tasks to a Backend Agent for Processing</a></li>
+<li><a class="wp-block-latest-posts__post-title" href="https://en.kocpc.com.tw/archives/29570">Ten times faster than Rust! Anthropic open-sources its own compiled programming language, Rattle.</a></li>
+<li><a class="wp-block-latest-posts__post-title" href="https://en.kocpc.com.tw/archives/29565">Meta Muse hidden feature! Get 150GB of free cloud storage—use this prompt to create your own cloud drive.</a></li>
+<li><a class="wp-block-latest-posts__post-title" href="https://en.kocpc.com.tw/archives/29560">Pixel 11a specs leak unexpectedly ahead of time! Upgraded to the flagship Tensor G6 chip, and the &#8220;fully flat back&#8221; design may be a thing of the past.</a></li>
+<li><a class="wp-block-latest-posts__post-title" href="https://en.kocpc.com.tw/archives/29555">Could Switch 2&#8217;s storage woes be solved? Nintendo reveals AI lossless compression patent: training a dedicated neural network for each file, with no quality loss</a></li>
+</ul></div></div></div><div class="widget widget_block" id="block-4"><div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow"><h2 class="wp-block-heading">Recent Comments</h2><div class="no-comments wp-block-latest-comments">No comments to show.</div></div></div></div></div></div></div>		</div>
+
+		<div class="jeg_ad jeg_article jnews_article_bottom_ads">
+			<div class='ads-wrapper  '></div>		</div>
+
+	</div>
+</div>
+                </div>
+            </div>
+
+            <div id="post-body-class" class="wp-singular post-template-default single single-post postid-28114 single-format-standard wp-embed-responsive wp-theme-jnews wp-child-theme-jnew-child jeg_toggle_light jeg_single_tpl_1 jnews jsc_normal elementor-default elementor-kit-15 aa-prefix-kocpc-"></div>
+
+            
+        </div>
+
+        <div class="post-ajax-overlay">
+    <div class="preloader_type preloader_dot">
+        <div class="newsfeed_preloader jeg_preloader dot">
+            <span></span><span></span><span></span>
+        </div>
+        <div class="newsfeed_preloader jeg_preloader circle">
+            <div class="jnews_preloader_circle_outer">
+                <div class="jnews_preloader_circle_inner"></div>
+            </div>
+        </div>
+        <div class="newsfeed_preloader jeg_preloader square">
+            <div class="jeg_square"><div class="jeg_square_inner"></div></div>
+        </div>
+    </div>
+</div>
+    </div>
+		<div class="footer-holder" id="footer" data-id="footer">
+			<div class="jeg_footer jeg_footer_4 normal">
+    <div class="jeg_footer_container jeg_container">
+        <div class="jeg_footer_content">
+            <div class="container">
+                <div class="row">
+                    <div class="jeg_footer_primary clearfix">
+                        <div class="col-md-9 footer_column">
+                            <ul class="jeg_menu_footer"><li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-435"><a href="https://en.kocpc.com.tw/about">About Us</a></li>
+</ul>                        </div>
+                        <div class="col-md-3 footer_column footer_right">
+                            <div class="footer-text">
+                                                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="jeg_footer_secondary clearfix">
+                        <div class="col-md-9 footer_column">
+                            <p class="copyright"> We welcome partnership inquiries and product review opportunities from smartphone manufacturers, iPhone accessory brands, and app developers.koc <i class="fa fa-envelope-o"></i> kocpc.com.tw｜<a title="Privacy Policy" href="https://www.koc.com.tw/%e9%9a%b1%e7%a7%81%e6%94%bf%e7%ad%96">Privacy Policy</a> ｜Hosting &amp; Maintenance: <a title="Fast Line Taiwan" target="_blank" href="https://www.fast-line.tw/">Fast Line Taiwan</a>, <a title="A-Chang Digital Technology" target="_blank" href="https://achang.tw/">A-Chang Digital Technology</a> </p>
+                        </div>
+                        <div class="col-md-3 footer_column footer_right">
+
+                            			<div class="jeg_social_icon_block socials_widget nobg">
+				<a href="https://www.facebook.com/kocpctw/" target='_blank' rel='external noopener nofollow'  aria-label="Find us on Facebook" class="jeg_facebook"><i class="fa fa-facebook"></i> </a><a href="https://line.me/R/ti/p/%40fhf8929l" target='_blank' rel='external noopener nofollow' aria-label="Find us on Line" class="jeg_line_chat"><i class="fa fa-line"><span class="jeg-icon icon-line"><svg xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 0 512 512"><!--! Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><path d="M311 196.8v81.3c0 2.1-1.6 3.7-3.7 3.7h-13c-1.3 0-2.4-.7-3-1.5l-37.3-50.3v48.2c0 2.1-1.6 3.7-3.7 3.7h-13c-2.1 0-3.7-1.6-3.7-3.7V196.9c0-2.1 1.6-3.7 3.7-3.7h12.9c1.1 0 2.4 .6 3 1.6l37.3 50.3V196.9c0-2.1 1.6-3.7 3.7-3.7h13c2.1-.1 3.8 1.6 3.8 3.5zm-93.7-3.7h-13c-2.1 0-3.7 1.6-3.7 3.7v81.3c0 2.1 1.6 3.7 3.7 3.7h13c2.1 0 3.7-1.6 3.7-3.7V196.8c0-1.9-1.6-3.7-3.7-3.7zm-31.4 68.1H150.3V196.8c0-2.1-1.6-3.7-3.7-3.7h-13c-2.1 0-3.7 1.6-3.7 3.7v81.3c0 1 .3 1.8 1 2.5c.7 .6 1.5 1 2.5 1h52.2c2.1 0 3.7-1.6 3.7-3.7v-13c0-1.9-1.6-3.7-3.5-3.7zm193.7-68.1H327.3c-1.9 0-3.7 1.6-3.7 3.7v81.3c0 1.9 1.6 3.7 3.7 3.7h52.2c2.1 0 3.7-1.6 3.7-3.7V265c0-2.1-1.6-3.7-3.7-3.7H344V247.7h35.5c2.1 0 3.7-1.6 3.7-3.7V230.9c0-2.1-1.6-3.7-3.7-3.7H344V213.5h35.5c2.1 0 3.7-1.6 3.7-3.7v-13c-.1-1.9-1.7-3.7-3.7-3.7zM512 93.4V419.4c-.1 51.2-42.1 92.7-93.4 92.6H92.6C41.4 511.9-.1 469.8 0 418.6V92.6C.1 41.4 42.2-.1 93.4 0H419.4c51.2 .1 92.7 42.1 92.6 93.4zM441.6 233.5c0-83.4-83.7-151.3-186.4-151.3s-186.4 67.9-186.4 151.3c0 74.7 66.3 137.4 155.9 149.3c21.8 4.7 19.3 12.7 14.4 42.1c-.8 4.7-3.8 18.4 16.1 10.1s107.3-63.2 146.5-108.2c27-29.7 39.9-59.8 39.9-93.1z"/></svg></span></i> </a>			</div>
+			
+                        </div>
+                    </div>
+
+                                        
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- /.footer -->		</div>
+					<div class="jscroll-to-top desktop">
+				<a href="#back-to-top" class="jscroll-to-top_link"><i class="fa fa-angle-up"></i></a>
+			</div>
+			</div>
+
+	<script>
+var advancedAds = {"blogId":"1","privacy":{"enabled":false,"state":"not_needed"}};
+</script>
+<script type="text/javascript">var jfla = []</script><script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/jnew-child/*","/wp-content/themes/jnews/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<!-- Mobile Navigation
+    ============================================= -->
+<div id="jeg_off_canvas" class="normal">
+    <a href="#" class="jeg_menu_close"><i class="jegicon-cross"></i></a>
+    <div class="jeg_bg_overlay"></div>
+    <div class="jeg_mobile_wrapper">
+        <div class="nav_wrap">
+    <div class="item_main">
+        <!-- Search Form -->
+<div class="jeg_aside_item jeg_search_wrapper jeg_search_no_expand round">
+    <a href="#" aria-label="Search Button" class="jeg_search_toggle"><i class="fa fa-search"></i></a>
+    <form action="https://en.kocpc.com.tw/" method="get" class="jeg_search_form" target="_top">
+    <input name="s" class="jeg_search_input" placeholder="Search..." type="text" value="" autocomplete="off">
+	<button aria-label="Search Button" type="submit" class="jeg_search_button btn"><i class="fa fa-search"></i></button>
+</form>
+<!-- jeg_search_hide with_result no_result -->
+<div class="jeg_search_result jeg_search_hide with_result">
+    <div class="search-result-wrapper">
+    </div>
+    <div class="search-link search-noresult">
+        No Result    </div>
+    <div class="search-link search-all-button">
+        <i class="fa fa-search"></i> View All Result    </div>
+</div></div><div class="jeg_aside_item">
+    <ul class="jeg_mobile_menu sf-js-hover"><li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-422"><a href="https://en.kocpc.com.tw">Home</a></li>
+<li class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor menu-item-424"><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews">Tech News</a></li>
+<li class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-425"><a href="https://en.kocpc.com.tw/archives/category/ai-news-and-tutorials/ai-trends-and-related-news">AI News</a></li>
+<li class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-426"><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/computer-applications-and-other-tutorials/internet-and-software-applications">Apps &#038; Tutorials</a></li>
+<li class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-427"><a href="https://en.kocpc.com.tw/archives/category/latest-technology-news-and-reviews/communication-expert">Mobile &#038; Telecom</a></li>
+<li class="menu-item menu-item-type-taxonomy menu-item-object-category menu-item-428"><a href="https://en.kocpc.com.tw/archives/category/lifestyle-and-travel/life">Lifestyle</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-423"><a href="https://en.kocpc.com.tw/about">About Us</a></li>
+</ul></div>    </div>
+    <div class="item_bottom">
+        <div class="jeg_aside_item socials_widget nobg">
+    <a href="https://www.facebook.com/kocpctw/" target='_blank' rel='external noopener nofollow'  aria-label="Find us on Facebook" class="jeg_facebook"><i class="fa fa-facebook"></i> </a><a href="https://line.me/R/ti/p/%40fhf8929l" target='_blank' rel='external noopener nofollow' aria-label="Find us on Line" class="jeg_line_chat"><i class="fa fa-line"><span class="jeg-icon icon-line"><svg xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 0 512 512"><!--! Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><path d="M311 196.8v81.3c0 2.1-1.6 3.7-3.7 3.7h-13c-1.3 0-2.4-.7-3-1.5l-37.3-50.3v48.2c0 2.1-1.6 3.7-3.7 3.7h-13c-2.1 0-3.7-1.6-3.7-3.7V196.9c0-2.1 1.6-3.7 3.7-3.7h12.9c1.1 0 2.4 .6 3 1.6l37.3 50.3V196.9c0-2.1 1.6-3.7 3.7-3.7h13c2.1-.1 3.8 1.6 3.8 3.5zm-93.7-3.7h-13c-2.1 0-3.7 1.6-3.7 3.7v81.3c0 2.1 1.6 3.7 3.7 3.7h13c2.1 0 3.7-1.6 3.7-3.7V196.8c0-1.9-1.6-3.7-3.7-3.7zm-31.4 68.1H150.3V196.8c0-2.1-1.6-3.7-3.7-3.7h-13c-2.1 0-3.7 1.6-3.7 3.7v81.3c0 1 .3 1.8 1 2.5c.7 .6 1.5 1 2.5 1h52.2c2.1 0 3.7-1.6 3.7-3.7v-13c0-1.9-1.6-3.7-3.5-3.7zm193.7-68.1H327.3c-1.9 0-3.7 1.6-3.7 3.7v81.3c0 1.9 1.6 3.7 3.7 3.7h52.2c2.1 0 3.7-1.6 3.7-3.7V265c0-2.1-1.6-3.7-3.7-3.7H344V247.7h35.5c2.1 0 3.7-1.6 3.7-3.7V230.9c0-2.1-1.6-3.7-3.7-3.7H344V213.5h35.5c2.1 0 3.7-1.6 3.7-3.7v-13c-.1-1.9-1.7-3.7-3.7-3.7zM512 93.4V419.4c-.1 51.2-42.1 92.7-93.4 92.6H92.6C41.4 511.9-.1 469.8 0 418.6V92.6C.1 41.4 42.2-.1 93.4 0H419.4c51.2 .1 92.7 42.1 92.6 93.4zM441.6 233.5c0-83.4-83.7-151.3-186.4-151.3s-186.4 67.9-186.4 151.3c0 74.7 66.3 137.4 155.9 149.3c21.8 4.7 19.3 12.7 14.4 42.1c-.8 4.7-3.8 18.4 16.1 10.1s107.3-63.2 146.5-108.2c27-29.7 39.9-59.8 39.9-93.1z"/></svg></span></i> </a></div><div class="jeg_aside_item jeg_aside_copyright">
+	<p>We welcome partnership inquiries and product review opportunities from smartphone manufacturers, iPhone accessory brands, and app developers.koc <i class="fa fa-envelope-o"></i> kocpc.com.tw｜<a title="Privacy Policy" href="https://www.koc.com.tw/%e9%9a%b1%e7%a7%81%e6%94%bf%e7%ad%96">Privacy Policy</a> ｜Hosting &amp; Maintenance: <a title="Fast Line Taiwan" target="_blank" href="https://www.fast-line.tw/">Fast Line Taiwan</a>, <a title="A-Chang Digital Technology" target="_blank" href="https://achang.tw/">A-Chang Digital Technology</a></p>
+</div>    </div>
+</div>    </div>
+</div><div class="jeg_read_progress_wrapper"></div>			<script>
+				( () => {
+					const lazyloadRunObserver = () => {
+						const lazyloadBackgrounds = document.querySelectorAll( `.e-con.e-parent:not(.e-lazyloaded)` );
+						const lazyloadBackgroundObserver = new IntersectionObserver( ( entries ) => {
+							entries.forEach( ( entry ) => {
+								if ( entry.isIntersecting ) {
+									let lazyloadBackground = entry.target;
+									if( lazyloadBackground ) {
+										lazyloadBackground.classList.add( 'e-lazyloaded' );
+									}
+									lazyloadBackgroundObserver.unobserve( entry.target );
+								}
+							});
+						}, { rootMargin: '200px 0px 200px 0px' } );
+						lazyloadBackgrounds.forEach( ( lazyloadBackground ) => {
+							lazyloadBackgroundObserver.observe( lazyloadBackground );
+						} );
+					};
+					const events = [
+						'DOMContentLoaded',
+						'elementor/lazyload/observe',
+					];
+					events.forEach( ( event ) => {
+						document.addEventListener( event, lazyloadRunObserver );
+					} );
+				} )();
+			</script>
+			<script id="achang-pencil-box-js" src="https://en.kocpc.com.tw/wp-content/plugins/achang-pencil-box/public/js/achang-pencil-box-public.js?ver=1.9.4.1786511231.1.0.0"></script>
+<script id="wpascript-js" src="https://en.kocpc.com.tw/wp-content/plugins/honeypot/includes/js/wpa.js?ver=2.5.1"></script>
+<script id="wpascript-js-after">
+wpa_field_info = JSON.parse(atob("eyJ3cGFfZmllbGRfbmFtZSI6Im5neWR2dDc4NTciLCJ3cGFfZmllbGRfdmFsdWUiOjQyMDI4MCwid3BhX2FkZF90ZXN0Ijoibm8ifQ=="));
+//# sourceURL=wpascript-js-after
+</script>
+<script id="jnews-autoload-js" src="https://en.kocpc.com.tw/wp-content/plugins/jnews-auto-load-post/assets/js/jquery.autoload.js"></script>
+<script async data-wp-strategy="async" fetchpriority="low" id="comment-reply-js" src="https://en.kocpc.com.tw/wp-includes/js/comment-reply.min.js?ver=7.0.9"></script>
+<script id="hoverIntent-js" src="https://en.kocpc.com.tw/wp-includes/js/hoverIntent.min.js?ver=1.10.2"></script>
+<script id="imagesloaded-js" src="https://en.kocpc.com.tw/wp-includes/js/imagesloaded.min.js?ver=5.0.0"></script>
+<script id="isotope-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/isotope.js?ver=1.0.0"></script>
+<script id="lazysizes-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/lazysizes.js?ver=1.0.0"></script>
+<script id="bgset-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/ls.bgset.js?ver=1.0.0"></script>
+<script id="superfish-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/superfish.js?ver=1.0.0"></script>
+<script id="theia-sticky-sidebar-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/theia-sticky-sidebar.js?ver=1.0.0"></script>
+<script id="waypoint-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.waypoints.js?ver=1.0.0"></script>
+<script id="scrollto-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.scrollTo.js?ver=1.0.0"></script>
+<script id="parallax-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.parallax.js?ver=1.0.0"></script>
+<script id="okaynav-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.okayNav.js?ver=1.0.0"></script>
+<script id="mousewheel-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.mousewheel.js?ver=1.0.0"></script>
+<script id="modernizr-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/modernizr-custom.js?ver=1.0.0"></script>
+<script id="smartresize-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.smartresize.js?ver=1.0.0"></script>
+<script id="chosen-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/chosen.jquery.js?ver=1.0.0"></script>
+<script id="magnific-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.magnific-popup.js?ver=1.0.0"></script>
+<script id="jnews-gif-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.jnewsgif.js?ver=1.0.0"></script>
+<script id="jnews-sticky-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.jsticky.js?ver=1.0.0"></script>
+<script id="jquery-transit-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.transit.min.js?ver=1.0.0"></script>
+<script id="jnews-landing-module-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/jquery.module.js?ver=1.0.0"></script>
+<script id="jnews-main-js-extra">
+var jnewsoption = {"login_reload":"https://en.kocpc.com.tw/archives/28114","popup_script":"magnific","single_gallery":"","ismobile":"","isie":"","sidefeed_ajax":"","language":"en_US","module_prefix":"jnews_module_ajax_","live_search":"","postid":"28114","isblog":"1","admin_bar":"0","follow_video":"","follow_position":"top_right","rtl":"0","gif":"","lang":{"invalid_recaptcha":"Invalid Recaptcha!","empty_username":"Please enter your username!","empty_email":"Please enter your email!","empty_password":"Please enter your password!"},"recaptcha":"0","site_slug":"/","site_domain":"en.kocpc.com.tw","zoom_button":"0","dm_cookie_time":"0","custom_login":"","autoload_limit":"7","autoload_content":"tag"};
+//# sourceURL=jnews-main-js-extra
+</script>
+<script id="jnews-main-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/main.js?ver=1.0.0"></script>
+<script id="jnews-zoom-button-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/zoom-button.js?ver=1.0.0"></script>
+<script id="jnews-popup-post-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/popup-post.js?ver=1.0.0"></script>
+<script id="jnews-darkmode-js" src="https://en.kocpc.com.tw/wp-content/themes/jnews/assets/js/darkmode.js?ver=1.0.0"></script>
+<script id="advanced-ads-find-adblocker-js" src="https://en.kocpc.com.tw/wp-content/plugins/advanced-ads/admin/assets/js/advertisement.js"></script>
+<script async data-wp-strategy="async" id="kocpc-x-widgets-js" src="https://platform.x.com/widgets.js"></script>
+<script id="jetpack-stats-js-before">
+_stq = window._stq || [];
+_stq.push([ "view", {"v":"ext","blog":"256818003","post":"28114","tz":"8","srv":"en.kocpc.com.tw","j":"1:16.5"} ]);
+_stq.push([ "clickTrackerInit", "256818003", "28114" ]);
+//# sourceURL=jetpack-stats-js-before
+</script>
+<script data-wp-strategy="defer" defer fetchpriority="low" id="jetpack-stats-js" src="https://stats.wp.com/e-202651.js"></script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://en.kocpc.com.tw/wp-includes/js/wp-emoji-release.min.js?ver=7.0.9"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const r=JSON.parse(t.text),s=(window._wpemojiSettings=r,"wpEmojiSettingsSupports"),o=["flag","emoji"];function i(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function c(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function p(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\u1fac8")}return!1}function f(e,t,n,r){let a;const s=(a="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0}),o=(s.textBaseline="top",s.font="600 32px Arial",{});return e.forEach(e=>{o[e]=t(s,e,n,r)}),o}function a(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}r.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{let n=function(){try{var e=JSON.parse(sessionStorage.getItem(s));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(o),u.toString(),c.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{i(n=e.data),a.terminate(),t(n)})}catch(e){}i(n=f(o,u,c,p))}t(n)}).then(e=>{for(const n in e)r.supports[n]=e[n],r.supports.everything=r.supports.everything&&r.supports[n],"flag"!==n&&(r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&r.supports[n]);var t;r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&!r.supports.flag,r.supports.everything||((t=r.source||{}).concatemoji?a(t.concatemoji):t.wpemoji&&t.twemoji&&(a(t.twemoji),a(t.wpemoji)))});
+//# sourceURL=https://en.kocpc.com.tw/wp-includes/js/wp-emoji-loader.min.js
+</script>
+<script type="module">;/*! instant.page v5.1.1 - (C) 2019-2020 Alexandre Dieulot - https://instant.page/license */
+let t,e;const n=new Set,o=document.createElement("link"),i=o.relList&&o.relList.supports&&o.relList.supports("prefetch")&&window.IntersectionObserver&&"isIntersecting"in IntersectionObserverEntry.prototype,s="instantAllowQueryString"in document.body.dataset,a="instantAllowExternalLinks"in document.body.dataset,r="instantWhitelist"in document.body.dataset,c="instantMousedownShortcut"in document.body.dataset,d=1111;let l=65,u=!1,f=!1,m=!1;if("instantIntensity"in document.body.dataset){const t=document.body.dataset.instantIntensity;if("mousedown"==t.substr(0,9))u=!0,"mousedown-only"==t&&(f=!0);else if("viewport"==t.substr(0,8))navigator.connection&&(navigator.connection.saveData||navigator.connection.effectiveType&&navigator.connection.effectiveType.includes("2g"))||("viewport"==t?document.documentElement.clientWidth*document.documentElement.clientHeight<45e4&&(m=!0):"viewport-all"==t&&(m=!0));else{const e=parseInt(t);isNaN(e)||(l=e)}}if(i){const n={capture:!0,passive:!0};if(f||document.addEventListener("touchstart",function(t){e=performance.now();const n=t.target.closest("a");h(n)&&v(n.href)},n),u?c||document.addEventListener("mousedown",function(t){const e=t.target.closest("a");h(e)&&v(e.href)},n):document.addEventListener("mouseover",function(n){if(performance.now()-e<d)return;if(!("closest"in n.target))return;const o=n.target.closest("a");h(o)&&(o.addEventListener("mouseout",p,{passive:!0}),t=setTimeout(()=>{v(o.href),t=void 0},l))},n),c&&document.addEventListener("mousedown",function(t){if(performance.now()-e<d)return;const n=t.target.closest("a");if(t.which>1||t.metaKey||t.ctrlKey)return;if(!n)return;n.addEventListener("click",function(t){1337!=t.detail&&t.preventDefault()},{capture:!0,passive:!1,once:!0});const o=new MouseEvent("click",{view:window,bubbles:!0,cancelable:!1,detail:1337});n.dispatchEvent(o)},n),m){let t;(t=window.requestIdleCallback?t=>{requestIdleCallback(t,{timeout:1500})}:t=>{t()})(()=>{const t=new IntersectionObserver(e=>{e.forEach(e=>{if(e.isIntersecting){const n=e.target;t.unobserve(n),v(n.href)}})});document.querySelectorAll("a").forEach(e=>{h(e)&&t.observe(e)})})}}function p(e){e.relatedTarget&&e.target.closest("a")==e.relatedTarget.closest("a")||t&&(clearTimeout(t),t=void 0)}function h(t){if(t&&t.href&&(!r||"instant"in t.dataset)&&(a||t.origin==location.origin||"instant"in t.dataset)&&["http:","https:"].includes(t.protocol)&&("http:"!=t.protocol||"https:"!=location.protocol)&&(s||!t.search||"instant"in t.dataset)&&!(t.hash&&t.pathname+t.search==location.pathname+location.search||"noInstant"in t.dataset))return!0}function v(t){if(n.has(t))return;const e=document.createElement("link");e.rel="prefetch",e.href=t,document.head.appendChild(e),n.add(t)}</script><div class="jeg_ad jnews_mobile_sticky_ads "></div><style id="jeg_dynamic_css" type="text/css" data-type="jeg_custom-css">body { --j-entry-link-color : #4578c4ff; } .entry-content .content-inner a:not(.jeg_postblock a) { color : #4578c4ff; } .jeg_topbar .jeg_nav_row, .jeg_topbar .jeg_search_no_expand .jeg_search_input { line-height : 0px; } .jeg_topbar .jeg_nav_row, .jeg_topbar .jeg_nav_icon { height : 0px; } .jeg_topbar .jeg_logo_img { max-height : 0px; } .jeg_mobile_midbar, .jeg_mobile_midbar.dark { background : #f5f5f5ff; } .jeg_footer_content,.jeg_footer.dark .jeg_footer_content { background-color : #ffffffff; color : #333333ff; } .jeg_footer_secondary,.jeg_footer.dark .jeg_footer_secondary,.jeg_footer_bottom,.jeg_footer.dark .jeg_footer_bottom,.jeg_footer_sidecontent .jeg_footer_primary { color : #333333ff; } .jeg_menu_footer li:not(:last-child):after,.jeg_footer.dark .jeg_menu_footer li:not(:last-child):after { color : #333333ff; } body,input,textarea,select,.chosen-container-single .chosen-single,.btn,.button { font-family: "Noto Sans TC",Helvetica,Arial,sans-serif; } .jeg_header, .jeg_mobile_wrapper { font-family: "Noto Sans TC",Helvetica,Arial,sans-serif; } .jeg_main_menu > li > a { font-family: "Noto Sans TC",Helvetica,Arial,sans-serif; } h3.jeg_block_title, .jeg_footer .jeg_footer_heading h3, .jeg_footer .widget h2, .jeg_tabpost_nav li { font-family: "Noto Sans TC",Helvetica,Arial,sans-serif; } .jeg_post_title, .entry-header .jeg_post_title, .jeg_single_tpl_2 .entry-header .jeg_post_title, .jeg_single_tpl_3 .entry-header .jeg_post_title, .jeg_single_tpl_6 .entry-header .jeg_post_title, .jeg_content .jeg_custom_title_wrapper .jeg_post_title { font-family: "Noto Sans TC",Helvetica,Arial,sans-serif; } .jeg_post_excerpt p, .content-inner p { font-family: "Noto Sans TC",Helvetica,Arial,sans-serif; } </style><script type="text/javascript">;!function(){"use strict";window.jnews=window.jnews||{},window.jnews.first_load=window.jnews.first_load||{},window.jnews.first_load=function(){var e=this,t=jnews.library,n="object"==typeof jnews&&"object"==typeof jnews.library;e.data=null,e.run_ajax=!0,e.run_loginregister=!0,e.clear=function(){e.run_ajax=!0,e.run_loginregister=!0,e.data=null},e.init=function(){n&&(t.globalBody.querySelectorAll(".jeg_popup_account").length&&jnews.loginregister&&(e.run_loginregister=!1,""===jnewsoption.custom_login&&(jnews.loginregister.init(),jnews.loginregister.hook_form())),jfla.length&&e.run_ajax&&(e.run_ajax=!1,e.do_ajax({action:"jnews_first_load_action",jnews_id:jnewsoption.postid,load_action:jfla})))},e.update_counter=function(){if(n){var o={total_view:t.globalBody.querySelectorAll(".jeg_share_stats .jeg_views_count .counts"),total_share:t.globalBody.querySelectorAll(".jeg_share_stats .jeg_share_count .counts"),total_comment:t.globalBody.querySelectorAll(".jeg_meta_comment a span")};t.forEach(Object.entries(e.data.counter),function([e,n]){o[e].length&&t.forEach(o[e],function(e,o){t.setText(e,n)})})}},e.do_ajax=function(o){if(n){var a=new XMLHttpRequest;a.onreadystatechange=function(){XMLHttpRequest.DONE===a.readyState&&200==a.status&&(e.data=JSON.parse(a.responseText),e.data.counter&&"object"==typeof e.data.counter&&e.update_counter())},a.open("POST",jnews_ajax_url,!0),a.setRequestHeader("Content-Type","application/x-www-form-urlencoded; charset=UTF-8"),a.send(t.httpBuildQuery(o))}}},window.jnews.first_load=new window.jnews.first_load,jnews.first_load.init()}();</script><script>!function(){window.advanced_ads_ready_queue=window.advanced_ads_ready_queue||[],advanced_ads_ready_queue.push=window.advanced_ads_ready;for(var d=0,a=advanced_ads_ready_queue.length;d<a;d++)advanced_ads_ready(advanced_ads_ready_queue[d])}();</script>
+</body>
+</html>
+
+
+<!-- Page cached by LiteSpeed Cache 7.9.5 on 2026-12-20 14:41:39 -->

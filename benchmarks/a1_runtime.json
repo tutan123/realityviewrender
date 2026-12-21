@@ -1,0 +1,355 @@
+{
+  "schema": "drive-render-a1-runtime-v1",
+  "date": "2026-12-20",
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 3060 12GB",
+    "driver": "621.47",
+    "python": "3.13.14",
+    "torch": "2.8.0+cu128",
+    "official_expected_torch": "2.10",
+    "official_commit": "1179cbdd0229e3dc89946d66f1fa25508086a627",
+    "triton": "vendored triton_windows 3.4.0.post21 (tmp/tesla/v4/moge/deps)",
+    "note": "Official package unchanged. Our a1_runtime_assets.py rebuilt an equivalent Wan2.1_VAE.pth from the local Diffusers VAE and installed the already-verified UMT5 prompt context into the official prompt cache. No downloads."
+  },
+  "scope": "37 frames for compact jp1341 follow (320x192, two window-end refs) and 17 frames for official native preview argoverse2/161 (832x480, orbit, reference-free); both 1.3B two-step Euler, seed58341. Native 37 frames and all full-default optimized paths fail on this box as separately recorded.",
+  "rows": [
+    {
+      "variant": "compact_official_default",
+      "status": "failed",
+      "profile": "default",
+      "error_last_line": "OverflowError('Python int too large to convert to C long')"
+    },
+    {
+      "variant": "compact_official_eager_fused_novae",
+      "status": "ok",
+      "family": "compact",
+      "input": "tmp\\base15\\scenes\\stream\\follow\\jp1341\\scene.npz",
+      "resolution": [
+        320,
+        192
+      ],
+      "frames": 37,
+      "steps": 2,
+      "seed": 58341,
+      "profile": "eager_fused_novae",
+      "backend": "sdpa",
+      "load_seconds": 3.69488409999758,
+      "first_call_seconds": 6.8931815000250936,
+      "steady_seconds": [
+        5.743115300079808,
+        5.753597900038585,
+        5.731994800036773
+      ],
+      "steady_median_seconds": 5.743115300079808,
+      "steady_fps": 6.442496461717535,
+      "first_frame_seconds": 4.045764000038616,
+      "peak_mib": 3870.275390625,
+      "call_hashes": [
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71",
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71",
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71",
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71"
+      ],
+      "deterministic": true
+    },
+    {
+      "variant": "compact_official_eager_graph",
+      "status": "ok",
+      "family": "compact",
+      "input": "tmp\\base15\\scenes\\stream\\follow\\jp1341\\scene.npz",
+      "resolution": [
+        320,
+        192
+      ],
+      "frames": 37,
+      "steps": 2,
+      "seed": 58341,
+      "profile": "eager_graph",
+      "backend": "sdpa",
+      "load_seconds": 2.7443370999535546,
+      "first_call_seconds": 6.480943600065075,
+      "steady_seconds": [
+        5.838129399926402,
+        5.834220599965192
+      ],
+      "steady_median_seconds": 5.836174999945797,
+      "steady_fps": 6.339768769843885,
+      "first_frame_seconds": 3.5418328000232577,
+      "peak_mib": 3966.396484375,
+      "call_hashes": [
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71",
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71",
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71"
+      ],
+      "deterministic": true
+    },
+    {
+      "variant": "compact_official_eager_graph_novae",
+      "status": "ok",
+      "family": "compact",
+      "input": "tmp\\base15\\scenes\\stream\\follow\\jp1341\\scene.npz",
+      "resolution": [
+        320,
+        192
+      ],
+      "frames": 37,
+      "steps": 2,
+      "seed": 58341,
+      "profile": "eager_graph_novae",
+      "backend": "sdpa",
+      "load_seconds": 2.925754400086589,
+      "first_call_seconds": 6.671739400015213,
+      "steady_seconds": [
+        5.6890040000434965,
+        5.697144099976867
+      ],
+      "steady_median_seconds": 5.693074050010182,
+      "steady_fps": 6.499125020152132,
+      "first_frame_seconds": 3.7244856000179425,
+      "peak_mib": 3975.8974609375,
+      "call_hashes": [
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71",
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71",
+        "57225bf18e69d343e5564b61bbafc85434a8bcfbbaf64dcc53b7fded61218c71"
+      ],
+      "deterministic": true
+    },
+    {
+      "variant": "compact_official_noaccel",
+      "status": "ok",
+      "family": "compact",
+      "input": "tmp\\base15\\scenes\\stream\\follow\\jp1341\\scene.npz",
+      "resolution": [
+        320,
+        192
+      ],
+      "frames": 37,
+      "steps": 2,
+      "seed": 58341,
+      "profile": "noaccel",
+      "backend": "sdpa",
+      "load_seconds": 33.64554880000651,
+      "first_call_seconds": 6.37932309997268,
+      "steady_seconds": [
+        5.712832499993965,
+        5.719845799962059
+      ],
+      "steady_median_seconds": 5.716339149978012,
+      "steady_fps": 6.472674036519041,
+      "first_frame_seconds": 3.5203745000762865,
+      "peak_mib": 3984.47705078125,
+      "call_hashes": [
+        "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab",
+        "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab",
+        "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab"
+      ],
+      "deterministic": true
+    },
+    {
+      "variant": "compact_old_wrapper",
+      "status": "ok",
+      "family": "compact",
+      "input": "tmp\\base15\\scenes\\stream\\follow\\jp1341\\scene.npz",
+      "resolution": [
+        320,
+        192
+      ],
+      "frames": 37,
+      "steps": 2,
+      "seed": 58341,
+      "profile": "noaccel",
+      "backend": "manual",
+      "load_seconds": 6.129638500045985,
+      "first_call_seconds": 6.217876599985175,
+      "steady_seconds": [
+        5.743432099930942,
+        5.744993400061503
+      ],
+      "steady_median_seconds": 5.7442127499962226,
+      "steady_fps": 6.441265602501288,
+      "first_frame_seconds": 3.3443384000565857,
+      "peak_mib": 3982.80126953125,
+      "call_hashes": [
+        "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab",
+        "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab",
+        "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab"
+      ],
+      "deterministic": true
+    },
+    {
+      "variant": "native_official_eager_fused_nocao",
+      "status": "failed",
+      "profile": "eager_fused_nocao",
+      "error_last_line": "AcceleratorError('CUDA error: out of memory\\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\\n')"
+    },
+    {
+      "variant": "native_official_eager_fused_novae",
+      "status": "ok",
+      "family": "native",
+      "input": "F:\\AgenticRobot\\driverender_github\\DriveRender-official\\DriveRender\\realityview\\examples\\argoverse2\\161",
+      "resolution": [
+        832,
+        480
+      ],
+      "frames": 17,
+      "steps": 2,
+      "seed": 58341,
+      "profile": "eager_fused_novae",
+      "backend": "sdpa",
+      "load_seconds": 34.156688799965195,
+      "first_call_seconds": 24.83809879992623,
+      "steady_seconds": [
+        20.59005750005599
+      ],
+      "steady_median_seconds": 20.59005750005599,
+      "steady_fps": 0.8256412105674679,
+      "first_frame_seconds": 24.80564979999326,
+      "peak_mib": 7431.8408203125,
+      "call_hashes": [
+        "18bdc574b7b1c32eeaadcd469e5ce4139983689ba0e8e3c526f5956141ae3a21",
+        "18bdc574b7b1c32eeaadcd469e5ce4139983689ba0e8e3c526f5956141ae3a21"
+      ],
+      "deterministic": true
+    },
+    {
+      "variant": "native_official_noaccel",
+      "status": "failed",
+      "profile": "noaccel",
+      "error_last_line": "OutOfMemoryError('CUDA out of memory. Tried to allocate 440.00 MiB. GPU 0 has a total capacity of 12.00 GiB of which 989.98 MiB is free. Of the allocated memory 6.74 GiB is allocated by PyTorch, and 1.73 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)')"
+    },
+    {
+      "variant": "native_old_wrapper",
+      "status": "ok",
+      "family": "native",
+      "input": "F:\\AgenticRobot\\driverender_github\\DriveRender-official\\DriveRender\\realityview\\examples\\argoverse2\\161",
+      "resolution": [
+        832,
+        480
+      ],
+      "frames": 17,
+      "steps": 2,
+      "seed": 58341,
+      "profile": "noaccel",
+      "backend": "manual",
+      "load_seconds": 32.72391520009842,
+      "first_call_seconds": 29.850403500022367,
+      "steady_seconds": [
+        32.34459390002303
+      ],
+      "steady_median_seconds": 32.34459390002303,
+      "steady_fps": 0.5255901512489819,
+      "first_frame_seconds": 29.849279700079933,
+      "peak_mib": 7486.2978515625,
+      "call_hashes": [
+        "d252f3fa9be7c2b6f21d427ea3e15b72681b8df2027091f311ba416b13ba505f",
+        "62955480126d01c687983005fd31ea092e4894a28a98491030bf0d88db6955d0"
+      ],
+      "deterministic": false
+    }
+  ],
+  "parity": [
+    {
+      "a": "compact_old_wrapper",
+      "b": "compact_official_noaccel",
+      "note": "no fused RoPE, identical weights/math",
+      "mae": 0.0,
+      "rmse": 0.0,
+      "psnr": null,
+      "max_abs": 0.0,
+      "values_gt5": 0
+    },
+    {
+      "a": "compact_old_wrapper",
+      "b": "compact_official_eager_fused_novae",
+      "note": "official fused FP32 RoPE",
+      "mae": 1.6789156198501587,
+      "rmse": 3.150876144391417,
+      "psnr": 38.16217696611019,
+      "max_abs": 136.0,
+      "values_gt5": 401863
+    },
+    {
+      "a": "compact_old_wrapper",
+      "b": "compact_official_eager_graph_novae",
+      "note": "official fused RoPE + DiT CUDA Graph",
+      "mae": 1.6789156198501587,
+      "rmse": 3.150876144391417,
+      "psnr": 38.16217696611019,
+      "max_abs": 136.0,
+      "values_gt5": 401863
+    },
+    {
+      "a": "native_old_wrapper",
+      "b": "native_official_eager_fused_novae",
+      "note": "official fused RoPE + fused/channels-last VAE",
+      "mae": 0.869608998298645,
+      "rmse": 1.6664142020063066,
+      "psnr": 43.695144444120935,
+      "max_abs": 88.0,
+      "values_gt5": 288028
+    }
+  ],
+  "attempts": [
+    {
+      "name": "official_default_native_without_msvc",
+      "status": "failed",
+      "reason": "Inductor/Triton driver compile: Failed to find C compiler"
+    },
+    {
+      "name": "official_default_native_with_msvc",
+      "status": "failed",
+      "reason": "After successful compile, static CUDA launcher raised OverflowError: Python int too large to convert to C long; no video produced"
+    },
+    {
+      "name": "official_default_compact_with_msvc",
+      "status": "failed",
+      "reason": "Same Inductor static CUDA launcher OverflowError at sequence 3600; no video produced"
+    },
+    {
+      "name": "official_eager_dit_graph_native17_vae_graph_on",
+      "status": "failed",
+      "reason": "CUDA OOM during VAE forward; graph pools plus 12GB budget"
+    },
+    {
+      "name": "official_eager_dit_graph_native17_vae_graph_off",
+      "status": "failed",
+      "reason": "CUDA OOM during VAE forward at 480x832, 37 frames; 12GB budget"
+    },
+    {
+      "name": "official_native37_fused_no_graph_channelslast",
+      "status": "failed",
+      "reason": "CUDA OOM during VAE forward at 37 native frames"
+    },
+    {
+      "name": "official_native37_noaccel_channelslast_off",
+      "status": "failed",
+      "reason": "CUDA OOM during VAE forward at 37 native frames"
+    },
+    {
+      "name": "native_old_wrapper_native37",
+      "status": "failed",
+      "reason": "CUDA OOM during VAE forward at 37 native frames (same available GPU budget)"
+    },
+    {
+      "name": "official_native17_no_graph_fused_true_channelslast_false",
+      "status": "failed",
+      "reason": "CUDA OOM in VAE normalization; channels-last was needed to fit this native17 path on the current free GPU memory"
+    },
+    {
+      "name": "official_native17_no_compile_dit_graph_fused_true_channelslast_true",
+      "status": "ok",
+      "reason": "Executable official subset; no finite CUDA Graph on native due memory"
+    }
+  ],
+  "decision": {
+    "full_default_executable": false,
+    "best_executable_official_compact": "compact_official_eager_graph_novae (no compile, no VAE graph; DiT CUDA Graph + fused RoPE + channels-last VAE)",
+    "compact_old_median": 5.745,
+    "compact_best_official_median": 5.697,
+    "compact_change_percent": 0.8355091383812017,
+    "native_cold_old": 29.85,
+    "native_cold_official": 24.838,
+    "native_cold_change_percent": 16.79061976549414,
+    "conclusion": "The official full default compiles but its Inductor Triton kernel cannot launch on this Windows torch2.8/triton-windows stack, and graph/VAE graph combinations exceed 12GB. With the strongest executable official subset, compact V15+refs steady speed is effectively unchanged (about 1% of one seed, within run-to-run scale), so the prior V21 compact speed conclusion is not overturned. Official executable path is meaningfully faster at native 832x480 cold (about17%), and deterministic; full native37 does not fit on the currently available GPU memory. We must report 'official full default not executable here' rather than equate a fallback subset to official full runtime."
+  }
+}

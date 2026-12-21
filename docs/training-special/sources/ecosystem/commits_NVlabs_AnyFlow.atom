@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/NVlabs/AnyFlow/commits/main</id>
+  <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commits/main"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/NVlabs/AnyFlow/commits/main.atom"/>
+  <title>Recent Commits to AnyFlow:main</title>
+  <updated>2026-12-08T02:00:13Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/4574824f514fbd34db6e67e4e80ba52dd31e254c</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/4574824f514fbd34db6e67e4e80ba52dd31e254c"/>
+    <title>
+        Merge pull request #17 from FrancescoSaverioZuppichini/docs/tela-infe…
+    </title>
+    <updated>2026-12-08T02:00:13Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #17 from FrancescoSaverioZuppichini/docs/tela-inference
+
+Update AnyFlow 2.0 README with native C++/CUDA inference (tela)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/114f3dd67d0c0733ab2f427ad1fbac8365a85ccf</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/114f3dd67d0c0733ab2f427ad1fbac8365a85ccf"/>
+    <title>
+        docs(AnyFlow2.0): add native C++/CUDA inference note for tela
+    </title>
+    <updated>2026-12-07T19:38:23Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/15908060?s=30&amp;v=4"/>
+    <author>
+      <name>FrancescoSaverioZuppichini</name>
+      <uri>https://github.com/FrancescoSaverioZuppichini</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs(AnyFlow2.0): add native C++/CUDA inference note for tela&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/84692909bc709a11552b4ad5e366f18d5bfaee93</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/84692909bc709a11552b4ad5e366f18d5bfaee93"/>
+    <title>
+        Separate logging sections in training configs
+    </title>
+    <updated>2026-12-07T14:26:06Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Separate logging sections in training configs&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/392b6edbcc0f277ad2631f414a35379b6667f336</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/392b6edbcc0f277ad2631f414a35379b6667f336"/>
+    <title>
+        Remove legacy AnyFlow2 delta time embeddings
+    </title>
+    <updated>2026-12-07T11:44:15Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Remove legacy AnyFlow2 delta time embeddings&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8bc63861f42f4f1cc0bd4e362d4dff22d1e3891f</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/8bc63861f42f4f1cc0bd4e362d4dff22d1e3891f"/>
+    <title>
+        Standardize AnyFlow2 curvature head class name
+    </title>
+    <updated>2026-12-07T11:33:34Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Standardize AnyFlow2 curvature head class name&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/c6d42ce6036bee2ac2ad428d4570ac72b5ada839</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/c6d42ce6036bee2ac2ad428d4570ac72b5ada839"/>
+    <title>
+        Fix H3 T2VA final step scale to match paper
+    </title>
+    <updated>2026-12-07T04:44:50Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Fix H3 T2VA final step scale to match paper&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/3ed559811c788feb87b22d9a6ea4aa4a3291cdf5</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/3ed559811c788feb87b22d9a6ea4aa4a3291cdf5"/>
+    <title>
+        Simplify AnyFlow2 Gradio demo navigation links
+    </title>
+    <updated>2026-12-06T16:25:21Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Simplify AnyFlow2 Gradio demo navigation links&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/007712cdc45e3a82b092689ea2a3e56130246909</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/007712cdc45e3a82b092689ea2a3e56130246909"/>
+    <title>
+        Show ComfyUI as a badge beside the Gradio demo
+    </title>
+    <updated>2026-12-06T16:16:54Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Show ComfyUI as a badge beside the Gradio demo&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/866610bc2a79d2c098097795770159fbc0664929</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/866610bc2a79d2c098097795770159fbc0664929"/>
+    <title>
+        Add AnyFlow2 Gradio and ComfyUI source links and release news
+    </title>
+    <updated>2026-12-06T16:15:13Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add AnyFlow2 Gradio and ComfyUI source links and release news&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/a395cfaae3c8702dea68c6bef32a656a0fa83b10</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/a395cfaae3c8702dea68c6bef32a656a0fa83b10"/>
+    <title>
+        Add AnyFlow2 Hugging Face demo links and label project badges
+    </title>
+    <updated>2026-12-06T16:07:00Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add AnyFlow2 Hugging Face demo links and label project badges&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/3703f49ab0156064f9fdb023d93134446a01d927</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/3703f49ab0156064f9fdb023d93134446a01d927"/>
+    <title>
+        Remove unused AnyFlow2 Wan latent extraction method
+    </title>
+    <updated>2026-12-06T16:01:45Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Remove unused AnyFlow2 Wan latent extraction method&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/263a9807aa236a2f30dcd6a184d8ea35eab198e1</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/263a9807aa236a2f30dcd6a184d8ea35eab198e1"/>
+    <title>
+        docs: rename AnyFlow1 conda environment to anyflow
+    </title>
+    <updated>2026-12-06T05:25:21Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: rename AnyFlow1 conda environment to anyflow&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/256fc89127abdda6b8d44cf32efd34a78a2f4f82</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/256fc89127abdda6b8d44cf32efd34a78a2f4f82"/>
+    <title>
+        refactor: rename far package to anyflow in both versions
+    </title>
+    <updated>2026-12-06T05:24:16Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;refactor: rename far package to anyflow in both versions&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/bcd1561551af3d4e373a2e747d943e6f32604d04</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/bcd1561551af3d4e373a2e747d943e6f32604d04"/>
+    <title>
+        docs: update AnyFlow2 acknowledgements to SMD and PTD
+    </title>
+    <updated>2026-12-06T00:42:09Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: update AnyFlow2 acknowledgements to SMD and PTD&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8da70db572f8b336c219a4a626e017103b372455</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/8da70db572f8b336c219a4a626e017103b372455"/>
+    <title>
+        docs: link precomputed samples and describe scoring
+    </title>
+    <updated>2026-12-05T14:26:40Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: link precomputed samples and describe scoring&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/2ef08b89e150b6c00a8e89ce7419cd12c262674b</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/2ef08b89e150b6c00a8e89ce7419cd12c262674b"/>
+    <title>
+        docs: document Ref2VA training and benchmark data preparation
+    </title>
+    <updated>2026-12-05T10:29:56Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: document Ref2VA training and benchmark data preparation&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8edd3f12c2b6d35d2cdea744280ea71398ce05a4</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/8edd3f12c2b6d35d2cdea744280ea71398ce05a4"/>
+    <title>
+        docs: update AnyFlow2 dataset links to dc-ai
+    </title>
+    <updated>2026-12-05T02:01:06Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: update AnyFlow2 dataset links to dc-ai&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/b35a0284a9571305b2d47165ab3a59680103725f</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/b35a0284a9571305b2d47165ab3a59680103725f"/>
+    <title>
+        docs: update AnyFlow2 model links to dc-ai
+    </title>
+    <updated>2026-12-05T01:50:02Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: update AnyFlow2 model links to dc-ai&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/c350c266c273061ceb3da1b52c0854ef00b385f3</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/c350c266c273061ceb3da1b52c0854ef00b385f3"/>
+    <title>
+        docs: refine evaluation metric references and sample labels
+    </title>
+    <updated>2026-12-04T14:07:08Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: refine evaluation metric references and sample labels&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/e798c2056a56e03ee088a917716db8666be58bba</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/AnyFlow/commit/e798c2056a56e03ee088a917716db8666be58bba"/>
+    <title>
+        docs: refine evaluation workflow and simplify scorer configuration
+    </title>
+    <updated>2026-12-04T13:06:13Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/31696690?s=30&amp;v=4"/>
+    <author>
+      <name>guyuchao</name>
+      <uri>https://github.com/guyuchao</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: refine evaluation workflow and simplify scorer configuration&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

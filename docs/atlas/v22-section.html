@@ -1,0 +1,28 @@
+<div class="v22-panel">
+  <div class="eyebrow">HYPOTHESIS → CONTROLLED RUN → DECISION</div>
+  <h3>把已学好的“一步到位”残差，只加回两步的第一步，能让它兼得质量与速度吗？</h3>
+  <p>V22 不训练任何新参数：沿用 V21 的三份输出层残差矩阵（两条跟车训练行程 × 六个种子），只在每窗第一次速度评估上加回对应残差，第二次保持原权重。两窗仍是 17 + 20 帧、四次的 DiT-head 调用，因此它和标准两步同算力，而不是免费的一步。</p>
+  <div class="v22-steps">
+    <div class="v22-step on"><small>WINDOW 1 · CALL 0 · σ=1</small><b>加 <code>first</code></b><span>首窗第一步改为端点残差修正后的速度；Euler 从 1 走向 5/6。</span></div>
+    <div class="v22-step off"><small>WINDOW 1 · CALL 1 · σ=5/6</small><b>原权重第二步</b><span>未再注入残差；但看到的中间状态已被第一步改变。</span></div>
+    <div class="v22-step on"><small>WINDOW 2 · CALL 2 · σ=1</small><b>加 <code>self_history</code></b><span>历史取首窗最终输出末三格；它并非 V21 训练此头时的一步历史。</span></div>
+    <div class="v22-step off"><small>WINDOW 2 · CALL 3 · σ=5/6</small><b>原权重第二步</b><span>保留两次评估的原始调度；同源图、同射线、同种子。</span></div>
+  </div>
+  <div class="v22-grid">
+    <div class="v22-stat"><b>11.51 <span style="font-size:15px;color:#a3c2ba">vs 15.46</span></b><small>三条跟车对两步教师 MAE · V22 vs V21 全一步（越低越好）</small></div>
+    <div class="v22-stat"><b class="bad">0.2347 <span style="font-size:15px;color:#a3c2ba">vs 0.2057</span></b><small>两条留出真实前摄 LPIPS ↓ · V22 比 V21 全一步回退约 14.1%</small></div>
+    <div class="v22-stat"><b class="warn">5.687 s <span style="font-size:15px;color:#a3c2ba">vs 5.693 s</span></b><small>品川 37 帧中位总耗时 · V22 vs 两步加参考教师；同算力，非加速</small></div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>V22 同条件实测</th><th>跟车 MAE ↓</th><th>跟车边缘 F1 ↑</th><th>真前摄 LPIPS ↓</th><th>真前摄边缘 F1 ↑</th></tr></thead><tbody>
+    <tr><td>V15 两步 · 加参考教师（同算力基准）</td><td>0（参照）</td><td>1.0000</td><td>0.2084</td><td>0.7284</td></tr>
+    <tr><td>V21 一步 · 现有速度路线</td><td>15.46</td><td>0.8084</td><td>0.2057</td><td>0.7329</td></tr>
+    <tr class="highlight"><td>V22 首步残差 + 两步</td><td>11.51</td><td>0.8728</td><td>0.2347</td><td>0.7013</td></tr>
+  </tbody></table></div>
+  <p class="footnote">跟车为 jp1341 / jp3525 / jp18277 三段等权，对两步加参考教师；真前摄为 jp3525 / jp18277 两条留出，对实拍。两者不是同一个问题：前者是合成视角的教师一致性，后者是真实相机上的保真度。MAE 为 8 位灰阶 0–255。</p>
+  <div class="verdict-line"><b>判定：阴性结果，不替换默认。</b> V22 在教师一致性上找回了部分两步质量，却仍不及标准两步；真实前摄 LPIPS 比 V21 更差、耗时回到与教师相同的水平。它被同算力的标准两步教师支配，不能算进步版本。</div>
+  <p>机理线索：残差原本是为“σ=1 一步直接预测终点”拟合的。第一步被它拉向终点后，第二步权重接收的是训练分布外的中间潜变量；续窗的头又是在 V21 一步历史而非 V22 两步历史上拟合的。这条路线不继续堆训练；下一步应直接修旁车与侧方观测，再做因果短窗和真实端到端时延。</p>
+  <div class="v22-films">
+    <figure><video controls muted playsinline preload="metadata" poster="../output/v22/compare-jp1341-21.png" aria-label="V22 四格动态对照：官方两步、V15教师、V21一步、V22"><source src="../output/v22/compare.mp4" type="video/mp4" poster="../output/v22/compare-jp1341-21.png">请直接打开本地 output/v22/compare.mp4。</video><figcaption><b>V22 四格动态对照</b> · 左上官方两步无源图 / 右上 V15 两步加参考 / 左下 V21 一步 / 右下 V22。5 帧/秒慢放，依次品川、3525、18277；约 3.4–4.6 s 可看品川右侧白车。</figcaption></figure>
+    <figure><img src="../output/v22/front-jp3525-21.png" alt="V22 真实前摄留出四格：实拍真值、V15教师、V21一步、V22" loading="lazy"><figcaption><b>真实前摄留出 · jp3525 第 21 帧</b> · 左上为实拍真值，其余为生成。V22 的平均 LPIPS、边缘和角区均弱于 V21；夜间 18277 回退更明显。全部本地证据与命令见 <a href="../docs/atlas/V22-experiment.md">V22 实验记录</a> 与 <a href="../benchmarks/v22.json">v22.json</a>。</figcaption></figure>
+  </div>
+</div>

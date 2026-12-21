@@ -1,0 +1,1369 @@
+=== PAGE 1 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation
+with Distributional Trajectory Regression
+Y uchao Gu†, Guian F ang†, Yiren Song†, Junyi W u†, Lan Chen†, Jingyu Xin†,
+Y uxin Jiang, Guanqi Zhan, Liming Lu, Junyu Chen, W enhang Ge, Qi Mao
+Yixuan Y e, Dongyue Lu, Junchao Huang, Mike Zheng Shou, Song Han, Han Cai *
+NVIDIA
+https://nvlabs.github.io/AnyFlow/2.0
+Joint trajectory and distribution distillation aims to preserve teacher dynamics and diversity while correcting
+distributional drift in few-step diffusion models. However, prior joint distillation methods such as AnyFlow still
+suffer from diversity loss. We attribute this to insufficient guidance within large transitions and the application
+of trajectory and distribution supervision to different states. To address these limitations, we introduce
+AnyFlow 2.0, a single-stage diffusion distillation framework trained withdistributional trajectory
+regression (DTR). The key idea of DTR is that trajectory and distribution supervision complement each
+other when applied to the same on-policy student states. Specifically, we continuously parameterize the
+student’s output trajectory within each large transition and jointly apply trajectory and distribution supervision
+to the same intermediate states along this trajectory. By narrowing the gap between student and teacher
+state distributions, DTR enables more accurate teacher velocity feedback and yields more stable generation
+than pure velocity regression. We further introduce a parameterized fake score to mitigate distribution
+mixing in standard fake-score estimation, providing more accurate distributional supervision. Experiments
+demonstrate the benefits of joint supervision in AnyFlow 2.0, which outperforms pure trajectory-based and
+distribution-based methods as well as prior joint distillation baselines, achieving state-of-the-art data-free
+distillation across text-to-image, text-to-video, and omnimodal diffusion models ranging from 5.6B to 33B
+parameters. When extended to autoregressive video diffusion post-training, AnyFlow 2.0 demonstrates superior
+trajectory initialization in video world models and streaming generative rendering.
+1. Introduction
+Flow matching [1,2] has emerged as a scalable pretraining paradigm for large-scale image, video, and omni
+diffusion models, but requires post-training distillation to reduce sampling cost. Trajectory-based distillation
+methods [3–7] seek to imitate teacher dynamics, progressing from endpoint mappings in consistency distillation
+(e.g.,sCM [3] and rCM [8]) to transitions between arbitrary times in flow map distillation (e.g.,MeanFlow [4]
+and AnyFlow [9]). More recently, on-policy velocity regression (e.g.,𝜋-Flow [10] and PDD [11]) directly
+supervises intermediate dynamics by querying teacher velocities along student trajectories. However, the
+limited capacity of few-step students makes it difficult to fully reproduce teacher trajectories, leading to
+compromised visual quality. In parallel, distribution-based distillation (e.g.,DMD [12] and DMD2 [13]) relaxes
+trajectory constraints by aligning student and teacher marginal distributions, achieving better visual quality
+but suffering from mode collapse and reduced sample diversity [8,10,11].
+These limitations motivate joint trajectory and distribution distillation [8,9,12,14], aiming to improve
+generation quality through distributional correction while preserving teacher dynamics and sample diversity
+through trajectory supervision. An early attempt, DMD [12], combines distribution matching with regression
+to fixed teacher-generated samples. Later methods, including rCM [8] and AnyFlow [9], combine distribution
+matching with consistency and flow-map objectives, respectively. Yet jointly optimizing these objectives
+does not necessarily realize their complementary benefits. For example, AnyFlow [9] still exhibits substantial
+diversity loss, retaining the mode-seeking behavior of distribution matching. We argue that AnyFlow lacks
+fine-grained and aligned supervision, as its trajectory objectives primarily constrain transition endpoints on
+teacher-derived states, while distribution matching acts on student rollouts.
+To address these limitations, we introduceAnyFlow 2.0, a single-stage diffusion distillation framework
+†Equal contribution
+*Corresponding author(s): Han Cai (hcai@nvidia.com)
+©2026 NVIDIA. All rights reserved.
+arXiv:2612.05524v1  [cs.CV]  3 Dec 2026
+
+=== PAGE 2 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+84.7 84.9 85.1
+Quality (VBench Overall) ↑
+20
+22
+24
+26Diversity (V-JEPA L2) ↑
+rCM
+(4 NFEs)
+AnyFlow
+(4 NFEs)
+PDD
+(4 NFEs)
+SMD
+(4 NFEs)
+AnyFlow 2.0
+(4 NFEs)
+85.2 85.4 85.6 85.8
+Video (VBench Overall) ↑
+0.15
+0.17
+0.19
+0.21Audio (JavisScore) ↑
+PDMD
+(4 NFEs)
+SMD
+(4 NFEs)
+PTD
+(4 NFEs)
+AnyFlow 2.0
+(4 NFEs)
+40 42 44
+OneIG-EN ↑
+T eacher
+(32 NFEs) 43.73
+AnyFlow 2.0
+(4 NFEs) 42.51
+SMD
+(4 NFEs) 42.09
+π-Flow
+(4 NFEs) 41.15
+65.6 65.8 66.0
+OmniVBench Overall ↑
+T eacher
+(32 NFEs) 65.95
+AnyFlow 2.0
+(4 NFEs) 65.90
+SMD
+(4 NFEs) 65.74
+70 72 74 76 78
+Orbia Overall ↑
+AnyFlow 2.0
+(4 NFEs) 76.37
+Causal Forcing
+(4 NFEs) 74.30
+AnyFlow
+(4 NFEs) 72.41
+1250 1350 1450
+Overall Elo ↑
+SolarRenderer
+(Bidir., 4 NFEs) 1413
+AnyFlow 2.0
+(Causal, 4 NFEs) 1404
+SolarRenderer
+(Causal, 4 NFEs) 1312
+(b)  Text-to-video
+Base Model: Wan2.1-T2V-14B
+(c)  Text-to-video-audio
+Base Model: H3-T2VA-33B
+(a)  Text-to-image
+Base Model: FLUX.1-Dev
+(d)  Reference-to-video-audio
+Base Model: H3-Ref2VA-33B
+(e)  Video world modeling
+Base Model: SolarWM-H3
+(f)  Streaming Generative Rendering
+Base Model: SolarRenderer-H3
+Figure 1|Quantitative Performance ofAnyFlow 2.0for DiffusionDistillation.AnyFlow 2.0 achieves
+superior performance in both data-free bidirectional diffusion distillation (a–d) and autoregressive video
+diffusion post-training (e, f).
+trained withdistributional trajectory regression (DTR). The key idea of DTR is that trajectory
+and distribution supervision complement each other when applied to the same on-policy student states.
+Specifically, we parameterize the student with a continuous curvature head that decodes intermediate states
+and velocities along its trajectory from a single backbone evaluation. At each position along the student’s
+predicted trajectory, velocity regression supervises the predicted velocity to preserve teacher dynamics, while
+distribution matching supervises the state distribution to correct distributional errors, enabling complementary
+distillation in a single training stage. Compared with pure velocity regression, DTR reduces the gap between
+the student’s and teacher’s intermediate state distributions under few backbone evaluations, enabling more
+reliable teacher feedback and more stable visual results. Compared with pure distribution matching, DTR
+anchors distributional correction to the target ODE trajectory, yielding finer visual details and mitigating
+mode collapse.
+Although DTR offers complementary benefits, we find that standard fake-score estimation in DMD is not well
+suited to supervising intermediate states in flow-matching models. The main challenges are extrapolation
+errors and distribution mixing. Standard fake-score estimation in DMD extrapolates intermediate student
+states to the clean endpoint using predicted velocities, without accounting for corrections from later student
+steps. Full-range re-noising can propagate these extrapolation errors into distributional supervision. Moreover,
+extrapolations from different student steps and query times are mixed without distinguishing their sources. To
+address these two issues, we introduce aparameterized fake scoreconditioned on the source extrapolation
+range to distinguish these distributions, and restrict score estimation to the local noise range of the enclosing
+student step. With this design, we obtain more accurate distributional supervision and further improve the
+performance of DTR.
+Our contributions are summarized as follows:
+• We propose AnyFlow 2.0, a single-stage diffusion distillation framework trained withdistributional
+trajectory regression (DTR). DTR applies fine-grained trajectory and distribution supervision at the
+same on-policy student states through a continuous curvature head.
+• To achieve more accurate distributional supervision, we introduce aparameterized fake scorethat
+mitigates extrapolation errors and distribution mixing observed in standard fake-score estimation.
+• AnyFlow 2.0 achieves superior performance in both data-free bidirectional diffusion distillation and
+autoregressive video diffusion post-training, as demonstrated in Figure 1.
+2
+
+=== PAGE 3 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+2. Related Work
+2.1. Trajectory-Based Distillation
+Trajectory-based distillation accelerates sampling by learning a few-step approximation of teacher denoising
+trajectories. Early consistency distillation methods [3,6,8,15] map states along the same probability-flow
+ODE trajectory to a shared clean endpoint. However, this endpoint supervision provides limited constraints
+on the student’s intermediate trajectory. Segment-wise consistency methods [16–18] extend supervision to
+local endpoints within predefined time intervals, incorporating more teacher trajectory information. Flow
+map methods [4,5,7,9,19] further generalize these mappings to arbitrary time pairs. Within this formulation,
+Lagrangian distillation [7] matches student trajectory derivatives to teacher velocities at the same states,
+providing fine-grained guidance within large student transitions. Building on this principle,𝜋-Flow [10] and
+PDD [11] develop efficient on-policy velocity regression through a lightweight velocity policy and parallel
+subinterval predictions, respectively. More recently, SMD [20] and PTD [21] model within-step velocity
+variations using a training-only residual proxy and endpoint-preserving polynomial curves, respectively.
+However, velocity regression constrains student state distributions only implicitly through teacher velocity
+fitting [7]. While exact fitting would align the induced distributions [7], the capacity bottleneck of few-step
+students makes such fitting difficult [21]. To address this, AnyFlow 2.0 jointly optimizes state distributions
+and velocity predictions at the same on-policy student states, explicitly correcting distributional errors under
+few-step capacity constraints.
+2.2. Distribution-Based Distillation
+Distribution-based distillation [12,13,22–32] aims to accelerate generation by aligning a few-step student’s
+output distribution with that of a pretrained teacher. DMD [12] formulates a distribution-matching objective
+based on teacher–student score differences, together with paired regression to stabilize training. DMD2 [13]
+removes the paired regression requirement to relax constraints imposed by fixed teacher sampling paths, while
+improving fake-score tracking. Extending distribution matching beyond the final output, TDM [32] matches
+student and teacher distributions across diffusion timesteps to support few-step deterministic sampling.
+Subsequent work improves training stability and scalability through better distribution estimation [33],
+decoupled optimization [34], and more reliable matching gradients [35].
+Although distribution matching produces high-quality samples, its mode-seeking behavior can reduce sample
+diversity and lead to mode collapse [8,10,11]. AnyFlow 2.0 mitigates this limitation by jointly applying
+distribution matching and velocity regression at the same on-policy student states, anchoring distributional
+correction to the target ODE trajectory to better preserve sample diversity.
+2.3. Joint Trajectory and Distribution Distillation
+Joint trajectory and distribution distillation [8,9,11–14,36–40] aims to improve generation quality while
+preserving sample diversity by combining trajectory supervision with distribution matching. This direction can
+be roughly divided into joint training and trajectory initialization followed by distribution refinement. For joint
+training, DMD [12] initially combines distribution matching with paired regression to fixed teacher-generated
+samples. DMD2 [13] removes this regression to avoid costly teacher sampling and relax constraints imposed by
+fixed teacher paths. Later, rCM [8] and AnyFlow [9] combine trajectory supervision on data interpolants with
+distribution matching on student rollouts through consistency and flow-map objectives. However, these hybrid
+designs can still suffer from mode collapse and reduced sample diversity [11]. For trajectory initialization
+followed by distribution refinement, methods such as Self-Forcing [36] and Causal Forcing [37] use ODE
+distillation to initialize a few-step student before DMD refinement. Yet initialization alone does not prevent
+subsequent mode-seeking optimization from reducing coverage and diversity [38].
+AnyFlow 2.0 falls within the joint-training paradigm. Unlike DMD [12], rCM [8], and AnyFlow [9], it
+applies velocity regression and distribution matching at the same intermediate states along the student’s own
+fine-grained trajectory, enabling the two objectives to complement each other.
+3
+
+=== PAGE 4 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Teacher Student Backbone Eval Student Query Teacher Velocity Distribution Matching
+Student Step Student Step Student Step
+(a) Linear Head + Velocity Regression (b) Curvature Head + Velocity Regression (c) Curvature Head + Distributional Trajectory Regression
+Teacher Student Backbone Eval Student Query Teacher Velocity Distribution Matching
+Student Step Student Step Student Step
+(a) Linear Head + Velocity Regression (b) Curvature Head + Velocity Regression (c) Curvature Head + Distributional Trajectory Regression
+Figure 2|Overview of AnyFlow 2.0 Paradigm.Compared with the on-policy velocity regression base-
+line in (a), the curvature head in (b) parameterizes each student step as a continuous trajectory, enabling
+intermediate states and velocities to be decoded from a single backbone evaluation. At each query within
+a student step, (c) DTR jointly matches student state distributions to teacher distributions and regresses
+predicted velocities to teacher velocities evaluated at the same states.
+Head
+Type NFEs Training
+Objective
+MMD2↓
+(×10−2)
+VBench
+Overall↑
+Audio Quality Audio-Video Alignment
+Aesthetics↑IB-TA↑ IB-AV↑DeSync↓JavisScore↑
+Linear 16 VR -0.74 85.03 3.530 0.142 0.252 0.741 0.207
+Linear 8 VR 3.01 84.92 3.520 0.141 0.250 0.758 0.203
+Linear 4 VR 10.46 85.38 3.447 0.135 0.242 0.759 0.197
+Linear 4 DTR 7.81 85.54 3.483 0.149 0.253 0.753 0.204
+Curvature 4 VR 12.82 85.13 3.425 0.132 0.246 0.727 0.199
+Curvature 4 DTR 7.24 85.72 3.485 0.144 0.251 0.725 0.201
+Table 1|Ablation of Distributional Trajectory Regression on H3-T2VA-33B.Under limited backbone
+evaluations, on-policy velocity regression (VR) alone leaves a substantial gap between student and teacher
+state distributions, measured by MMD2 [52] between their intermediate-state features. A curvature head
+alone does not close this gap, whereas distributional trajectory regression (DTR) reduces the discrepancy and
+improves generation quality.
+2.4. Autoregressive Video Diffusion Post-Training
+Current autoregressive video diffusion post-training commonly follows the Self-Forcing [36,41] paradigm,
+initializing a few-step causal student before addressing exposure bias through asymmetric DMD with a
+bidirectional teacher. Later methods, including AnyFlow [9], Causal Forcing [37], and Causal rCM [42],
+explore improved autoregressive trajectory initialization through flow-map and consistency formulations. This
+paradigm has been applied to streaming video generation [43–45], interactive video world modeling [46–48],
+and streaming generative rendering [49–51]. Following this line, we demonstrate that AnyFlow 2.0 provides a
+stronger trajectory initialization for autoregressive video diffusion post-training across diverse applications.
+3. Method
+3.1. AnyFlow 2.0 Motivation
+Motivation.On-policy velocity regression distills teacher dynamics by matching student-predicted velocities
+to teacher velocities evaluated along the student’s own trajectory.Under perfect velocity fitting, ODE
+solution uniqueness ensures that student trajectories match teacher trajectories from the same initial states,
+thereby recovering the teacher’s state distributions under a shared initial distribution [7]. However, we
+question whether few-step students can accurately fit teacher velocities under limited backbone evaluations.
+We therefore evaluate velocity regression on H3-T2VA-33B and report generation quality and intermediate-state
+distribution discrepancies in Table 1.
+Observation.As summarized in Table 1, reducing the sampling budget from 16 to 4 NFEs increases
+intermediate-state feature MMD2 from−0.74to10 .46, accompanied by consistent degradation across audio
+metrics. However, applying DTR reduces MMD2 from 10.46 to 7.81 and improves all audio metrics, supporting
+the benefits of joint trajectory and distribution distillation. Adding a curvature head further reduces MMD2
+4
+
+=== PAGE 5 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vT Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vTLDM
+(a) Velocity Regression (b) Distributional Trajectory Regression
+Backpropagation sgStop Gradient
+Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vT Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vTLDM
+(a) Velocity Regression (b) Distributional Trajectory Regression
+Backpropagation sgStop Gradient
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+xₜ
+xᵣ
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+xₜ
+xᵣ
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+, x(q) = xt + ∫
+q
+t v(s) ds
+(a) Continuous Curvature Head (Ours) (b) Velocity Regression (c) Distributional Trajectory Regression (Ours)
+x(q), vθ(q)
+Student θ
+x(q)
+vθ(q)
+Student θ
+x(q)
+vθ(q)
+LDM
+Teacher
+LVR
+sg Teacher
+LVR
+sg
+sg
+Shared Backbone
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vT Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vTLDM
+(a) Velocity Regression (b) Distributional Trajectory Regression
+Backpropagation sgStop Gradient
+Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vT Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vTLDM
+(a) Velocity Regression (b) Distributional Trajectory Regression
+Backpropagation sgStop Gradient
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+xₜ
+xᵣ
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+xₜ
+xᵣ
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+, x(q) = xt + ∫
+q
+t v(s) ds
+(a) Continuous Curvature Head (Ours) (b) Velocity Regression (c) Distributional Trajectory Regression (Ours)
+x(q), vθ(q)
+Student θ
+x(q)
+vθ(q)
+Student θ
+x(q)
+vθ(q)
+LDM
+Teacher
+LVR
+sg Teacher
+LVR
+sg
+sg
+Shared Backbone
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vT Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vTLDM
+(a) Velocity Regression (b) Distributional Trajectory Regression
+Backpropagation sgStop Gradient
+Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vT Student θ
+x(q)
+vθ(q)
+Teacher
+LVR
+sg
+vTLDM
+(a) Velocity Regression (b) Distributional Trajectory Regression
+Backpropagation sgStop Gradient
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+xₜ
+xᵣ
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+xₜ
+xᵣ
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(a) PDD: Discrete Heads
+xₜ
+xᵣ
+Fixed Subinterval Selection
+h₁ h₂ h₃ h₄
+Shared Backbone
+One Backbone Evaluation
+t r
+(b) Ours: Continuous Head
+Continuous Weighting
+v(q) = ∑ₖ φₖ(q) bₖ
+b₁ b₂ b₃ b₄
+Shared Backbone
+One Backbone Evaluation
+t r
+, x(q) = xt + ∫
+q
+t v(s) ds
+(a) Continuous Curvature Head (Ours) (b) Velocity Regression (c) Distributional Trajectory Regression (Ours)
+x(q), vθ(q)
+Student θ
+x(q)
+vθ(q)
+Student θ
+x(q)
+vθ(q)
+LDM
+Teacher
+LVR
+sg Teacher
+LVR
+sg
+sg
+Shared Backbone
+Figure 3|Continuous Curvature Head and Distributional Trajectory Regression.(a) The con-
+tinuous curvature head decodes intermediate states and velocities from shared velocity bases. (b) Velocity
+regression queries teacher velocities at detached student states and updates the student through its predicted
+velocities. (c) DTR adds distribution matching at the same student query states, directly correcting their
+distributions while retaining velocity regression.
+Trajectory
+Distillation
+Distribution
+Distillation
+Aligned
+State
+Training Cost
+(s/iter)↓
+VBench Score Diversity Score
+Quality↑Semantic↑Overall↑ V-JEPA 2 VideoMAEv2
+Cosine↑L2↑ Cosine↑L2↑
+✗
+✓
+N/A 23.94 85.3680.7184.43 0.0679 19.40 0.0097 2.26
+MeanFlow ✗ 42.40 84.6281.7684.05 0.0913 22.89 0.0154 2.85
+Teacher Rollout ✓ 35.27 83.97 79.51 83.08 0.1137 26.05 0.0204 3.37
+Velocity Regression ✓ 28.88 84.87 81.19 84.13 0.1231 26.80 0.0229 3.54
+Table 2| Ablation of Trajectory Supervision on Wan-T2V-14B.Among various trajectory supervision
+methods, velocity regression achieves the lowest training cost while delivering the highest VBench Overall
+score and sample diversity.
+to 7.24 and achieves the highest VBench Overall score of 85.72, whereas the same modification under velocity
+regression alone yields no improvement. Under limited sampling budgets, on-policy velocity regression (VR)
+cannot meet the ideal velocity-fitting condition needed to recover intermediate-state distributions. In contrast,
+distributional trajectory regression (DTR) substantially reduces this distributional gap and achieves the best
+generation quality. These observations highlight the potential of joint trajectory and distribution distillation,
+which we elaborate on in Sec. 3.2.
+3.2. AnyFlow 2.0 Pipeline
+Overview.As illustrated in Figure 2, AnyFlow 2.0 uses a continuous curvature head (Sec. 3.2.1) to represent
+fine-grained student trajectories and applies distributional trajectory regression (Sec. 3.2.2) to jointly supervise
+states and velocities along them. To improve the accuracy of this distributional supervision, we introduce a
+parameterized fake score with local re-noising (Sec. 3.2.3).
+3.2.1. Continuous Curvature Head
+Previous methods such as AnyFlow [9] and MeanFlow [4] represent each student step with a single interval-
+average velocity. PDD [11] extends this design by predicting average velocities for multiple discrete subintervals
+in parallel from one backbone evaluation. Inspired by PDD, we decode the features of a coarse student step
+into a more flexible continuous trajectory that captures within-step velocity variations.
+As illustrated in Figure 3(a), a single backbone evaluation produces featuresℎ𝜃 =𝐹𝜃(𝑥𝑡,𝑡,𝑟,𝑐 )for a student
+step 𝑡→𝑟 , where 𝑐 denotes the generation condition. We use normalized diffusion time, with noise at
+time one and clean samples at time zero. The curvature head projects these features into𝐾 velocity bases
+𝑏𝜃,𝑘 =𝐻𝜃,𝑘(ℎ𝜃), which are combined with continuous time-dependent weights to decode the velocity at any
+query time𝑞∈[𝑟,𝑡]:
+𝑣𝜃(𝑞) =
+𝐾∑︁
+𝑘=1
+𝜑𝑘(𝑞)𝑏𝜃,𝑘.(1)
+Here 𝜑𝑘 are fixed triangular basis functions with uniformly spaced centers in a normalized time coordinate.
+With𝐾= 1, the weight is constant and the representation reduces to a linear student step.
+5
+
+=== PAGE 6 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Step 1
+t1 r1
+Step 2
+t2 r2
++ εu
+vη
+fake(zu , u )
+(a) Standard Fake Score
+Generator x0 Distribution Fake Learning
+(t1 , q1 )
+t1 q1 r1
++ εu
+(t2 , q2 )
+t2 q2 r2
++ εu
+vη
+fake(zu , u; ti , qi )
+(b) Parameterized Fake Score (Ours)
+Generator x0 Distribution Fake Learning
+u ∈ (0, 1)
+u ∈ (r1 , t1 )
+u ∈ (r2 , t2 )
+Step 1
+Step 2
+Figure 4|Illustration of Parameterized Fake Score.(a) Standard fake-score estimation in DMD2 [13]
+mixesre-noisedextrapolationsfromdifferentstudentsteps. (b)Parameterizedfakescoresupportsdistribution
+matching at intermediate queries𝑞∈(𝑟,𝑡)rather than only the endpoint𝑟, and uses the curvature head to
+condition score learning on(𝑡,𝑞), distinguishing their re-noised distributions.
+Fake Score Re-noising
+Range
+VBench Score Diversity Score
+Quality↑Semantic↑Overall↑ V-JEPA 2 VideoMAEv2
+Cosine↑L2↑ Cosine↑L2↑
+Standard Full 84.87 81.19 84.13 0.1231 26.80 0.0229 3.54
+Standard Local 85.50 81.16 84.63 0.1209 26.46 0.0222 3.45
+Parameterized Local 85.94 81.34 85.02 0.1119 25.41 0.0211 3.36
+Table 3| Ablation of Parameterized Fake Score on Wan-T2V-14B.The parameterized fake score and
+local re-noising improve visual quality and achieve comparable sample diversity.
+This continuous parameterization provides both intermediate states and their corresponding predicted velocities
+along the student path. Pointwise evaluation gives𝑣𝜃(𝑞), while integrating the same representation gives
+𝑥𝜃(𝑞) =𝑥 𝑡 + (𝑞−𝑡)
+𝐾∑︁
+𝑘=1
+¯𝜑𝑘(𝑡,𝑞)𝑏𝜃,𝑘, 𝑞 <𝑡.(2)
+where ¯𝜑𝑘(𝑡,𝑞 ) = 1
+𝑞−𝑡
+∫︀𝑞
+𝑡 𝜑𝑘(𝑠) d𝑠. The decoded state and velocity naturally satisfy the path-integral relation
+d𝑥𝜃(𝑞)/d𝑞 =𝑣𝜃(𝑞), with𝑥𝜃(𝑡) =𝑥𝑡; setting𝑞 =𝑟 gives the next sampling state. All queries reuse the same
+predicted velocity bases without additional backbone evaluations, providing differentiable states and velocities
+at shared supervision locations for DTR in Sec. 3.2.2. At inference, the output projections can be fused into a
+single output head per interval, preserving the base model’s per-step inference cost.
+3.2.2. Distributional Trajectory Regression
+Although the continuous curvature head increases the student’s expressiveness, predicting within-step velocity
+variations places greater demands on the features encoded by a single backbone evaluation. In practice,
+velocity regression alone does not necessarily benefit from this added flexibility. As shown in Table 1,
+replacing the linear head with a curvature head increases MMD2 from 10.46 to 12.82, rather than improving
+intermediate-state distribution alignment. This behavior arises because velocity regression adjusts student
+state distributions only indirectly through velocity updates, so imperfect fitting can leave student queries
+outside the teacher distribution, where teacher feedback may be less reliable (Figure 3(b)).
+Unlike pure velocity regression, distributional trajectory regression aims to directly align intermediate query-
+state distributions with the teacher distribution and reduce off-distribution queries. To accomplish this, we
+apply distribution matching to student query states while retaining velocity regression at the same locations
+(Figure 3(c)), with the joint objective
+ℒDTR =ℒ VR +𝜆 DMℒDM,(3)
+where𝜆 DM balances the two terms. The velocity regression loss is defined as
+ℒVR =E
+[︁⃦⃦𝑣𝜃(𝑞)−𝑣 𝜑(sg[𝑥𝜃(𝑞)],𝑞,𝑐)
+⃦⃦2
+2
+]︁
+,(4)
+6
+
+=== PAGE 7 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+F oundation model FLUX.1-Dev-12B FLUX.3-Base-5.6B W an2.1-T2V-14B H3-T2V A-33B H3-Ref2V A-33B
+T askText-to-Image Text-to-Image Text-to-Video Text-to-Video-Audio Reference-to-Video-Audio
+Data Settings
+Training data t2i-prompts-3m [10] t2i-prompts-3m [10]
+(Official Prompt Upsampler)
+VidProM [53]
+(Upsampled By [36])
+VidProM [53]
+(Upsampled By
+Gemini-3.5-Flash)
+OmniR2V [54]
+(Upsampled By
+Gemini-3.5-Flash)
+Resolution1024 2 10242 832×480 1344×768 1344×768
+Frames – – 81 124 124
+FPS – – 16 24 24
+Model and Optimization Settings
+Student LoRA rank 256 256 256 256 256
+Fake-score LoRA rank 256 256 256 256 256
+Velocity bases 128 128 128 128 128
+Queries 2 2 2 2 2
+Global batch size 32 32 16 16 16
+Optimizer AdamW AdamW AdamW AdamW AdamW
+Student learning rate5×10 −5 5×10−5 5×10−5 5×10−5 5×10−5
+Fake-score learning rate5×10 −5 5×10−5 5×10−5 5×10−5 5×10−5
+AdamW𝛽 1,𝛽 2 (0.9,0.95) (0.9,0.95) (0.9,0.95) (0.9,0.95) (0.9,0.95)
+Weight decay 0 0 0 0 0
+Training iterations 3,000 3,000 1,000 1,000 1,000
+EMA power 0.1 0.1 0.1 0.1 0.1
+GPUs16×GB20016×GB20016×GB20016×GB20016×GB200
+Distillation and Sampling Settings
+DM weight 0.2 1.0 1.0 2.0 2.0
+Fake-score warmup 200 200 200 200 200
+Student : fake updates1 : 1 1 : 1 1 : 1 1 : 1 1 : 1
+Teacher guidance 1.0 4.0 5.0 1.0 1.0
+Skip-layer guidance [55] – – [12] – –
+Timestep shift 3.2 6.93 1012/3 12/3
+Final step size scale [10] 1.0 1.0 0.3 0.5 0.6
+Inference NFE 4 4 4 4 4
+Table 4|Experimental Configurations for Data-Free Diffusion Distillation.
+Video W orld Models Streaming Generative Rendering
+Stage Stage 1 Stage 2 Stage 3 Stage 1 Stage 2 Stage 3
+Causal
+Teacher
+Student
+Initialization
+Bidirectional
+Refinement
+Causal
+Teacher
+Student
+Initialization
+Bidirectional
+Refinement
+Data Settings
+Training data SolarWM-Data [48] Official LoRA [49] SolarRenderer-Data [49]
+Resolution1344×768 1344×768 1344×768–1344×768 1344×768
+Frames 124 124 124 – 158 158
+FPS 24 24 24 – 24 24
+Model and Optimization Settings
+LoRA rank 384 384 384 – 384 384
+Velocity bases – 128 128 – 128 128
+Queries – 2 – – 2 –
+Global batch size 16 16 16 – 4 4
+Optimizer AdamW AdamW AdamW – AdamW AdamW
+Student learning rate5×10 −5 5×10−5 2×10−6 –5×10 −5 2×10−6
+Fake-score learning rate –5×10 −5 4×10−7 –5×10 −5 4×10−7
+AdamW𝛽 1,𝛽 2 (0.9,0.95) (0.9,0.95) (0.9,0.95)–(0.9,0.95) (0.9,0.95)
+Weight decay 0 0 0 – 0 0
+Training iterations 1,500 1,000 800 – 50 350
+EMA power 0.1 0.1 0.1 – 0.1 0.1
+GPUs16×GB20016×GB20016×GB200 –16×GB20016×GB200
+Distillation and Sampling Settings
+DM weight – 2.0 2.0 – 1.0 1.0
+Fake-score warmup – 200 – – – –
+Student : fake updates –1 : 1 1 : 5–1 : 1 1 : 5
+Timestep shift 12 12 12 – 12 12
+Inference NFE 32 4 4 – 4 4
+Table 5|Experimental Configurations for Autoregressive Video Diffusion Post-Training.
+7
+
+=== PAGE 8 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Stage 1 Stage 2 Stage 3
+Causal Teacher Training
+Teacher Forcing
+Causal Student Initialization
+Distributional Trajectory
+Regression (DTR)
+Bidirectional Refinement
+Asymmetric DMD
+Causal Teacher Causal Student
+Figure 5|Autoregressive Post-Training Pipeline of AnyFlow 2.0.Following Causal Forcing [37], we
+adopt a three-stage post-training pipeline. The key difference is in the second stage, where DTR replaces
+ODE initialization, using the same data as causal teacher training instead of teacher-generated ODE pairs.
+where 𝜑 denotes the frozen teacher,sg denotes stop-gradient. The teacher-query state is detached, so this
+term updates the student through𝑣𝜃(𝑞), as shown in Figure 3(b). The distribution-matching term directly
+updates student query states using the teacher–student score difference [12,13]. Let̃︀𝑥𝑢 be a re-noised sample
+derived from𝑥𝜃(𝑞)at score-evaluation time𝑢. Using the frozen teacher score𝑠𝜑 and an auxiliary fake score
+𝑠𝜓, the distributional update is
+∇𝜃ℒDM =E
+[︃
+𝑤DM
+(︂
+𝜕̃︀𝑥𝑢
+𝜕𝜃
+)︂⊤
+sg
+[︀
+𝑠𝜓(̃︀𝑥𝑢,𝑢)−𝑠 𝜑(̃︀𝑥𝑢,𝑢)
+]︀
+]︃
+,(5)
+where 𝑤DM weights the score difference and conditioning arguments are omitted for clarity. Unlike the
+detached teacher-query branch, this term retains gradients through the student query state𝑥𝜃(𝑞), as shown in
+Figure 3(c).
+Choice of Trajectory Supervision in Joint Distillation.For joint trajectory and distribution distillation,
+AnyFlow 2.0 uses velocity regression for trajectory supervision. We also study alternative trajectory objectives
+to examine how they interact with distribution matching. As shown in Table 2, distribution matching alone
+leads to a substantial loss of sample diversity, while adding trajectory supervision helps mitigate mode collapse.
+However, the MeanFlow objective supervises data-derived states, whereas distribution matching operates
+on student-generated states. This misalignment can require substantial distributional correction, resulting
+in suboptimal diversity. In contrast, teacher rollout starts from intermediate student states and integrates
+the teacher ODE to construct endpoint targets [14,40]. Although this supervision preserves diversity, it
+does not provide fine-grained corrections along the student’s trajectory, leading to lower visual quality in our
+comparison. Velocity regression instead provides fine-grained directional guidance at the same intermediate
+student states used for distribution matching, allowing the two objectives to complement each other and
+better balance visual quality and sample diversity.
+3.2.3. Parameterized Fake Score
+In DTR, distribution matching corrects state-distribution errors that remain after velocity regression, requiring
+accurate fake-score estimates at the student’s intermediate states. However, standard fake-score estimation
+in DMD faces two challenges in this setting: extrapolation errors and distribution mixing. As illustrated in
+Figure 4(a), first, extrapolating intermediate student states to the clean endpoint using predicted velocities
+ignores corrections from later student steps. Full-range re-noising can propagate these errors into distributional
+supervision. Second, clean estimates extrapolated from different student steps and query times induce distinct
+distributions, which standard fake-score learning mixes without distinguishing their sources, compromising
+query-specific score estimates.
+To tackle these two problems, we introduce aparameterized fake scorewith local re-noising, as illustrated
+in Figure 4(b). For each intermediate query𝑞, we form a clean reference^𝑥𝑡,𝑞
+0 = 𝑥𝜃(𝑞)−𝑞¯𝑣𝜃(𝑡,𝑞 ), where
+¯𝑣𝜃(𝑡,𝑞 ) = [𝑥𝜃(𝑞)−𝑥𝑡]/(𝑞−𝑡 ), and re-noise it using Gaussian noise𝜖∼𝒩 (0,𝐼 )to obtain ̃︀𝑥𝑢 = (1−𝑢 )^𝑥𝑡,𝑞
+0 +𝑢𝜖.
+We restrict the re-noising time to𝑢∈ (𝑟,𝑡 ), the noise range of the enclosing student step, to limit the influence
+of extrapolation errors. Using the continuous curvature head described in Sec. 3.2.1, the score-evaluation
+time 𝑢 conditions the backbone feature encoding, while the source extrapolation range(𝑡,𝑞 )controls the head
+readout, allowing the fake model to distinguish query-dependent distributions. The fake model is trained by
+velocity regression:
+ℒfake =E
+[︁⃦⃦𝑣fake
+𝜓
+(︀
+sg[̃︀𝑥𝑢],𝑢;𝑡,𝑞,𝑐
+)︀
+−
+(︀
+𝜖−sg[^𝑥𝑡,𝑞
+0 ]
+)︀⃦⃦2
+2
+]︁
+.(6)
+8
+
+=== PAGE 9 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Model Params NFEs GenEval↑DPG-Bench↑OneIG-EN↑
+FLUX.1-Dev [56] 12B 32 65.69 84.03 43.73
+𝜋-Flow [10]
+12B
+69.18 84.26 41.15
+SMD [20] 70.93 84.80 42.09
+AnyFlow 2.0
+4
+71.06 84.81 42.51
+FLUX.3 Image Klein-base [57] 5.6B 32×2 89.46 87.60 56.46
+NoiseToNova Turbo PDD [58] 89.9587.35 55.94
+AnyFlow 2.0 5.6B 4 88.39 87.52 56.23
+Table 6| Text-to-Image Diffusion Distillation Evaluation.All models are evaluated at1024× 1024
+resolution.
+FLUX.3-Base (32 steps)
+A neatly stocked grocery shelf with a large honey jar and a central sign: Organic Honey harvested locally for authentic natural flavor.
+Labels read Pure Maple Syrup - Grade A, Raw Almond Butter, and 100% Handcrafted Strawberry Jam, with clear, legible text.
+A woman in flowing Hanfu holds a single jade-glazed celadon tea cup in an antique teahouse, with bamboo shadows outside the window.
+Soft side-window light creates a serene atmosphere, highlighting the textures of porcelain, draping silk, and warm wooden furniture.
+NoiseToNova Turbo PDD (4 steps) AnyFlow 2.0 (4 steps)
+FLUX.3-Base (32 steps) NoiseToNova Turbo PDD (4 steps) AnyFlow 2.0 (4 steps)
+Figure 6|Qualitative Comparison on Distilled FLUX.3-Base.All images are generated at1024×1024
+resolution.
+As shown in Table 3, restricting standard fake-score learning to local re-noising improves VBench Overall from
+84.13 to 84.63, supporting the benefit of local re-noising in mitigating extrapolation errors. Adding source
+conditioning through the parameterized fake score further improves VBench Overall to 85.02, supporting
+the effectiveness of the parameterized fake-score design. These improvements in visual quality are achieved
+without a substantial loss of sample diversity. Together, these results show that the parameterized fake score
+and local re-noising provide complementary improvements in generation quality.
+3.3. AnyFlow 2.0 Applications
+Data-Free Distillation for Bidirectional Diffusion Models.We apply DTR to bidirectional diffusion
+models for text-to-image generation (FLUX.1-Dev-12B [56] and FLUX.3-Base-5.6B [57]), text-to-video
+generation (Wan2.1-T2V-14B [59]), and omnimodal generation (H3-T2VA-33B and H3-Ref2VA-33B [60]).
+Training uses task-specific conditioning inputs, including text and reference inputs where applicable, without
+using ground-truth target media or a precomputed teacher-trajectory dataset.
+Data-Driven Trajectory Initialization for Causal Diffusion Models.We apply DTR to autoregressive
+video diffusion post-training, focusing on video world models and streaming generative rendering. Following
+the three-stage Causal Forcing pipeline [37], we replace causal ODE initialization in Stage 2 with DTR
+(Figure 5). For video world models, we follow SolarWM-H3 [48] and replace its AnyFlow [9] trajectory
+initialization with DTR. For streaming generative rendering, we follow SolarRenderer-H3 [49] and adopt the
+9
+
+=== PAGE 10 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Sample 1 Sample 2 Sample 3 Sample 4 Sample 5
+AnyFlow
+SMD
+PDD
+AnyFlow 2.0
+Prompt:A futuristic robot dances amid neon signs and crowds in Times Square at night, captured in a fixed mid-shot.
+Figure 7|Qualitative Comparison on Distilled Wan2.1-T2V-14B.All models are sampled with 4
+NFEs. Readers can click and play the video clips in this figure using Adobe Acrobat.
+Model Params Data-Free NFEs
+VBench Score Diversity Score
+Quality↑Semantic↑Overall↑ V-JEPA 2 VideoMAEv2
+Cosine↑L2↑ Cosine↑L2↑
+Wan2.1-T2V-14B [59] 14B – 50×2 84.38 80.39 83.58 0.1409 29.03 0.0286 3.95
+rCM [8]✗
+4
+85.61 81.60 84.81 0.0922 22.65 0.0156 2.81
+AnyFlow [9]✗ 85.7682.25 85.06 0.0910 22.55 0.0140 2.68
+PDD [11]✓ 85.84 80.29 84.73 0.0978 23.71 0.0139 2.77
+SMD [20]✓ 85.84 80.83 84.84 0.0774 20.71 0.0156 2.91
+AnyFlow 2.0
+14B
+✓ 85.94 81.34 85.02 0.1119 25.41 0.0211 3.36
+Table 7| Text-to-Video Diffusion Distillation Evaluation.We use the extended VBench prompts
+released by Self-Forcing [36] for evaluation at480×832resolution.
+same dataset and training recipe, replacing its trajectory initialization with DTR. All other training stages
+and recipes remain unchanged for a fair comparison.
+4. Experiments
+4.1. Implementation Details
+We experiment with AnyFlow 2.0 for data-free bidirectional diffusion distillation and trajectory initialization
+for autoregressive video diffusion post-training. Experiments are conducted on 16 NVIDIA GB200 GPUs,
+primarily evaluating 4-NFE generation. We re-evaluate baselines and our models using shared initial noise
+and conditioning inputs. Detailed training configurations are provided in Tables 4 and 5. For ablation studies,
+we use the same training configurations and report the final checkpoints, whereas for comparisons with prior
+methods, we select checkpoints through visual inspection, which may differ from those favored by benchmark
+scores.
+4.2. Main Results
+4.2.1. Text-to-Image Diffusion Distillation
+Experiment Setting.We use the image prompts released by𝜋-Flow [10] to train FLUX.1-Dev [56] and
+FLUX.3-Base [57]. We evaluate on the English split of OneIG-Bench [68], DPG-Bench [69], and GenEval [70].
+All models are evaluated at1024× 1024resolution. Our baselines include the data-free methods𝜋-Flow [10],
+10
+
+=== PAGE 11 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Model NFEs Video Quality Audio Quality Audio-Video Alignment
+Quality↑Semantic↑Overall↑Aesthetics↑IB-TA↑IB-AV↑DeSync↓JavisScore↑
+H3-T2VA-33B [60] 32 85.40 83.12 84.95 3.5153 0.1422 0.2268 0.7532 0.1871
+PDMD [35]
+4
+86.5082.5985.723.4540 0.1333 0.1916 0.7780 0.1542
+SMD [20] 86.21 82.06 85.38 3.4537 0.14890.24290.7711 0.1974
+PTD [21] 85.93 82.44 85.23 3.4529 0.1401 0.23180.72610.1913
+AnyFlow 2.0 85.98 83.36 85.45 3.4563 0.1509 0.2427 0.7354 0.1980
+(a) Evaluation on H3-T2VA-33B. We report VBench [61] for visual quality, Audiobox Aesthetics [62] for audio quality,
+ImageBind similarities [63] for text–audio and audio–video alignment, and DeSync [64,65] and JavisScore [66] for
+audio–video synchronization.
+Model NFEs Reference
+Fidelity (RF)↑
+Instruction
+Realization (IR)↑
+Video Quality
+(VQ)↑ Overall↑ T-DINO↑
+H3-Ref2VA-33B [60] 32 62.79 92.10 42.97 65.95 1.0000
+SMD [20] 62.39 91.6243.2065.74 0.8204
+AnyFlow 2.0 4 62.62 92.24 42.85 65.90 0.8448
+(b) Evaluation on H3-Ref2VA-33B. We report OmniVBench [54] for reference fidelity, instruction realization, and video
+quality. We additionally measure DINOv2 [67] feature similarity between generated videos and the 32-NFE teacher
+outputs, denoted as T-DINO.
+Table 8| Omnimodal Diffusion Distillation Evaluation.All distilled models use 4 NFEs and are
+evaluated at768×1344resolution.
+SMD [20], and PDD [11], all of which use velocity-regression supervision. For SMD and𝜋-Flow, we use their
+officially released checkpoints. For PDD on FLUX.3, we use a third-party checkpoint [58].
+Quantitative Comparison.As shown in Table 6, AnyFlow 2.0 ranks first among the compared distilled
+models on all reported metrics for FLUX.1-Dev. On FLUX.3, it outperforms PDD on DPG-Bench and
+OneIG-EN while scoring slightly lower on GenEval. With only 4 NFEs, its OneIG-EN score nearly matches
+the 32-step teacher (56.23 vs. 56.46).
+Qualitative Comparison.As shown in Figure 6, we compare PDD and AnyFlow 2.0 at 4 sampling steps
+with the 32-step FLUX.3 teacher. Both methods largely preserve the teacher’s composition, but PDD exhibits
+local structural artifacts in the highlighted regions. AnyFlow 2.0 better corrects these local artifacts through
+joint trajectory and distribution supervision.
+4.2.2. Text-to-Video Diffusion Distillation
+Experiment Setting.We train Wan2.1-T2V-14B [59] on the VidProM [53] prompts released by Self-
+Forcing [36]. Following PDD [11], we evaluate quality with VBench [61] and within-prompt diversity with
+V-JEPA 2 [71] and VideoMAEv2 [72] cosine and L2 distances. We compare against rCM [8] and AnyFlow [9],
+which require synthetic training data, and the data-free velocity-regression methods PDD [11] and SMD [20].
+Quantitative Comparison.As shown in Table 7, compared with rCM and AnyFlow, both joint trajectory
+and distribution distillation methods, AnyFlow 2.0 maintains comparable generation quality while achieving
+markedly higher diversity, with a V-JEPA 2 L2 score of 25.41 versus 22.65 and 22.55, respectively. Com-
+pared with PDD and SMD, AnyFlow 2.0 achieves both higher visual quality and greater sample diversity,
+demonstrating the effectiveness of joint trajectory and distribution supervision.
+Qualitative Comparison.As shown in Figure 7, AnyFlow 2.0 maintains visual quality comparable
+to AnyFlow while exhibiting greater diversity in robot poses, backgrounds, and motion patterns across
+random seeds. PDD [11] also produces diverse robot appearances and poses, but some samples exhibit softer
+body details and background textures than AnyFlow 2.0. Some SMD [20] samples exhibit grayish outputs,
+while AnyFlow 2.0 produces more natural colors and finer visual details. These comparisons support the
+complementary roles of trajectory and distribution supervision in preserving diversity and improving visual
+details.
+11
+
+=== PAGE 12 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Figure 8|Qualitative Comparison on Distilled H3-T2VA-33B.All students use 4 NFEs in sampling.
+Readers can click and play the video clips in this figure using Adobe Acrobat.
+Figure 9|Qualitative Comparison on Distilled H3-Ref2VA-33B.Both distilled models use 4 steps.
+Readers can click and play the video clips using Adobe Acrobat.
+4.2.3. Omnimodal Diffusion Distillation
+Experiment Setting.For H3-T2VA [60], we use Gemini-3.5-Flash to rewrite the VidProM [53] prompts
+released by Self-Forcing [36] to match H3’s caption style. We evaluate video quality, audio quality, and
+audio–video alignment using the metrics in Table 8(a). Our baselines are PDMD [35], which uses pure
+distribution matching, and SMD [20] and PTD [21], which use pure velocity regression. For H3-Ref2VA, we
+use the training set and evaluation protocol released with OmniVBench [54] and compare against SMD [20].
+Quantitative Comparison.As shown in Table 8(a), on H3-T2VA, AnyFlow 2.0 achieves higher VBench
+Overall than the pure velocity-regression baselines SMD and PTD. Compared with PDMD, it delivers better
+audio quality and substantially stronger audio–video alignment. On H3-Ref2VA (Table 8(b)), AnyFlow 2.0
+nearly matches the 32-NFE teacher’s reference fidelity (62.62 vs. 62.79) while outperforming SMD in Overall
+score.
+Qualitative Comparison.As shown in Figure 8, on H3-T2VA, AnyFlow 2.0 preserves finer high-frequency
+visual details than PDMD, such as the foliage and branches in the jeep example. Compared with the pure
+velocity-regression baseline SMD, it also produces more stable structures, as illustrated by the dog’s body
+shape. On H3-Ref2VA, Figure 9 shows that AnyFlow 2.0 better follows the reference camera motion and
+12
+
+=== PAGE 13 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Method Stage NFEs
+SANA-WM
+Pose Acc.↓ Orbia↑
+R T CMC Control Quality Input
+Preservation Persistence 3D
+Consistency Stability Overall
+SolarWM-H3 [48] Bidirectional Teacher 32 12.65 1.65 1.75 68.71 69.87 67.67 57.06 61.23 75.45 68.33
+Causal-SolarWM-H3 Causal Teacher 32 11.29 1.74 1.81 62.07 68.71 67.32 58.80 66.28 71.82 66.30
+Causal Forcing [37]
+Causal Student Init 4
+14.37 1.86 1.96 57.31 64.37 66.67 55.24 64.51 68.46 62.75
+AnyFlow [9] 13.84 1.83 1.93 58.68 63.12 66.1258.86 70.5567.75 63.55
+AnyFlow 2.0 12.86 1.78 1.86 61.83 66.62 67.25 58.76 67.75 71.43 65.77
+Causal Forcing [37]
+Bidirectional Refinement 4
+9.28 1.46 1.52 79.20 76.04 66.02 60.29 63.12 82.74 74.30
+AnyFlow [9] 10.53 1.59 1.65 76.29 73.97 66.60 60.27 61.92 79.85 72.41
+AnyFlow 2.0 5.51 1.33 1.37 82.00 76.23 68.30 65.15 65.16 84.76 76.37
+Table 9| Video World Model Evaluation.All students are evaluated at 4 NFEs and768× 1344resolution,
+with 32-NFE bidirectional and causal teachers included for reference. We report evaluation metrics provided
+by SANA-WM [73] and Orbia [74].
+Figure 10|Qualitative Comparison on Video World Modeling.Given the first frame and recorded
+camera path, all methods predict future video frames with 4 sampling steps. Readers can click and play the
+video clips using Adobe Acrobat.
+reduces structural artifacts in the sword in the fencing example.
+4.2.4. Video World Models
+Experiment Setting.We post-train SolarWM-H3 [48] for autoregressive video world modeling and compare
+with Causal Forcing [37] and AnyFlow [9] under the same training setup. We evaluate at 4 NFEs using the
+SANA-WM [73] and Orbia [74] metrics. Detailed training configurations are provided in Table 5.
+Quantitative Comparison.As shown in Table 9, AnyFlow 2.0 consistently improves causal student
+initialization over Causal Forcing and AnyFlow, achieving an Orbia Overall score of 65.77 versus 62.75 and
+63.55, respectively. These gains carry through subsequent bidirectional refinement.
+Qualitative Comparison.As shown in Figure 10, AnyFlow 2.0 better preserves the recorded camera motion
+and scene layout than Causal Forcing and AnyFlow. As the rollout progresses, the baselines deviate from the
+reference viewpoint, producing views inconsistent with the prescribed camera path. In contrast, AnyFlow
+2.0 follows the camera motion more closely and maintains more consistent spatial relationships between
+foreground objects and background structures.
+4.2.5. Streaming Generative Rendering
+Experiment Setting.We apply AnyFlow 2.0 to post-train SolarRenderer [49] for streaming generative
+rendering. We retain the causal teacher, bidirectional teacher, and refinement recipe of SolarRenderer-Causal,
+replacing its student initialization with DTR from a zero-initialized LoRA. Following SolarRenderer’s protocol,
+13
+
+=== PAGE 14 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+Method Type NFEs
+Gemini Elo Automatic Score
+Overall Quality Structure First Overall Quality Structure First
+Frame Frame
+SolarRenderer [49] Bidirectional 50 1382 1341 1228 1419 71.6 69.3 57.8 68.8
+LynnReal-Omni [75] Bidirectional 4 1396 1373 1214 1392 70.0 70.7 55.4 67.5
+SolarRenderer [49] Bidirectional 4 1413 1395 1303 1423 71.6 69.1 61.0 66.7
+SolarRenderer [49] Causal 4 1312 1278 1249 1337 71.0 68.5 59.2 65.7
+AnyFlow 2.0 Causal 4 1404 1365 1266 1450 72.0 69.1 59.9 68.3
+Table 10| Streaming Generative Rendering Evaluation.We report Gemini Elo ratings and automatic
+scores on the generalization split provided with SolarRenderer.
+Figure 11|Qualitative Comparison on Streaming Generative Rendering.Both models use 4 NFEs.
+Readers can click and play the video clips using Adobe Acrobat.
+we evaluate on its generalization benchmark using Gemini 3.8 Flash [76] Elo ratings and automatic scores
+(Table 10). Detailed training configurations are provided in Table 5.
+Quantitative Comparison.As shown in Table 10, AnyFlow 2.0 outperforms causal SolarRenderer across
+all reported Gemini Elo and automatic metrics, raising Overall Elo from 1312 to 1404. Its Overall Elo
+approaches that of the 4-NFE bidirectional SolarRenderer and exceeds those of the 50-NFE bidirectional
+model and LynnReal-Omni [75]. These results highlight the benefit of DTR as a causal student initialization
+for subsequent distributional refinement.
+5. Conclusion
+We introduce AnyFlow 2.0, a single-stage diffusion distillation framework that unifies trajectory and distribution
+supervision through distributional trajectory regression (DTR). Built on a continuous curvature head, DTR
+jointly supervises intermediate state distributions and their corresponding velocities along the student’s own
+trajectory, enabling the two objectives to complement each other under limited sampling budgets. Across
+image, video, and omnimodal diffusion models, AnyFlow 2.0 achieves competitive data-free distillation results,
+with higher video diversity and improved audio–video alignment over the compared distilled baselines. It also
+provides effective causal student initialization for video world modeling and streaming generative rendering,
+with gains that persist through subsequent bidirectional refinement. These results highlight the potential of
+aligned, fine-grained joint supervision for scalable few-step diffusion distillation.
+Limitations and Future Work.DTR incurs higher training costs than pure velocity regression due to
+online training of an auxiliary fake-score model. Besides, our experiments primarily evaluate 4-NFE generation,
+and we have not systematically studied quality, diversity, and trajectory preservation at more restrictive
+budgets of 1–2 NFEs. One interesting direction for future work is to investigate trajectory representations
+and better training recipes for preserving generation quality and diversity at 1–2 NFEs.
+14
+
+=== PAGE 15 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+References
+[1] Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. Flow matching for generative
+modeling. InICLR, 2023.
+[2] Xingchao Liu, Chengyue Gong, and Qiang Liu. Flow straight and fast: Learning to generate and transfer data
+with rectified flow. InICLR, 2023.
+[3] Cheng Lu and Yang Song. Simplifying, stabilizing and scaling continuous-time consistency models. InICLR, 2025.
+[4] Zhengyang Geng, Mingyang Deng, Xingjian Bai, J. Zico Kolter, and Kaiming He. Mean flows for one-step
+generative modeling. InNeurIPS, 2025.
+[5] Dongjun Kim, Chieh-Hsin Lai, Wei-Hsiang Liao, Naoki Murata, Yuhta Takida, Toshimitsu Uesaka, Yutong He,
+Yuki Mitsufuji, and Stefano Ermon. Consistency trajectory models: Learning probability flow ODE trajectory of
+diffusion. InICLR, 2024.
+[6] Yang Song, Prafulla Dhariwal, Mark Chen, and Ilya Sutskever. Consistency models. InICML, 2023.
+[7] Nicholas M. Boffi, Michael S. Albergo, and Eric Vanden-Eijnden. Flow map matching with stochastic interpolants:
+A mathematical framework for consistency models.arXiv preprint arXiv:2406.07507, 2024.
+[8] Kaiwen Zheng, Yuji Wang, Qianli Ma, Huayu Chen, Jintao Zhang, Yogesh Balaji, Jianfei Chen, Ming-Yu Liu, Jun
+Zhu, and Qinsheng Zhang. Large scale diffusion distillation via score-regularized continuous-time consistency.
+arXiv preprint arXiv:2510.08431, 2025.
+[9] Yuchao Gu, Guian Fang, Yuxin Jiang, Weijia Mao, Song Han, Han Cai, and Mike Zheng Shou. Anyflow: Any-step
+video diffusion model with on-policy flow map distillation.arXiv preprint arXiv:2605.13724, 2026.
+[10] Hansheng Chen, Kai Zhang, Hao Tan, Leonidas Guibas, Gordon Wetzstein, and Sai Bi. pi-Flow: Policy-based
+few-step generation via imitation distillation.arXiv preprint arXiv:2510.14974, 2025.
+[11] Neta Shaul, Chao Liu, Arash Vahdat, and Julius Berner. Parallel decoding distillation for fast image and video
+generation.arXiv preprint arXiv:2607.26004, 2026.
+[12] Tianwei Yin, Michaël Gharbi, Richard Zhang, Eli Shechtman, Fredo Durand, William T. Freeman, and Taesung
+Park. One-step diffusion with distribution matching distillation. InCVPR, 2024.
+[13] Tianwei Yin, Michaël Gharbi, Taesung Park, Richard Zhang, Eli Shechtman, Fredo Durand, and William T.
+Freeman. Improved distribution matching distillation for fast image synthesis. InNeurIPS, 2024.
+[14] Tianhe Wu, Ruibin Li, Lei Zhang, and Kede Ma. Diversity-preserved distribution matching distillation for fast
+visual synthesis.arXiv preprint arXiv:2602.03139, 2026.
+[15] Simian Luo, Yiqin Tan, Longbo Huang, Jian Li, and Hang Zhao. Latent consistency models: Synthesizing
+high-resolution images with few-step inference.arXiv preprint arXiv:2310.04378, 2023.
+[16] Jonathan Heek, Emiel Hoogeboom, and Tim Salimans. Multistep consistency models.arXiv preprint
+arXiv:2403.06807, 2024.
+[17] Fu-Yun Wang, Zhaoyang Huang, Alexander William Bergman, Dazhong Shen, Peng Gao, Michael Lingelbach,
+Keqiang Sun, Weikang Bian, Guanglu Song, Yu Liu, Xiaogang Wang, and Hongsheng Li. Phased consistency
+models. InNeurIPS, 2024.
+[18] Yuxi Ren, Xin Xia, Yanzuo Lu, Jiacheng Zhang, Jie Wu, Pan Xie, Xing Wang, and Xuefeng Xiao. Hyper-SD:
+Trajectory segmented consistency model for efficient image synthesis. InNeurIPS, 2024.
+[19] Amirmojtaba Sabour, Sanja Fidler, and Karsten Kreis. Align your flow: Scaling continuous-time flow map
+distillation. InNeurIPS, 2025.
+[20] Jiawei Zhang, Ziyu Wan, Nanye Ma, Long Zhao, Dong Chen, Hongyu Liu, Qifeng Chen, and Dongdong Chen.
+Simplifying and improving on-policy distillation for few-step diffusion.arXiv preprint arXiv:2610.18472, 2026.
+[21] Lan Feng, Peter Karkus, Maximilian Igl, Julius Berner, Yuxiao Chen, Shuhan Tan, Alexandre Alahi, Boris
+Ivanovic, and Marco Pavone. Parametric trajectory distillation for few-step video generation.arXiv preprint
+arXiv:2610.11498, 2026.
+[22] Zhengyi Wang, Cheng Lu, Yikai Wang, Fan Bao, Chongxuan Li, Hang Su, and Jun Zhu. ProlificDreamer: High-
+fidelity and diverse text-to-3d generation with variational score distillation. InAdvances in Neural Information
+Processing Systems, 2023.
+[23] Weijian Luo, Tianyang Hu, Shifeng Zhang, Jiacheng Sun, Zhenguo Li, and Zhihua Zhang. Diff-Instruct: A
+universal approach for transferring knowledge from pre-trained diffusion models. InNeurIPS, 2023.
+[24] Axel Sauer, Dominik Lorenz, Andreas Blattmann, and Robin Rombach. Adversarial diffusion distillation. In
+ECCV, 2024.
+15
+
+=== PAGE 16 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+[25] Shanchuan Lin, Anran Wang, and Xiao Yang. SDXL-Lightning: Progressive adversarial diffusion distillation.
+arXiv preprint arXiv:2402.13929, 2024.
+[26] Shanchuan Lin, Xin Xia, Yuxi Ren, Ceyuan Yang, Xuefeng Xiao, and Lu Jiang. Diffusion adversarial post-training
+for one-step video generation. InICML, 2025.
+[27] Shanchuan Lin, Ceyuan Yang, Hao He, Jianwen Jiang, Yuxi Ren, Xin Xia, Yang Zhao, Xuefeng Xiao, and Lu Jiang.
+Autoregressive adversarial post-training for real-time interactive video generation. InNeurIPS, 2025.
+[28] Yanzuo Lu, Yuxi Ren, Xin Xia, Shanchuan Lin, Xing Wang, Xuefeng Xiao, Andy J. Ma, Xiaohua Xie, and
+Jian-Huang Lai. Adversarial distribution matching for diffusion distillation towards efficient image and video
+synthesis. InICCV, 2025.
+[29] Zhengming Yu, Junkun Yuan, Haotian Yang, Gordon Guocheng Qian, Yizhi Wang, Angtian Wang, Yiding Yang,
+Bo Liu, Xin Li, Wenping Wang, and Chongyang Ma. DMAD: Distribution matching as adversarial distillation for
+fast visual generation.arXiv preprint arXiv:2610.02188, 2026.
+[30] Tao Liu, Hao Yan, Mengting Chen, Taihang Hu, Zhengrong Yue, Zihao Pan, Jinsong Lan, Xiaoyong Zhu,
+Ming-Ming Cheng, Bo Zheng, and Yaxing Wang. Continuous-time distribution matching for few-step diffusion
+distillation.arXiv preprint arXiv:2605.06376, 2026.
+[31] Xiangyu Fan, Zesong Qiu, Zhuguanyu Wu, Fanzhou Wang, Zhiqian Lin, Tianxiang Ren, Dahua Lin, Ruihao Gong,
+and Lei Yang. Phased DMD: Few-step distribution matching distillation via score matching within subintervals.
+InCVPR, pages 41667–41676, 2026.
+[32] Yihong Luo, Tianyang Hu, Jiacheng Sun, Yujun Cai, and Jing Tang. Learning few-step diffusion models by
+trajectory distribution matching. InICCV, 2025.
+[33] Xingtong Ge, Xin Zhang, Tongda Xu, Yi Zhang, Xinjie Zhang, Yan Wang, and Jun Zhang. SenseFlow: Scaling
+distribution matching for flow-based text-to-image distillation. InICLR, 2026.
+[34] Dongyang Liu, Peng Gao, David Liu, Ruoyi Du, Zhen Li, Qilong Wu, Xin Jin, Sihan Cao, Shifeng Zhang,
+Hongsheng Li, and Steven Hoi. Decoupled DMD: CFG augmentation as the spear, distribution matching as the
+shield.arXiv preprint arXiv:2511.22677, 2025.
+[35] Zimo Wang, Junkun Yuan, Angtian Wang, Haotian Yang, Canyu Zhang, Siyuan Yuan, Xingchang Huang, Bo Liu,
+Yizhi Wang, Yiding Yang, Chongyang Ma, and Gordon Guocheng Qian. PDMD: Projected distribution matching
+distillation for video diffusion models.arXiv preprint arXiv:2609.35768, 2026.
+[36] Xun Huang, Zhengqi Li, Guande He, Mingyuan Zhou, and Eli Shechtman. Self forcing: Bridging the train-test
+gap in autoregressive video diffusion. InNeurIPS, 2025.
+[37] Hongzhou Zhu, Min Zhao, Guande He, Hang Su, Chongxuan Li, and Jun Zhu. Causal forcing: Autoregressive
+diffusion distillation done right for high-quality real-time interactive video generation. InICML, 2026.
+[38] Jiaxing Li, Kai Zou, Cindy Zhou, Kaichen Huang, Junyao Gao, Zile Wang, Yang Liu, Bin Liu, Bo An, and
+Yangguang Li. DistillAlign: Coordinating mode covering and mode seeking in autoregressive video distillation.
+arXiv preprint arXiv:2607.26811, 2026.
+[39] Yanxiao Sun, Jiafu Wu, Yun Cao, Chengming Xu, Yabiao Wang, Weijian Cao, Donghao Luo, Chengjie Wang,
+and Yanwei Fu. SwiftVideo: A unified framework for few-step video generation through trajectory-distribution
+alignment. InAAAI, pages 9233–9241, 2026.
+[40] Yuxi Liu, Haoyu Li, Yixiang Cai, Tengxu Sun, Zekun Zhang, Baole Ai, Ang Wang, Jiamang Wang, Lin Qu, Kun
+Yuan, and Kai Zhang. CrossDistill: Balancing quality and diversity via trajectory-level hybrid few-step distillation.
+arXiv preprint arXiv:2609.14725, 2026.
+[41] Tianwei Yin, Qiang Zhang, Richard Zhang, William T. Freeman, Frédo Durand, Eli Shechtman, and Xun Huang.
+From slow bidirectional to fast autoregressive video diffusion models. InCVPR, 2025.
+[42] Kaiwen Zheng, Guande He, Min Zhao, Jintao Zhang, Huayu Chen, Jianfei Chen, Chen-Hsuan Lin, Ming-Yu Liu,
+Jun Zhu, and Qianli Ma. Causal-rCM: A unified teacher-forcing and self-forcing open recipe for autoregressive
+diffusion distillation in streaming video generation and interactive world models.arXiv preprint arXiv:2606.25473,
+2026.
+[43] Shuai Yang, Wei Huang, Ruihang Chu, Yicheng Xiao, Yuyang Zhao, Xianbang Wang, Muyang Li, Enze Xie,
+Yingcong Chen, Yao Lu, Song Han, and Yukang Chen. LongLive: Real-time interactive long video generation.
+arXiv preprint arXiv:2509.22622, 2025.
+[44] Kunhao Liu, Wenbo Hu, Jiale Xu, Ying Shan, and Shijian Lu. Rolling Forcing: Autoregressive long video diffusion
+in real time.arXiv preprint arXiv:2509.25161, 2025.
+[45] Joonghyuk Shin, Zhengqi Li, Richard Zhang, Jun-Yan Zhu, Jaesik Park, Eli Shechtman, and Xun Huang.
+MotionStream: Real-time video generation with interactive motion controls.arXiv preprint arXiv:2511.01266,
+2026.
+16
+
+=== PAGE 17 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+[46] Xianglong He, Chunli Peng, Zexiang Liu, Boyang Wang, Yifan Zhang, Qi Cui, Fei Kang, Biao Jiang, Mengyin An,
+Yangyang Ren, Baixin Xu, Hao-Xiang Guo, Kaixiong Gong, Size Wu, Wei Li, Xuchen Song, Yang Liu, Yangguang
+Li, and Yahui Zhou. Matrix-Game 2.0: An open-source, real-time, and streaming interactive world model.arXiv
+preprint arXiv:2508.13009, 2026.
+[47] Wenqiang Sun, Haiyu Zhang, Haoyuan Wang, Junta Wu, Zehan Wang, Zhenwei Wang, Yunhong Wang, Jun
+Zhang, Tengfei Wang, and Chunchao Guo. WorldPlay: Towards long-term geometric consistency for real-time
+interactive world modeling.arXiv preprint arXiv:2512.14614, 2026.
+[48] Junchao Huang, Guian Fang, Shengju Qian, Xianghao Kong, Zhuoran Zhao, Wei Huang, Yihua Du, Zixin
+Zhang, Justin Cui, Yuchao Gu, Yukang Chen, Xinting Hu, Tianyu He, Shaoshuai Shi, Zhuotao Tian, Xin Wang,
+Mike Zheng Shou, and Li Jiang. SolarWM: Open data and scalable training for long-horizon video world models.
+arXiv preprint arXiv:2609.02886, 2026.
+[49] Guian Fang, Shengju Qian, Dongyue Lu, Junchao Huang, Lutao Jiang, Xin Wang, Yiren Song, Li Jiang, and
+Mike Zheng Shou. SolarRenderer: Few-step generative reference rendering.arXiv preprint arXiv:2610.28630,
+2026.
+[50] Yanzuo Lu, Tian Ye, Yitong Li, Shuchen Xue, Haozhe Liu, Song Han, and Enze Xie. StreamRender-H3: Inter-
+active coding worlds with real-time streaming diffusion render.https://nvlabs.github.io/Sana/Sol-Engine/
+StreamRender-H3/, 2026. Project page.
+[51] Zehuan Huang, Tianxing Xu, Chunli Peng, Cheng Zhang, Zeyi Zheng, Yifei Song, Zekai Gu, Zhipeng Yu,
+Peng Wang, and Yanpei Cao. EdenLive: Real-time generative rendering from any visual reference.https:
+//vast-eden.ai/?p=edenlive, 2026.
+[52] Arthur Gretton, Karsten M. Borgwardt, Malte J. Rasch, Bernhard Schölkopf, and Alexander Smola. A kernel
+two-sample test.Journal of Machine Learning Research, 13(25):723–773, 2012.
+[53] Wenhao Wang and Yi Yang. VidProM: A million-scale real prompt-gallery dataset for text-to-video diffusion
+models. InNeurIPS, 2024.
+[54] Wenxue Li, Peiyan Guan, Haoyang Jiang, Junxian Cai, Hualuo Liu, Chunjie Zhang, Chong Guan, Kai Huang,
+Songlian Li, Taiyi Wu, Yongjian Yu, Xiaotong Zhao, Alan Zhao, Quande Liu, Xi Chen, Yu Liu, and Lei Zhu.
+OmniVBench: A benchmark and large-scale dataset for omni reference-to-video generation.arXiv preprint
+arXiv:2609.22069, 2026.
+[55] Junha Hyung, Kinam Kim, Susung Hong, Min-Jung Kim, and Jaegul Choo. Spatiotemporal skip guidance for
+enhanced video diffusion sampling. InProceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 11006–11015, 2025.
+[56] Black Forest Labs. FLUX.1-Dev.https://huggingface.co/black-forest-labs/FLUX.1-dev, 2024.
+[57] Black Forest Labs. FLUX 3 Image Klein Base. https://huggingface.co/black-forest-labs/
+flux-3-image-klein-base, 2026.
+[58] NoiseToNova. FLUX.3 klein turbo PDD v0.1 (8 / 4 steps). Hugging Face model checkpoint, 2026.
+[59] Team Wan, Ang Wang, Baole Ai, Bin Wen, Chaojie Mao, Chen-Wei Xie, Di Chen, Feiwu Yu, Haiming Zhao,
+Jianxiao Yang, Jianyuan Zeng, Jiayu Wang, Jingfeng Zhang, Jingren Zhou, Jinkai Wang, Jixuan Chen, Kai
+Zhu, Kang Zhao, Keyu Yan, Lianghua Huang, Mengyang Feng, Ningyi Zhang, Pandeng Li, Pingyu Wu, Ruihang
+Chu, Ruili Feng, Shiwei Zhang, Siyang Sun, Tao Fang, Tianxing Wang, Tianyi Gui, Tingyu Weng, Tong Shen,
+Wei Lin, Wei Wang, Wei Wang, Wenmeng Zhou, Wente Wang, Wenting Shen, Wenyuan Yu, Xianzhong Shi,
+Xiaoming Huang, Xin Xu, Yan Kou, Yangyu Lv, Yifei Li, Yijing Liu, Yiming Wang, Yingya Zhang, Yitong Huang,
+Yong Li, You Wu, Yu Liu, Yulin Pan, Yun Zheng, Yuntao Hong, Yupeng Shi, Yutong Feng, Zeyinzi Jiang, Zhen
+Han, Zhi-Fan Wu, and Ziyu Liu. Wan: Open and advanced large-scale video generative models.arXiv preprint
+arXiv:2503.20314, 2025.
+[60] MiniMax. MiniMax H3.https://huggingface.co/MiniMaxAI/MiniMax-H3, 2026.
+[61] Ziqi Huang, Yinan He, Jiashuo Yu, Fan Zhang, Chenyang Si, Yuming Jiang, Yuanhan Zhang, Tianxing Wu,
+Qingyang Jin, Nattapol Chanpaisit, Yaohui Wang, Xinyuan Chen, Limin Wang, Dahua Lin, Yu Qiao, and Ziwei
+Liu. VBench: Comprehensive benchmark suite for video generative models. InCVPR, pages 21807–21818, 2024.
+[62] Andros Tjandra, Yi-Chiao Wu, Baishan Guo, John Hoffman, Brian Ellis, Apoorv Vyas, Bowen Shi, Sanyuan
+Chen, Matt Le, Nick Zacharov, Carleigh Wood, Ann Lee, and Wei-Ning Hsu. Meta audiobox aesthetics: Unified
+automatic quality assessment for speech, music, and sound.arXiv preprint arXiv:2502.05139, 2025.
+[63] Rohit Girdhar, Alaaeldin El-Nouby, Zhuang Liu, Mannat Singh, Kalyan Vasudev Alwala, Armand Joulin, and
+Ishan Misra. ImageBind: One embedding space to bind them all. InCVPR, 2023.
+[64] Vladimir Iashin, Weidi Xie, Esa Rahtu, and Andrew Zisserman. Synchformer: Efficient synchronization from
+sparse cues. InIEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), 2024.
+17
+
+=== PAGE 18 ===
+AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression
+[65] Ho Kei Cheng, Masato Ishii, Akio Hayakawa, Takashi Shibuya, Alexander Schwing, and Yuki Mitsufuji. MMAudio:
+Taming multimodal joint training for high-quality video-to-audio synthesis. InCVPR, 2025.
+[66] Kai Liu, Wei Li, Lai Chen, Shengqiong Wu, Yanhao Zheng, Jiayi Ji, Fan Zhou, Jiebo Luo, Ziwei Liu, Hao Fei,
+and Tat-Seng Chua. JavisDiT: Joint audio-video diffusion transformer with hierarchical spatio-temporal prior
+synchronization. InICLR, 2026.
+[67] Maxime Oquab, Timothée Darcet, Théo Moutakanni, Huy Vo, Marc Szafraniec, Vasil Khalidov, Pierre Fernandez,
+Daniel Haziza, Francisco Massa, Alaaeldin El-Nouby, Mahmoud Assran, Nicolas Ballas, Wojciech Galuba, Russell
+Howes, Po-Yao Huang, Shang-Wen Li, Ishan Misra, Michael Rabbat, Vasu Sharma, Gabriel Synnaeve, Hu Xu,
+Hervé Jégou, Julien Mairal, Patrick Labatut, Armand Joulin, and Piotr Bojanowski. DINOv2: Learning robust
+visual features without supervision.arXiv preprint arXiv:2304.07193, 2023.
+[68] Jingjing Chang, Yixiao Fang, Peng Xing, Shuhan Wu, Wei Cheng, Rui Wang, Xianfang Zeng, Gang Yu, and
+Hai-Bao Chen. OneIG-Bench: Omni-dimensional nuanced evaluation for image generation.arXiv preprint
+arXiv:2506.07977, 2025.
+[69] Xiwei Hu, Rui Wang, Yixiao Fang, Bin Fu, Pei Cheng, and Gang Yu. ELLA: Equip diffusion models with LLM
+for enhanced semantic alignment.arXiv preprint arXiv:2403.05135, 2024.
+[70] Dhruba Ghosh, Hannaneh Hajishirzi, and Ludwig Schmidt. GenEval: An object-focused framework for evaluating
+text-to-image alignment. InNeurIPS, 2023.
+[71] Mahmoud Assran, Adrien Bardes, David Fan, Quentin Garrido, Russell Howes, Mojtaba Komeili, Matthew
+Muckley, Ammar Rizvi, Claire Roberts, Koustuv Sinha, Artem Zholus, Sergio Arnaud, Abha Gejji, Ada Martin,
+Francois Robert Hogan, Daniel Dugas, Piotr Bojanowski, Vasil Khalidov, Patrick Labatut, Francisco Massa,
+Marc Szafraniec, Kapil Krishnakumar, Yong Li, Xiaodong Ma, Sarath Chandar, Franziska Meier, Yann LeCun,
+Michael Rabbat, and Nicolas Ballas. V-JEPA 2: Self-supervised video models enable understanding, prediction
+and planning.arXiv preprint arXiv:2506.09985, 2025.
+[72] Limin Wang, Bingkun Huang, Zhiyu Zhao, Zhan Tong, Yinan He, Yi Wang, Yali Wang, and Yu Qiao. VideoMAE
+V2: Scaling video masked autoencoders with dual masking. InCVPR, 2023.
+[73] Haoyi Zhu, Haozhe Liu, Yuyang Zhao, Tian Ye, Junsong Chen, Jincheng Yu, Tong He, Song Han, and Enze
+Xie. SANA-WM: Efficient minute-scale world modeling with hybrid linear diffusion transformer.arXiv preprint
+arXiv:2605.15178, 2026.
+[74] Dongyue Lu, Guian Fang, Hur Lim, Yonggang Wu, Yanrong Wang, Hongshan Chen, Shengju Qian, Yue Liao,
+Wei Chow, Lingdong Kong, Tianxin Huang, Yu Yang, Hongji Yang, Junchao Huang, Ao Liang, Yihao Wang,
+Zihan Wang, Rong Li, Hanlin Chen, Xin Wang, Wei Tsang Ooi, Mike Zheng Shou, and Shuicheng Yan. Orbia:
+Do generated videos form a consistent 3D world?arXiv preprint arXiv:2610.20693, 2026.
+[75] Xiaofeng Mao, Peijia Lin, Shaohao Rui, Yibo Zhang, Haibin Wan, and Weijie Ma. LynnReal-Omni: Native
+multi-modal video generation for agentic visual workflows.arXiv preprint arXiv:2609.15863, 2026.
+[76] Google DeepMind. Gemini 3.8 Flash model card. Model card, 2026.
+18

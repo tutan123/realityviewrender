@@ -1,0 +1,1755 @@
+{
+  "metadata": {
+    "audit_id": "gap-auditor-task-8",
+    "title": "官方 DriveRender 发布完整性与论文↔代码差异独立审计",
+    "audit_date": "2026-12-20",
+    "scope": "仅审计外层官方 DriveRender checkout 1179cbd...、本地 paper.txt 与必要的只读环境检查；不评价/不重做自研工程 V1–V22。",
+    "official_outer": {
+      "path": "F:/AgenticRobot/driverender_github/DriveRender-official",
+      "head": "1179cbdd0229e3dc89946d66f1fa25508086a627",
+      "origin": "https://github.com/XUjiayi777/DriveRender.git",
+      "tracked_files": 745,
+      "evidence": [
+        "git rev-parse HEAD",
+        "git remote -v",
+        "git ls-files | count",
+        "git status --short"
+      ]
+    },
+    "nested_clone": {
+      "path": "F:/AgenticRobot/driverender_github/DriveRender-official/DriveRender",
+      "head": "1179cbdd0229e3dc89946d66f1fa25508086a627",
+      "origin": "https://github.com/XUjiayi777/DriveRender.git",
+      "tracked_files": 745,
+      "evidence": [
+        "git rev-parse HEAD",
+        "git remote -v",
+        "git ls-files | count",
+        "git status --short"
+      ]
+    },
+    "own_project": {
+      "path": "F:/AgenticRobot/DriveRender",
+      "head": "e54161445fbe520c1f2f2a9136769eedf2d0d51d",
+      "origin": "https://github.com/tutan123/realityviewrender.git",
+      "note": "自研工程；其权重文件仅属于本工程，非官方 repo 资产。本次不重评其 V1–V22。",
+      "evidence": [
+        "git -C F:/AgenticRobot/DriveRender rev-parse HEAD",
+        "git -C F:/AgenticRobot/DriveRender remote -v"
+      ]
+    },
+    "independent_own_reference": {
+      "path": "F:/AgenticRobot/driverender_github/realityviewrender",
+      "head": "dd42a46d8d76b638221baff60f1e19662bab6d11",
+      "origin": "https://github.com/tutan123/realityviewrender.git",
+      "note": "自研项目自己的 GitHub 快照，不是官方 DriveRender。",
+      "evidence": [
+        "git -C F:/AgenticRobot/driverender_github/realityviewrender rev-parse HEAD",
+        "git remote -v"
+      ]
+    },
+    "paper_file": "F:/AgenticRobot/DriveRender/paper.txt",
+    "paper_arxiv": "arXiv:2611.40556v3 (paper.txt:81)",
+    "citation_convention": {
+      "code_paths": "README.md、LICENSE、THIRD_PARTY_NOTICES.md、driverender/...、preprocess/...、realityview/...、scripts/...、tests/... 使用外层 git 跟踪路径（canonical）。",
+      "windows_alias": "本机大小写不敏感：外层 tracked driverender/ 与嵌套 clone 根目录 DriveRender/ 合并；canonical driverender/cli.py 在本机物理读作 DriveRender-official/DriveRender/cli.py；内层 clone 自己的包副本在 DriveRender-official/DriveRender/driverender/cli.py。逐文件 SHA-256 相等。",
+      "paper": "paper.txt:<line> 指向 F:/AgenticRobot/DriveRender/paper.txt（v3 纯文本，1642 行）。",
+      "runtime": "只在明确标注处使用本地命令结果；本机验证环境并非官方 pin 环境，且未运行真实 GPU 生成。"
+    },
+    "status_legend": {
+      "released_inference": "官方 release 包含真实可调用推理代码（可能需要外部权重/数据）",
+      "released_preprocess": "官方 release 包含真实预处理/数据转换代码（可能需要外部权重/数据）",
+      "external_weight": "README 链接/声明但不在 repo 内",
+      "paper_only_missing": "论文描述但在 release 中无实现",
+      "partial": "部分实现/仅推理/路径有条件",
+      "doc_config_mismatch": "文档、配置、测试或论文之间不一致",
+      "declared_limitation": "README 自述限制或取舍",
+      "unverified": "离线无法核实（HF/model card/实际质量）",
+      "local_env": "本地 checkout/平台导致的现象，不应归为上游代码缺陷"
+    },
+    "method": [
+      "读取外层 README、pyproject.toml、requirements.txt、environment.yml、inference.py、cli.py、全部 tracked tests/scripts/preprocess/config 与 driverender/realityview 代码。",
+      "对全部 tracked .py 做关键词检索（train/optimizer/backward/guidance/DMD/PSR/teacher/loss/distill/AdamW/DataLoader/.train( 等）。",
+      "用 paper.txt 的 Sec.3、Appendix B、Appendix C、Sec.4 指标与 Table 2 对照。",
+      "git 检查外层/嵌套 clone/自研工程/realityviewrender；SHA-256 比对重复目录；safetensors 头部只读计数（仅本工程权重）。",
+      "本地仅执行 CPU 级 dry-run 与 unittest（CUDA 隐藏、非官方 pin 环境）；未联网、未调用模型 API、未改官方 tracked 文件（git diff --stat 为空）。"
+    ]
+  },
+  "top_findings_10": [
+    {
+      "rank": 1,
+      "finding": "官方 commit 1179cbd 是推理发布而非可复现训练发布：README 指训练代码/数据集工具 future；tracked .py 无 optimizer/guidance/PSR/teacher/训练 loss。",
+      "sources": [
+        "README.md:34",
+        "paper.txt:407-468",
+        "paper.txt:1208-1285"
+      ]
+    },
+    {
+      "rank": 2,
+      "finding": "论文三个训练核心（Eq.3 joint guidance distillation、Eq.9 PSR、Eq.10 rollout DMD，含 frozen bidirectional teacher 与 auxiliary denoiser）在 release 中均无实现。",
+      "sources": [
+        "paper.txt:407-422",
+        "paper.txt:423-433",
+        "paper.txt:434-468",
+        "paper.txt:1208-1285",
+        "driverender/loading.py:64-165"
+      ]
+    },
+    {
+      "rank": 3,
+      "finding": "`--sampler dmd` 仅是推理采样调度（models.json 指定 14b=dmd, 1.3b=euler；flow_match.py 做 clean estimate+re-noise），不是论文 Eq.10 的训练 DMD。",
+      "sources": [
+        "driverender/configs/models.json:4-18",
+        "driverender/cli.py:39-43",
+        "driverender/diffusion/flow_match.py:5-26"
+      ]
+    },
+    {
+      "rank": 4,
+      "finding": "`realityview.streaming` 是真实的流式推理入口（Pi3X worker、投影 cache、generate_windows、因果 VAE caches）；canonical clone 的 dry-run 成功。但 streaming 将 coverage_warping=False（仅当前帧独立投影）。",
+      "sources": [
+        "README.md:206-284",
+        "realityview/streaming/__main__.py:13-96",
+        "realityview/streaming/__main__.py:71",
+        "realityview/streaming/pipeline.py:112-154",
+        "realityview/streaming/reconstruction.py:79-121",
+        "driverender/models/wan_video_vae.py:292-345"
+      ]
+    },
+    {
+      "rank": 5,
+      "finding": "RealityView 实际推理路径是 reference-free：dataset.py 对 RV 设 history_video=None，rollout 仅为 history_video 非 None 的 Waymo 路径选每窗 2 张参考帧；README 自述 RV 结果 early preview。",
+      "sources": [
+        "driverender/dataset.py:185-194",
+        "driverender/rollout.py:32-34",
+        "driverender/rollout.py:91-104",
+        "README.md:89"
+      ]
+    },
+    {
+      "rank": 6,
+      "finding": "Checkpoint 文档/配置/论文不一致：README 仅列 14b 1/2/4 + 1.3b 2；models.json 和 tests 还列 1.3b_4step；论文 Table 2 报告 1.3B 1/2/4 但 config 无 1.3b_1step；README 图注写 1.3B 2/4 步。",
+      "sources": [
+        "README.md:84-98",
+        "README.md:330",
+        "driverender/configs/models.json:12-17",
+        "tests/test_realityview_streaming.py:63-76",
+        "paper.txt:571-576"
+      ]
+    },
+    {
+      "rank": 7,
+      "finding": "官方 repo 没有权重二进制、没有 model card；权重通过 HF 链接/命令外部获取；本地两个 1.3b 权重仅属于自研工程。",
+      "sources": [
+        "README.md:23",
+        "README.md:84-110",
+        "README.md:360",
+        "git ls-files (no .safetensors/.pth/.pt/.ckpt)",
+        "F:/AgenticRobot/DriveRender/1.3b_2step.safetensors (our project only)"
+      ]
+    },
+    {
+      "rank": 8,
+      "finding": "realityview/evaluate.py 仅做单场景 raw Pi3X depth vs KNN depth 的 held-out LiDAR anchors AbsRel 诊断；repo 无 FID/FVD/IQ/NTA/NTL/CLIP-V/PSNR/LPIPS/RErr/TErr/NFE 计时评测；论文表不能由 release 本地直接复现。",
+      "sources": [
+        "realityview/evaluate.py:17-76",
+        "realityview/evaluate.py:79-101",
+        "paper.txt:536-544",
+        "paper.txt:1392-1402",
+        "paper.txt:560-576"
+      ]
+    },
+    {
+      "rank": 9,
+      "finding": "官方强项是几何/数据基础设施：Eq.2 coverage-aware warping 在离线 realityview.prepare/render.py 真实实现，连同 Pi3X+LiDAR KNN、GMOS-S、曝光、轨迹、车辆 mesh；raw converters 四套存在。但训练数据构建器（随机8位移、双重重投影、跨相机对、Qwen描述、78,876序列）不存在。",
+      "sources": [
+        "realityview/render.py:117-151",
+        "realityview/prepare.py:34-75",
+        "realityview/preprocessing/alignment.py:47-119",
+        "preprocess/cli.py:8-32",
+        "paper.txt:1287-1321"
+      ]
+    },
+    {
+      "rank": 10,
+      "finding": "本地布局/测试边界：本机 Windows 大小写合并使外层根 import driverender 失败，内层 canonical clone dry-run 成功；35 个测试在禁 CUDA 非 pin 环境 27 pass/7 skip/1 fail（唯一 fail 为 Windows 正斜杠路径断言）。这是本地/平台现象，不是上游重复代码缺陷。",
+      "sources": [
+        "README.md:45-48",
+        "pyproject.toml:30-32",
+        "tests/test_realityview_streaming.py:95-103",
+        "tests/test_acceleration.py:119,135,149,171,187",
+        "tests/test_vae_options.py:93-96,136",
+        "local verifies: dry-run/unittest (see replicated_available)"
+      ]
+    }
+  ],
+  "release_inventory": [
+    {
+      "id": "RI-01",
+      "component": "官方 release 身份与范围",
+      "status": "已核实",
+      "details": "外层 commit 1179cbdd...、origin XUjiayi777/DriveRender；745 tracked files；嵌套 clone 同 commit 同 origin、745 tracked files；README 首版代码/权重发布。",
+      "sources": [
+        "README.md:34",
+        "git rev-parse HEAD / git remote -v / git ls-files (outer & nested)"
+      ]
+    },
+    {
+      "id": "RI-02",
+      "component": "安装/运行元数据",
+      "status": "已发布",
+      "details": "Python >=3.12,<3.14；torch==2.10.0/torchvision==0.25.0；BF16 NVIDIA；environment.yml Python3.12 + pip -r requirements.txt；torch 等由 requirements.txt pin。",
+      "sources": [
+        "README.md:50-58",
+        "pyproject.toml:1-49",
+        "requirements.txt:1-23",
+        "environment.yml:1-10"
+      ]
+    },
+    {
+      "id": "RI-03",
+      "component": "标准 CLI 入口（Waymo shifts/预渲染输入）",
+      "status": "已发布（推理）",
+      "details": "inference.py -> driverender.cli:main；--cases/--shift-m 二选一；校验数据/权重/CUDA/BF16；generate->generated.mp4；非 RV 写 run.json。",
+      "sources": [
+        "inference.py:4-7",
+        "pyproject.toml:30-32",
+        "driverender/cli.py:206-350",
+        "README.md:136-173"
+      ]
+    },
+    {
+      "id": "RI-04",
+      "component": "DriveRender 推理模型实现",
+      "status": "已发布（推理）",
+      "details": "WanModel DiT/latent_encoder/text encoder/causal VAE/FlowMatchScheduler/DriveRenderPipeline/rollout/window/caches/acceleration；student_config strict load；eval().requires_grad_(False)。",
+      "sources": [
+        "driverender/loading.py:48-61",
+        "driverender/loading.py:64-165",
+        "driverender/models/wan_video_dit.py:264-459",
+        "driverender/models/wan_video_vae.py:271-409",
+        "driverender/pipelines/wan_video_driverender.py:20-131",
+        "driverender/rollout.py:16-227"
+      ]
+    },
+    {
+      "id": "RI-05",
+      "component": "推理采样器",
+      "status": "已发布（推理）",
+      "details": "FlowMatchScheduler 只接受 euler/dmd；dmd 为 clean estimate + independent re-noise；models.json: 14b=dmd, 1.3b=euler；--sampler 可覆盖。",
+      "sources": [
+        "driverender/diffusion/flow_match.py:5-26",
+        "driverender/cli.py:39-43",
+        "driverender/cli.py:162-185",
+        "driverender/configs/models.json:4-18"
+      ]
+    },
+    {
+      "id": "RI-06",
+      "component": "模型/推理配置",
+      "status": "已发布",
+      "details": "models.json（14b steps1/2/4 dmd；1.3b steps2/4 euler）；driverender.yaml（latent_encoder use_source_masks=false/use_point_cloud_masks=true/use_motion_mask=true；inference.null_history=false）；model_configs.py DIT_CONFIGS；realityview 四个 YAML。",
+      "sources": [
+        "driverender/configs/models.json:1-20",
+        "driverender/configs/driverender.yaml:1-7",
+        "driverender/configs/model_configs.py:10-13",
+        "realityview/config/examples.yaml:1-6",
+        "realityview/config/argoverse2.yaml:1-22",
+        "realityview/config/nuscenes.yaml:1-23",
+        "realityview/config/pandaset.yaml:1-23"
+      ]
+    },
+    {
+      "id": "RI-07",
+      "component": "RealityView 已准备示例/预览",
+      "status": "已发布（随 repo 资产）",
+      "details": "examples.yaml 指向 AV2 161/353、nuScenes 000、PandaSet 001；--example 指向 AV2 161_preview。只读 masks.npz shape 实测：159/156/196/80/17 帧，均 480x832。",
+      "sources": [
+        "README.md:195-204",
+        "realityview/config/examples.yaml:1-6",
+        "realityview/config.py:150-163",
+        "realityview/examples/argoverse2/161/masks.npz shape array",
+        "realityview/examples/argoverse2/353/masks.npz shape array",
+        "realityview/examples/nuscenes/000/masks.npz shape array",
+        "realityview/examples/pandaset/001/masks.npz shape array",
+        "realityview/examples/argoverse2/161_preview/masks.npz shape array"
+      ]
+    },
+    {
+      "id": "RI-08",
+      "component": "RealityView 离线 prepare / 几何投影",
+      "status": "已发布（预处理代码；需外部权重/数据/mesh）",
+      "details": "python -m realityview.prepare；Pi3X depth、LiDAR KNN alignment、GMOS-S motion masks、曝光增益、过滤、orbit/follow 轨迹、Eq.2 coverage-aware warping、黑车 mesh 深度合成；输入需 raw/processed 数据、Pi3X/GMOS-S 等。README 未直接列 prepare 命令，config.py 缺目录提示提到它。",
+      "sources": [
+        "realityview/prepare.py:25-117",
+        "realityview/prepare.py:160-217",
+        "realityview/render.py:117-163",
+        "realityview/preprocessing/alignment.py:47-119",
+        "realityview/preprocessing/gmos.py:21-95",
+        "realityview/preprocessing/pi3x.py:16-83",
+        "realityview/config.py:262",
+        "README.md:74-80",
+        "README.md:112-130",
+        "README.md:187-193"
+      ]
+    },
+    {
+      "id": "RI-09",
+      "component": "RealityView streaming 推理",
+      "status": "已发布（真实代码；dry-run 已验证）",
+      "details": "README 命令、单/双 GPU、--num-frames/--align-lidar/--cache-dir/--cache-only/--overwrite/--seed/--dry-run；Pi3X 独立时间戳 worker、投影 cache v2、generate_windows、fixed prompt、causal VAE caches；main 设 coverage_warping=False。",
+      "sources": [
+        "README.md:206-284",
+        "realityview/streaming/__main__.py:13-96",
+        "realityview/streaming/__main__.py:71",
+        "realityview/streaming/pipeline.py:41-154",
+        "realityview/streaming/plan.py:18-57",
+        "realityview/streaming/cache.py:23-95",
+        "realityview/streaming/reconstruction.py:25-121",
+        "realityview/streaming/graph.py:33-100",
+        "realityview/streaming/rope.py:33-84"
+      ]
+    },
+    {
+      "id": "RI-10",
+      "component": "原始数据集 converters（4 套）",
+      "status": "已发布（预处理代码；需数据集 SDK/原始数据）",
+      "details": "preprocess.cli -> Waymo/nuScenes/Argoverse2/PandaSet processors；输出 images/intrinsics/extrinsics/lidar/ego_pose|或lidar_pose/动态 masks/objects/instances；preprocessing.md 下载/转换命令；独立预处理 requirements（Waymo py3.10，其余 py3.12）。",
+      "sources": [
+        "preprocess/cli.py:8-32",
+        "preprocess/cli.py:81-87",
+        "preprocess/preprocessing.md:5-14",
+        "preprocess/preprocessing.md:124-135",
+        "preprocess/requirements/waymo.txt:1-9",
+        "preprocess/requirements/common.txt:1-4",
+        "preprocess/argoverse/argoverse_preprocess.py:34-50",
+        "preprocess/waymo/waymo_preprocess.py:40-98"
+      ]
+    },
+    {
+      "id": "RI-11",
+      "component": "推理数据打包脚本",
+      "status": "已发布（仅 inference bundle 打包）",
+      "details": "preprocess/prepare_cases.py 把已 prepared 的 cases 复制/哈希/写 meta.json/可选打 tar；输入由 --source-root 外部给定；不生成几何/训练对。",
+      "sources": [
+        "preprocess/prepare_cases.py:1-3",
+        "preprocess/prepare_cases.py:58-180",
+        "preprocess/prepare_cases.py:93-141"
+      ]
+    },
+    {
+      "id": "RI-12",
+      "component": "测试",
+      "status": "已发布（35 个单元/回归测试）",
+      "details": "7 个文件；35 个 def test_*；7 处 skipUnless（CUDA 或 local Wan/LightVAE）。覆盖 CLI 选择、RV 输入、cache、rollout 帧数、streaming schedule、小模型加速、VAE cache/options；无训练/质量指标/真实官方权重测试。",
+      "sources": [
+        "tests/test_lane_change.py:9-33",
+        "tests/test_realityview_inference.py:11-45",
+        "tests/test_rollout.py:13-107",
+        "tests/test_inference_cache.py:17-78",
+        "tests/test_acceleration.py:59-203",
+        "tests/test_vae_options.py:15-161",
+        "tests/test_realityview_streaming.py:19-181"
+      ]
+    },
+    {
+      "id": "RI-13",
+      "component": "scripts",
+      "status": "已发布",
+      "details": "scripts/check_environment.py 检查 NVIDIA CUDA/BF16/fused RoPE/attention；scripts/install.py 安装依赖与可选 FlashAttention（下载源码、校验 SHA、构建）；无训练/评测脚本。",
+      "sources": [
+        "scripts/check_environment.py:10-44",
+        "scripts/install.py:15-50",
+        "scripts/install.py:77-175"
+      ]
+    },
+    {
+      "id": "RI-14",
+      "component": "许可与第三方 notices",
+      "status": "已发布（文本）",
+      "details": "原始源码 Apache-2.0；DiffSynth-Studio Apache-2.0 归属；Wan2.1 权重各自条款；drivestudio MIT 全文；Prior Depth Anything/MoGe 归属；Executive Sedan CC BY 4.0（有修改）；数据集独立 terms。THIRD_PARTY_NOTICES 未列 FlashAttention/CUTLASS（安装脚本会获取）。",
+      "sources": [
+        "LICENSE:1-4",
+        "README.md:360",
+        "THIRD_PARTY_NOTICES.md:3-21",
+        "preprocess/LICENSE.drivestudio:1-21",
+        "scripts/install.py:17-50"
+      ]
+    },
+    {
+      "id": "RI-15",
+      "component": "示例资产/manifests",
+      "status": "已发布（随 repo）",
+      "details": "assets 7 个图/webp；examples/shift_3m.json 6 cases、shift_4m.json 5 cases；realityview/examples 四个 prepared scenes + 161_preview；Waymo shifts 数据本体需 HF 外部下载；README 称示例用 14B 1step / RV 1.3B 2step。",
+      "sources": [
+        "README.md:138-154",
+        "README.md:195-204",
+        "examples/shift_3m.json:1-47",
+        "examples/shift_4m.json:1-40",
+        "git ls-files assets examples realityview/examples"
+      ]
+    },
+    {
+      "id": "RI-16",
+      "component": "权重/model card",
+      "status": "repo 内不存在；外部 HF 链接",
+      "details": "git ls-files 与磁盘均无 .safetensors/.pth/.pt/.ckpt；只有 HF 下载链接/命令；repo 无 MODEL_CARD/weight card；README 自述 RV early preview。",
+      "sources": [
+        "README.md:23",
+        "README.md:84-110",
+        "README.md:89",
+        "git ls-files (no weight binaries)",
+        "ls official tree (no weight binaries)"
+      ]
+    },
+    {
+      "id": "RI-17",
+      "component": "训练/完整评测",
+      "status": "缺失",
+      "details": "无 optimizer/训练循环/teacher/aux/PSR/DMD loss/Qwen prompt 构建/训练数据构建/论文指标评测。README 说训练代码与数据集工具 future update。",
+      "sources": [
+        "README.md:34",
+        "paper.txt:407-468",
+        "paper.txt:1208-1285",
+        "paper.txt:1287-1369",
+        "git grep -i keywords (see keyword_search_evidence)"
+      ]
+    },
+    {
+      "id": "RI-18",
+      "component": "本地自研工程权重（非官方 repo）",
+      "status": "仅自研工程资产；只读旁证",
+      "details": "F:/AgenticRobot/DriveRender/1.3b_2step.safetensors 与 1.3b_4step.safetensors 各 2,987,079,232 bytes；safetensors header 951 tensors、全 BF16、1,493,491,264 参数、无 __metadata__。官方 checkout 无同类文件；不应当作官方 release 的证据。",
+      "sources": [
+        "F:/AgenticRobot/DriveRender/1.3b_2step.safetensors header (read-only)",
+        "F:/AgenticRobot/DriveRender/1.3b_4step.safetensors header (read-only)",
+        "official git ls-files / disk listing (no weights)"
+      ]
+    }
+  ],
+  "claims_evidence": [
+    {
+      "id": "CL-01",
+      "claim": "官方发布含可调用的 DriveRender 推理模型代码（DiT/VAE/text encoder/pipeline/CLI）。",
+      "status": "已发布（推理代码）",
+      "source": [
+        "README.md:34",
+        "README.md:45-58",
+        "inference.py:4-7",
+        "pyproject.toml:30-32",
+        "driverender/loading.py:64-165",
+        "driverender/models/wan_video_dit.py:264-459",
+        "driverender/rollout.py:81-227"
+      ]
+    },
+    {
+      "id": "CL-02",
+      "claim": "官方 repo 不携带权重；README 通过 HF jxugl777/DriveRender 下载，表列 14B 1/2/4-step 与 1.3B 2-step。",
+      "status": "README 声明/外部权重；repo 无文件",
+      "source": [
+        "README.md:23",
+        "README.md:84-110",
+        "git ls-files (no weight binaries)",
+        "filesystem listing official (no weight binaries)"
+      ]
+    },
+    {
+      "id": "CL-03",
+      "claim": "1.3B 可用步数在 README、models.json、tests、论文之间不一致。",
+      "status": "文档/配置不一致；需联网确认 HF 资产",
+      "source": [
+        "README.md:84-98",
+        "README.md:275",
+        "README.md:330",
+        "driverender/configs/models.json:12-17",
+        "tests/test_realityview_streaming.py:63-76",
+        "paper.txt:571-576"
+      ]
+    },
+    {
+      "id": "CL-04",
+      "claim": "官方发布含 RealityView 预处理/几何投影（Pi3X+LiDAR KNN、GMOS-S、曝光、Eq.2 warping、轨迹、车辆合成）。",
+      "status": "已发布（预处理代码；需外部模型/数据/mesh）",
+      "source": [
+        "README.md:74-80",
+        "README.md:112-130",
+        "README.md:187-193",
+        "realityview/prepare.py:25-157",
+        "realityview/render.py:117-163",
+        "realityview/preprocessing/alignment.py:47-119",
+        "realityview/preprocessing/gmos.py:21-95"
+      ]
+    },
+    {
+      "id": "CL-05",
+      "claim": "官方发布三个 RealityView 推理相关入口：prepared examples/--example、streaming、以及通用 CLI 的 prepared inputs。",
+      "status": "已发布；canonical clone dry-run 验证（见 replicated_available）",
+      "source": [
+        "README.md:195-284",
+        "realityview/inference.py:10-46",
+        "realityview/config.py:150-163",
+        "realityview/streaming/__main__.py:13-96",
+        "driverender/cli.py:188-242"
+      ]
+    },
+    {
+      "id": "CL-06",
+      "claim": "realityview.streaming 是实际流式推理实现，不只是离线预处理。",
+      "status": "已发布（仅推理）",
+      "source": [
+        "realityview/streaming/__main__.py:13-96",
+        "realityview/streaming/pipeline.py:112-154",
+        "realityview/streaming/reconstruction.py:79-121",
+        "realityview/streaming/cache.py:40-95",
+        "driverender/rollout.py:124-227",
+        "driverender/models/wan_video_vae.py:292-345"
+      ]
+    },
+    {
+      "id": "CL-07",
+      "claim": "streaming 默认关闭 Eq.2 coverage-aware warping，仅当前时间戳独立投影。",
+      "status": "实现差异（有意的 streaming 简化）",
+      "source": [
+        "realityview/streaming/__main__.py:71",
+        "realityview/streaming/reconstruction.py:58-76",
+        "realityview/prepare.py:34-40,65-72",
+        "realityview/render.py:137-151"
+      ]
+    },
+    {
+      "id": "CL-08",
+      "claim": "RealityView 推理路径 reference-free；Waymo shifts 路径有每窗随机 2 参考帧。",
+      "status": "部分支持",
+      "source": [
+        "driverender/dataset.py:185-194",
+        "driverender/rollout.py:32-34",
+        "driverender/rollout.py:91-104",
+        "driverender/rollout.py:178-186",
+        "README.md:89"
+      ]
+    },
+    {
+      "id": "CL-09",
+      "claim": "Eq.3 joint text+geometry guidance distillation 未发布（无 teacher 三条件前向/guidance 权重/训练）。",
+      "status": "仅论文/缺失",
+      "source": [
+        "paper.txt:407-422",
+        "paper.txt:1208-1222",
+        "driverender/pipelines/wan_video_driverender.py:121-130",
+        "driverender/loading.py:115-126",
+        "keyword_search: guidance=0"
+      ]
+    },
+    {
+      "id": "CL-10",
+      "claim": "Eq.9 progressive step reduction (PSR) 未发布。",
+      "status": "仅论文/缺失",
+      "source": [
+        "paper.txt:423-433",
+        "paper.txt:1223-1248",
+        "keyword_search: PSR=0; optimizer=0; criterion/loss_fn=0",
+        "driverender/diffusion/flow_match.py:5-26",
+        "driverender/cli.py:32-37"
+      ]
+    },
+    {
+      "id": "CL-11",
+      "claim": "Eq.10 geometry-anchored rollout DMD、bidirectional teacher、auxiliary denoiser 未发布。",
+      "status": "仅论文/缺失",
+      "source": [
+        "paper.txt:434-468",
+        "paper.txt:1249-1285",
+        "driverender/loading.py:48-61",
+        "keyword_search: teacher=0; auxiliary=0; optimizer=0",
+        "driverender/diffusion/flow_match.py:5-26"
+      ]
+    },
+    {
+      "id": "CL-12",
+      "claim": "监督 flow-matching 训练、AdamW、20k+10k steps 与 dropout/noise curriculum 未发布。",
+      "status": "仅论文/缺失",
+      "source": [
+        "paper.txt:1322-1349",
+        "paper.txt:471-479",
+        "driverender/loading.py:146",
+        "driverender/configs/driverender.yaml:1-7",
+        "keyword_search: optimizer/AdamW/loss/DataLoader=0"
+      ]
+    },
+    {
+      "id": "CL-13",
+      "claim": "自回归推理使用生成历史并实现 causal VAE streaming（encode/decode caches）。",
+      "status": "已发布（推理）",
+      "source": [
+        "driverender/rollout.py:124-227",
+        "driverender/rollout.py:192",
+        "driverender/pipelines/wan_video_driverender.py:85-106",
+        "driverender/models/wan_video_vae.py:292-345",
+        "paper.txt:1144-1169"
+      ]
+    },
+    {
+      "id": "CL-14",
+      "claim": "发布 raw dataset converters（4 套），但未发布训练数据集构建器（随机位移/双重重投影/跨相机对/Qwen描述/78,876序列）。",
+      "status": "部分实现",
+      "source": [
+        "README.md:34",
+        "preprocess/cli.py:8-32,81-87",
+        "preprocess/preprocessing.md:5-14,124-135",
+        "preprocess/prepare_cases.py:1-3,58-180",
+        "paper.txt:1287-1321"
+      ]
+    },
+    {
+      "id": "CL-15",
+      "claim": "Qwen3-VL-8B short/detailed 描述生成与训练随机选择未发布；推理 prompt 固定/单值。",
+      "status": "仅论文训练/推理简化",
+      "source": [
+        "paper.txt:1317-1321",
+        "realityview/__init__.py:36-39",
+        "driverender/dataset.py:122-129",
+        "preprocess/prepare_cases.py:126",
+        "keyword_search: Qwen=0"
+      ]
+    },
+    {
+      "id": "CL-16",
+      "claim": "realityview/evaluate.py 只做 raw vs KNN depth 的 held-out LiDAR anchors AbsRel 诊断；不是论文生成指标评测。",
+      "status": "实现存在但用途不同",
+      "source": [
+        "realityview/evaluate.py:1-2",
+        "realityview/evaluate.py:17-76",
+        "realityview/evaluate.py:79-101",
+        "realityview/preprocessing/alignment.py:47-119",
+        "paper.txt:536-544",
+        "paper.txt:1392-1402"
+      ]
+    },
+    {
+      "id": "CL-17",
+      "claim": "论文 Table 1–5/S1–S5 的生成质量、相机误差、效率结果不能仅凭 release 本地直接复现。",
+      "status": "不可由 release 直接复现（缺权重/数据/指标脚本/baseline）",
+      "source": [
+        "paper.txt:495-544",
+        "paper.txt:560-576",
+        "paper.txt:1392-1402",
+        "paper.txt:1451-1501",
+        "realityview/evaluate.py:17-76",
+        "git grep metrics: no FID/FVD/etc in tracked py/md"
+      ]
+    },
+    {
+      "id": "CL-18",
+      "claim": "README 自述 RV 结果/权重是 early preview，训练代码与数据集工具 future。",
+      "status": "README 自述限制",
+      "source": [
+        "README.md:34",
+        "README.md:89",
+        "README.md:307",
+        "README.md:58"
+      ]
+    },
+    {
+      "id": "CL-19",
+      "claim": "官方源码 Apache-2.0，但第三方/权重/数据条款独立；notices 提供 drivestudio MIT 与 sedan CC BY 4.0 等归属。",
+      "status": "已在文本中声明",
+      "source": [
+        "LICENSE:1-4",
+        "README.md:360",
+        "THIRD_PARTY_NOTICES.md:3-21",
+        "preprocess/LICENSE.drivestudio:1-21"
+      ]
+    },
+    {
+      "id": "CL-20",
+      "claim": "35 个测试，多为 CLI/mock/CPU 单元与回归；7 处条件 skip；无完整 GPU 生成/质量/训练评测。",
+      "status": "测试存在但覆盖有限",
+      "source": [
+        "tests/test_acceleration.py:59-203",
+        "tests/test_vae_options.py:15-161",
+        "tests/test_realityview_streaming.py:19-181",
+        "tests/test_rollout.py:13-107",
+        "git grep 'def test_' => 35; skipUnless => 7"
+      ]
+    },
+    {
+      "id": "CL-21",
+      "claim": "论文训练数据的具体规模/增广（798 Waymo + 700 nuScenes + 97 PandaSet；78,876 augmented sequences）只在论文，repo 无训练 manifest。",
+      "status": "仅论文",
+      "source": [
+        "paper.txt:1287-1321",
+        "preprocess/preprocessing.md:44,76,93,118",
+        "preprocess/argoverse/data_list (700/150/150)",
+        "preprocess/waymo/data_list/waymo_train_list.txt (798)",
+        "preprocess/pandaset/data_list/pandaset_scenes.txt (103)"
+      ]
+    }
+  ],
+  "discrepancy_matrix": [
+    {
+      "id": "DM-01",
+      "topic": "Eq.3 joint text+geometry guidance distillation",
+      "paper_claim": "frozen teacher 3 条件（full/no-text/no-geometry）按 Eq.3 组合成 guided velocity；student 单 pass 对其做 MSE；w_text=2.0,w_g=1.5；800 步。",
+      "paper_source": [
+        "paper.txt:407-422",
+        "paper.txt:1208-1222",
+        "paper.txt:1350-1353"
+      ],
+      "release_implementation": "无 guidance 实现/无 teacher 加载；pipeline 每步只做一次 student denoise。",
+      "code_source": [
+        "driverender/pipelines/wan_video_driverender.py:121-130",
+        "driverender/loading.py:115-126",
+        "driverender/cli.py:39-43"
+      ],
+      "verdict": "缺失（训练；无 guidance branches）",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-02",
+      "topic": "Eq.9 progressive step reduction (PSR)",
+      "paper_claim": "32→16→8→4→2→1 分阶段蒸馏；teacher 两步更新匹配 student 一步，Eq.9 目标速度；每阶段 1000 steps、lr 5e-6。",
+      "paper_source": [
+        "paper.txt:423-433",
+        "paper.txt:1223-1248",
+        "paper.txt:1354-1359"
+      ],
+      "release_implementation": "无 PSR/teacher/optimizer/loss；`--steps` 只作 checkpoint 选择（1/2/4）。",
+      "code_source": [
+        "driverender/cli.py:32-37",
+        "driverender/cli.py:162-185",
+        "driverender/diffusion/flow_match.py:5-26",
+        "keyword_search: PSR=0"
+      ],
+      "verdict": "缺失",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-03",
+      "topic": "Eq.10 geometry-anchored rollout DMD",
+      "paper_claim": "student generated-history rollout；S=3 连续窗口/15 latents；frozen bidirectional teacher + auxiliary denoiser；Eq.10 normalized DMD direction；detached target 的 MSE surrogate；aux flow-matching；400 steps；5 aux updates/generator step after 200 warmup。",
+      "paper_source": [
+        "paper.txt:434-468",
+        "paper.txt:1249-1285",
+        "paper.txt:1362-1369",
+        "paper.txt:1384-1385"
+      ],
+      "release_implementation": "无 teacher/aux 类/训练循环；models.json 仅 student checkpoint；`dmd` 仅 inference 采样器；`rollout.py` 仅 inference_mode 推理。",
+      "code_source": [
+        "driverender/configs/models.json:4-18",
+        "driverender/loading.py:48-61",
+        "driverender/diffusion/flow_match.py:5-26",
+        "driverender/rollout.py:81-82,124-140",
+        "keyword_search: teacher/aux/optimizer=0"
+      ],
+      "verdict": "缺失；dmd 同名不同义",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-04",
+      "topic": "采样步数/checkpoint 名称",
+      "paper_claim": "论文 Table 2 中 Ours-1.3B 与 Ours-14B 均列 1/2/4 步结果；正文宣传 1–4 步。",
+      "paper_source": [
+        "paper.txt:560-576",
+        "paper.txt:8-14",
+        "paper.txt:63-65"
+      ],
+      "release_implementation": "README 只列 14B 1/2/4 + 1.3B 2；models.json 和 tests 还列 1.3B 4；config 无 1.3B 1。README 图注称 1.3B 2/4 步。",
+      "code_source": [
+        "README.md:84-98",
+        "README.md:330",
+        "driverender/configs/models.json:12-17",
+        "tests/test_realityview_streaming.py:63-76"
+      ],
+      "verdict": "文档/配置/论文不一致；HF 实际可用性未验证",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-05",
+      "topic": "NFE / classifier-free guidance branches",
+      "paper_claim": "Table 2 注：NFE 按每个 CFG 分支计；Table S2 以 150 NFE undistilled 对比 distilled 4/2/1；Eq.3 teacher 需 3 次条件评估。",
+      "paper_source": [
+        "paper.txt:560-565",
+        "paper.txt:1420-1438",
+        "paper.txt:407-422"
+      ],
+      "release_implementation": "无 CFG/guidance；Rollout 返回 denoiser_calls=len(windows)*steps；每步单 student pass；无基准计时/NFE 重算脚本。",
+      "code_source": [
+        "driverender/rollout.py:221-226",
+        "driverender/pipelines/wan_video_driverender.py:121-130",
+        "driverender/cli.py:39-43"
+      ],
+      "verdict": "仅单 student pass 推理；论文 NFE/效率口径无法由 release 重算",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-06",
+      "topic": "Eq.2 coverage-aware warping / 输入几何",
+      "paper_claim": "最近源帧投影 + 逐源帧填补未覆盖像素（Eq.2 更新 mask），动态点仅当前时间；训练静态窗口 current+up-to-5。",
+      "paper_source": [
+        "paper.txt:273-371",
+        "paper.txt:1291-1297"
+      ],
+      "release_implementation": "离线 realityview.prepare/render.project 实现 Eq.2（splat/eligible_holes/fill_static/owner）；history_limit 可配；RV YAML 默认 causal 10；streaming 显式 coverage_warping=False，只当前时间戳独立投影。",
+      "code_source": [
+        "realityview/render.py:110-151",
+        "realityview/prepare.py:34-75",
+        "realityview/config.py:89-99",
+        "realityview/streaming/__main__.py:71",
+        "realityview/streaming/reconstruction.py:45-76"
+      ],
+      "verdict": "离线预处理有实现；streaming 关闭多帧 warping；训练数据随机位移/双重重投影缺失",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-07",
+      "topic": "Training input pipeline / data curation",
+      "paper_claim": "798 Waymo + 700 nuScenes + 97 PandaSet；随机 8 个候选横向位移 ±1..±4m；shift 渲染后 back-project 再 reproject 原相机；3 个前向相机跨相机训练对；480x832；Qwen short/detailed；78,876 条增强序列。",
+      "paper_source": [
+        "paper.txt:1287-1321"
+      ],
+      "release_implementation": "仅 raw→processed converters（4 套；输出 images/intrinsics/extrinsics/lidar/pose/masks/instances）；无随机位移/双重重投影/跨相机训练对/Qwen/训练 manifest。prepare_cases 只打包已 prepared 推理输入。",
+      "code_source": [
+        "preprocess/cli.py:8-32",
+        "preprocess/preprocessing.md:5-14,124-135",
+        "preprocess/prepare_cases.py:1-3",
+        "realityview/prepare.py:120-157",
+        "README.md:34"
+      ],
+      "verdict": "仅有原始数据转换；训练数据构建缺失",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-08",
+      "topic": "Prompt 固定/随机",
+      "paper_claim": "Qwen3-VL-8B-Instruct 为每个源相机段生成 short/detailed 两描述，训练随机选一；训练以 0.2 独立 drop text prompt。",
+      "paper_source": [
+        "paper.txt:1317-1320",
+        "paper.txt:1335-1340"
+      ],
+      "release_implementation": "RV 固定 PROMPT 常量并被 dataset 强制覆盖；Waymo 取 meta.prompts[0]；prepare_cases 写 [info['prompt']]；无 Qwen/随机选择/dropout。",
+      "code_source": [
+        "realityview/__init__.py:36-39",
+        "driverender/dataset.py:122-129",
+        "preprocess/prepare_cases.py:126",
+        "keyword_search: Qwen=0"
+      ],
+      "verdict": "训练描述生成/随机性缺失；推理固定单 prompt",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-09",
+      "topic": "History conditioning（生成历史 vs GT teacher forcing）",
+      "paper_claim": "训练 3 个 AR windows，每窗5 video latents，condition 3 history latents + 2 refs；GT history teacher forcing；首窗以 0.8 概率用 Gaussian noise 替换复制的初始 frame；推理 rollout 用生成 latents 作 history。",
+      "paper_source": [
+        "paper.txt:1324-1348",
+        "paper.txt:448-467",
+        "paper.txt:1144-1157"
+      ],
+      "release_implementation": "rollout 仅取生成输出 tail 3 latents 作 history；首窗在 null_history=false（默认）为 Gaussian noise，在 true 为 zeros；无 GT history teacher-forcing/训练。",
+      "code_source": [
+        "driverender/rollout.py:189-192",
+        "driverender/pipelines/wan_video_driverender.py:85-106",
+        "driverender/configs/driverender.yaml:6-7"
+      ],
+      "verdict": "推理 history 路径存在；训练缺失",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-10",
+      "topic": "Reference frames / reference conditioning",
+      "paper_claim": "每窗 2 个参考帧，独立 VAE 编码为单 latent，带 Plücker rays；训练以 0.15 联合丢弃。",
+      "paper_source": [
+        "paper.txt:372-397",
+        "paper.txt:1324-1327",
+        "paper.txt:1342-1343"
+      ],
+      "release_implementation": "reference_indices(count=2) 随机选；仅 history_video is not None 时用 frames_src；RV dataset history_video=None → 无 references；无训练 dropout。",
+      "code_source": [
+        "driverender/rollout.py:32-34",
+        "driverender/rollout.py:91-104",
+        "driverender/rollout.py:178-186",
+        "driverender/dataset.py:185-194",
+        "driverender/models/wan_video_dit.py:231-261,373-386"
+      ],
+      "verdict": "Waymo 路径已实现；RealityView 路径 reference-free；训练 dropout 缺失",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-11",
+      "topic": "Camera / Plücker conditioning / dropout",
+      "paper_claim": "每个参考 token 带 Plücker ray embedding（与 target 同坐标系）并在每 block 前加入；训练独立 drop camera 0.2。",
+      "paper_source": [
+        "paper.txt:387-397",
+        "paper.txt:1335-1341"
+      ],
+      "release_implementation": "get_plucker_embedding 世界系实现；target/reference camera tokens 在 rollout 计算并传入 WanModel cam_encoder；训练 camera dropout 不存在。",
+      "code_source": [
+        "driverender/utils/geometry/camera.py:6-22",
+        "driverender/rollout.py:54-62",
+        "driverender/models/wan_video_dit.py:344-388,418-459"
+      ],
+      "verdict": "推理 camera 条件已实现；训练 dropout 缺失",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-12",
+      "topic": "Feature / streaming claims（causal VAE、generated latents 不重编码）",
+      "paper_claim": "streaming execution 维护独立几何编码/生成解码 causal VAE caches；first latent→1 frame，其后每 latent→4 frames；首 chunk 4Lz-3、后续 4Lz；history 直接用生成 latent。",
+      "paper_source": [
+        "paper.txt:1144-1169"
+      ],
+      "release_implementation": "WanVideoVAE 实现 _cached_conv/encode_streaming/decode_streaming、独立 enc/dec caches、clear_cache；rollout 用 streaming_encode/decode、tail3 history、只解码有效组；realityview.streaming 为真实推理入口；`driverender/streaming.py` 仅像素转换。",
+      "code_source": [
+        "driverender/models/wan_video_vae.py:292-345,405-409",
+        "driverender/rollout.py:149-227",
+        "driverender/streaming.py:1-17",
+        "realityview/streaming/__main__.py:13-96"
+      ],
+      "verdict": "已实现（仅推理 streaming）；不等于训练 rollout DMD",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-13",
+      "topic": "`--sampler dmd` vs 训练 DMD",
+      "paper_claim": "DMD 是 Eq.10 geometry-anchored rollout distillation 的训练方向/目标（teacher+aux 预测差、归一化、MSE surrogate）。",
+      "paper_source": [
+        "paper.txt:1266-1285"
+      ],
+      "release_implementation": "models.json 默认 14b sampler dmd；flow_match 的 dmd 仅对 clean estimate 做 independent noise re-injection；无 teacher/aux/梯度；test 仅检查 sampler 名的 plan。",
+      "code_source": [
+        "driverender/configs/models.json:4-18",
+        "driverender/diffusion/flow_match.py:5-26",
+        "driverender/cli.py:39-43",
+        "tests/test_realityview_streaming.py:101"
+      ],
+      "verdict": "同名不同义；只能称推理 sampler，不是训练 DMD",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-14",
+      "topic": "评测指标 vs evaluate.py",
+      "paper_claim": "FID/FVD/IQ；NTA-IoU/NTL-IoU/CLIP-V；PSNR/LPIPS；RErr/TErr(MegaSaM)；NFE/时间（Table 2）；WOD 20 scenes test split；长短序列 50/152帧 ±1/±3m。",
+      "paper_source": [
+        "paper.txt:495-544",
+        "paper.txt:560-576",
+        "paper.txt:1392-1402",
+        "paper.txt:1415-1417"
+      ],
+      "release_implementation": "仅 realityview/evaluate.py：单场景 held-out LiDAR anchors 上 raw vs KNN depth 的 mean abs(d/z-1)（AbsRel）；输出 JSON 到 output_root；无生成视频读取/无上述质量指标/无 benchmark 脚本。",
+      "code_source": [
+        "realityview/evaluate.py:17-76",
+        "realityview/evaluate.py:79-101",
+        "realityview/preprocessing/alignment.py:47-119",
+        "git grep metrics: no FID/FVD/etc"
+      ],
+      "verdict": "evaluate.py 是深度对齐诊断，不是论文评测；指标不可由 release 直接复现",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-15",
+      "topic": "Weights / model card / early preview",
+      "paper_claim": "论文在 WOD 等数据集报告强结果；README 声明已发布代码与权重，但 RV 未大规模训练、early preview。",
+      "paper_source": [
+        "paper.txt:495-544"
+      ],
+      "release_implementation": "repo 无权重/无 model card；HF 链接/命令；README 限制说明仅在 :89/:307；本地只有自研工程的两个 1.3b 权重。",
+      "code_source": [
+        "README.md:23",
+        "README.md:84-110",
+        "README.md:89",
+        "README.md:307",
+        "README.md:360",
+        "git ls-files (no weights)"
+      ],
+      "verdict": "权重外部；RV early preview；无 model card 可离线核对",
+      "confidence": "high"
+    },
+    {
+      "id": "DM-16",
+      "topic": "数据/实验表不可本地直接复现",
+      "paper_claim": "评测 WOD 20 scenes test（50/152帧）；121帧效率 H20；nuScenes 20 held-out/46 trajectories；XLD；内部 55s；baselines 多类。",
+      "paper_source": [
+        "paper.txt:495-499",
+        "paper.txt:560-576",
+        "paper.txt:606-644",
+        "paper.txt:1444-1501"
+      ],
+      "release_implementation": "repo 只有 4 个 RV 示例、17帧 preview、11 个 Waymo shift manifests 与 raw converter lists；无 20-scene WOD 评测数据、无 baseline 代码/权重、无 MegaSaM/指标实现、无计时脚本。",
+      "code_source": [
+        "README.md:138-154",
+        "examples/shift_3m.json:1-47",
+        "examples/shift_4m.json:1-40",
+        "realityview/config/examples.yaml:1-6",
+        "realityview/evaluate.py:17-76"
+      ],
+      "verdict": "无法仅凭 release 复现论文实验表；需要外部权重/数据/自建评测",
+      "confidence": "high"
+    }
+  ],
+  "missing_training_components": [
+    {
+      "id": "MT-01",
+      "component": "监督训练主循环 + flow-matching loss",
+      "paper_evidence": [
+        "paper.txt:1322-1349",
+        "paper.txt:471-479"
+      ],
+      "release_absence_evidence": [
+        "driverender/loading.py:146",
+        "driverender/configs/driverender.yaml:1-7",
+        "keyword_search: optimizer/AdamW/loss/DataLoader/.train(=0)"
+      ],
+      "why_it_matters": "无监督阶段就不可能从 Wan2.1 初始权重训练 DriveRender student；release 只加载已训练 student。",
+      "minimum_to_build": "训练数据加载器/teacher-forcing 3-window batch、flow-matching loss、AdamW/lr 1e-5/wd0.01、384x672→480x832 分阶段 schedule、分布式/resume/checkpoint 与日志。"
+    },
+    {
+      "id": "MT-02",
+      "component": "Eq.3 frozen teacher 三条件前向 + joint guidance 蒸馏损失",
+      "paper_evidence": [
+        "paper.txt:407-422",
+        "paper.txt:1208-1222",
+        "paper.txt:1350-1353"
+      ],
+      "release_absence_evidence": [
+        "driverender/pipelines/wan_video_driverender.py:121-130",
+        "driverender/loading.py:115-126",
+        "keyword_search: guidance=0"
+      ],
+      "why_it_matters": "student 少了文本/几何 guidance 蒸馏，无法从普通 flow-matching 直接得到论文的少步质量；代码也无 guidance branch 推理。",
+      "minimum_to_build": "frozen teacher 复制/加载、text/geometry dropout 条件、三路 velocity 组合（w_text=2.0,w_g=1.5）、student MSE、800 steps 训练与验证。"
+    },
+    {
+      "id": "MT-03",
+      "component": "Eq.9 PSR 阶段训练器",
+      "paper_evidence": [
+        "paper.txt:423-433",
+        "paper.txt:1223-1248",
+        "paper.txt:1354-1359"
+      ],
+      "release_absence_evidence": [
+        "keyword_search: PSR=0",
+        "driverender/cli.py:32-37",
+        "driverender/loading.py:48-61"
+      ],
+      "why_it_matters": "32→…→1 的 progressive distillation/teacher initialization 是论文少步学生的主要来源；release 只有已蒸馏好的 1/2/4 step students。",
+      "minimum_to_build": "nested 时间表、teacher/student 初始化、区间采样、两次 teacher 更新→v* 目标 Eq.9、阶段 steps 1..32、lr 5e-6、保存各阶段 checkpoint。"
+    },
+    {
+      "id": "MT-04",
+      "component": "Eq.10 geometry-anchored rollout DMD 训练器",
+      "paper_evidence": [
+        "paper.txt:434-468",
+        "paper.txt:1249-1285",
+        "paper.txt:1362-1369",
+        "paper.txt:1384-1385"
+      ],
+      "release_absence_evidence": [
+        "keyword_search: PSR=0; teacher=0; auxiliary=0; optimizer=0; DMD only sampler",
+        "driverender/diffusion/flow_match.py:5-26",
+        "driverender/rollout.py:81-82,124-140"
+      ],
+      "why_it_matters": "论文对长时 rollout 的 student 进行自生成历史监督（teacher+aux+DMD）是解决 error accumulation 的关键；release 没有对应训练。",
+      "minimum_to_build": "student 自回归 rollout 采样器、S=3 连续窗口/15 latent 拼接、frozen bidirectional teacher、auxiliary denoiser（flow matching、detached student 输出）、g_DMD Eq.10 detached target MSE、exit-step 梯度管理、aux warmup/更新配比、400 steps/lr 2e-6。"
+    },
+    {
+      "id": "MT-05",
+      "component": "Teacher / auxiliary denoiser checkpoint 与加载路径",
+      "paper_evidence": [
+        "paper.txt:1322-1327",
+        "paper.txt:1208-1222",
+        "paper.txt:1249-1285"
+      ],
+      "release_absence_evidence": [
+        "driverender/configs/models.json:4-18",
+        "driverender/loading.py:48-61,115-126",
+        "driverender/models/ 下仅 WanModel/VAE/text 等推理结构"
+      ],
+      "why_it_matters": "没有 teacher/aux 权重命名与初始化，student-only 权重无法做 guidance/PSR/DMD 蒸馏。",
+      "minimum_to_build": "teacher 从 Wan2.1 初始权重/student 阶段权重加载、可选 bidirectional 版本、aux 结构/权重/单独 optimizer；明确版本与保存。"
+    },
+    {
+      "id": "MT-06",
+      "component": "训练数据构建器（随机横向位移/双重重投影/跨相机对）",
+      "paper_evidence": [
+        "paper.txt:1291-1321"
+      ],
+      "release_absence_evidence": [
+        "preprocess/cli.py:8-32",
+        "preprocess/preprocessing.md:5-14,124-135",
+        "preprocess/prepare_cases.py:1-3",
+        "realityview/prepare.py:120-157",
+        "keyword_search: Qwen=0"
+      ],
+      "why_it_matters": "论文报告 78,876 条增强训练序列；release 没有生成它们的代码、manifest 或少步训练样本构建。",
+      "minimum_to_build": "从 processed 数据用稠密深度/相机位姿建云；按 8 个候选横向位移生成 target 轨迹；shifted render→back-project→reproject 原相机；3 前向相机跨相机 pairs；对齐 masks/camera pose；写出训练 manifest/统计。"
+    },
+    {
+      "id": "MT-07",
+      "component": "Qwen3-VL-8B short/detailed 描述生成与 prompt 随机选择",
+      "paper_evidence": [
+        "paper.txt:1317-1320"
+      ],
+      "release_absence_evidence": [
+        "realityview/__init__.py:36-39",
+        "driverender/dataset.py:122-129",
+        "preprocess/prepare_cases.py:126",
+        "keyword_search: Qwen=0"
+      ],
+      "why_it_matters": "训练时随机选择 short/detailed 描述是文本条件增强；release 只有固定/单 prompt，无生成器或两套描述数据。",
+      "minimum_to_build": "按 source camera sequence 生成/保存 short+detailed 描述（Qwen3-VL-8B-Instruct 或等价）、每样本随机选择、prompt dropout 0.2、记录来源/许可。"
+    },
+    {
+      "id": "MT-08",
+      "component": "训练数据加载器 + 条件 dropout/噪声增广调度",
+      "paper_evidence": [
+        "paper.txt:1330-1349"
+      ],
+      "release_absence_evidence": [
+        "driverender/dataset.py:45-136",
+        "driverender/rollout.py:85-104",
+        "driverender/configs/driverender.yaml:1-7"
+      ],
+      "why_it_matters": "论文训练独立 drop text/pointcloud/camera（各0.2）、reference 0.15、首窗 history noise 0.8、pointcloud latents noise 0.5×(0.1 interpolation)；release 推理只有确定性 dataset/null_history。",
+      "minimum_to_build": "实现这些 dropout/noise 与 3 window teacher-forcing batch 的 DataLoader/增强/随机种子；记录训练时的 masks/history/reference 对齐。"
+    },
+    {
+      "id": "MT-09",
+      "component": "训练阶段优化器/调度/恢复/日志/模型选择",
+      "paper_evidence": [
+        "paper.txt:1322-1369"
+      ],
+      "release_absence_evidence": [
+        "keyword_search: optimizer/AdamW=0",
+        "driverender/configs/ 仅推理配置",
+        "scripts/ 仅 check_environment/install"
+      ],
+      "why_it_matters": "无法重现阶段切换（supervised→guidance→PSR→DMD）、学习率、保存/选择 checkpoint 或训练稳定性。",
+      "minimum_to_build": "AdamW 参数组/权重 decay、lr schedule、各阶段 checkpoint 初始化/保存、日志、验证指标、可复现实验脚本。"
+    },
+    {
+      "id": "MT-10",
+      "component": "论文生成质量/效率评测与 baseline 复现套件",
+      "paper_evidence": [
+        "paper.txt:495-544",
+        "paper.txt:560-576",
+        "paper.txt:1392-1402",
+        "paper.txt:1444-1501"
+      ],
+      "release_absence_evidence": [
+        "realityview/evaluate.py:17-76",
+        "git grep metrics: no FID/FVD/LPIPS/PSNR/CLIP/NTA/NTL/RErr/TErr",
+        "tests/ 无 benchmark"
+      ],
+      "why_it_matters": "无法由 release 直接复现 Table 1–5/S1–S5，也无法公平比较自研与官方论文数字。",
+      "minimum_to_build": "WOD/nuScenes/XLD 等数据 split、FID/FVD/IQ/NTA-IoU/NTL-IoU/CLIP-V/PSNR/LPIPS/RErr/TErr 实现、计时 H20/121帧口径、baseline 权重/接口与统一 seed/分辨率。"
+    }
+  ],
+  "risks_and_caveats": [
+    {
+      "id": "RR-01",
+      "category": "checkout/layout",
+      "observation": "外层 tracked driverender/ 与嵌套 clone 根目录 DriveRender/ 在 Windows 大小写不敏感合并；本机外层根运行 README 的 python -m realityview.streaming/inference 会 ModuleNotFoundError: driverender；内层 canonical clone 根 dry-run 成功。外层 status 的 untracked 是本地嵌套 clone 造成，不是上游重复代码缺陷。",
+      "evidence": [
+        "git -C outer rev-parse/remote/ls-files (745 tracked, 1179cbd)",
+        "git -C outer status --short (?? DriveRender/...)",
+        "git -C nested status --short (?? __init__.py/cli.py/... from merged outer)",
+        "README.md:45-48",
+        "pyproject.toml:30-32",
+        "local dry-run outer root (failed) vs nested root (exit 0)"
+      ],
+      "assessment": "本地环境 caveat；运行前 canonicalize layout，不判为上游 bug。",
+      "severity": "high-for-local-run"
+    },
+    {
+      "id": "RR-02",
+      "category": "weights/model card",
+      "observation": "官方 repo 无任何权重、无 model card；README 只给 HF 链接与早期预览说明；HF model card/权重条款未在离线审计访问。",
+      "evidence": [
+        "README.md:23",
+        "README.md:84-110",
+        "README.md:89",
+        "README.md:360",
+        "git ls-files (no .safetensors/.pth/.pt/.ckpt)",
+        "filesystem official (no weight binaries)"
+      ],
+      "assessment": "发布依赖外部下载；不能把本地权重当官方 repo 资产；不得杜撰官方 model card 条款。",
+      "severity": "medium"
+    },
+    {
+      "id": "RR-03",
+      "category": "doc/config/checkpoints",
+      "observation": "README 下载表只列 1.3b 2-step，但 models.json/tests 包含 1.3b_4step；README 图注说 1.3B 2/4 步；论文 Table 2 有 1.3B 1/2/4 而 config 无 1.3b_1step。",
+      "evidence": [
+        "README.md:84-98",
+        "README.md:275",
+        "README.md:330",
+        "driverender/configs/models.json:12-17",
+        "tests/test_realityview_streaming.py:63-76",
+        "paper.txt:571-576"
+      ],
+      "assessment": "不能假设所有 1.3B 步数权重的 HF 可下载性；需要联网/HF 核对；报告基线时固定实际可获取清单。",
+      "severity": "medium"
+    },
+    {
+      "id": "RR-04",
+      "category": "semantic naming",
+      "observation": "`--sampler dmd` 是推理采样器（re-noise 公式），不是论文 Eq.10 DMD 训练；写成“官方 DMD 训练”会误导。",
+      "evidence": [
+        "driverender/configs/models.json:4-18",
+        "driverender/diffusion/flow_match.py:5-26",
+        "driverender/cli.py:39-43",
+        "paper.txt:1266-1285",
+        "keyword_search: teacher=0; auxiliary=0; optimizer=0; criterion/loss_fn=0"
+      ],
+      "assessment": "高影响命名风险；引用时写清 inference sampler vs training DMD。",
+      "severity": "high-for-reporting"
+    },
+    {
+      "id": "RR-05",
+      "category": "reference-free RV path",
+      "observation": "RealityView 推理设 history_video=None → 无 reference frames；README 自述 RV 结果 early preview/未大规模训练。不能把官方 RV 预览当成完整 geometry+reference 方法在 RV 上的等质结果。",
+      "evidence": [
+        "driverender/dataset.py:185-194",
+        "driverender/rollout.py:32-34,91-104",
+        "README.md:89"
+      ],
+      "assessment": "做 RV 对比/引用时需标注 reference-free + early preview；若要完整 reference conditioning 需自建 RV 训练/参考帧路径。",
+      "severity": "high-for-comparison"
+    },
+    {
+      "id": "RR-06",
+      "category": "streaming geometry simplification",
+      "observation": "realityview.streaming 显式 coverage_warping=False（仅当前帧独立投影），与离线 prepare 的 Eq.2 warping 不一致；streaming README 的结果不是 Eq.2 多帧完整路径的结果。",
+      "evidence": [
+        "realityview/streaming/__main__.py:71",
+        "realityview/streaming/reconstruction.py:58-76",
+        "realityview/prepare.py:34-40",
+        "realityview/render.py:137-151",
+        "README.md:206-284"
+      ],
+      "assessment": "比较/复现时明确用哪条路径；若要 Eq.2 需离线 prepare/自建流式扩展。",
+      "severity": "medium-high"
+    },
+    {
+      "id": "RR-07",
+      "category": "platform portability",
+      "observation": "requirements.txt 的 triton marker 仅 linux x86_64；install.py 指向 x86_64-linux；默认 --fused-rope=True 会在 loading 触发 fused_rope 顶层 import triton；streaming/rope.py 也无条件 import triton。原生 Windows 按 requirements 安装可能缺 triton 而失败（本机仅 dry-run 未触发；需目标平台实测）。",
+      "evidence": [
+        "requirements.txt:1-3",
+        "scripts/install.py:99-105",
+        "driverender/cli.py:67-71",
+        "driverender/models/fused_rope.py:1-5",
+        "realityview/streaming/rope.py:1-5",
+        "README.md:58"
+      ],
+      "assessment": "平台风险，非已证实上游 bug；Windows 需额外 Triton 方案或适配；官方 README 只声明 NVIDIA/BF16，未声明 OS。",
+      "severity": "medium-for-our-host"
+    },
+    {
+      "id": "RR-08",
+      "category": "tests/platform",
+      "observation": "本机（非官方 pin 环境、禁 CUDA）unittest 35 tests: 27 pass, 7 skip, 1 fail；唯一 fail 是 tests/test_realityview_streaming.py:97 的 Windows Path 正斜杠断言，非 streaming 逻辑失败。",
+      "evidence": [
+        "tests/test_realityview_streaming.py:95-103",
+        "tests/test_acceleration.py:119,135,149,171,187",
+        "tests/test_vae_options.py:93-96,136",
+        "local unittest output (see replicated_available)"
+      ],
+      "assessment": "测试多覆盖 CPU/CLI/mock；不能外推真实 GPU 质量；Windows 测试有分隔符适配问题。",
+      "severity": "low-medium"
+    },
+    {
+      "id": "RR-09",
+      "category": "CLI/docs dead args",
+      "observation": "streaming parser 接受隐藏旧参数 --single-frame/--cache-rope/--cuda-graph/--depth-width/--history-frames，但 main 不读它们；--sampler 与 models.json 映射未写入 README；README 未列 realityview.prepare 主命令。",
+      "evidence": [
+        "realityview/streaming/__main__.py:52-60",
+        "realityview/streaming/__main__.py:64-92",
+        "driverender/cli.py:39-43",
+        "driverender/configs/models.json:4-18",
+        "README.md:187",
+        "realityview/config.py:262"
+      ],
+      "assessment": "低风险文档/兼容性 caveat；不要用隐藏旧参数控制行为。",
+      "severity": "low"
+    },
+    {
+      "id": "RR-10",
+      "category": "missing docs pointer",
+      "observation": "gmos.py 缺权重时报错叫用户看 3rdparty/README.md，但 repo 无 tracked 3rdparty 目录；README 只给 git clone/install 命令，用户需自己准备。",
+      "evidence": [
+        "realityview/preprocessing/gmos.py:48-52",
+        "README.md:74-80",
+        "git ls-files (no 3rdparty/)"
+      ],
+      "assessment": "低风险错误提示 bug；不影响主逻辑，但会阻碍首次外部依赖配置。",
+      "severity": "low"
+    },
+    {
+      "id": "RR-11",
+      "category": "scope ambiguity README:34 vs preprocess",
+      "observation": "README:34 说 tools for building datasets future，但 repo 已有 raw converters；需区分 raw→processed converters 与 DriveRender 训练对/增强数据构建，后者缺失。",
+      "evidence": [
+        "README.md:34",
+        "README.md:132-134",
+        "preprocess/preprocessing.md:5-14,124-135",
+        "preprocess/cli.py:8-32",
+        "paper.txt:1287-1321"
+      ],
+      "assessment": "不要把 raw converter 当作完整训练数据管线；对自研汇报时明确两层范围。",
+      "severity": "medium"
+    },
+    {
+      "id": "RR-12",
+      "category": "test coverage",
+      "observation": "35 个测试中 7 处 skipUnless；无训练循环/teacher/aux/论文指标/真实官方权重端到端测试；realityview/preprocess、evaluate.py、Qwen 均无测试。",
+      "evidence": [
+        "tests/ 7 files (git ls-files)",
+        "tests/test_acceleration.py:119,135,149,171,187",
+        "tests/test_vae_options.py:93-96,136",
+        "local unittest 27 pass/7 skip/1 fail"
+      ],
+      "assessment": "测试通过不等于生成质量/训练已复现；需要额外 GPU/质量/精度实验。",
+      "severity": "medium"
+    },
+    {
+      "id": "RR-13",
+      "category": "license/compliance",
+      "observation": "Apache-2.0 仅 original source；Wan/第三方模型/数据集/车辆 mesh 各自条款；sedan CC BY 4.0 有修改需归属；FlashAttention/CUTLASS 由 install.py 获取但 THIRD_PARTY_NOTICES 未列。",
+      "evidence": [
+        "README.md:360",
+        "LICENSE:1-4",
+        "THIRD_PARTY_NOTICES.md:3-21",
+        "preprocess/LICENSE.drivestudio:1-21",
+        "scripts/install.py:17-50"
+      ],
+      "assessment": "发布/再分发前做许可清单；不要将权重/数据默认视为 Apache-2.0；补充可选编译依赖归属。",
+      "severity": "medium"
+    },
+    {
+      "id": "RR-14",
+      "category": "local weight label",
+      "observation": "自研工程本地两个 1.3B checkpoint safetensors header 实际 1,493,491,264 BF16 参数（2,987,079,232 bytes each, 951 tensors, no metadata）；官方只是名称/论文 Table 2 标 1.3B；14B 官方本地无权重。此事实仅属自研工程，不是官方 repo 缺陷。",
+      "evidence": [
+        "F:/AgenticRobot/DriveRender/1.3b_2step.safetensors header (read-only)",
+        "F:/AgenticRobot/DriveRender/1.3b_4step.safetensors header (read-only)",
+        "README.md:84-98",
+        "paper.txt:560-576"
+      ],
+      "assessment": "若报告参数实际计数，需区分官方命名 vs 本地实测；不要把 1.3B 标签当精确 1.30B。",
+      "severity": "info-local-only"
+    }
+  ],
+  "replicated_available": {
+    "scope_note": "这里列本次真正只读/运行验证过的官方能力与 release 自带可用资产；未复现论文训练/生成质量。自研 V1–V22 不在内。",
+    "verified_locally": [
+      {
+        "id": "RE-01",
+        "capability": "canonical 内层 clone 的 RealityView 预览 dry-run",
+        "command": "<python> -m realityview.inference --example --model 1.3b --steps 2 --dry-run",
+        "working_dir": "F:/AgenticRobot/driverender_github/DriveRender-official/DriveRender",
+        "result": "exit 0；'DriveRender 1.3B / 2 step(s) / euler'；'Validated argoverse2_161_preview: 17 frames at 480x832'；'DriveRender dry-run passed: 1 case(s). Weights and CUDA were not loaded.'",
+        "sources": [
+          "realityview/inference.py:10-46",
+          "realityview/config.py:150-163",
+          "driverender/dataset.py:45-136",
+          "tests/test_realityview_inference.py:26-29",
+          "local command output 2026-12-20"
+        ]
+      },
+      {
+        "id": "RE-02",
+        "capability": "canonical 内层 clone 的 RealityView streaming schedule dry-run",
+        "command": "<python> -m realityview.streaming --config <official>/realityview/config/argoverse2.yaml --scene 161 --trajectory follow --align-lidar --num-frames 17 --model 1.3b --steps 2 --cache-dir <temp> --output <temp> --dry-run",
+        "working_dir": "F:/AgenticRobot/driverender_github/DriveRender-official/DriveRender",
+        "result": "exit 0；打印 stream 17 frames、Projection cache 0/1 windows、Generate [0,17) pad=0 (reconstruct)、Pi3X on cuda:0 independent timestamps 504x294、DriveRender on cuda:0；不写输出/cache（main dry-run early return）。",
+        "sources": [
+          "README.md:206-284",
+          "realityview/streaming/__main__.py:13-96",
+          "realityview/streaming/plan.py:18-57",
+          "local command output 2026-12-20"
+        ]
+      },
+      {
+        "id": "RE-03",
+        "capability": "官方 CPU 单元/回归测试（非 pin 环境、CUDA hidden）",
+        "command": "CUDA_VISIBLE_DEVICES=-1 <python> -m unittest discover -s tests -p 'test_*.py' -v",
+        "working_dir": "F:/AgenticRobot/driverender_github/DriveRender-official/DriveRender",
+        "result": "Ran 35 tests: 27 pass, 7 skipped (CUDA or local Wan+LightVAE weights), 1 fail。唯一 fail: test_cache_ranges_exclude_padding_and_share_av2_aliases 的 assertIn('argoverse2/161/', str(plan.output)) 因 Windows 路径分隔符 \\；非 streaming 逻辑失败。",
+        "sources": [
+          "tests/test_realityview_streaming.py:95-103",
+          "tests/test_acceleration.py:119,135,149,171,187",
+          "tests/test_vae_options.py:93-96,136",
+          "local unittest output 2026-12-20"
+        ]
+      },
+      {
+        "id": "RE-04",
+        "capability": "只读 git/资产核对",
+        "command": "git rev-parse/ls-files/status/diff; file size; safetensors header parse",
+        "result": "外层/嵌套 HEAD 1179cbd...、origin XUjiayi777/DriveRender、各 745 tracked；无权重文件；自研工程两个 1.3b checkpoint header 951 tensors、1,493,491,264 BF16 params、2,987,079,232 bytes each、无 metadata。",
+        "sources": [
+          "git metadata outer/nested (2026-12-20)",
+          "git ls-files official (no .safetensors/.pth/.pt/.ckpt)",
+          "F:/AgenticRobot/DriveRender/1.3b_2step.safetensors header",
+          "F:/AgenticRobot/DriveRender/1.3b_4step.safetensors header"
+        ]
+      }
+    ],
+    "provided_assets_available_without_training": [
+      {
+        "item": "四个 RealityView prepared examples + 17-frame preview",
+        "details": "examples.yaml 映射 AV2 161/353、nuScenes 000、PandaSet 001；--example 指向 161_preview；masks.npz shape 实测 159/156/196/80/17 帧，均 480x832。",
+        "sources": [
+          "README.md:195-204",
+          "realityview/config/examples.yaml:1-6",
+          "realityview/config.py:150-163",
+          "realityview/examples/argoverse2/161/masks.npz shape array",
+          "realityview/examples/argoverse2/353/masks.npz shape array",
+          "realityview/examples/nuscenes/000/masks.npz shape array",
+          "realityview/examples/pandaset/001/masks.npz shape array",
+          "realityview/examples/argoverse2/161_preview/masks.npz shape array"
+        ]
+      },
+      {
+        "item": "Waymo shifts 推理 manifests（数据本体外部）",
+        "details": "examples/shift_3m.json 6 cases；examples/shift_4m.json 5 cases；README 指定从 HF jxugl777/DriveRender-Waymo-Shifts 下载 tar；repo 不含 tar/已准备帧。",
+        "sources": [
+          "README.md:138-154",
+          "examples/shift_3m.json:1-47",
+          "examples/shift_4m.json:1-40"
+        ]
+      },
+      {
+        "item": "RealityView 离线预处理/投影代码（Eq.2 等）",
+        "details": "Pi3X depth、LiDAR KNN alignment、GMOS-S masks、曝光、过滤、orbit/follow trajectory、vehicle mesh compositing、coverage-aware warping；需外部模型权重、GMOS-S/SAM2.1/Pi3 encoder、sedan mesh、raw/processed 数据。",
+        "sources": [
+          "README.md:74-80",
+          "README.md:112-130",
+          "README.md:187-193",
+          "realityview/prepare.py:25-157",
+          "realityview/render.py:117-163",
+          "realityview/preprocessing/alignment.py:47-119",
+          "realityview/preprocessing/gmos.py:21-95"
+        ]
+      },
+      {
+        "item": "推理核心/streaming 架构代码",
+        "details": "DiT/VAE/text encoder、FlowMatchScheduler(euler/dmd)、DriveRenderPipeline、rollout.generate_windows、causal VAE caches、projection cache、attention/compile/CUDA Graph optimizations；可作推理 baseline 参考；需外部权重运行真实生成。",
+        "sources": [
+          "driverender/models/wan_video_dit.py:264-459",
+          "driverender/models/wan_video_vae.py:271-409",
+          "driverender/rollout.py:16-227",
+          "realityview/streaming/pipeline.py:112-154",
+          "README.md:286-317"
+        ]
+      },
+      {
+        "item": "诊断脚本 realityview/evaluate.py",
+        "details": "仅单场景 depth 对齐 raw vs KNN 的 held-out LiDAR anchors AbsRel；不是论文生成质量评测；需已有 Pi3X cache 和 LiDAR。",
+        "sources": [
+          "realityview/evaluate.py:17-76",
+          "realityview/evaluate.py:79-101"
+        ]
+      },
+      {
+        "item": "原始数据集 converters 与数据列表",
+        "details": "Waymo/nuScenes/Argoverse2/PandaSet raw→processed 代码与 preprocessing.md；各自 SDK/raw data 外部；无训练数据构建器。",
+        "sources": [
+          "preprocess/cli.py:8-32",
+          "preprocess/preprocessing.md:5-14,124-135",
+          "preprocess/requirements/",
+          "preprocess/argoverse/data_list/",
+          "preprocess/waymo/data_list/",
+          "preprocess/pandaset/data_list/"
+        ]
+      }
+    ],
+    "not_verified_or_not_available": [
+      {
+        "item": "完整 GPU 生成与真实权重推理",
+        "details": "官方 repo 无权重；本次未联网、未运行真实权重/GPU；dry-run 不加载权重/CUDA；因此不能报告官方实际生成质量或速度。",
+        "sources": [
+          "README.md:84-110",
+          "realityview/streaming/pipeline.py:41-73",
+          "local dry-run note: weights and CUDA were not loaded"
+        ]
+      },
+      {
+        "item": "RealityView.prepare 真实预处理/streaming 非 dry-run",
+        "details": "需要外部 Pi3X/GMOS-S/SAM2.1/模型权重/raw data/sedan mesh；未执行。",
+        "sources": [
+          "README.md:74-80,112-130,187-193",
+          "realityview/prepare.py:160-193",
+          "realityview/streaming/pipeline.py:41-73"
+        ]
+      },
+      {
+        "item": "论文训练/quality metrics/baselines",
+        "details": "未实现也未执行；无训练代码/teacher/aux/指标实现/baseline 数据。",
+        "sources": [
+          "README.md:34",
+          "paper.txt:407-468,1208-1285,1287-1369",
+          "realityview/evaluate.py:17-76"
+        ]
+      },
+      {
+        "item": "HF model card / 权重与数据许可全文",
+        "details": "按任务禁外网，未访问 HF 页面或数据集许可全文；README 只声明各自条款。",
+        "sources": [
+          "README.md:360",
+          "THIRD_PARTY_NOTICES.md:6-7,21"
+        ]
+      }
+    ]
+  },
+  "implications_for_our_project": [
+    {
+      "rank": 1,
+      "priority": "P0",
+      "implication": "把训练核心当自建工作：官方 release 只有推理；Eq.3 guidance distillation、Eq.9 PSR、Eq.10 rollout DMD（frozen bidirectional teacher、auxiliary denoiser、generated-history rollout、DMD direction/MSE）全缺失；README 明说训练代码/数据集工具 future。",
+      "official_basis": [
+        "README.md:34",
+        "paper.txt:407-468",
+        "paper.txt:1208-1285",
+        "driverender/loading.py:146",
+        "keyword_search: optimizer=0; guidance=0; PSR=0; teacher=0; criterion/loss_fn=0"
+      ],
+      "suggested_action": "若自研目标涉及少步/蒸馏/长时，先排期自建 teacher/aux、损失、训练循环、数据构建和训练 checkpoint 管理；对外只能称官方发布了已蒸馏 student 的推理实现/权重。"
+    },
+    {
+      "rank": 2,
+      "priority": "P0",
+      "implication": "严格区分 `--sampler dmd` 推理采样器与论文 DMD 训练；以及区分官方 student 与未发布的 teacher/aux；不要把官方 release 写成训练已复现。",
+      "official_basis": [
+        "driverender/configs/models.json:4-18",
+        "driverender/diffusion/flow_match.py:5-26",
+        "driverender/cli.py:39-43",
+        "paper.txt:1266-1285"
+      ],
+      "suggested_action": "自研报告/对照表新增“官方产物=student inference only”脚注；任何 DMD/PSR/guidance 复现实验标为自研/待验证，不引用官方训练代码。"
+    },
+    {
+      "rank": 3,
+      "priority": "P0",
+      "implication": "评测必须自建全套；realityview/evaluate.py 仅是单场景 depth 对齐 AbsRel 诊断，不含 FID/FVD/IQ/NTA/NTL/CLIP-V/PSNR/LPIPS/RErr/TErr/NFE 计时；论文表不能由 release 本地直接复现。",
+      "official_basis": [
+        "realityview/evaluate.py:17-76",
+        "realityview/evaluate.py:79-101",
+        "paper.txt:536-544",
+        "paper.txt:1392-1402",
+        "paper.txt:560-576",
+        "git grep metrics: no FID/FVD etc"
+      ],
+      "suggested_action": "自建生成指标/计时/baseline 套件与固定 split/seed/分辨率；把 evaluate.py 只用于 geometry 对齐诊断或数据 QC；报告中明确官方未发布质量评测代码。"
+    },
+    {
+      "rank": 4,
+      "priority": "P1",
+      "implication": "官方最可复用强项是几何/数据基础设施：离线 realityview.prepare/render.py 实现 Eq.2 coverage-aware warping、Pi3X+LiDAR KNN、GMOS-S mask、曝光/过滤/轨迹/车辆合成；但 streaming 默认关闭 coverage_warping，RV 路径 reference-free。",
+      "official_basis": [
+        "realityview/prepare.py:25-157",
+        "realityview/render.py:117-151",
+        "realityview/preprocessing/alignment.py:47-119",
+        "realityview/streaming/__main__.py:71",
+        "driverender/dataset.py:185-194",
+        "README.md:89"
+      ],
+      "suggested_action": "优先研究/复现离线 prepare 的 Eq.2 与对齐几何作为自研数据/几何模块参考；如果要对照官方 streaming/ RV 预览，明确它是不做多帧 warping 且无 reference 的路径，不能混同 Eq.2+reference 完整方法。"
+    },
+    {
+      "rank": 5,
+      "priority": "P1",
+      "implication": "真正已发布的 streaming 推理是架构参考，不应误判为“只有论文”：realityview.streaming、rollout.generate_windows、因果 VAE caches/投影 cache 是实际代码；但只是 inference streaming，不含训练时 rollout DMD 监督。",
+      "official_basis": [
+        "README.md:206-284",
+        "realityview/streaming/pipeline.py:112-154",
+        "realityview/streaming/reconstruction.py:79-121",
+        "driverender/rollout.py:16-227",
+        "driverender/models/wan_video_vae.py:292-345",
+        "paper.txt:1144-1169"
+      ],
+      "suggested_action": "把 window_plan/tail3 history/causal VAE cache/仅解码有效组/投影缓存作为自研推理工程参考；训练时 generated-history 监督仍按 MT-04 自建。"
+    },
+    {
+      "rank": 6,
+      "priority": "P1",
+      "implication": "训练数据构建需自建；官方 raw converters（4 套）可用作起点，但不含随机 8 候选横向位移、双重重投影、跨相机训练对、Qwen 描述、78,876 序列清单或训练 DataLoader/dropout；不要把 realityview.prepare 的 orbit/follow 推理投影当训练样本。",
+      "official_basis": [
+        "preprocess/cli.py:8-32",
+        "preprocess/preprocessing.md:5-14,124-135",
+        "paper.txt:1287-1321",
+        "preprocess/prepare_cases.py:1-3",
+        "README.md:34"
+      ],
+      "suggested_action": "以官方 converter 的输出格式为起点，自建 training-pair 生成、跨相机重投影、Qwen 描述/随机 prompt、dropout/噪声增广与 train/val manifest；对自研数据管线单独做可复现性/许可审计。"
+    },
+    {
+      "rank": 7,
+      "priority": "P2",
+      "implication": "基线配置按发布实际管理：README 列 14B 1/2/4 + 1.3B 2；config/tests 另含 1.3B 4；论文 Table 2 有 1.3B 1-step 但 config 无；本地 1.3b_2step/4step 仅我们所有，14B 无本地权重。",
+      "official_basis": [
+        "README.md:84-98",
+        "README.md:330",
+        "driverender/configs/models.json:12-17",
+        "tests/test_realityview_streaming.py:63-76",
+        "paper.txt:571-576",
+        "F:/AgenticRobot/DriveRender weights (our project)"
+      ],
+      "suggested_action": "做对照表时固定实际可下载/已核对权重集合；记录 model+steps+sampler（14b dmd/1.3b euler）；不要把 1.3B 1-step/4-step 的可用性当成已确认，联网核对 HF 后再写入我们的基线。"
+    },
+    {
+      "rank": 8,
+      "priority": "P2",
+      "implication": "环境/布局先 canonicalize，平台按 Linux/Triton 目标评估：本机 Windows 大小写合并使外层根 import 失败，内层 canonical clone dry-run 正常；requirements 的 triton 仅 linux x86_64，install.py 目标 x86_64-linux，而默认 --fused-rope 需 triton import。",
+      "official_basis": [
+        "requirements.txt:1-3",
+        "scripts/install.py:99-105",
+        "driverender/cli.py:67-71",
+        "driverender/models/fused_rope.py:1-5",
+        "realityview/streaming/rope.py:1-5",
+        "local dry-run outer failed / nested exit0"
+      ],
+      "suggested_action": "自研复现官方前固定 canonical checkout（非合并目录），在 Windows 先检查 triton/CUDA/编译路径或准备适配；把本地路径失败记录为环境问题，不误报上游 bug。"
+    },
+    {
+      "rank": 9,
+      "priority": "P2",
+      "implication": "不要用官方 35 个单元测试/CLI dry-run 外推生成质量/训练已复现；测试含 7 处 skip、无真实权重/指标/训练；本地 27 pass/7 skip/1 fail（唯一 fail 是 Windows 正斜杠断言）。",
+      "official_basis": [
+        "tests/ 7 files",
+        "tests/test_acceleration.py:119,135,149,171,187",
+        "tests/test_vae_options.py:93-96,136",
+        "tests/test_realityview_streaming.py:95-103",
+        "local unittest output"
+      ],
+      "suggested_action": "自研质量/效率对比需另跑真实 GPU、真实权重、固定 seed/分辨率/帧数并记录环境；官方单测只引用作代码机制回归证据，不作质量保证。"
+    },
+    {
+      "rank": 10,
+      "priority": "P2",
+      "implication": "合规前置：官方源码 Apache-2.0，但权重/数据/第三方模型/车辆 mesh 各自条款；sedan CC BY 4.0 有修改需署名；drivestudio MIT；FlashAttention/CUTLASS 安装脚本动态获取但 notices 未列；repo 无 model card，HF 未访问。",
+      "official_basis": [
+        "README.md:360",
+        "LICENSE:1-4",
+        "THIRD_PARTY_NOTICES.md:3-21",
+        "preprocess/LICENSE.drivestudio:1-21",
+        "scripts/install.py:17-50"
+      ],
+      "suggested_action": "自研工程引用/分发官方代码、权重、视频或 derived data 前建立许可清单与归属声明；不将权重/数据默认视为 Apache-2.0；不杜撰 HF model card 条款。"
+    }
+  ],
+  "keyword_search_evidence": [
+    {
+      "term": "optimizer",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -i -E -- 'optimizer' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": "guidance",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -i -E -- 'guidance' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": "PSR",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -i -E -- 'PSR|psr' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": "distill / distillation",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -i -E -- 'distill|distillation' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": "teacher",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -i -E -- 'teacher' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": "auxiliary / aux_denoiser",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -E -- 'auxiliary|aux_denoiser' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": "AdamW|Adam|optim\\.",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -E -- 'AdamW|Adam|optim\\.' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": "loss_fn|criterion|flow_matching",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -E -- 'loss_fn|criterion|flow.?matching' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": ".train(",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -E -- '\\.train\\(' -- '*.py' (outer tracked)"
+      ]
+    },
+    {
+      "term": "backward",
+      "count": 1,
+      "details": "仅 scripts/install.py:65 的 FlashAttention 编译宏 BACKWARD（非训练反向传播）。",
+      "sources": [
+        "scripts/install.py:65",
+        "git grep -i -E backward -- '*.py'"
+      ]
+    },
+    {
+      "term": "DMD",
+      "count": 4,
+      "details": "driverender/cli.py:41 (choices); driverender/diffusion/flow_match.py:7 (validation), :22 (comment); tests/test_realityview_streaming.py:101 (plan override). 均为推理 sampler/测试。",
+      "sources": [
+        "driverender/cli.py:41",
+        "driverender/diffusion/flow_match.py:7,22",
+        "tests/test_realityview_streaming.py:101"
+      ]
+    },
+    {
+      "term": "train",
+      "count": 32,
+      "details": "仅 dataset split/filename/目录/索引/注释、Pi3X is_training=True API、文本等名称命中；无训练循环。",
+      "sources": [
+        "git grep -i -E train -- '*.py' (outer tracked)",
+        "realityview/streaming/graph.py:48",
+        "preprocess/argoverse/__init__.py:20-32",
+        "realityview/config.py:167,276"
+      ]
+    },
+    {
+      "term": "FID|FVD|LPIPS|PSNR|CLIP-V|NTA|NTL|RErr|TErr|MegaSaM",
+      "count": 0,
+      "details": "tracked .py/.md 中无上述生成质量/相机误差指标；仅 evaluate.py/alignment.py 的 absrel 输出/注释。",
+      "sources": [
+        "git grep -E 'FID|FVD|LPIPS|PSNR|CLIP-V|NTA|NTL|RErr|TErr|MegaSaM' -- '*.py' '*.md' (outer tracked)",
+        "realityview/evaluate.py:73,97",
+        "realityview/preprocessing/alignment.py:164-180"
+      ]
+    },
+    {
+      "term": "Qwen",
+      "count": 0,
+      "sources": [
+        "git grep -n -I -E -- 'Qwen|qwen' -- '*.py' '*.md' (outer tracked)"
+      ]
+    }
+  ]
+}

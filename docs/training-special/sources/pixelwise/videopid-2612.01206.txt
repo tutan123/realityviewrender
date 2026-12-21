@@ -1,0 +1,1292 @@
+
+=== PAGE 1 ===
+Video-PiD: One-Step High Resolution Streaming Pixel Diffusion Renderer for
+Video World Models
+Xijun Wang1,*
+Yizhen Zhang2,*
+Zanwei Zhou3
+Yuchi Xu2
+Liangyu Yuan3
+Yicheng Ji4
+Wenbo Su2
+Xin Li1
+Zhibo Chen1
+Bo Zheng2
+1 University of Science and Technology of China
+2 Alibaba Group
+3 Shanghai Jiao Tong University
+4 Zhejiang University
+(b) Rendering paradigm
+Streaming
+Video
+World Model
+Low-resolution
+generative latents
+⋯
+Conventional
+VAE Decoder
+Video
+Enhancement
+HQ RGB
+Video-PiD
++
+⋯
+Pixel Noise + Latents
+One-Step
+Pixel Rendering
+HQ RGB
+Stream
+direct latent-to-pixel synthesis
+(a) High-resolution video showcase
+Scene 1
+Video-PiD (2K)
+Scene 2
+Video-PiD (2K)
+33 s
+VAE
+39 s
+VAE
+45 s
+VAE
+51 s
+VAE
+3 s
+VAE
+7 s
+VAE
+11 s
+VAE
+15 s
+VAE
+Figure 1. High-resolution video rendering from generative latents. (a) Sampled frames illustrate natural outdoor and interactive-world
+scenes. (b) Video-PiD integrates latent decoding, upsampling, and detail synthesis through one-step pixel rendering.
+Abstract
+Interactive video world models require high-fidelity, tem-
+porally coherent visual feedback under tight latency con-
+straints, yet low-resolution latents and accelerated sam-
+pling degrade visual quality. Standard backends decode la-
+tents with a native VAE before applying separate video re-
+finement, incurring sequential overhead. We present Video-
+PiD, a streaming pixel-space diffusion renderer that directly
+maps generative latents to high-resolution, temporally co-
+herent video in one forward pass per chunk, unifying de-
+*Equal contribution.
+coding, upsampling, and detail synthesis. A visual trans-
+former organizes spatiotemporal context while a parallel
+causal pixel branch synthesizes fine detail, using block-
+causal attention and bounded state for continuous output.
+Lightweight conditioning interfaces allow this shared ren-
+derer to support diverse upstream generators with differ-
+ent latent representations.
+To build this rendering prior
+from scratch without pretrained video backbones, we use
+a perturbation-conditioned progressive curriculum across
+spatial, temporal, and multi-resolution stages.
+We then
+adapt this prior to generated output distributions using gen-
+erated inputs paired with enhanced pseudo-HQ targets, mit-
+igating synthesis blur, visual hallucinations, and autore-
+1
+arXiv:2612.01206v1  [cs.CV]  1 Dec 2026
+
+=== PAGE 2 ===
+gressive flicker.
+Finally, spatial and temporal adversar-
+ial post-training enables one-step rendering with fine vi-
+sual detail and temporal coherence. At 2560 × 1440 on
+GenRender-300, Video-PiD improves all four perceptual
+quality metrics across five video generators while achieving
+a 2.06–2.09× speedup and reducing peak GPU memory by
+8.1–11.2% over native VAE decoding followed by FlashVSR
+Plus Turbo.
+1. Introduction
+Interactive video world models and autoregressive video
+generators increasingly enable users to steer visual content
+through continuously updated actions and prompts [37, 43].
+To maintain responsive interaction, these systems often gen-
+erate at modest resolutions with few-step sampling [6, 40].
+Modest generation resolutions can limit spatial detail [10],
+while autoregressive rollout can introduce temporal artifacts
+such as flicker [6]. A central challenge is therefore to trans-
+form low-resolution generative representations into high-
+fidelity, temporally coherent video without compromising
+the latency and streaming requirements of interactive gen-
+eration.
+Standard output backends rely on a sequential decode-
+then-enhance pipeline, first reconstructing RGB frames via
+a native VAE before applying video super-resolution or gen-
+erative refinement [10, 45]. Pretrained diffusion refiners im-
+prove perceptual detail, but their backbones and additional
+encoding and decoding still add latency even with one-step
+inference [10]. Recent pixel-space generative decoding of-
+fers a promising alternative for images by casting latent de-
+coding as conditional pixel generation, unifying decoding,
+upsampling, and detail synthesis [12]. However, extend-
+ing this paradigm to interactive video introduces distinct
+challenges: maintaining temporal coherence across motion,
+supporting block-causal streaming with bounded state, and
+handling degraded latents produced by few-step generators.
+Bridging this gap requires rethinking latent-to-pixel conver-
+sion as a unified, streaming video rendering process.
+Our central insight is to treat latent-to-pixel conversion
+as a streaming generative rendering task, jointly synthesiz-
+ing high-resolution detail and its temporal continuity within
+a single forward pass per chunk. We introduce Video-PiD,
+a pixel-space diffusion renderer that directly maps compact
+generative latents to high-resolution RGB video (Figure 1),
+unifying decoding, spatial upsampling, and detail synthe-
+sis in one output stage. To achieve this efficiently, Video-
+PiD divides computation between a visual transformer and
+a parallel multiscale convolutional branch: the transformer
+organizes latent conditioning and spatiotemporal context
+on a compact grid, while the pixel branch preserves fine
+spatial hierarchies to synthesize local detail. Block-causal
+attention and bounded state propagation maintain tempo-
+ral coherence across chunks with constant memory over
+long horizons. Finally, lightweight latent-specific interfaces
+project heterogeneous native representations (Wan2.1 [25],
+Wan2.2 [26], and MiniMax H3 [14]) into a unified frame-
+aligned feature space, enabling a single rendering backbone
+to serve diverse upstream generators.
+Learning this renderer from scratch requires preserv-
+ing upstream content while synthesizing fine detail miss-
+ing from compact latents.
+Rather than relying on pre-
+trained video diffusion backbones, we build a video ren-
+dering prior from random initialization via a perturbation-
+conditioned progressive curriculum.
+Starting from clean
+high-quality images and videos, we construct degraded con-
+ditioning inputs through pixel-space degradations, frozen
+VAE encoding, and independent latent perturbations, train-
+ing the renderer to recover high-resolution detail while
+preserving scene structure and motion.
+This curriculum
+progressively expands across spatial, temporal, and multi-
+resolution stages up to 2K, teaching the model to gener-
+ate fine detail that remains coherent through motion across
+scales.
+We further adapt this rendering prior to generated out-
+put distributions and one-step streaming execution. Specif-
+ically, we train on a hybrid dataset combining real high-
+quality targets with generated inputs paired with enhanced
+pseudo-HQ targets; real supervision anchors target appear-
+ance and motion, while generated pairs expose the renderer
+to deployment distributions affected by synthesis blur, vi-
+sual hallucinations, and autoregressive flicker. Block-causal
+adaptation then transitions the prior to bounded-context
+streaming, and one-step spatiotemporal adversarial post-
+training converts the learned flow prior into a single-step
+renderer per chunk, where spatial and video discriminators
+sharpen fine detail and enforce temporal coherence.
+Video-PiD substantially improves the quality–latency
+trade-off of the complete output backend.
+Starting from
+identical upstream latents, Video-PiD improves MUSIQ by
+1.9–3.4 points across five generators on GenRender-300 and
+renders 2.06–2.09× faster than native VAE decoding fol-
+lowed by FlashVSR Plus Turbo [38], measured over the
+complete backend from input latents to 2560 × 1440 RGB
+video. These gains enable responsive, high-fidelity visual
+feedback for interactive video world models and streaming
+generators. Our contributions are threefold:
+• A one-step streaming pixel rendering architecture. We
+introduce Video-PiD, a hybrid transformer–convolutional
+renderer that unifies decoding, spatial upsampling, and
+detail synthesis in one forward pass per chunk, com-
+bining block-causal streaming with bounded state and
+lightweight multi-latent interfaces.
+• Learning a video rendering prior from scratch. We
+pair a perturbation-conditioned progressive curriculum
+with hybrid real/generated supervision,
+block-causal
+2
+
+=== PAGE 3 ===
+adaptation, and one-step spatiotemporal adversarial post-
+training to build a fast, artifact-resilient renderer without
+pretrained video backbones.
+• Superior quality–latency trade-off on complete back-
+ends. Across five video world models and three latent
+spaces on GenRender-300, Video-PiD achieves higher vi-
+sual quality and temporal coherence at substantially lower
+complete latent-to-RGB latency than sequential decode-
+then-enhance baselines.
+2. Related Work
+2.1. Generative Latent Decoding
+Generative decoders formulate latent-to-pixel conversion as
+conditional synthesis rather than deterministic regression.
+Epsilon-VAE [42] introduces latent-conditioned denoising,
+while PiD [12] unifies image decoding and spatial upsam-
+pling via pixel-space diffusion, using latents for structural
+guidance and a pretrained pixel prior for high-frequency
+detail. Applying an image decoder independently to video
+frames leaves temporal consistency unmodeled, a known is-
+sue when adapting image upsampling to video [29, 34]. In
+the video domain, CDT [35] explores causal diffusion de-
+coding with feature caching, One-DVA [24] pairs adaptive
+1D latent compression with diffusion reconstruction, and
+CADRE [20] co-designs causal video autoencoders with a
+shared diffusion decoder for interactive world models. Un-
+like methods that require co-training custom tokenizers [1]
+or operate at native resolution, Video-PiD renders high-
+resolution, temporally coherent video directly from off-the-
+shelf generators’ native latents in one step, connecting het-
+erogeneous latent spaces to a shared rendering backbone via
+lightweight conditioning interfaces.
+2.2. Generative Video Enhancement
+Generative video super-resolution (VSR) and refinement
+synthesize high-frequency textures while enforcing tem-
+poral stability [30].
+Upscale-A-Video [44] and Sta-
+bleVSR [22] adapt pretrained image super-resolution diffu-
+sion models for temporal consistency, while VEnhancer [4]
+uses a pretrained video diffusion prior for space-time en-
+hancement. All three use iterative denoising. VideoGiga-
+GAN [34] extends a generative image upsampler with tem-
+poral modeling and feature propagation.
+SeedVR2 [27],
+FlashVSR and FlashVSR+ [38, 45], and SoL-Refiner [10]
+reduce restoration cost with one-step inference. Applied to
+a latent video generator, an RGB-input enhancer adds a sep-
+arate stage after the generator’s decoder. Latent-space re-
+finers also encode the decoded video into their own latent
+space [10, 27]. By contrast, Video-PiD eliminates this cas-
+cade by unifying decoding, upsampling, and detail synthe-
+sis in pixel space, learning its rendering prior from scratch
+through degradation- and perturbation-aware training fol-
+lowed by one-step spatiotemporal adversarial post-training.
+2.3. Streaming Video Generation and Decoding
+Autoregressive video diffusion enables continuous genera-
+tion by restricting temporal visibility and caching histori-
+cal states. CausVid [40] distills bidirectional video diffu-
+sion into a causal autoregressive generator, Self Forcing [6]
+bridges the train–test distribution gap via self-rollout with a
+rolling KV cache, and LongLive [37] supports real-time in-
+teractive long-video generation under dynamically updated
+prompts.
+While these advances accelerate upstream la-
+tent synthesis, latent-to-pixel decoding can remain a bottle-
+neck [3, 7]. At the decoding boundary, FlashDecoder [7]
+employs a fixed temporal window and rolling cache to
+achieve constant-memory streaming decoding, but it targets
+standard native-resolution reconstruction rather than high-
+resolution generative detail synthesis from degraded few-
+step latents. Video-PiD directly addresses this output bot-
+tleneck by combining block-causal attention and bounded
+multi-path state propagation with one-step high-resolution
+pixel rendering, substantially improving the quality–latency
+trade-off of the complete latent-to-RGB backend.
+3. Method
+We present Video-PiD, a streaming pixel-space diffusion
+renderer that unifies latent decoding, spatial upsampling,
+and detail synthesis in one forward pass per output chunk.
+We first formulate streaming latent-to-pixel rendering (Sec-
+tion 3.1), then describe the hybrid architecture and latent-
+specific conditioning interfaces (Section 3.2). Sections 3.3
+and 3.4 detail the data construction and progressive cur-
+riculum for learning the rendering prior, and the adversarial
+post-training that enables one-step generation.
+3.1. Streaming Rendering Formulation
+Given final denoised latents z(s) from an upstream video
+generator, our goal is to synthesize a high-resolution RGB
+sequence at a requested spatial resolution H × W. Here,
+s identifies the generator’s native VAE latent space, such
+as Wan2.1, Wan2.2, or MiniMax H3. These spaces differ
+in channel dimensions, spatial and temporal compression
+ratios, and normalization conventions.
+To accommodate these differences, we associate each la-
+tent space with a lightweight conditioning interface Aϕs.
+Each interface converts native latents into a common frame-
+aligned feature representation, which is spatially resized to
+the requested output grid: h(s) = ResizeH,W (Aϕs(z(s))).
+The interfaces produce conditioning features for a shared
+rendering backbone that synthesizes RGB appearance and
+fine detail.
+Rendering proceeds sequentially over output-frame
+chunks Ik.
+For each chunk, we sample Gaussian noise
+ϵIk ∼N(0, I) at the target resolution. The final backbone
+3
+
+=== PAGE 4 ===
+Native latent space
+(select one)
+Causal latent
+decoder Aφs
+Shared rendering backbone
+Visual DiT · 3D RoPE
+Causal pixel decoder
+(Velocity prediction)
+Wan2.1
+⋯
+Aφ1
+Wan2.2
+⋯
+Aφ2
+MiniMax
+H3
+⋯
+Aφ3
+h(s)
+Causal patch
+embedding
+DiT Block
+⋯
+DiT Block
+Noisy RGB
+input
+xt
+Causal pixel encoder (multiscale CNN)
+C
+1 × 1
+Conv
+C
+vθ
+z(s)
+Local spatial window · Block-causal attention
+Figure 2. Video-PiD velocity prediction network. A latent-specific causal interface produces conditioning features for a shared Visual
+DiT and causal convolutional U-Net. The two branches fuse spatiotemporal context and multiscale pixel features to predict full-resolution
+velocity. Circled C denotes channel concatenation.
+(a) Hybrid training pair construction
+Real HQ supervision (real videos / images)
+Generated-input supervision (generated videos)
+Clean HQ target: y
+Resize to
+LR
+Two-stage pixel
+degradation
+Native VAE
+encoder
+z(s)
+Generated
+RGB clip
+Offline video SR
+ReCaVSR / FlashVSR+
+Pseudo-HQ target: y
+Native VAE
+encoder
+z(s)
+Pair
+(y, z(s))
+(b) Five-stage progressive curriculum
+Stage 1 · Spatial restoration
+1 frame · ~480p
+Stage 2 · Temporal modeling
+25 frames · bidirectional
+⋯
+Stage 3 · Multi-resolution synthesis
+25 frames · 480p – 2K
+generated data added
+480p
+720p
+1080p
+2K
+Stage 4 · Causal adaptation
+49 frames · block-causal
+one latent space / step
+9
+8
+8
+8
+8
+8
+RGB frames / chunk · bounded history
+Stage 5 · One-step generation
+49 frames · t = 1 · block-causal
+Perturbation-conditioned flow matching
+One-step adversarial post-training
+(c) Latent interface alignment
+Same LQ RGB
+H × W
+Wan2.1 VAE
+encoder (Frozen)
+z
+Wan2.1 interface Aφ1
+(Teacher)
+Wan2.2 VAE
+encoder (Frozen)
+z
+Wan2.2 interface Aφ2
+(Student)
+H3 VAE
+encoder (Frozen)
+z
+MiniMax H3 interface Aφ3
+(Student)
+Fᵀ
+Fˢ
+Phase-balanced
+feature MSE
+(d) Stage 5 training objectives
+Output
+x̂₀
+HQ
+y
+Full-output 
+reconstruction
+Paired crops
+across frames
+DINOv2
+(frame-wise)
+V-JEPA 2.1
+(clip-level)
+Head
+Head
+Spatial
+adversarial loss
+Video
+adversarial loss
+Real HQ supervision (all stages)
+Generated-input supervision
+(Stage 3+; generated data added)
+ε
+(pixel noise)
++
+h(s)
+(condition)
+x̂₀
+Figure 3. Video-PiD training overview. (a) Hybrid training pair construction. (b) Five-stage progressive curriculum. (c) Latent interface
+alignment after Stage 3. (d) Full-output reconstruction and spatial/video adversarial supervision.
+predicts the velocity at flow time t = 1, yielding the RGB
+output in a single forward pass:
+ˆx0,Ik = ϵIk −vθ
+ ϵIk, 1, h(s)
+Ik
+
+.
+(1)
+Block-causal attention and causal convolutions restrict each
+chunk to currently available inputs and cached historical
+features. The conditioning interface and shared pixel ren-
+derer together constitute the complete latent-to-RGB back-
+end evaluated in this paper.
+3.2. Hybrid Architecture and Latent Interfaces
+Rendering Backbone.
+As shown in Fig. 2, the renderer
+combines a Visual DiT [19] for spatiotemporal context with
+a causal convolutional U-Net [21] for pixel detail. The DiT
+uses causal patch embedding to project the concatenated
+noisy RGB input xt and aligned conditioning features h(s)
+onto a compact spatiotemporal grid. It uses 3D rotary po-
+sition embeddings (RoPE) [23, 25] and is modulated by the
+flow time t and latent perturbation level σLQ. In parallel, the
+U-Net encodes xt at multiple scales. Its bottleneck features
+fuse with the DiT output, and its decoder uses multiscale
+skip connections to predict full-resolution pixel velocity.
+Block-Causal Streaming with Bounded State.
+To sup-
+port continuous low-latency output, Visual DiT restricts
+self-attention to a local spatial window paired with a block-
+causal temporal mask.
+Each chunk Ik has bidirectional
+intra-chunk visibility, while cross-chunk attention reads
+only a bounded window of immediately preceding tem-
+poral positions. Across chunks, the renderer caches only
+4
+
+=== PAGE 5 ===
+bounded historical states—the recent key-value planes in
+Visual DiT alongside causal convolution histories and tem-
+poral stride phases in the conditioning and pixel branches—
+keeping per-chunk latency and peak memory constant over
+arbitrarily long horizons.
+Lightweight
+Interfaces
+for
+Heterogeneous
+Latent
+Spaces.
+Upstream world models employ distinct native
+latent spaces, such as Wan2.1, Wan2.2, and MiniMax
+H3, which vary in channel width and spatiotemporal
+compression. Rather than training separate renderers, we
+pair each space s with a lightweight causal conditioning
+decoder Aϕs that upsamples native latents into the unified
+frame-aligned feature space. Using the Wan2.1 interface
+learned during multi-resolution training as a frozen teacher,
+we align additional interfaces on paired videos (Fig. 3(c));
+details of the alignment loss are provided in the appendix.
+Once aligned, all interfaces Aϕs are frozen and used jointly
+to train the shared rendering backbone vθ.
+3.3. Data Construction and Progressive Curriculum
+Figure 3(a,b) summarizes our training pair construction and
+progressive curriculum.
+Perturbation-Conditioned Flow Matching.
+To learn de-
+tail synthesis under imperfect conditions, we pair clean
+targets y with inputs constructed through two-stage pixel
+degradation, using blur, resampling, noise, compression,
+and sinc filtering as in high-order degradation model-
+ing [28]. We encode these inputs with a frozen native VAE
+and optionally mix the resulting latents z(s) with indepen-
+dent Gaussian noise at a sampled strength σLQ. We use flow
+matching [9]. Given xt = (1−t)y+tϵ, where ϵ ∼N(0, I),
+we train the renderer by matching the target velocity ϵ −y:
+Lflow = E
+vθ(xt, t, h(s), σLQ) −(ϵ −y)
+
+2
+2
+
+.
+(2)
+Hybrid Training Dataset.
+We pair clean high-quality im-
+ages and videos with synthetically degraded conditions to
+provide supervision for natural appearance and motion. To
+expose the renderer to artifacts of few-step video gener-
+ation, we further curate a generated subset from diverse
+video world models and autoregressive generators (details
+in the appendix).
+Each generated example uses either a
+synthesized RGB clip or its native latent directly as the con-
+ditioning input, paired with a pseudo-HQ target produced
+by applying ReCaVSR [31] or FlashVSR+ [38] offline to
+the corresponding clip. These inputs bypass synthetic pixel
+degradation, exposing the renderer to artifacts of generated
+videos [10], including flicker during autoregressive roll-
+out [6].
+Progressive Training Curriculum.
+We train the renderer
+from scratch using the flow-matching objective above. In
+Stage 1, we jointly train the rendering backbone and the
+Wan2.1 conditioning interface on single-frame restoration
+at approximately 480p to learn spatial detail synthesis.
+Stage 2 extends training to 25-frame clips with bidirectional
+temporal attention, enabling temporally consistent detail re-
+covery. Stage 3 retains this setup, increases the output res-
+olution from 480p to 2K, and introduces generated pairs
+alongside real HQ supervision. After aligning the Wan2.2
+and MiniMax H3 interfaces as described in Sec. 3.2, we
+freeze all three interfaces. In Stage 4, we extend training
+to 49-frame clips, apply the block-causal mask, and sample
+one latent space per optimization step to adapt the shared
+backbone to bounded-state streaming. The resulting causal
+flow model initializes the one-step adversarial post-training
+in Sec. 3.4.
+3.4. One-Step Adversarial Post Training
+To replace multi-step denoising with single-step inference
+per chunk without sacrificing high-frequency detail, we
+post-train the causal flow model from Section 3.3 with a
+fixed flow time t = 1 while retaining the block-causal mask
+and frozen conditioning interfaces. Given target-resolution
+Gaussian noise ϵ ∼N(0, I), the renderer generates the full
+output in one forward pass, ˆx0 = ϵ −vθ(ϵ, 1, h(s), σLQ),
+supervised by a squared ℓ2 reconstruction term over the full
+output and two adversarial losses (Fig. 3(d)):
+LG = ∥ˆx0 −y∥2
+2 +λadv
+ α Lspatial
+adv
++(1−α) Lvideo
+adv
+
+. (3)
+The spatial discriminator uses frame-wise features from
+frozen DINOv2 [18], and the video discriminator uses clip-
+level features from frozen V-JEPA 2.1 [17]. Both branches
+train lightweight discriminator heads on features from mul-
+tiple encoder layers using a hinge loss [16]. Using the same
+crop across frames and branches lets the spatial discrimina-
+tor assess local texture and the video discriminator assess
+how those details evolve over time.
+4. Experiments
+4.1. Experimental Setup
+Training datasets. We sample images from MultiAspect-
+4K-1M [39], Megalith-10M [13], and the first frames of a
+general-purpose video refinement corpus. We sample video
+clips from the same refinement corpus, gameplay footage,
+and natural scenery videos. These sources provide approx-
+imately 20.7M image candidates and 11.2M video records.
+We additionally use 156,556 generated-input pairs, com-
+prising 45,540 synthesized RGB clips and 111,016 native
+Wan2.1 latent sequences, with pseudo-HQ targets created
+by applying 4× offline video super-resolution to the corre-
+sponding clips. Section 3.3 describes how we construct the
+5
+
+=== PAGE 6 ===
+Table 1. Perceptual quality on GenRender-300 and model execution cost at 2K (2560×1440). Runtime and peak GPU memory
+are measured on 200-frame 2K videos on one NVIDIA H800 GPU. FP denotes FlashVSR Plus Turbo; S2 denotes SeedVR2-3B;
+StreamRender-H3 is its Fast Causal H3 VAE decoder. Red/blue indicate best/second-best results per group.
+Upstream generator Output backend
+Perceptual quality
+Backend cost
+MUSIQ ↑MANIQA ↑NIQE ↓DOVER ↑Time (s) ↓Peak (GiB) ↓
+LingBot-World v2
+Wan2.1 VAE + Bicubic
+59.3
+0.483
+5.46
+0.623
+4.63
+5.78
+Wan2.1 VAE + FP
+66.0
+0.549
+4.43
+0.697
+25.28
+30.44
+Wan2.1 VAE + S2
+67.1
+0.551
+4.31
+0.701
+252.79
+63.69
+LightVAE-Lite + FP
+65.5
+0.542
+4.64
+0.690
+21.56
+28.45
+LightVAE-Lite + S2
+66.1
+0.553
+4.25
+0.699
+248.96
+61.64
+Video-PiD
+68.5
+0.552
+4.04
+0.722
+12.11
+27.04
+Alaya-Evoke
+Wan2.1 VAE + Bicubic
+58.0
+0.471
+5.43
+0.623
+4.63
+5.78
+Wan2.1 VAE + FP
+64.6
+0.548
+4.46
+0.682
+25.28
+30.44
+Wan2.1 VAE + S2
+66.3
+0.541
+4.37
+0.695
+252.79
+63.69
+LightVAE-Lite + FP
+63.7
+0.540
+4.65
+0.670
+21.56
+28.45
+LightVAE-Lite + S2
+66.1
+0.534
+4.50
+0.688
+248.96
+61.64
+Video-PiD
+67.9
+0.574
+4.42
+0.712
+12.11
+27.04
+SolarWM-5B
+Wan2.2 VAE + Bicubic
+60.7
+0.487
+5.19
+0.653
+4.33
+7.41
+Wan2.2 VAE + FP
+67.2
+0.561
+4.35
+0.708
+24.99
+30.48
+Wan2.2 VAE + S2
+68.3
+0.571
+4.25
+0.722
+252.26
+64.66
+LightVAE-Lite + FP
+66.6
+0.558
+4.32
+0.700
+21.98
+28.82
+LightVAE-Lite + S2
+67.5
+0.560
+4.23
+0.709
+248.28
+62.11
+Video-PiD
+70.6
+0.591
+4.02
+0.718
+12.14
+27.90
+Matrix-Game 3.0
+Wan2.2 VAE + Bicubic
+61.7
+0.493
+5.13
+0.667
+4.33
+7.41
+Wan2.2 VAE + FP
+66.8
+0.568
+4.28
+0.715
+24.99
+30.48
+Wan2.2 VAE + S2
+69.2
+0.576
+4.15
+0.727
+252.26
+64.66
+LightVAE-Lite + FP
+65.9
+0.554
+4.40
+0.716
+21.98
+28.82
+LightVAE-Lite + S2
+69.3
+0.572
+4.25
+0.723
+248.28
+62.11
+Video-PiD
+69.1
+0.588
+3.86
+0.750
+12.14
+27.90
+SolarWM-H3-33B
+MiniMax H3 VAE + Bicubic
+63.1
+0.519
+4.90
+0.695
+5.00
+7.63
+MiniMax H3 VAE + FP
+69.1
+0.590
+3.96
+0.741
+25.61
+33.76
+MiniMax H3 VAE + S2
+71.4
+0.596
+3.77
+0.750
+252.44
+66.17
+StreamRender-H3 + FP
+68.7
+0.581
+4.02
+0.735
+23.00
+32.98
+StreamRender-H3 + S2
+69.8
+0.598
+3.95
+0.747
+250.81
+66.54
+Video-PiD
+71.0
+0.597
+3.72
+0.754
+12.42
+31.03
+training pairs, and the supplementary material further de-
+tails the dataset source breakdown and sampling weights.
+Evaluation Benchmark and Protocol.
+GenRender-300
+comprises 300 interactive cases across nine content do-
+mains, covering both first- and third-person viewpoints.
+Each case provides an initial image, scene descriptions, and
+a timed action script. Target durations range from 12 to 60
+seconds, with 56 cases lasting at least 30 seconds. We run
+each case once with each of five interactive video gener-
+ators: LingBot-World v2 [2], Alaya-Evoke [41], Matrix-
+Game 3.0 [32], and the Wan2.2 and MiniMax H3 vari-
+ants of SolarWM [5]. This yields 1,500 latent sequences
+across three native latent spaces (Wan2.1, Wan2.2, and
+MiniMax H3). For each generator–case pair, we pass the
+same final denoised latent sequence to every latent-to-RGB
+backend.
+We compare direct rendering with Video-PiD
+against pipelines that decode the latents and then enhance
+the decoded video, using a common target resolution of
+2560 × 1440 (2K) for every generator.
+Implementation
+Details.
+We
+train
+Video-PiD
+with
+AdamW [11] and BF16 forward passes. Stages 1–4 run
+for 50K, 200K, 30K, and 15K iterations at learning rates
+of 10−4, 3 × 10−5, 2 × 10−5, and 2 × 10−5, respectively.
+We align the Wan2.2 and MiniMax H3 interfaces for 20K
+iterations each, then sample uniformly across all three latent
+spaces. Adversarial post-training runs for 1K iterations at a
+learning rate of 10−5, with global batch sizes of 128 for im-
+ages and 16 for videos. Further architecture and optimiza-
+tion settings are provided in the supplementary material.
+6
+
+=== PAGE 7 ===
+SeedVR2-3B
+Wan2.1 VAE
+FlashVSR+ Turbo
+Wan2.1 VAE
+Video-PiD
+Bicubic
+Wan2.1 VAE
+Figure 4. 2K rendering from Alaya-Evoke latents. All methods receive the same generated latent sequence and produce 2560 × 1440
+outputs. The first three columns use Wan2.1 VAE decoding followed by the indicated resizing or enhancement method; the last column
+uses Video-PiD. Rows show matched frames at different time points.
+4.2. Quality–Latency Comparison
+Baselines and metrics. We compare Video-PiD with cas-
+caded backends that pair a native VAE or a compatible
+fast decoder with FlashVSR Plus Turbo [38] or SeedVR2-
+3B [27]. We also include native VAE decoding followed by
+bicubic resizing as a low-cost reference. For each generator,
+we compute MUSIQ [8], MANIQA [36], NIQE [15], and
+DOVER [33] on the same set of completed cases. We mea-
+sure backend time and peak GPU memory from the avail-
+ability of the input latent to the completion of the full 2K
+RGB sequence. This measurement includes decoding and
+enhancement for the cascades, conditioning and pixel syn-
+thesis for Video-PiD, and any resizing required to reach the
+target resolution.
+Quality and latency. At 2560×1440, Video-PiD improves
+all four quality metrics over native VAE decoding followed
+by FlashVSR Plus Turbo for all five generators (Table 1).
+It gains 1.9–3.4 MUSIQ points, renders 2.06–2.09× faster,
+and uses 8.1–11.2% less peak GPU memory. For example,
+on SolarWM-5B, it raises MUSIQ from 67.2 to 70.6 while
+reducing backend time from 24.99 to 12.14 s.
+Video-PiD remains 1.78–1.85× faster than FlashVSR
+Plus Turbo paired with a fast decoder.
+Against the
+SeedVR2-3B cascades, it achieves competitive perceptual
+quality at a 20.2–20.9× speedup.
+Across all compared
+backends, Video-PiD ranks first on 14 of the 20 generator–
+metric comparisons and has the lowest runtime and peak
+memory among backends that synthesize high-resolution
+detail.
+2K rendering comparison. Figure 4 compares four render-
+ing backends that map the same low-resolution latent se-
+quence generated by Alaya-Evoke to 2560 × 1440 video.
+The cascaded baselines decode the latents with the Wan2.1
+VAE and then apply bicubic resizing, SeedVR2-3B, or
+FlashVSR Plus Turbo, whereas Video-PiD directly ren-
+7
+
+=== PAGE 8 ===
+ders the latents into 2K frames. In the displayed exam-
+ples, Video-PiD produces more distinct clothing folds, finer
+pavement textures, and crisper edges along windows and
+building facades.
+Its richer color contrast separates the
+warm sunlit walls from the cooler street shadows and makes
+the blue vehicle more vivid.
+These details remain visi-
+ble across the sampled viewpoints as the character moves
+through the scene, giving the rendered frames a clearer,
+more textured appearance.
+4.3. Ablation Study
+The ablations test three design choices on held-out inputs:
+generated training pairs, the multiscale pixel branch, and
+one-step adversarial post-training. Within each compari-
+son, we fix the input latents, output resolution, frame range,
+and initial pixel noise. We use MUSIQ and DOVER to as-
+sess perceptual quality and occlusion-masked warping error
+(WE) to assess temporal consistency.
+Generated-input supervision.
+Table 2 compares two
+variants resumed from the same Stage 2 checkpoint. The
+real-HQ-only control replaces generated RGB and native
+latent pairs with real HQ pairs matched in modality and
+resolution; the image-to-video ratio, clip length, and opti-
+mizer remain fixed. Both Stage 3 checkpoints use the same
+flow sampler on held-out Wan2.1 generated latents. Gen-
+erated pairs improve MUSIQ by 1.8 points and reduce WE
+by 9.5%, improving perceptual quality and temporal con-
+sistency.
+Table 2. Effect of generated training pairs. Both variants receive
+10K Stage 3 updates from the same Stage 2 checkpoint.
+Training pairs
+MUSIQ ↑
+DOVER ↑
+WE ↓
+Real HQ only
+64.9
+0.675
+0.042
+Real HQ + generated
+66.7
+0.698
+0.038
+Multiscale pixel synthesis.
+We replace the multiscale
+pixel branch with a linear head predicting an RGB veloc-
+ity patch per DiT token (Table 3). Both variants share the
+Wan2.1 interface, patch embedding, and DiT width and
+depth.
+Training uses identical data and flow objectives
+for 50K, 50K, and 10K updates from scratch in Stages 1–
+3, respectively, with a single 1080p target in Stage 3 and
+matched inference steps. The multiscale branch improves
+MUSIQ by 4.5 points and reduces WE by 44.2%, enhanc-
+ing rendering quality and temporal consistency.
+Table 3. Effect of the multiscale pixel branch. Both architectures
+use the same shortened training schedule and render at 1080p.
+Variant
+MUSIQ ↑
+DOVER ↑
+WE ↓
+DiT + Linear
+59.8
+0.622
+0.077
+Hybrid backbone
+64.3
+0.674
+0.043
+One-step post-training.
+Table 4 evaluates the effect of
+adversarial post-training on one-step rendering at 2K. We
+compare the Stage 5 renderer with its Stage 4 initialization
+at one step and include 4- and 20-step Stage 4 inference as
+iterative references. We compare reconstruction alone, ei-
+ther discriminator, and the full objective at one step. All
+Stage 5 variants share the Stage 4 checkpoint and match
+generator updates in the 1K-step recipe, accounting for dis-
+criminator warmup. Active adversarial terms retain their
+original generator loss weights. Aligned crops across con-
+secutive frames reveal local texture and its stability through
+motion. DINOv2 provides a larger MUSIQ gain, while V-
+JEPA 2.1 yields a larger WE reduction; combining them
+gives the best results among the one-step variants. The full
+model also exceeds the 20-step flow reference in MUSIQ
+and DOVER, with comparable WE (0.033 versus 0.032).
+Table 4. One-step post-training at 2K. Stage 4 rows use the same
+flow checkpoint. Stage 5 variants share the same initialization and
+generator update budget.
+Variant
+Steps
+MUSIQ ↑
+DOVER ↑
+WE ↓
+Stage 4 flow model
+Flow inference
+1
+63.2
+0.660
+0.050
+Flow inference
+4
+66.9
+0.702
+0.037
+Flow inference
+20
+68.4
+0.720
+0.032
+Stage 5 post-training
+Recon. only
+1
+65.1
+0.684
+0.041
++ DINOv2
+1
+67.5
+0.704
+0.039
++ V-JEPA 2.1
+1
+66.2
+0.710
+0.034
++ Both
+1
+68.6
+0.724
+0.033
+5. Conclusion
+We presented Video-PiD, a streaming pixel-space renderer
+that unifies latent decoding, upsampling, and detail synthe-
+sis in one forward pass per chunk, with a shared hybrid
+backbone supporting heterogeneous native latent spaces.
+A perturbation-conditioned progressive curriculum, hybrid
+real/generated supervision, and adversarial post-training es-
+tablish its video rendering prior from scratch and enable
+one-step generation. Across five generators on GenRender-
+300, Video-PiD improves perceptual quality at 2560×1440
+while achieving a 2.06–2.09× speedup over native VAE de-
+coding followed by FlashVSR Plus Turbo, measured across
+the complete latent-to-RGB backend.
+The shared back-
+bone and lightweight interfaces provide a common high-
+resolution output stage across generators, while bounded-
+state execution supports continuous streaming. These re-
+sults establish unified generative rendering as an efficient
+output stage for video world models.
+8
+
+=== PAGE 9 ===
+References
+[1] Xinyi Chen, Hanxin Zhu, Xijun Wang, Xingrui Wang, Sen
+Liang, Xin Li, and Zhibo Chen. Videotok4d: A 4d-aware
+video tokenizer for compact world representation.
+arXiv
+preprint arXiv:2609.12874, 2026. 3
+[2] Zelin Gao, Qiuyu Wang, Jiapeng Zhu, Jingye Chen, Zichen
+Liu, Qingyan Bai, Jiahao Wang, Yufeng Yuan, Hanlin Wang,
+Yichong Lu, et al. Infinite worlds with versatile interactions.
+arXiv preprint arXiv:2607.07534, 2026. 6
+[3] Shiqiao Gu, Yang Yong, Fengjun Zhong, Ruihao Gong,
+Chengtao Lv, Xiangyu Fan, Lei Yang, and Xianglong Liu.
+Lightvae:
+Towards compact and efficient video autoen-
+coders. arXiv preprint arXiv:2610.14726, 2026. 3
+[4] Jingwen He, Tianfan Xue, Dongyang Liu, Xinqi Lin, Peng
+Gao, Dahua Lin, Yu Qiao, Wanli Ouyang, and Ziwei Liu.
+Venhancer: Generative space-time enhancement for video
+generation. arXiv preprint arXiv:2407.07667, 2024. 3
+[5] Junchao Huang, Guian Fang, Shengju Qian, Xianghao Kong,
+Zhuoran Zhao, Wei Huang, Yihua Du, Zixin Zhang, Justin
+Cui, Yuchao Gu, et al. Solarwm: Open data and scalable
+training for long-horizon video world models. arXiv preprint
+arXiv:2609.02886, 2026. 6
+[6] Xun Huang, Zhengqi Li, Guande He, Mingyuan Zhou, and
+Eli Shechtman. Self forcing: Bridging the train-test gap in
+autoregressive video diffusion. Advances in Neural Informa-
+tion Processing Systems, 38:167283–167308, 2026. 2, 3, 5
+[7] Minguk Kang and Suha Kwak.
+Flashdecoder: Real-time
+latent-to-pixel streaming decoder with transformers. arXiv
+preprint arXiv:2607.14898, 2026. 3
+[8] Junjie Ke, Qifei Wang, Yilin Wang, Peyman Milanfar, and
+Feng Yang. Musiq: Multi-scale image quality transformer.
+In 2021 IEEE/CVF International Conference on Computer
+Vision (ICCV), pages 5128–5137. IEEE, 2021. 7
+[9] Yaron Lipman, Ricky TQ Chen, Heli Ben-Hamu, Maximil-
+ian Nickel, and Matt Le. Flow matching for generative mod-
+eling. arXiv preprint arXiv:2210.02747, 2022. 5
+[10] Haozhe Liu, Tian Ye, Shuchen Xue, Yitong Li, Junsong
+Chen, Haopeng Li, Jincheng Yu, Duomin Wang, Ruihua
+Zhang, Lei Zhu, et al.
+Sol-refiner: Speed-of-light one-
+step refinement for high-resolution video.
+arXiv preprint
+arXiv:2609.37969, 2026. 2, 3, 5
+[11] Ilya Loshchilov and Frank Hutter. Decoupled weight decay
+regularization. arXiv preprint arXiv:1711.05101, 2017. 6
+[12] Yifan Lu, Qi Wu, Jay Zhangjie Wu, Zian Wang, Huan
+Ling, Sanja Fidler, and Xuanchi Ren.
+Pid:
+Fast and
+high-resolution latent decoding with pixel diffusion. arXiv
+preprint arXiv:2605.23902, 2026. 2, 3
+[13] madebyollin. Megalith-10M. Hugging Face dataset card,
+2024. 5
+[14] MiniMax. MiniMax H3. Hugging Face model card, 2026. 2
+[15] Anish Mittal, Rajiv Soundararajan, and Alan C Bovik. Mak-
+ing a “completely blind” image quality analyzer. IEEE Sig-
+nal processing letters, 20(3):209–212, 2012. 7
+[16] Takeru Miyato, Toshiki Kataoka, Masanori Koyama, and
+Yuichi Yoshida. Spectral normalization for generative ad-
+versarial networks. arXiv preprint arXiv:1802.05957, 2018.
+5
+[17] Lorenzo Mur-Labadia, Matthew Muckley, Amir Bar, Mido
+Assran, Koustuv Sinha, Mike Rabbat, Yann LeCun, and
+Nicolas Ballas.
+V-jepa 2.1: Unlocking dense features in
+video self-supervised learning. In European Conference on
+Computer Vision, pages 671–689. Springer, 2026. 5
+[18] Maxime Oquab, Timoth´ee Darcet, Th´eo Moutakanni, Huy
+Vo, Marc Szafraniec, Vasil Khalidov, Pierre Fernandez,
+Daniel Haziza, Francisco Massa, Alaaeldin El-Nouby, et al.
+Dinov2: Learning robust visual features without supervision.
+arXiv preprint arXiv:2304.07193, 2023. 5
+[19] William Peebles and Saining Xie. Scalable diffusion models
+with transformers. In 2023 IEEE/CVF International Confer-
+ence on Computer Vision (ICCV), pages 4172–4182. IEEE,
+2023. 4
+[20] Adrien Ramanana Rahary, Yutong Bai, Nicolas Dufour,
+Patrick P´erez, and David Picard.
+Rethinking video au-
+toencoders for interactive world models.
+arXiv preprint
+arXiv:2610.30129, 2026. 3
+[21] Olaf Ronneberger, Philipp Fischer, and Thomas Brox. U-
+net: Convolutional networks for biomedical image segmen-
+tation. In International Conference on Medical image com-
+puting and computer-assisted intervention, pages 234–241.
+Springer, 2015. 4
+[22] Claudio Rota, Marco Buzzelli, and Joost van de Weijer. En-
+hancing perceptual quality in video super-resolution through
+temporally-consistent detail synthesis using diffusion mod-
+els. In European Conference on Computer Vision, pages 36–
+53. Springer, 2024. 3
+[23] Jianlin Su, Murtadha Ahmed, Yu Lu, Shengfeng Pan, Wen
+Bo, and Yunfeng Liu. Roformer: Enhanced transformer with
+rotary position embedding. Neurocomputing, 568:127063,
+2024. 4
+[24] Yao Teng, Minxuan Lin, Xian Liu, Shuai Wang, Xiao Yang,
+and Xihui Liu.
+Adaptive 1d video diffusion autoencoder.
+arXiv preprint arXiv:2602.04220, 2026. 3
+[25] Team Wan, Ang Wang, Baole Ai, Bin Wen, Chaojie Mao,
+Chen-Wei Xie, Di Chen, Feiwu Yu, Haiming Zhao, Jianxiao
+Yang, et al. Wan: Open and advanced large-scale video gen-
+erative models. arXiv preprint arXiv:2503.20314, 2025. 2,
+4
+[26] Wan Team. Wan2.2. Official model and software release,
+2025. 2
+[27] Jianyi Wang, Shanchuan Lin, Zhijie Lin, Yuxi Ren, Meng
+Wei, Zongsheng Yue, Shangchen Zhou, Hao Chen, Yang
+Zhao, Ceyuan Yang, et al. Seedvr2: One-step video restora-
+tion via diffusion adversarial post-training. In International
+Conference on Learning Representations, pages 40987–
+41009, 2026. 3, 7
+[28] Xintao Wang, Liangbin Xie, Chao Dong, and Ying Shan.
+Real-esrgan: Training real-world blind super-resolution with
+pure synthetic data. In 2021 IEEE/CVF International Con-
+ference on Computer Vision Workshops (ICCVW), pages
+1905–1914. IEEE, 2021. 5
+[29] Xijun Wang, Xin Li, Bingchen Li, and Zhibo Chen. Liftvsr:
+Lifting image diffusion to video super-resolution via hybrid
+temporal modeling with only 4× rtx 4090s. arXiv preprint
+arXiv:2506.08529, 2025. 3
+9
+
+=== PAGE 10 ===
+[30] Xijun Wang, Xin Li, Zirui Lang, Suhang Yao, Haoran Li, and
+Zhibo Chen. Relayvsr: Large-small model collaboration for
+efficient real-world video super-resolution. arXiv preprint
+arXiv:2609.37850, 2026. 3
+[31] Xijun Wang, Xin Li, Suhang Yao, Zirui Lang, Bingchen
+Li, and Zhibo Chen.
+Recavsr: One-step streaming diffu-
+sion video super-resolution with recycled latents and learned
+cache routing. arXiv preprint arXiv:2609.37831, 2026. 5
+[32] Zile Wang, Zexiang Liu, Jiaxing Li, Kaichen Huang, Baixin
+Xu, Fei Kang, Mengyin An, Peiyu Wang, Biao Jiang, Yichen
+Wei, et al. Matrix-game 3.0: Real-time and streaming in-
+teractive world model with long-horizon memory.
+arXiv
+preprint arXiv:2604.08995, 2026. 6
+[33] Haoning Wu, Erli Zhang, Liang Liao, Chaofeng Chen, Jing-
+wen Hou, Annan Wang, Wenxiu Sun, Qiong Yan, and Weisi
+Lin.
+Exploring video quality assessment on user gener-
+ated contents from aesthetic and technical perspectives. In
+2023 IEEE/CVF International Conference on Computer Vi-
+sion (ICCV), pages 20087–20097. IEEE, 2023. 7
+[34] Yiran Xu, Taesung Park, Richard Zhang, Yang Zhou, Eli
+Shechtman, Feng Liu, Jia-Bin Huang, and Difan Liu.
+Videogigagan: Towards detail-rich video super-resolution.
+In 2025 IEEE/CVF Conference on Computer Vision and Pat-
+tern Recognition (CVPR), pages 2139–2149. IEEE, 2025. 3
+[35] Nianzu Yang, Pandeng Li, Liming Zhao, Yang Li, Chen-Wei
+Xie, Yehui Tang, Xudong Lu, Zhihang Liu, Yun Zheng, Yu
+Liu, et al.
+Rethinking video tokenization: A conditioned
+diffusion-based approach. arXiv preprint arXiv:2503.03708,
+2025. 3
+[36] Sidi Yang, Tianhe Wu, Shuwei Shi, Shanshan Lao, Yuan
+Gong, Mingdeng Cao, Jiahao Wang, and Yujiu Yang.
+Maniqa: Multi-dimension attention network for no-reference
+image quality assessment. In 2022 IEEE/CVF Conference
+on Computer Vision and Pattern Recognition Workshops
+(CVPRW), pages 1190–1199. IEEE, 2022. 7
+[37] Shuai Yang, Wei Huang, Ruihang Chu, Yicheng Xiao,
+Yuyang Zhao, Xianbang Wang, Muyang Li, Enze Xie, Ying-
+cong Chen, Yao Lu, et al. Longlive: Real-time interactive
+long video generation.
+arXiv preprint arXiv:2509.22622,
+2025. 2, 3
+[38] Ruchang Yao, Shi Guo, Junhao Zhuang, Mingde Yao, Xin
+Cai, Jiahao Zhan, Bin Fu, Xinyuan Chen, Yu Qiao, and Tian-
+fan Xue. Flashvsr+: Efficient video super-resolution via hy-
+brid attention and reward-yield distribution matching. arXiv
+preprint arXiv:2610.17552, 2026. 2, 3, 5, 7
+[39] Tian Ye, Song Fei, and Lei Zhu. Ultraflux: Data-model co-
+design for high-quality native 4k text-to-image generation
+across diverse aspect ratios. In Proceedings of the IEEE/CVF
+Conference on Computer Vision and Pattern Recognition,
+pages 22070–22079, 2026. 5
+[40] Tianwei Yin, Qiang Zhang, Richard Zhang, William T Free-
+man, Fredo Durand, Eli Shechtman, and Xun Huang. From
+slow bidirectional to fast autoregressive video diffusion mod-
+els. In 2025 IEEE/CVF Conference on Computer Vision and
+Pattern Recognition (CVPR), pages 22963–22974. IEEE,
+2025. 2, 3
+[41] Yuanyang Yin, Gongxuan Wang, Yifan Zhan, Chuanhao
+Li, Kaipeng Zhang, and Feng Zhao.
+Alaya-evoke: From
+linear-scaling supervision to endless world. arXiv preprint
+arXiv:2608.13546, 2026. 6
+[42] Long Zhao, Sanghyun Woo, Ziyu Wan, Yandong Li, Han
+Zhang, Boqing Gong, Hartwig Adam, Xuhui Jia, and Ting
+Liu.
+Epsilon-vae: Denoising as visual decoding.
+arXiv
+preprint arXiv:2410.04081, 2024. 3
+[43] Min Zhao, Hongzhou Zhu, Bokai Yan, Zihan Zhou, Yimin
+Chen, Honglie Wang, Wenqiang Sun, Zhengwei Fang,
+Zizheng Xun, Zihao Li, et al. minwm: A full-stack open-
+source framework for real-time interactive video world mod-
+els. arXiv preprint arXiv:2605.30263, 2026. 2
+[44] Shangchen Zhou, Peiqing Yang, Jianyi Wang, Yihang
+Luo, and Chen Change Loy. Upscale-a-video: Temporal-
+consistent diffusion model for real-world video super-
+resolution.
+In 2024 IEEE/CVF Conference on Computer
+Vision and Pattern Recognition (CVPR), pages 2535–2545.
+IEEE, 2024. 3
+[45] Junhao Zhuang, Shi Guo, Xin Cai, Xiaohui Li, Yihao Liu,
+Chun Yuan, and Tianfan Xue. Flashvsr: Towards real-time
+diffusion-based streaming video super resolution. In Pro-
+ceedings of the IEEE/CVF Conference on Computer Vision
+and Pattern Recognition, pages 43482–43493, 2026. 2, 3
+10

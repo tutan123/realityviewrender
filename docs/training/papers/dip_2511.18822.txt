@@ -1,0 +1,1976 @@
+
+----PAGE 1----
+DiP: Taming Diffusion Models in Pixel Space
+Zhennan Chen1,2* Junwei Zhu2† Xu Chen2 Jiangning Zhang2 Xiaobin Hu3
+Hanzhen Zhao3 Chengjie Wang2 Jian Yang1 Ying Tai1‡
+1Nanjing University 2Tencent Youtu Lab 3National University of Singapore
+https://github.com/NJU-PCALab/DiP
+Abstract
+Diffusion models face a fundamental trade-off between
+generation quality and computational efficiency. Latent
+Diffusion Models (LDMs) offer an efficient solution but
+suffer from potential information loss and non-end-to-end
+training. In contrast, existing pixel space models by-
+pass VAEs but are computationally prohibitive for high-
+resolution synthesis. To resolve this dilemma, we propose
+DiP , an efficient pixel space diffusion framework. DiP
+decouples generation into a global and a local stage: a
+Diffusion Transformer (DiT) backbone operates on large
+patches for efficient global structure construction, while a
+co-trained lightweight Patch Detailer Head leverages con-
+textual features to restore fine-grained local details. This
+synergistic design achieves computational efficiency com-
+parable to LDMs without relying on a VAE. DiP is accom-
+plished with up to 10×faster inference speeds than previous
+method while increasing the total number of parameters by
+only 0.3%, and achieves an 1.79 FID score on ImageNet
+256×256.
+1. Introduction
+Diffusion models [19, 20, 27, 38, 41, 44, 47–49, 57, 61]
+have reshaped the landscape of generative visual content.
+With its outstanding generative capabilities of fidelity and
+diversity, they have established new state-of-the-art bench-
+marks across a multitude of tasks, including image syn-
+thesis [3, 6–8, 11, 53, 60, 68, 70, 74, 75], video genera-
+tion [13, 36, 64, 71], and 3D object creation [65–67], de-
+cisively surpassing prior paradigms like Generative Adver-
+sarial Networks (GANs) [14, 26, 35, 40, 69, 76]. However,
+this generative prowess is underpinned by immense compu-
+tational demands. Consequently, the inherenttrade-off be-
+tween generation quality and computational efficiencythus
+stands as one of the most critical challenges in the field of
+diffusion models today.
+To mitigate this challenge, Latent Diffusion Models
+(LDMs) [42] have emerged as the de facto standard. By em-
+ploying a pre-trained autoencoder (V AE) [30] to compress
+*Work done during the internship at Tencent. †Project Leader.
+‡Corresponding Author.
+VAE
+DiT
+VAE
+😞Informa(on loss , Non-end-to-end training
+…
+…
+…
+DiT
+…
+patchfy
+Project in
+Project out
+unpatchfy
+…
+…
+😞 Longer sequences, higher complexity
+(a) Vanilla Latent Diffusion Model 
+(b) Vanilla Pixel Diﬀusion Model
+(c) Ours
+patchify
+DiT
+…
+ unpatchify
+patch detailer head
+…
+Project in
+…
+…
+…
+coarse structural mode ﬁne detailmode
+😊 End-to-end training, low computa(onal cost, high quality 
+Figure 1. Comparison of vanilla latent diffusion model, vanilla
+pixel diffusion model and our method. Vanilla LDMs utilize V AEs
+to balance computational efficiency and generation quality. Vanilla
+pixel diffusion models use small patches to pursue detailed gener-
+ation quality. Our method achieves high-quality generation while
+maintaining efficient end-to-end training in pixel space.
+high-resolution images into a compact latent space, LDMs
+significantly reduce the computational complexity of the it-
+erative denoising process, as shown in Figure 1(a). Never-
+theless, this approach is not without its limitations, includ-
+ingpotential information loss[4, 17, 28, 59]during VAE
+compression and a non-end-to-end training pipeline.
+The most direct solution to eliminate the shortcomings of
+LDMs is to train a diffusion model in pixel space. However,
+existing pixel space diffusion models [5, 9, 22, 23, 29, 50],
+particularly those based on the powerful Transformer ar-
+chitecture [52], face a severe scalability issue. As shown
+in Figure 1(b), to capture fine-grained details, they typi-
+cally rely on small input patches (e.g. 2×2 or 4×4), causing
+the input sequence length to grow quadratically with image
+resolution. This quadratic scaling rendershigh-resolution
+arXiv:2511.18822v3  [cs.CV]  26 Mar 2026
+----PAGE 2----
+Figure 2. Our method achieves the best FID score with mini-
+mal computational cost. (Note: LDM latency includes V AE. The
+methods marked with dashed lines ( ) are our estimated latency
+based on the sampling method in the corresponding paper, and
+should actually be greater than the marked values. The rest meth-
+ods are the actual test results in the same hardware environment.)
+training and inference computationally intractable, creat-
+ing a formidable barrier to their practical application.
+In this paper, we aim to resolve this critical trade-off
+in pixel diffusion models. We propose an efficient pixel
+space diffusion framework called DiP. As shown in Fig-
+ure 1(c), for efficient global structure construction, we em-
+ploy a DiT [38] backbone. Critically, we configure it to
+operate on large image patches (e.g., 16×16). This setting
+choice drastically reduces the input sequence length, align-
+ing it with that of mainstream LDMs operating in latent
+space. Consequently, our model achieves computational
+efficiency comparable to LDMs while remaining entirely
+V AE-free, enabling it to effectively capture the global lay-
+out and semantic content of the image. However, operat-
+ing on large patches alone inevitably leads to blurry out-
+puts lacking high-frequency details. To address this, we in-
+troduce a lightweight Patch Detailer Head (only 0.3% in-
+crease in total parameters), which is not a post-processing
+module but an integral component co-trained with the DiT
+backbone. For each large patch, it receives contextual fea-
+tures from the DiT and leverages its strong local receptive
+fields to synthesize the missing high-frequency information.
+This synergistic design allows the DiT backbone to focus on
+the computationally demanding task of global consistency,
+while the efficient Patch Detailer Head specializes in local
+texture and detail restoration. As demonstrated in Figure 2,
+our approach sets a new state-of-the-art on the efficiency-
+quality frontier, achieving superior FID scores at signifi-
+cantly lower latency compared to existing methods. Our
+main contributions are summarized as follows:
+• We propose DiP, a new end-to-end pixel diffusion model
+framework that effectively alleviates the trade-off be-
+tween generation quality and computational efficiency
+through synergistic global-local modeling.
+• We systematically validate the impact of different archi-
+tectural designs of our framework, hoping to provide the
+community with a unified, principled framework.
+• On ImageNet generation benchmarks, our framework
+achieves state-of-the-art performance and lowest infer-
+ence latency with low training costs.
+2. Related Work
+Latent Diffusion Models.Latent Diffusion Models
+(LDMs) [2, 3, 12, 39, 42, 57, 62] have become the de-facto
+paradigm for large-scale generative modeling due to their
+computational efficiency and scalability. By performing the
+diffusion process in a compressed latent space learned by a
+V AE, LDMs drastically reduce memory and computational
+costs. Architectural advancements within this paradigm,
+such as replacing the U-Net [43] backbone with a more
+scalable Transformer (DiT) [38], have further pushed the
+boundaries of generation quality. Despite their success, this
+efficiency comes at a cost: the V AE acts as an informa-
+tion bottleneck, imposing a hard ceiling on the final im-
+age fidelity and often introducing subtle reconstruction ar-
+tifacts [46, 59]. Our work circumvents these limitations by
+proposing an equally efficient architecture that operates di-
+rectly in pixel space, thereby eliminating the V AE-induced
+quality constraints.
+Pixel Diffusion Models.Recent years have seen renewed
+interest in pixel space diffusion models that aim to max-
+imize signal fidelity while addressing computational inef-
+ficiency. Early works such as ADM [9] and DDPM [20]
+demonstrated the power of diffusion but were constrained
+by the quadratic complexity of their backbones, rendering
+them impractical for high resolutions. Multi-scale and im-
+age patch-based methods [5, 10, 22, 23, 23] further en-
+hance the generation effect by decomposing large images
+into small patches. However, these methods essentially sim-
+ulate locality through brute-force training, which leads to
+extremely low efficiency. Concurrent work JiT [33] demon-
+strates that high-dimensional data in pixel space can be ef-
+fectively modeled by predicting clean images. Recent work
+by PixelNerd [55] leverages a Transformer to process image
+features, which then conditions a NeRF-like coordinate net-
+work to act as a renderer for finely reconstructing each im-
+age patch, achieving impressive performance. Nevertheless,
+PixelNerd tightly couples the success of its method with this
+specific NeRF-like rendering mechanism, which may limit
+the exploration of a broader design space. We argue that the
+key to achieving efficient and high-quality pixel space gen-
+eration lies not in relying on a specific structure like NeRF,
+but rather in the design principle of decoupling global struc-
+----PAGE 3----
+ture construction from local detail refinement. Based on this
+insight, this paper aims to provide a more principled, effi-
+cient, and general solution for pixel space diffusion models.
+3. Methods
+3.1. Preliminaries
+A diffusion process gradually perturbs an initial data sample
+x0 ∼q(x 0)from the true data distribution into isotropic
+Gaussian noise:
+xt =
+√
+¯αtx0 +
+√
+1−¯αtϵ,whereϵ∼N(0,I),(1)
+whereαt = 1−β t and¯αt =Qt
+i=1αi.{β t}T
+i=1 is a prede-
+fined variance schedule that controls the noise level at each
+step. Ast→T,¯α t→0, and the distribution ofx T con-
+verges to a standard normal distributionp(x T )≈N(0,I).
+This discrete formulation can be generalized to a
+continuous-time setting via a stochastic differential equa-
+tion (SDE):
+dx=f(x,t)dt+g(t)dw,(2)
+wheref(·,t)is the drift andg(t)is the diffusion coefficient.
+The trajectory of this reverse process is governed by a
+corresponding probability flow ordinary differential equa-
+tion (ODE):
+dx=
+
+f(x,t)−g(t) 2∇x logpt(x)
+
+dt.(3)
+Learning to generate data is thus equivalent to learning
+the score functionlogp t(x)or the associated vector field
+of this ODE. To train a neural network for this task, sev-
+eral objectives have been proposed. DDPM trains a model
+ϵθ (xt,t)to predict the noise componentθfrom a noisy
+samplext:
+LDDPM =E t,x0,ϵ
+h
+∥ϵ−ϵ θ (xt,t)∥ 2
+i
+.(4)
+Flow Matching (FM) [12] provides a simulation-free
+paradigm for directly learning the vector field. It defines a
+conditional probability pathpt (x|x 0)and a corresponding
+target vector fieldut(x). A networkv θ(x,t)is then trained
+to regress this field by minimizing the loss:
+LFM =E t,pt(x|x0)
+h
+∥ut(x)−v θ(x,t)∥ 2
+i
+.(5)
+3.2. Motivation
+DiT models the long-range dependencies of an image by
+partitioning it into a sequence of patches, thereby forming a
+coherent global structure. However, while the self-attention
+mechanism excels at modeling macroscopic relationships
+between patches, it compresses the rich spatial information
+within each patch into a single, flattened token. This design
+introduces an inherent limitation: the model can adeptly
+Overfit
+DiT-only
+Ours
+Init 20k steps 60k steps 100k steps
+origin image
+Figure 3. Overfitting the DiT-only model using a single image
+in pixel space leads to poor detail reconstruction. Introducing a
+local inductive bias achieves better reconstruction and accelerates
+convergence. Please zoom in for details.
+(a) DiT-only (b) Ours
+Figure 4. The t-SNE visualization of feature space. In the Im-
+ageNet validation set, 100 samples were randomly selected from
+each of the 10 classes for feature visualization. Features are ex-
+tracted using DiT-only and our method, with each class shown in
+a distinct color.
+learn the coarse-level layout and arrangement of patches
+but struggles to model the fine-grained textures and high-
+frequency details within each patch, consequently limiting
+the upper bound of its image generation performance.
+To empirically validate this, we conduct a preliminary
+experiment by overfitting a DiT model on a single high-
+resolution image in the pixel space. As shown in Figure 3,
+the model successfully captures the global layout and color
+palette but fails to render fine textures and sharp edges, re-
+sulting in a blurry reconstruction. This result demonstrates
+that when a DiT architecture operates directly on images,
+it suffers from a lack of inductive bias [1, 16, 25, 58] at
+the local level, rendering it incapable of achieving precise
+pixel-level reconstruction within each patch.
+This motivates our core design principle: to augment the
+global Transformer with a dedicated module that explicitly
+re-injects this missing inductive bias for local details. In this
+way, our model can leverage the computational efficiency
+afforded by large patch sizes while simultaneously generat-
+ing high-quality images with fine-grained details. As shown
+in Figure 4, our method achieves tighter intra-class clus-
+ters and clearer inter-class separation, whereas vanilla DiT
+exhibits more mixed distributions. This means that the in-
+troduction of local inductive bias can more effectively inte-
+grate local textures and edge cues in pixel space and thus
+improves high-level semantic separability and feature con-
+----PAGE 4----
+DiT
+…
+…
+Project in
+…
+… DiT
+…
+…
+Project in
+…
+…
+(b) Intermediate Injection(a) Post-hoc Refinement
+Patch Detailer 
+Head
+Patch Detailer 
+Head
+(c) Hybrid Injection
+DiT
+…
+…
+Project in
+…
+…
+Project out
+Patch Detailer 
+Head
+Patch Detailer 
+Head
+Figure 5. Patch Detailer Head with local inductive bias was placed at different locations in the model. The results in Sec. 4.3 show that all
+three methods offer gains compared to DiT-only.
+sistency. Such improvements are expected to yield more
+stable structural alignment and better detail during genera-
+tion process.
+3.3. Framework
+Based on the above observation, we introduce a framework
+for high-quality image generation that operates directly in
+pixel space. DiP first employs a DiT to model the global
+structure and long-range dependencies of the image. Sub-
+sequently, a lightweight Patch Detailer Head refines the out-
+put at the patch level, introducing a local inductive bias to
+synthesize high-frequency details.
+Global Structure Construction (DiT Backbone).Given
+a noisy imagex t ∈R H×W×3 at timestept, we first par-
+tition it into a sequence of non-overlapping patches. Each
+patch has a size ofP×P(we set P=16), resulting in a se-
+quence ofN=(H×W)/P 2 patches. This patching strategy
+ensures our pixel space model maintains a computational
+footprint comparable to latent space DiT models. Along
+with a timestep embedding and positional embeddings, they
+are fed into a series of DiT blocks to produce a sequence of
+context-aware output featuresS global∈R N×D , whereDis
+the feature dimension.
+Local Detail Refinement (Patch Detailer Head).The
+Patch Detailer Head operates independently and in paral-
+lel on each patch. For each patchi, it takes two inputs:
+the corresponding global context maps i and the original
+noisy pixel patchp i ∈R 3×P×P , wheres i ∈R D×1×1 is
+obtained by reshaping and expandingS global. Its objective
+is to leverage the global context fromS global to accurately
+interpret the local noisy information inp i, ultimately pre-
+dicting the corresponding noise componentϵ i∈R 3×P×P
+for that patch. After processing allNpatches in parallel,
+the resulting sequence of predicted noise patches{ϵi}N
+i=1 is
+reassembled into a full-resolution noise prediction map.
+3.4. Architecture Design
+Exploring Patch Detailer Head Architectures.We in-
+vestigated several architectures for the Patch Detailer Head,
+each embodying a different form of inductive bias. Our goal
+is to present a simple, effective and highly efficient design.
+Conv
+Conv 
+SiLU
+Conv 
+SiLU
+Conv 
+SiLU
+Conv 
+SiLU
+Conv 
+SiLU
+Conv 
+SiLU
+Conv 
+SiLU
+Conv 
+SiLU
+Conv 
+SiLU
+Down Sampling Up Sampling𝒔𝒊
+𝒑𝒊 𝛜𝐢
+Figure 6. Patch Detailer Head framework. This design introduces
+the local inductive bias that DiT-only lacks with a low number of
+parameters, resulting in a high-quality image with rich detail.
+•Standard MLP .As a simple baseline, we used MLP that
+takes the feature vectors i and a flattened noisy patchp i
+as input. While straightforward, this design lacks any in-
+herent spatial bias, treating all pixels within the patch as
+an unordered set.
+•Coordinate-based MLP .To introduce spatial awareness, a
+design inspired by NeRF can be adopted [55]. For each
+pixel withinp i, we concatenate its normalized 2D coor-
+dinates.s i is used to dynamically generate the weights
+of a small, coordinate-based MLP. This implicitly learns
+a continuous function of the image patch, but it lacks the
+strong priors for local texture and structure that convolu-
+tions provide.
+•Intra-Patch Attention.We explored using a small Trans-
+former to operate on the pixels within each patch. Each
+P×Ppatch is treated as a sequence ofP 2 pixel tokens.
+This allows for complex, content-aware interactions be-
+tween pixels but is computationally intensive and may not
+be as efficient as convolutions for learning local patterns.
+•Convolutional U-Net (Our Final Choice).We found that
+a lightweight convolutional U-Net provided the best per-
+formance. The hierarchical structure of downsampling
+and upsampling paths, combined with skip connections,
+is exceptionally well-suited for capturing multi-scale spa-
+tial features and ensuring local continuity. The inherent
+inductive biases of convolutions (locality and translation
+equivariance) are highly effective for denoising local tex-
+tures and edges. As shown in Figure 6, we instantiate
+the Patch Detailer Head with a shallow U-Net, which in-
+cludes 4 downsampling and 4 upsampling blocks. Each
+block consists of a sequence of Convolution, SiLU acti-
+vation and pooling layer. The global feature vectors i is
+----PAGE 5----
+Method ImageNet 256×256
+FID↓sFID↓IS↑Prec.↑Rec.↑Latency↓Epochs NFE Params
+Latent Generative Models
+LDM [42] 3.60 - 247.7 0.87 0.48 - 170 250x2 400M+86M
+DiT-XL [38] 2.27 4.60 278.2 0.83 0.57 2.09s 1400 250x2 675M+86M
+MaskDiT-G [73] 2.28 5.67 276.6 0.80 0.61 - 1600 79x2 675M+86M
+SiT-XL [34] 2.06 4.50 270.3 0.82 0.59 2.09s 1400 250x2 675M+86M
+FlowDCN-XL [54] 2.00 4.33 263.1 0.82 0.58 - 400 250x2 618M+86M
+Pixel Generative Models
+CDM [21] 4.88 - 158.7 - - - 2160 4100 -
+ADM [9] 3.94 6.14 215.80.830.53 15.80s 400 500 554M
+JetFormer-L [51] 6.64 - - 0.69 0.56 - 500 - 2.8B
+SiD [22] 2.77 - 211.8 - - - 800 250×2 2.0B
+VDM++ [29] 2.12 - 278.1 - - - - 250×2 2.46B
+RIN [24] 3.42 - 182.0 - - - 480 1000 410M
+Farmer/16 [72] 3.96 - 250.6 0.79 0.50 - 320 - 1.9B
+PixelFlow-XL/4 [5] 1.98 5.83 282.1 0.81 0.60 7.50s 320 120x2 677M
+DiP-XL/16 2.16 4.79 276.8 0.82 0.61 0.92s 160 100x2 631M
+DiP-XL/16 1.984.57 282.90.80 0.620.70s320 75x2 631M
+DiP-XL/161.794.59 281.9 0.800.630.92s 600 100x2 631M
+Table 1. Comparison of the performance of different methods on ImageNet 256×256 with Euler solver and CFG. Performance metrics are
+annotated with↑(higher is better) and↓(lower is better). Our method achieves the best FID score. Furthermore, compared to other pixel
+diffusion models, we achieve the best performance across all metrics with the lowest latency.
+concatenated channel-wise with the downsampling out-
+put at the bottleneck. This design allows the global se-
+mantic information to guide the local refinement process
+effectively while keeping the parameter count minimal.
+We provide experimental evidence for this part in
+Sec. 4.3. Furthermore, we present a preliminary theoreti-
+cal analysis in Appendix to model the necessity and effec-
+tiveness of the Patch Detailer Head, aiming to offer deeper
+insights.
+Placement of the Patch Detailer Head.Since the main
+weakness of DiT backbone being trained directly in pixel
+space is its lack of local awareness, a natural design ques-
+tion arises: does introducing Patch Detailer Head at differ-
+ent locations in the model also bring gains? As shown in
+Figure 5, we investigated three placement strategies:
+•Post-hoc Refinement.The Patch Detailer Head is placed
+only after the final DiT block. This creates a clean separa-
+tion of concerns: the DiT is solely responsible for global
+modeling, and Patch Detailer Head is solely responsible
+for local refinement.
+•Intermediate Injection.The Patch Detailer Head is in-
+serted between DiT blocks. The refined patch representa-
+tions are then projected back and fed into the subsequent
+DiT blocks.
+•Hybrid Injection.Patch Detailer Head are placed both at
+an intermediate stage and at the end of the DiT.
+Our experiments in Sec. 4.3 revealed that all three strate-
+gies yield comparable performance gains over the base-
+line DiT. However, the Post-hoc Refinement strategy has
+a unique advantage: by placing the Head at the end, we
+treat the standard DiT architecture as a fixed, black-box
+backbone. This approach requires no modification to the
+DiT’s internal structure, greatly simplifying implementa-
+tion and potentially allowing for the use of pre-trained DiT
+checkpoints. Given its optimal balance between high per-
+formance and implementation simplicity, we adopt the post-
+refinement strategy as the final architecture.
+4. Experiments
+4.1. Setup
+Implementation Details.Our experiments are conducted
+on the class-conditional ImageNet dataset and original im-
+ages are center-cropped and resized to256×256resolution.
+We set global batch size to 256. We use DDT [56], a variant
+of DiT, as our model backbone and apply an Exponential
+----PAGE 6----
+Figure 7. Qualitative samples from our model trained at 256 × 256 resolution with classifier-free guidance scale of 4.0. DiP demonstrates
+fine-grained detail, and high visual quality.
+Moving Average (EMA) on the model weights with a decay
+factor of 0.9999. In Patch Detailer Head, the kernel size of
+the middle layers is set to 3, the padding to 1, and the ker-
+nel size of the last convolutional layer is set to 1. Unless
+otherwise specified, all samples were generated using the
+Euler-100 solver. More details are included in Appendix.
+Evaluation Protocol.To ensure a comprehensive and rig-
+orous assessment of our model’s generative capabilities, we
+adhere to the evaluation protocol established by ADM [9].
+We employ a suite of standard quantitative metrics to mea-
+sure performance across different dimensions. Specifically,
+we use the Fr ´echet Inception Distance (FID) [18] to assess
+overall realism and fidelity, the Spatial FID (sFID) [37] to
+evaluate spatial and structural coherence, and the Inception
+Score (IS) [45] to measure class-conditional diversity. Fur-
+thermore, we report Precision (Prec.)/Recall (Rec.) [31] to
+respectively quantify the fidelity of individual samples and
+the model’s ability to cover the true data distribution. All
+metrics are calculated using 50,000 generated samples.
+4.2. Main Result
+Performance.Table 1 presents a comprehensive com-
+parison against recent SOTA methods with classifier-free
+guidance scheduling with guidance interval [32]. After
+600 training epochs, DiP achieved an FID of 1.79 without
+requiring a pre-trained V AE, surpassing potentially diffu-
+sion models such as DiT-XL (FID 2.27) and SiT-XL (FID
+2.06), which require longer training times. DiP outper-
+forms the previous best pixel-based model, PixelFlow-XL/4
+(FID 1.98), and significantly exceeds others like ADM (FID
+3.94) and VDM++ (FID 2.12). Even with a shorter training
+schedule of 160 epochs, our model reaches a competitive
+FID of 2.16, outperforming established models like DiT-XL
+that require much longer training.
+Figure 7 presents qualitative samples of DiP at256×256
+resolution. These visualizations reveal rich detail, demon-
+strating the effectiveness of introducing local inductive bias.
+More visualization samples are provided in Appendix.
+Computational Cost Comparison.DiP’s parameter count
+(631M) is significantly smaller than other pixel models,
+such as VDM++ (2.0B) and Farmer (1.9B). DiP reaches
+its best performance with only 320 epochs, which is over
+4×more efficient than DiT-XL and SiT-XL (1400 epochs)
+and substantially faster than many other pixel-based meth-
+ods like CDM (2160 epochs). In single-image inference
+speed tests, DiP (0.92s) is more than 2.2×faster than DiT-
+XL (2.09s) and more than 8×faster than the previous best
+pixel model, PixelFlow-XL (7.50s). Furthermore, in 75-
+step inference, DiP (0.70s) achieved the same FID score as
+PixelFlow-XL with a speed more than 10×faster.
+----PAGE 7----
+Method ImageNet 256×256
+FID↓sFID↓IS↑Prec.↑Rec.↑Training Cost Latency Params
+Scaling Up DiT
+DiT-only (26 Layers, 1152 Hidden Dim) 5.28 6.56 243.8 0.74 0.55 84×8 GPU Hours 0.88s 629M
+DiT-only (32 Layers, 1152 Hidden Dim) 4.91 6.44 251.7 0.74 0.56 103×8 GPU Hours 1.05s 772M
+DiT-only (26 Layers, 1280 Hidden Dim) 4.28 6.26 249.6 0.77 0.56 103×8 GPU Hours 1.06s 776M
+DiT-only (26 Layers, 1536 Hidden Dim) 2.83 5.16285.60.80 0.57 149×8 GPU Hours 1.49s 1.1B
+Different Patch Detailer Head
+Standard MLP 6.92 7.27 210.9 0.79 0.41 93×8 GPU Hours 0.91s 630M
+Intra-Patch Attention 2.98 5.16 275.0 0.80 0.56 96×8 GPU Hours 0.94s 630M
+Coordinate-based MLP 2.20 4.49 284.6 0.80 0.58 123×8 GPU Hours 0.95s 700M
+Convolutional U-Net2.16 4.79276.80.82 0.6192×8 GPU Hours 0.92s 631M
+Table 2. Impact of different design schemes on computational overhead and performance.
+(a) Post-hoc Refinement (b) Intermediate Injection (c) Hybrid Injection
+FID=2.24 FID=3.53
+FID=2.16
+Figure 8. The t-SNE visualization of feature space. Features are
+extracted using Post-hoc Refinement, Intermediate Injection, and
+Hybrid Injection, with each class shown in a distinct color.
+4.3. Analysis
+In this section, we analyzed the trade-off between genera-
+tion quality and computational cost during the development
+of DiP, and at the same time explained the rationality of the
+Patch Detailer Head we designed.
+Patch Detailer Head vs. Scaling Up DiT.A common strat-
+egy to improve generative models is to increase the model
+size. However, our findings indicate that this is a subopti-
+mal approach for pixel space diffusion models. As shown
+in Table 2, increasing the DiT’s depth from 26 to 32 lay-
+ers yields only a marginal improvement (FID from 5.28 to
+4.91) at a considerable cost in parameters and training time.
+It also means that the effectiveness of our Patch Detailer
+Head comes from the introduction of effective local induc-
+tive biases, rather than increasing network depth.
+In contrast, widening the model proves more effective
+for quality improvement. For instance, scaling the hidden
+dimension to 1536 reduces the FID to 2.83. This substantial
+quality gain comes at a prohibitive cost: a 74.9% increase
+in parameters (from 629M to 1.1B), a 77.4% rise in training
+cost (from 84×8 to 149×8 GPU hours), and a 69.3% (from
+0.88s to 1.49s) increase in inference latency. This highlights
+a critical challenge with monolithic scaling, where signifi-
+cant computational resources are required for performance.
+Experimental Results of Exploring Patch Detailer Head
+Architectures.We further investigated different architec-
+Method ImageNet 512×512
+FID↓sFID↓Prec.↑Rec.↑IS↑Params
+Latent Generative Models
+DiT-XL [38] 3.04 5.020.840.54 240.8 675M+86M
+MaskDiT-G [73] 2.50 5.10 0.83 0.56 256.3 675M+86M
+SiT-XL [34] 2.624.18 0.840.57 252.2 675M+86M
+FlowDCN-XL [54] 2.44 4.530.840.54 252.8 618M+86M
+Pixel Generative Models
+ADM [9] 3.85 5.860.840.53 221.7 554M
+SiD [22] 3.02 - - - 248.7 2.00B
+VDM++ [29] 2.65 - - - 278.1 2.46B
+RIN [24] 3.95 - - - 216.0 410M
+DiP-XL/322.314.480.84 0.58 291.68631M
+Table 3. Comparison of the performance of different methods on
+ImageNet 512×512 with CFG. Performance metrics are annotated
+with↑(higher is better) and↓(lower is better). Our method re-
+mains competitive at higher resolutions.
+tures for the Patch Detailer Head to understand the impor-
+tance of inductive bias in local patch refinement. (1) The
+Standard MLP performs poorly (6.92 FID), even worse than
+the DiT-only baseline. This is expected, as it lacks any spa-
+tial inductive bias, treating patch pixels as an unordered set
+and failing to capture crucial local structures. (2) The Intra-
+Patch Attention shows a significant improvement over the
+MLP (FID 2.98). This indicates that content-aware relation-
+ships between pixels are valuable. Its training and inference
+costs are only slightly higher than our final choice, but its
+actual memory overhead is about twice that of the final solu-
+tion. (3) The Coordinate-based MLP achieves 2.20 FID (we
+are based on a reproduction of [55]). By explicitly condi-
+tioning on pixel coordinates, it effectively introduces spatial
+awareness. However, it requires more parameters (700M)
+and a longer training time (123×8 GPU hours) compared
+to our final choice, and its implicit continuous representa-
+tion may lack the strong, built-in priors for local patterns
+that convolutions provide. (4) The Convolutional U-Net in-
+creases the number of parameters by only 0.3% (from 629M
+----PAGE 8----
+Figure 9. Qualitative samples from our model trained at 512×512
+resolution with classifier-free guidance scale of 4.0. DiP show-
+cases fine-grained detail and rich diversity at higher resolutions.
+to 631M) and achieves the best FID score with the lowest
+computational cost among all Patch Detailer Head. Its suc-
+cess can be attributed to highly relevant inductive biases of
+convolutions. It is well-suited for capturing and preserv-
+ing the continuity of local textures and edges, making it
+the most efficient and effective architecture for performing
+patch-level detail optimizations.
+In summary, our experimental results clearly demon-
+strates that introducing an appropriate local inductive bias
+via a Patch Detailer Head is key to performance improve-
+ment over the scaling up DiT baseline. Among the archi-
+tectures explored, the Convolutional U-Net strikes the op-
+timal balance between best generation quality and minimal
+computational cost, making it our definitive choice.
+Experimental Results of Placement of the Patch Detailer
+Head.We tested the effects of introducing Patch Detailer
+Head at different locations in the model. As shown in Fig-
+ure 8, all three introduction modes showed significant im-
+provements compared to DiT-only (FID 5.28). From the
+feature visualization results, Hybrid Injection performed
+worse in clustering than the other two, which may be
+due to multiple local inductive biases potentially disrupting
+the original structure, leading to performance degradation.
+Post-hoc Refinement achieves the best performance, a re-
+sult attributed to the synergy between global build and local
+refinement, while its implementation is simple and easily
+extensible.
+4.4. Ablation Study
+Performance on ImageNet 512×512.As shown in Ta-
+ble 3, on 512×512 resolution, DiP achieved the best FID
+score , surpassing previous methods. Figure 9 illustrates the
+sampling results at 512×512, demonstrating that DiP can
+also generate high-quality images. We present more quali-
+tative results in Appendix.
+(a) Different Patch Detailer Head Configuration (b) The Influence of Different Patch Size
+Figure 10. (a). Performance differences between different Patch
+Detailer Head configurations. Depth is defined as the number of
+down/up-sampling stages, and width corresponds to the number
+of base channels in the convolutional layers. (b). Performance and
+computational overhead differences of different patch sizes.
+Impact of Patch Detailer Head Configuration.Our find-
+ings reveal distinct trends for depth and width. As we
+increase the depth, we observe a consistent improvement
+in generation quality, although the gains exhibit diminish-
+ing returns and eventually saturate. This suggests that a
+multi-scale feature hierarchy is crucial for the Patch De-
+tailer Head to effectively synthesize high-frequency details
+across. Conversely, blindly increasing the width will not
+lead to a sustained performance improvement. This indi-
+cates that the role of Patch Detailer Head is not to perform
+complex feature transformations, but rather to render spe-
+cific details.
+Impact of Patch Size.Small patch size offer superior
+performance but also significantly increase computational
+overhead. Our method can use large patch to shorten the
+input sequence length, making our model’s computational
+efficiency comparable to mainstream LDMs. As shown
+in Figure 10(b), at the higher 512×512 resolution, DiP
+maintains a significant performance margin over a DiT-
+only baseline using smaller patch size. This validates that
+our approach provides a robust solution for efficient, high-
+resolution synthesis directly in pixel space.
+5. Conclusion
+In this paper, we addressed the fundamental trade-off be-
+tween generation quality and computational efficiency in
+pixel diffusion models. We introduced DiP, a new end-
+to-end pixel space diffusion framework that resolves this
+dilemma through a synergistic global-local modeling ap-
+proach. By employing a DiT backbone on large image
+patches, we achieve computational efficiency comparable
+to LDMs for modeling global structures. This is comple-
+mented by a co-trained, lightweight Patch Detailer Head
+that expertly restores high-frequency details, effectively by-
+passing the need for a V AE. Our extensive experiments on
+the ImageNet benchmark demonstrate that achieves supe-
+rior FID scores with significantly lower inference latency
+and training costs. In the future, we plan to apply the DiP
+framework to text to image and text to video tasks to further
+explore the capabilities of this solution.
+----PAGE 9----
+Acknowledgment
+This work was supported by Natural Science Foundation of
+Jiangsu Province: BK20241198, the Gusu Innovation and
+Entrepreneur Leading Talents: No. ZXL2024362 and Nat-
+ural Science Foundation of China: No. 62406135.
+References
+[1] Jie An, De Wang, Pengsheng Guo, Jiebo Luo, and Alex
+Schwing. On inductive biases that enable generalization in
+diffusion transformers. InThe Thirty-ninth Annual Confer-
+ence on Neural Information Processing Systems, 2024. 3
+[2] BlackForest. Black forest labs; frontier ai lab, 2024. 2
+[3] Junsong Chen, Jincheng Yu, Chongjian Ge, Lewei Yao, Enze
+Xie, Yue Wu, Zhongdao Wang, James Kwok, Ping Luo,
+Huchuan Lu, et al. Pixart-α: Fast training of diffusion
+transformer for photorealistic text-to-image synthesis.arXiv
+preprint arXiv:2310.00426, 2023. 1, 2
+[4] Junyu Chen, Han Cai, Junsong Chen, Enze Xie, Shang Yang,
+Haotian Tang, Muyang Li, Yao Lu, and Song Han. Deep
+compression autoencoder for efficient high-resolution diffu-
+sion models.arXiv preprint arXiv:2410.10733, 2024. 1
+[5] Shoufa Chen, Chongjian Ge, Shilong Zhang, Peize Sun, and
+Ping Luo. Pixelflow: Pixel-space generative models with
+flow.arXiv preprint arXiv:2504.07963, 2025. 1, 2, 5
+[6] Zhennan Chen, Rongrong Gao, Tian-Zhu Xiang, and Fan
+Lin. Diffusion model for camouflaged object detection. In
+ECAI 2023, pages 445–452. IOS Press, 2023. 1
+[7] Zhennan Chen, Yajie Li, Haofan Wang, Zhibo Chen,
+Zhengkai Jiang, Jun Li, Qian Wang, Jian Yang, and Ying
+Tai. Ragd: Regional-aware diffusion model for text-to-image
+generation. InProceedings of the IEEE/CVF International
+Conference on Computer Vision, pages 19331–19341, 2025.
+[8] En Ci, Shanyan Guan, Yanhao Ge, Yilin Zhang, Wei Li,
+Zhenyu Zhang, Jian Yang, and Ying Tai. Describe, don’t dic-
+tate: Semantic image editing with natural language intent. In
+Proceedings of the IEEE/CVF International Conference on
+Computer Vision, pages 19185–19194, 2025. 1
+[9] Prafulla Dhariwal and Alexander Nichol. Diffusion models
+beat gans on image synthesis.Advances in neural informa-
+tion processing systems, 34:8780–8794, 2021. 1, 2, 5, 6, 7
+[10] Zheng Ding, Mengqi Zhang, Jiajun Wu, and Zhuowen Tu.
+Patched denoising diffusion models for high-resolution im-
+age synthesis. InThe twelfth international conference on
+learning representations, 2023. 2
+[11] Nikai Du, Zhennan Chen, Shan Gao, Zhizhou Chen, Xi
+Chen, Zhengkai Jiang, Jian Yang, and Ying Tai. Textcrafter:
+Accurately rendering multiple texts in complex visual
+scenes.arXiv preprint arXiv:2503.23461, 2025. 1
+[12] Patrick Esser, Sumith Kulal, Andreas Blattmann, Rahim
+Entezari, Jonas M ¨uller, Harry Saini, Yam Levi, Dominik
+Lorenz, Axel Sauer, Frederic Boesel, et al. Scaling recti-
+fied flow transformers for high-resolution image synthesis.
+InForty-first international conference on machine learning,
+2024. 2, 3
+[13] Tiehan Fan, Kepan Nan, Rui Xie, Penghao Zhou, Zhenheng
+Yang, Chaoyou Fu, Xiang Li, Jian Yang, and Ying Tai. In-
+stancecap: Improving text-to-video generation via instance-
+aware structured caption. InProceedings of the Computer
+Vision and Pattern Recognition Conference, pages 28974–
+28983, 2025. 1
+[14] Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing
+Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville, and
+Yoshua Bengio. Generative adversarial networks.Commu-
+nications of the ACM, 63(11):139–144, 2020. 1
+[15] Ian J Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing
+Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville, and
+Yoshua Bengio. Generative adversarial nets.Advances in
+neural information processing systems, 27, 2014. 7
+[16] Anirudh Goyal and Yoshua Bengio. Inductive biases for deep
+learning of higher-level cognition.Proceedings of the Royal
+Society A, 478(2266):20210068, 2022. 3
+[17] Agrim Gupta, Lijun Yu, Kihyuk Sohn, Xiuye Gu, Meera
+Hahn, Fei-Fei Li, Irfan Essa, Lu Jiang, and Jos ´e Lezama.
+Photorealistic video generation with diffusion models. In
+European Conference on Computer Vision, pages 393–411.
+Springer, 2024. 1
+[18] Martin Heusel, Hubert Ramsauer, Thomas Unterthiner,
+Bernhard Nessler, and Sepp Hochreiter. Gans trained by a
+two time-scale update rule converge to a local nash equilib-
+rium.Advances in neural information processing systems,
+30, 2017. 6
+[19] Jonathan Ho and Tim Salimans. Classifier-free diffusion
+guidance.arXiv preprint arXiv:2207.12598, 2022. 1
+[20] Jonathan Ho, Ajay Jain, and Pieter Abbeel. Denoising dif-
+fusion probabilistic models.Advances in neural information
+processing systems, 33:6840–6851, 2020. 1, 2
+[21] Jonathan Ho, Chitwan Saharia, William Chan, David J Fleet,
+Mohammad Norouzi, and Tim Salimans. Cascaded diffu-
+sion models for high fidelity image generation.Journal of
+Machine Learning Research, 23(47):1–33, 2022. 5
+[22] Emiel Hoogeboom, Jonathan Heek, and Tim Salimans. sim-
+ple diffusion: End-to-end diffusion for high resolution im-
+ages. InInternational Conference on Machine Learning,
+pages 13213–13232. PMLR, 2023. 1, 2, 5, 7
+[23] Emiel Hoogeboom, Thomas Mensink, Jonathan Heek, Kay
+Lamerigts, Ruiqi Gao, and Tim Salimans. Simpler diffusion
+(sid2): 1.5 fid on imagenet512 with pixel-space diffusion.
+arXiv preprint arXiv:2410.19324, 2024. 1, 2
+[24] Allan Jabri, David Fleet, and Ting Chen. Scalable adap-
+tive computation for iterative generation.arXiv preprint
+arXiv:2212.11972, 2022. 5, 7
+[25] Zahra Kadkhodaie, Florentin Guth, Eero P Simoncelli, and
+St´ephane Mallat. Generalization in diffusion models arises
+from geometry-adaptive harmonic representations.arXiv
+preprint arXiv:2310.02557, 2023. 3
+[26] Tero Karras, Samuli Laine, and Timo Aila. A style-based
+generator architecture for generative adversarial networks.
+InProceedings of the IEEE/CVF conference on computer vi-
+sion and pattern recognition, pages 4401–4410, 2019. 1
+[27] Tero Karras, Miika Aittala, Tuomas Kynk ¨a¨anniemi, Jaakko
+Lehtinen, Timo Aila, and Samuli Laine. Guiding a diffu-
+----PAGE 10----
+sion model with a bad version of itself.Advances in Neural
+Information Processing Systems, 37:52996–53021, 2024. 1
+[28] Maciej Kilian, Varun Jampani, and Luke Zettlemoyer.
+Computational tradeoffs in image synthesis: Diffusion,
+masked-token, and next-token prediction.arXiv preprint
+arXiv:2405.13218, 2024. 1
+[29] Diederik Kingma and Ruiqi Gao. Understanding diffu-
+sion objectives as the elbo with simple data augmentation.
+Advances in Neural Information Processing Systems, 36:
+65484–65516, 2023. 1, 5, 7
+[30] Diederik P Kingma and Max Welling. Auto-encoding varia-
+tional bayes.arXiv preprint arXiv:1312.6114, 2013. 1
+[31] Tuomas Kynk ¨a¨anniemi, Tero Karras, Samuli Laine, Jaakko
+Lehtinen, and Timo Aila. Improved precision and recall met-
+ric for assessing generative models.Advances in neural in-
+formation processing systems, 32, 2019. 6
+[32] Tuomas Kynk ¨a¨anniemi, Miika Aittala, Tero Karras, Samuli
+Laine, Timo Aila, and Jaakko Lehtinen. Applying guidance
+in a limited interval improves sample and distribution quality
+in diffusion models.Advances in Neural Information Pro-
+cessing Systems, 37:122458–122483, 2024. 6, 7
+[33] Tianhong Li and Kaiming He. Back to basics: Let
+denoising generative models denoise.arXiv preprint
+arXiv:2511.13720, 2025. 2
+[34] Nanye Ma, Mark Goldstein, Michael S Albergo, Nicholas M
+Boffi, Eric Vanden-Eijnden, and Saining Xie. Sit: Explor-
+ing flow and diffusion-based generative models with scalable
+interpolant transformers. InEuropean Conference on Com-
+puter Vision, pages 23–40. Springer, 2024. 5, 7
+[35] Mehdi Mirza and Simon Osindero. Conditional generative
+adversarial nets.arXiv preprint arXiv:1411.1784, 2014. 1
+[36] Kepan Nan, Rui Xie, Penghao Zhou, Tiehan Fan, Zhen-
+heng Yang, Zhijie Chen, Xiang Li, Jian Yang, and Ying Tai.
+Openvid-1m: A large-scale high-quality dataset for text-to-
+video generation.arXiv preprint arXiv:2407.02371, 2024.
+1
+[37] Charlie Nash, Jacob Menick, Sander Dieleman, and Peter W
+Battaglia. Generating images with sparse representations.
+arXiv preprint arXiv:2103.03841, 2021. 6
+[38] William Peebles and Saining Xie. Scalable diffusion models
+with transformers. InProceedings of the IEEE/CVF Inter-
+national Conference on Computer Vision, pages 4195–4205,
+2023. 1, 2, 5, 7
+[39] Dustin Podell, Zion English, Kyle Lacey, Andreas
+Blattmann, Tim Dockhorn, Jonas M ¨uller, Joe Penna, and
+Robin Rombach. Sdxl: Improving latent diffusion mod-
+els for high-resolution image synthesis.arXiv preprint
+arXiv:2307.01952, 2023. 2
+[40] Alec Radford, Luke Metz, and Soumith Chintala. Un-
+supervised representation learning with deep convolu-
+tional generative adversarial networks.arXiv preprint
+arXiv:1511.06434, 2015. 1
+[41] Aditya Ramesh, Prafulla Dhariwal, Alex Nichol, Casey Chu,
+and Mark Chen. Hierarchical text-conditional image gener-
+ation with clip latents.arXiv preprint arXiv:2204.06125, 1
+(2):3, 2022. 1
+[42] Robin Rombach, Andreas Blattmann, Dominik Lorenz,
+Patrick Esser, and Bj ¨orn Ommer. High-resolution image
+synthesis with latent diffusion models. InProceedings of
+the IEEE/CVF conference on computer vision and pattern
+recognition, pages 10684–10695, 2022. 1, 2, 5
+[43] Olaf Ronneberger, Philipp Fischer, and Thomas Brox. U-
+net: Convolutional networks for biomedical image segmen-
+tation. InInternational Conference on Medical image com-
+puting and computer-assisted intervention, pages 234–241.
+Springer, 2015. 2
+[44] Chitwan Saharia, William Chan, Saurabh Saxena, Lala
+Li, Jay Whang, Emily L Denton, Kamyar Ghasemipour,
+Raphael Gontijo Lopes, Burcu Karagol Ayan, Tim Salimans,
+et al. Photorealistic text-to-image diffusion models with deep
+language understanding.Advances in neural information
+processing systems, 35:36479–36494, 2022. 1
+[45] Tim Salimans, Ian Goodfellow, Wojciech Zaremba, Vicki
+Cheung, Alec Radford, and Xi Chen. Improved techniques
+for training gans.Advances in neural information processing
+systems, 29, 2016. 6
+[46] Ivan Skorokhodov, Sharath Girish, Benran Hu, Willi Mena-
+pace, Yanyu Li, Rameen Abdal, Sergey Tulyakov, and Aliak-
+sandr Siarohin. Improving the diffusability of autoencoders.
+arXiv preprint arXiv:2502.14831, 2025. 2
+[47] Jascha Sohl-Dickstein, Eric Weiss, Niru Maheswaranathan,
+and Surya Ganguli. Deep unsupervised learning using
+nonequilibrium thermodynamics. InInternational confer-
+ence on machine learning, pages 2256–2265. PMLR, 2015.
+1
+[48] Jiaming Song, Chenlin Meng, and Stefano Ermon.
+Denoising diffusion implicit models.arXiv preprint
+arXiv:2010.02502, 2020.
+[49] Yang Song, Jascha Sohl-Dickstein, Diederik P Kingma, Ab-
+hishek Kumar, Stefano Ermon, and Ben Poole. Score-based
+generative modeling through stochastic differential equa-
+tions.arXiv preprint arXiv:2011.13456, 2020. 1
+[50] Jiayan Teng, Wendi Zheng, Ming Ding, Wenyi Hong, Jian-
+qiao Wangni, Zhuoyi Yang, and Jie Tang. Relay diffusion:
+Unifying diffusion process across resolutions for image syn-
+thesis.arXiv preprint arXiv:2309.03350, 2023. 1
+[51] Michael Tschannen, Andr ´e Susano Pinto, and Alexander
+Kolesnikov. Jetformer: An autoregressive generative model
+of raw images and text.arXiv preprint arXiv:2411.19722,
+2024. 5
+[52] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszko-
+reit, Llion Jones, Aidan N Gomez, Łukasz Kaiser, and Illia
+Polosukhin. Attention is all you need.Advances in neural
+information processing systems, 30, 2017. 1
+[53] Qixun Wang, Xu Bai, Haofan Wang, Zekui Qin, Anthony
+Chen, Huaxia Li, Xu Tang, and Yao Hu. Instantid: Zero-shot
+identity-preserving generation in seconds.arXiv preprint
+arXiv:2401.07519, 2024. 1
+[54] Shuai Wang, Zexian Li, Tianhui Song, Xubin Li, Tiezheng
+Ge, Bo Zheng, and Limin Wang. Flowdcn: Exploring dcn-
+like architectures for fast image generation with arbitrary res-
+olution. InProceedings of the 38th International Conference
+on Neural Information Processing Systems, pages 87959–
+87977, 2024. 5, 7
+----PAGE 11----
+[55] Shuai Wang, Ziteng Gao, Chenhui Zhu, Weilin Huang, and
+Limin Wang. Pixnerd: Pixel neural field diffusion.arXiv
+preprint arXiv:2507.23268, 2025. 2, 4, 7
+[56] Shuai Wang, Zhi Tian, Weilin Huang, and Limin Wang.
+Ddt: Decoupled diffusion transformer.arXiv preprint
+arXiv:2504.05741, 2025. 5, 7
+[57] Enze Xie, Junsong Chen, Junyu Chen, Han Cai, Yujun Lin,
+Zhekai Zhang, Muyang Li, Yao Lu, and Song Han. Sana: Ef-
+ficient high-resolution image synthesis with linear diffusion
+transformers.arXiv preprint arXiv:2410.10629, 2024. 1, 2
+[58] Tao Yang, Cuiling Lan, Yan Lu, and Nanning Zheng. Diffu-
+sion model with cross attention as an inductive bias for dis-
+entanglement.Advances in Neural Information Processing
+Systems, 37:82465–82492, 2024. 3
+[59] Jingfeng Yao, Bin Yang, and Xinggang Wang. Reconstruc-
+tion vs. generation: Taming optimization dilemma in latent
+diffusion models. InProceedings of the Computer Vision and
+Pattern Recognition Conference, pages 15703–15712, 2025.
+1, 2
+[60] Hu Ye, Jun Zhang, Sibo Liu, Xiao Han, and Wei Yang. Ip-
+adapter: Text compatible image prompt adapter for text-to-
+image diffusion models.arXiv preprint arXiv:2308.06721,
+2023. 1
+[61] Jiahui Yu, Yuanzhong Xu, Jing Yu Koh, Thang Luong, Gun-
+jan Baid, Zirui Wang, Vijay Vasudevan, Alexander Ku, Yin-
+fei Yang, Burcu Karagol Ayan, et al. Scaling autoregres-
+sive models for content-rich text-to-image generation.arXiv
+preprint arXiv:2206.10789, 2(3):5, 2022. 1
+[62] Lvmin Zhang, Anyi Rao, and Maneesh Agrawala. Adding
+conditional control to text-to-image diffusion models. In
+Proceedings of the IEEE/CVF International Conference on
+Computer Vision, pages 3836–3847, 2023. 2
+[63] Richard Zhang, Phillip Isola, Alexei A Efros, Eli Shecht-
+man, and Oliver Wang. The unreasonable effectiveness of
+deep features as a perceptual metric. InProceedings of the
+IEEE conference on computer vision and pattern recogni-
+tion, pages 586–595, 2018. 7
+[64] Xuying Zhang, Xiaoshuai Sun, Yunpeng Luo, Jiayi Ji, Yiyi
+Zhou, Yongjian Wu, Feiyue Huang, and Rongrong Ji. Rstnet:
+Captioning with adaptive attention on visual and non-visual
+words. InProceedings of the IEEE/CVF conference on com-
+puter vision and pattern recognition, pages 15465–15474,
+2021. 1
+[65] Xuying Zhang, Yutong Liu, Yangguang Li, Renrui Zhang,
+Yufei Liu, Kai Wang, Wanli Ouyang, Zhiwei Xiong, Peng
+Gao, Qibin Hou, et al. Tar3d: Creating high-quality 3d assets
+via next-part prediction.arXiv preprint arXiv:2412.16919,
+2024. 1
+[66] Xuying Zhang, Bo-Wen Yin, Yuming Chen, Zheng Lin, Yun-
+heng Li, Qibin Hou, and Ming-Ming Cheng. Temo: Towards
+text-driven 3d stylization for multi-object meshes. InPro-
+ceedings of the ieee/cvf conference on computer vision and
+pattern recognition, pages 19531–19540, 2024.
+[67] Xuying Zhang, Yupeng Zhou, Kai Wang, Yikai Wang, Zhen
+Li, Shaohui Jiao, Daquan Zhou, Qibin Hou, and Ming-
+Ming Cheng. Ar-1-to-3: Single image to consistent 3d
+object generation via next-view prediction.arXiv preprint
+arXiv:2503.12929, 2025. 1
+[68] Chen Zhao, Weiling Cai, Chenyu Dong, and Chengwei
+Hu. Wavelet-based fourier information interaction with fre-
+quency diffusion adjustment for underwater image restora-
+tion. InProceedings of the IEEE/CVF Conference on Com-
+puter Vision and Pattern Recognition, pages 8281–8291,
+2024. 1
+[69] Chen Zhao, Weiling Cai, Chengwei Hu, and Zheng Yuan.
+Cycle contrastive adversarial learning with structural consis-
+tency for unsupervised high-quality image deraining trans-
+former.Neural Networks, 178:106428, 2024. 1
+[70] Chen Zhao, En Ci, Yunzhe Xu, Tiehan Fan, Shanyan Guan,
+Yanhao Ge, Jian Yang, and Ying Tai. Ultrahr-100k: En-
+hancing uhr image synthesis with a large-scale high-quality
+dataset.Advances in Neural Information Processing Sys-
+tems, 2025. 1
+[71] Chen Zhao, Jiawei Chen, Hongyu Li, Zhuoliang Kang,
+Shilin Lu, Xiaoming Wei, Kai Zhang, Jian Yang, and Ying
+Tai. Luve: Latent-cascaded ultra-high-resolution video
+generation with dual frequency experts.arXiv preprint
+arXiv:2602.11564, 2026. 1
+[72] Guangting Zheng, Qinyu Zhao, Tao Yang, Fei Xiao, Zhi-
+jie Lin, Jie Wu, Jiajun Deng, Yanyong Zhang, and Rui Zhu.
+Farmer: Flow autoregressive transformer over pixels.arXiv
+preprint arXiv:2510.23588, 2025. 5
+[73] Hongkai Zheng, Weili Nie, Arash Vahdat, and Anima
+Anandkumar. Fast training of diffusion models with masked
+transformers.arXiv preprint arXiv:2306.09305, 2023. 5, 7
+[74] Dewei Zhou, You Li, Fan Ma, Xiaoting Zhang, and Yi Yang.
+Migc: Multi-instance generation controller for text-to-image
+synthesis. InProceedings of the IEEE/CVF Conference
+on Computer Vision and Pattern Recognition, pages 6818–
+6828, 2024. 1
+[75] Dewei Zhou, Ji Xie, Zongxin Yang, and Yi Yang. 3dis:
+Depth-driven decoupled instance synthesis for text-to-image
+generation.arXiv preprint arXiv:2410.12669, 2024. 1
+[76] Jun-Yan Zhu, Taesung Park, Phillip Isola, and Alexei A
+Efros. Unpaired image-to-image translation using cycle-
+consistent adversarial networks. InProceedings of the IEEE
+international conference on computer vision, pages 2223–
+2232, 2017. 1
+----PAGE 12----
+DiP: Taming Diffusion Models in Pixel Space
+Supplementary Material
+A. Why Patch Detailer Head: A Theoretical Perspective
+In this section, we try to provide a simplified theoretical analysis to further elucidate why we need local detail refinement in
+enhancing generation quality. From a general insight, we argue that DiT primarily focuses on the layout and arrangement of
+the dominant elements in the image, or in other words, the low-frequency signals of the global data. Consequently, it is less
+effective to learn local details and high-frequency signals. Through the refinement structure, we directly inject all signals from
+the global data into the learning process, which substantially improves the fine-grained processing of these high-frequency
+details.
+Specifically, we follow the flow matching description of the diffusion process. Given an initial data samplex 0 ∼
+pdata(x0)∈R d as the input, a Gaussian noiseϵ∼N(0,I d), andt∈[0,1], let
+xt = (1−t)x 0 +tϵ.(6)
+In this paper, since all inputs are partitioned into patches of equal size, we first define the patch-level input as follows.
+Definition A.1(Patch-level Input).For each inputx 0∈R d, we define the patch-level input as
+n
+x(s)
+0
+oN
+s=1
+, wherex (s)
+0 ∈R p
+andx 0 =
+
+x(1)
+0
+⊤
+,···,
+
+x(N)
+0
+⊤⊤
+,Np=d.
+It is natural to represent the patch-level input by a series of selection matrices
+
+P(s)	N
+s=1. For eachs,P (s) ∈R p×d
+satisfiesP (s) 
+P(s)⊤
+=I p andP (s)x0 =x (s)
+0 . The flow-based models try to minimize a loss function defined asL FM =
+Et,x0,ϵ
+h
+∥f(xt,t)−(ϵ−x 0)∥2
+i
+. Assuming that each patch is independent of one another, a patch-level predictorf(·,t)tries
+to estimate the patch-level objective fieldˆv(s) =f
+
+x(s)
+t ,t
+
+for each patch-level noised inputx (s)
+t = (1−t)x (s)
+0 +tϵ (s),
+whereϵ (s) =P (s)ϵ∼N(0,I p). For the givenL FM, the optimal predictor is the conditional expectation
+ˆv(s),∗ =E
+h
+ϵ(s)−x (s)
+0
+ x(s)
+t
+i
+.
+However, in true generation tasks, each patch is not independent of others, because, for natural images, the boundaries
+between adjacent patches are typically continuous and smoothly varying (e.g., there is little difference between one patch of
+sky and another). The correlation between patches only weakens when an abrupt transition occurs in the image’s elements,
+such as at the boundary between sky and grass. Moreover, DiT’s attention-based structure allows a single patch to access par-
+tial information from all other patches. Although this information may be coarse, this remains a complex, coupled structure.
+Therefore, for a DiT model, the estimate ofˆv(s) is not only based onx (s)
+t but also some other information from
+n
+x(l)
+t
+o
+l̸=s
+.
+Thus, we define the effective information below.
+Definition A.2(Effective Information).For a patch-level noised input
+n
+x(s)
+t
+oN
+s=1
+, we defineEI (s)
+
+f;
+n
+x(s)
+t
+oN
+s=1
+
+to rep-
+resent the effective information used for a generation modelfto estimate the patch-level vector fieldˆv (s) for anys∈[N].
+Assuming that each patch is independent of one another, the patch-level estimateˆv (s) =f
+
+x(s)
+t ,t
+
+only usesx (s)
+t for
+prediction, which meansEI (s)
+
+f;
+n
+x(s)
+t
+oN
+s=1
+
+=
+n
+x(s)
+t
+o
+. Thus the optimal predictor can be more generally formulated as
+ˆv(s),∗ =E
+
+ϵ(s)−x (s)
+0
+ EI(s)
+
+f;
+n
+x(s)
+t
+oN
+s=1
+
+. For attention-based generation models, we cannot accurately obtain the
+effective information due to the complex coupling structure. However, based on some standard assumptions on the initial
+data distribution and some empirical observations, we can still give a brief formulation for the effective information.
+----PAGE 13----
+Assumption A.3(Data Distribution).For the initial data distribution, we assume thatp data ∼ N(µ,Σ), whereΣ=
+UΛU⊤,U= [u 1,···,u d], andΛ= diag{λ 1,···,λ d}.
+Assumption A.4(Eigenvalue Decay).There existsα>1such that for anyi∈[d], the eigenvalues ofΣsatisfiesλ i≍i−a.
+Assumption A.3 and A.4 characterize the data distribution as a Gaussian distribution with a covariance of a series of fast-
+decay eigenvalues. The eigenvalue decay of covariance characterizes the differences in high- and low-frequency signals of the
+image information. This is consistent with the empirical observation that DiT can effectively learn low-frequency signals but
+has difficulty capturing high-frequency signals. Givenb >0, we can decompose the inputx 0 into low- and high-frequency
+components as
+x0 =µ+x 0,low +x 0,high,(7)
+wherex 0,low∼N(0,Σ low)andx 0,high∼N(0,Σ high).Σ low satisfiesΣ low =U rΛrU⊤
+r =Pr
+i=1λiuiu⊤
+i whereλ r > b
+andλr+1≤b, andΣ high =Σ−Σ low. Thus we can decompose the patch-level noised inputx (s)
+t as
+x(s)
+t = (1−t)P (s)µ| {z }
+Mean(s)
++ (1−t)P (s)x0,low| {z }
+Low(s)
++ (1−t)P (s)x0,high| {z }
+High(s)
++tP (s)ϵ| {z }
+Noise(s)
+(8)
+We can assume that for the DiT model, the effective information is composed of the local patch itself and the low-frequency
+signals of other patches as below.
+Assumption A.5(EI of DiT).Given DiT as the predictor, there existsβ >0such that for anys∈[N], the effective
+information to estimate the patch-level vectorˆv(s) satisfies
+EI(s)
+
+DiT;
+n
+x(s)
+t
+oN
+s=1
+
+=
+n
+x(s)
+t
+o
+∪
+n
+x(l)
+t,low
+o
+l̸=s
+,(9)
+where
+x(l)
+t,low = Mean(l) + Low(l) + Noise(l) (10)
+for alll̸=s.
+Our refinement structure directly injects all signals from the initial datax 0 for prediction, which means that for DiP, the
+effective information satisfies
+EI(s)
+
+DiP;
+n
+x(s)
+t
+oN
+s=1
+
+= EI(s)
+
+DiT;
+n
+x(s)
+t
+oN
+s=1
+
+∪
+n
+x(s)
+t
+oN
+s=1
+=
+n
+x(s)
+t
+oN
+s=1
+.(11)
+We defineˆv(s)
+DiT =E
+
+ϵ(s)−x (s)
+0
+ EI(s)
+
+DiT;
+n
+x(s)
+t
+oN
+s=1
+
+andˆv(s)
+DiP =E
+
+ϵ(s)−x (s)
+0
+ EI(s)
+
+DiP;
+n
+x(s)
+t
+oN
+s=1
+
+as
+the general near-optimal estimate of DiT and DiP, respectively. Then we obtain the main results below.
+Theorem A.6.Assume that Assumption A.3, A.4 and A.5 hold. Consider using DiT and DiP for the diffusion generation task
+as the predictor, respectively. The general near-optimal estimateˆv(s)
+DiT andˆv(s)
+DiP satisfy
+ˆv(s)
+DiT =P (s) ˆB ˆM(xt−(1−t)µ)−P (s)µ,(12)
+and
+ˆv(s)
+DiP =P (s)AM(xt−(1−t)µ)−P (s)µ,(13)
+respectively, where
+ˆM=
+
+(1−t) 2Σlow +t 2Id + (1−t) 2
+
+P(s)
+⊤
+P(s)Σhigh
+
+P(s)
+⊤
+P(s)
+−1
+,
+ˆB=tI d−(1−t)B,B=Σ low +Σ high
+
+P(s)
+⊤
+P(s),
+M=
+
+(1−t) 2Σ+t 2Id
+−1
+,
+A=tI d−(1−t)Σ.
+(14)
+----PAGE 14----
+The denoising operatorP (s) ˆB ˆMandP (s)AMsatisfies
+P(s) ˆB ˆM≍
+rX
+i=1
+t−(1−t)λ i
+(1−t) 2λi +t 2 viu⊤
+i +
+dX
+i=r+1
+λi
+t viu⊤
+i +I 1 +I 2,(15)
+and
+P(s)AM=
+dX
+i=1
+t−(1−t)λ i
+(1−t) 2λi +t 2 viu⊤
+i ,(16)
+respectively, where[v 1,···,v d] =P (s)[u1,···,u d],I 1 =− Pd
+i=r+1
+Pr
+j=1
+(1−t)λi
+(1−t)2λj +t2
+h
+u⊤
+i
+ 
+P(s)⊤
+P(s)uj
+i
+viu⊤
+j and
+I2 =− Pd
+i=r+1
+Pd
+j=r+1
+(1−t)λi
+t2
+h
+u⊤
+i
+ 
+P(s)⊤
+P(s)uj
+i
+viu⊤
+j .
+Proof.See Appendix B.
+Remark A.7.Theorem A.6 illustrates that our designed refinement mechanism exhibits a strong adaptive correction capabil-
+ity for high-frequency signals within the image. Specifically,(12)and(13)align with our objective to estimate the conditional
+expectation ofϵ−x 0 through DiT and DiP . The first term of(12)and(13)represents the estimate of noise, while the second
+term means the estimate of original data. We focus on the first term regarded as the “denoising process”, with respective
+“denoising operator”(15)and(16)serve as a global representation characterization, performing denoising on different
+frequency-domain components derived from the original image.
+•When using only DiT for estimation, Equation(15)indicates that DiT can achieve a good adaptive fit for low-frequency
+signals (i≤r, dominant signals). However, for high-frequency components in the image, relying solely on DiT may not
+provide sufficient representational capacity for these components. Specifically,
+–The first term in(15)corresponds to the denoising process applied to the low-frequency signals. Although all these
+belong to the low-frequency regime, those with larger values ofλi (i≤r) contain a stronger proportion of the original
+image content relative to noise. Consequently, asλ i decreases, the denoising operator adaptively selects a larger
+correction magnitude. (It can be readily demonstrated that t−(1−t)λi
+(1−t)2λi+t2 exhibits a monotonic increase asλi decreases.)
+–The remaining three terms correspond to the denoising process applied to the high-frequency components. Among them,
+I1 represents the consistent influence exerted by the low-frequency signal on the high-frequency ones. Since the high-
+frequency components are associated withλ i (i≥r+ 1) that are significantly smaller than those of the low-frequency
+regime (Assumption A.4), this term can generally be regarded aso(1). The second term andI2—particularly the second
+term—point to the following fact: whent→1in the early stage of denoising, the magnitude ofλ i is much smaller than
+t, leading the model to apply only negligible corrections to the high-frequency components. This weakens the model’s
+ability to learn from this portion of the signal. Conversely, ast→0in the late stage of denoising, where the model aims
+to learn a sensitive compensatory mechanism to capture more fine-grained details from the original image,tbecomes
+much smaller thanλi, causing the model’s corrections to high-frequency components to lose stability. As a result, these
+corrections may introduce inconsistencies with the previously learned representations, potentially affecting fine details
+of the final output.
+•In contrast, when using DiP for estimation, Equation(16)demonstrates that DiP can provide a robust adaptive correction
+for all signals. This is attributed to our refinement mechanism, which, at a low computational cost, enhances the effective
+information during the denoising process. Particularly for high-frequency signals, the refinement provides a powerful
+supplement to the information that DiT struggles to capture, which aligns with both our intuition and experimental results.
+B. Proof of Theorem A.6
+Proof.Based on (11), we haveˆv (s)
+DiP =E
+
+ϵ(s)−x (s)
+0
+
+n
+x(s)
+t
+oN
+s=1
+
+=E
+
+ϵ(s) xt
+
+−E
+h
+x(s)
+0
+ xt
+i
+. We first obtain the
+following statistics to obtain the first termE
+
+ϵ(s) xt
+
+.
+Expectations:
+E
+h
+ϵ(s)
+i
+= 0,E[x t] = (1−t)µ,(17)
+Covariances:
+Cov
+
+ϵ(s),xt
+
+=Cov
+
+P(s)ϵ,(1−t)x 0 +tϵ
+
+=tP (s)Cov(ϵ,ϵ) =tP (s),(18)
+----PAGE 15----
+and
+Cov(xt) =Cov((1−t)x 0 +tϵ) = (1−t) 2Cov(x0) +t 2Cov(ϵ) = (1−t) 2Σ+t 2Id. (19)
+Then we useE[Y|X] =EY+Cov(Y,X)Cov(X,X) −1(X−EX)to obtain that
+E
+h
+ϵ(s)
+ xt
+i
+=tP (s)
+(1−t) 2Σ+t 2Id
+−1
+(xt−(1−t)µ).(20)
+Similarly, for the second term ofˆv(s)
+DiP we have
+Cov
+
+x(s)
+0 ,xt
+
+=Cov
+
+P(s)x0,(1−t)x 0 +tϵ
+
+= (1−t)P (s)Cov(x0,x 0) = (1−t)P (s)Σ,(21)
+Then we obtain
+E
+h
+x(s)
+0
+ xt
+i
+=P (s)µ+ (1−t)P (s)Σ
+
+(1−t) 2Σ+t 2Id
+−1
+(xt−(1−t)µ).(22)
+Thus we have
+ˆv(s)
+DiP =E
+h
+ϵ(s)
+ xt
+i
+−E
+h
+x(s)
+0
+ xt
+i
+=P (s) [tId−(1−t)Σ]
+
+(1−t) 2Σ+t 2Id
+−1
+(xt−(1−t)µ)−P (s)µ.
+(23)
+LettingM=
+
+(1−t) 2Σ+t 2Id
+−1
+,[v 1,···,v d] =P (s)[u1,···,u d],A=tI d−(1−t)Σ, we have
+P(s)AM=
+
+
+dX
+j=1
+vju⊤
+j
+
+
+ dX
+i=1
+t−(1−t)λ i
+(1−t) 2λi +t 2 uiu⊤
+i
+!
+=
+dX
+i=1
+t−(1−t)λ i
+(1−t) 2λi +t 2 viu⊤
+i .
+(24)
+Similarly, based on Assumption A.5, we haveˆv (s)
+DiT =E
+
+ϵ(s)−x (s)
+0
+
+n
+x(s)
+t
+o
+∪
+n
+x(l)
+t,low
+o
+l̸=s
+
+, wherex (l)
+t,low = (1−
+t)P(l)µ+ (1−t)P (l)x0,low +tP (l)ϵ. We first use one vector to represent the condition
+n
+x(s)
+t
+o
+∪
+n
+x(l)
+t,low
+o
+l̸=s
+. We try
+to construct an observation ˆxt such that atspatch,P (s)ˆxt =x (s)
+t , and atl̸=spatchP (l)ˆxt =x (l)
+t,low. The following ˆxt
+satisfies the requirement above
+ˆxt = (1−t)µ+ (1−t)x 0,low +tϵ+ (1−t)
+
+P(s)
+⊤
+P(s)x0,high.(25)
+Now we use the same technique to obtainE
+
+ϵ(s) ˆxt
+
+. The covariance terms satisfy
+Cov(ϵ(s), ˆxt) =Cov
+
+P(s)ϵ,tϵ
+
+=tP (s),(26)
+and
+Cov(ˆxt) =Cov
+
+(1−t)x 0,low +tϵ+ (1−t)
+
+P(s)
+⊤
+P(s)x0,high
+
+= (1−t) 2Cov(x0,low) +t 2Cov(ϵ) + (1−t) 2
+
+P(s)
+⊤
+P(s)Cov(x0,high)
+
+P(s)
+⊤
+P(s)
+= (1−t) 2Σlow +t 2Id + (1−t) 2
+
+P(s)
+⊤
+P(s)Σhigh
+
+P(s)
+⊤
+P(s).
+(27)
+Thus we have
+E
+h
+ϵ(s)
+ ˆxt
+i
+=tP (s)
+
+(1−t) 2Σlow +t 2Id + (1−t) 2
+
+P(s)
+⊤
+P(s)Σhigh
+
+P(s)
+⊤
+P(s)
+−1
+(ˆxt−(1−t)µ).(28)
+----PAGE 16----
+ForE
+h
+x(s)
+0
+ ˆxt
+i
+, we have
+Cov
+
+x(s)
+0 , ˆxt
+
+=Cov
+
+P(s)x0,low +P (s)x0,high,(1−t)µ+ (1−t)x 0,low +tϵ+ (1−t)
+
+P(s)
+⊤
+P(s)x0,high
+
+=Cov
+
+P(s)x0,low,(1−t)x 0,low
+
++Cov
+
+P(s)x0,high,
+
+P(s)
+⊤
+P(s)x0,high
+
+= (1−t)P (s)
+
+Σlow +Σ high
+
+P(s)
+⊤
+P(s)
+
+.
+(29)
+Thus we obtain
+E
+h
+x(s)
+0
+ ˆxt
+i
+=P(s)µ+ (1−t)P (s)
+
+Σlow +Σ high
+
+P(s)
+⊤
+P(s)
+
+×
+
+(1−t) 2Σlow +t 2Id + (1−t) 2
+
+P(s)
+⊤
+P(s)Σhigh
+
+P(s)
+⊤
+P(s)
+−1
+(xt−(1−t)µ).
+(30)
+Finally we have
+ˆv(s)
+DiT =E
+h
+ϵ(s)
+ ˆxt
+i
+−E
+h
+x(s)
+0
+ ˆxt
+i
+=P (s) [tId−(1−t)B] ˆM(xt−(1−t)µ)−P (s)µ,
+(31)
+whereB=Σ low +Σ high
+ 
+P(s)⊤
+P(s) and ˆM=
+h
+(1−t) 2Σlow +t 2Id + (1−t) 2 
+P(s)⊤
+P(s)Σhigh
+ 
+P(s)⊤
+P(s)
+i−1
+.
+Letting ˆB=tI d−(1−t)B, we have
+P(s) ˆB ˆM=
+
+
+dX
+j=1
+vju⊤
+j
+
+
+
+ˆC1 + ˆC2
+
+ˆD+ ˆE
+−1
+,(32)
+where
+ˆC1 =
+rX
+i=1
+(t−(1−t)λ i)uiu⊤
+i
+ˆC2 =t
+dX
+i=r+1
+λiuiu⊤
+i −(1−t)
+dX
+i=r+1
+λiuiu⊤
+i
+
+P(s)
+⊤
+P(s),
+ˆD=
+rX
+i=1
+((1−t) 2λi +t 2)uiu⊤
+i +
+dX
+i=r+1
+t2uiu⊤
+i ,
+ˆE= (1−t) 2
+dX
+i=r+1
+λi
+
+P(s)
+⊤
+P(s)uiu⊤
+i
+
+P(s)
+⊤
+P(s).
+(33)
+We notice that ˆDis a positive diagonal matrix and ˆD−1 ˆE≍o(1)because Assumption A.4 shows thatλ p/λq≍(q/p) a≍
+o(1)for any1≤q≤randp≥r+ 1. Thus due to first-order Taylor expansion we have
+
+ˆD+ ˆE
+−1
+=
+
+Id + ˆD−1 ˆE
+−1
+ˆD−1≈
+
+Id− ˆD−1 ˆE
+
+ˆD−1 = ˆD−1− ˆD−1 ˆE ˆD−1≍ ˆD−1. (34)
+----PAGE 17----
+Therefore we obtain
+P(s) ˆB ˆM≍
+
+
+dX
+j=1
+vju⊤
+j
+
+
+
+ˆC1 + ˆC2
+
+ˆD−1
+=
+rX
+i=1
+t−(1−t)λ i
+(1−t) 2λi +t 2 viu⊤
+i +
+dX
+i=r+1
+λi
+t viu⊤
+i
+−
+dX
+i=r+1
+rX
+j=1
+(1−t)λ i
+(1−t) 2λj +t 2
+
+u⊤
+i
+
+P(s)
+⊤
+P(s)uj
+
+viu⊤
+j
+| {z }
+I1
+−
+dX
+i=r+1
+dX
+j=r+1
+(1−t)λ i
+t2
+
+u⊤
+i
+
+P(s)
+⊤
+P(s)uj
+
+viu⊤
+j
+| {z }
+I2
+.
+(35)
+We finish the proof.
+----PAGE 18----
+C. More Implementation Details
+DiT Architecture
+Input dim 256×256×3
+Num. layers 26
+Hidden dim. 1152
+Num. heads 16
+Patch Detailer Head Architecture
+DownSampling path 16→8→4→2→1
+UpSampling path 1→2→4→8→16
+DownSampling channel 3→64→128→256→512
+Bottleneck (512+1152)→512
+UpSampling channel 512→256→128→64→64
+Output Layer 64→3
+Optimization
+Optimizer AdamW
+Learning rate 0.0001
+Weight decay 0
+Batch size 256
+Interpolants
+Diffusion sampler Euler
+Diffusion steps 100
+Evaluation suite ADM
+Table 4. Hyperparameter settings.
+Hypermarameters.Table 4 reports the detailed hyperparameters of DiP, including the DiT Architecture, Patch Detailer
+Head Architecture, Optimization, and Interpolants.
+Objective.DiP follows the training objectives of DDT [56]. It is trained using flow matching as the objective function and
+regularized using representation alignment techniques. Further improvements could be made by introducing adversarial loss
+[15], perceptual loss [63].
+Sampler.We use Euler-Maruyama ODE sampler with 100 sampling steps by default. For DiT-only and DiP, we used the
+same inference hyperparameters.
+Classifier-Free Guidance.In our experiments, we employ Interval-based Classifier-Free Guidance [32] (Interval-CFG).
+Specifically, we set the guidance scale to cfg=2.9. The guidance is activated exclusively within the normalized timestep
+interval of [0.11, 0.97].
+D. How to Preserving High-Frequency Signal: Patch or Image
+While the theoretical analysis in Appendix A establishes the need for all-frequency raw signals to refine missing high-
+frequency details, we also focus on how can this information be injected in the most effective way. Specifically, we are
+interested in whether patch-level input is better than image-level input, or vise versa, as shown in Figure 11. Intuitively, the
+transformer structure in DiT has captured the long-distance dependencies, therefore we only need the specific high-frequency
+signals or details of the image. A toy experiment in Figure 12 verifies this intuition.
+In Figure 12(a), through the patch-level input, the learned manifold (black) tightly adheres to the ground truth structure
+(orange), effectively capturing intricate branching patterns and sharp boundaries. In contrast, Figure 12(b) reveals that global
+processing leads to over-smoothing. The learned distribution is more dispersed and struggles to lock onto fine structural
+details. This suggests that we only need the refinement structure to dedicate its capacity to high-frequency sensing without
+being distracted by long-distance dependencies. On the contrary, with image-level input the network tends to average out
+features across a broader spatial regime, resulting in a loss of sharp details in high-frequency regions.
+----PAGE 19----
+DiT DiT
+noisy _t _080.png
+Patch Detailer 
+Head
+Patch Detailer 
+Head
+(b) Image-level input(a) Patch-level Input
+Figure 11. Different input formats of Patch Detailer Head.
+(a) Patch-level Input (b) Image-level input
+GT
+Figure 12. Toy experiment. (a) Visualization of manifold fitting with Patch-level input. The model precisely captures high-frequency
+branches. (b) Visualization of manifold fitting with Image-level input. The model exhibits over-smoothing and fails to resolve fine details.
+E. Alternative Patch Detailer Head (PDH).
+Details of the alternative PDH are in Fig. 13. The performance gap arises from the Convolutional U-Net’s built-in inductive
+biases and hierarchical architecture, which better capture spatial detail and preserve local continuity. By contrast, alternative
+variants lack spatial information or are less effective at modeling local patterns, as explained in Sec. 3.4 (paper).
+Concat Vector
+（𝐵,𝑃!×𝐶+𝐷"#$）
+Linear
+ReLU
+𝒑𝒊
+Pixel Point
+（𝐵,𝑃!,𝐶+𝐿&’()
+! ）
+Point-wise MLP
+(Dynamic Weight)
+𝒑𝒊 𝒔𝒊
+DCT Pos Encoding
+Token Sequence
+（𝐵,𝑃!,𝐷*++,）
+Self-
+Ann
+𝒑𝒊 𝒔𝒊
+Learnable Pos Embedding
+… 𝛜𝐢
+𝛜𝐢
+Cross
+-Attn
+𝒑𝒊
+𝛜𝐢
+𝒔𝒊
+(a) Standard MLP (b) Coordinate-based MLP (c) Intra-Patch Attention
+Batch Size𝑩, Patch Size 𝑷, Channel 𝑪, Hidden Size 𝑫𝒎𝒍𝒑/𝑫𝒂𝒕𝒕𝒏, Number of Encoding Frequencies 𝑳𝒇𝒓𝒆𝒒 
+Noisy Pixel Patch 𝒑𝒊, DiT Output 𝒔𝒊, Predicted Noise Patches 𝛜𝐢
+Figure 13. Details of other PDH.
+----PAGE 20----
+F. More Visualization Results
+Figure 14. 256×256 samples. Class lable = “goldfish, Carassius auratus” (1). CFG = 4.0.
+Figure 15. 256×256 samples. Class lable = “junco, snowbird” (13). CFG = 4.0.
+Figure 16. 256×256 samples. Class lable = “chickadee” (19). CFG = 4.0.
+----PAGE 21----
+Figure 17. 256×256 samples. Class lable = “tree frog, tree-frog” (30). CFG = 4.0.
+Figure 18. 256×256 samples. Class lable = “mud turtle” (35). CFG = 4.0.
+Figure 19. 256×256 samples. Class lable = “teddy, teddy bear” (859). CFG = 4.0.
+----PAGE 22----
+Figure 20. 256×256 samples. Class lable = “cauliflower” (938). CFG = 4.0.
+Figure 21. 256×256 samples. Class lable = “potpie” (964). CFG = 4.0.
+Figure 22. 256×256 samples. Class lable = “bolete” (997). CFG = 4.0.
+----PAGE 23----
+Figure 23. 512×512 samples. Class lable = “ptarmigan” (81). CFG = 4.0.
+Figure 24. 512×512 samples. Class lable=”jellyfish” (107). CFG=4.0.
+Figure 25. 512×512 samples. Class lable=”Maltese dog, Maltese terrier, Maltese” (153). CFG=4.0.
+----PAGE 24----
+Figure 26. 512×512 samples. Class lable = “lesser panda, red panda, panda, bear cat, cat bear, Ailurus fulgens” (387). CFG = 4.0.
+Figure 27. 512×512 samples. Class lable = “barn” (425). CFG = 4.0.
+Figure 28. 512×512 samples. Class lable = “beacon, lighthouse, beacon light, pharos” (437). CFG = 4.0.
+----PAGE 25----
+Figure 29. 512×512 samples. Class lable = “beer glass” (441). CFG = 4.0.
+Figure 30. 512×512 samples. Class lable = “wool, woolen, woollen” (911). CFG = 4.0.
+Figure 31. 512×512 samples. Class lable = “trifle” (927). CFG = 4.0.

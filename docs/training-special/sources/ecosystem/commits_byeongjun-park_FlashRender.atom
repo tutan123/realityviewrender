@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/byeongjun-park/FlashRender/commits/main</id>
+  <link type="text/html" rel="alternate" href="https://github.com/byeongjun-park/FlashRender/commits/main"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/byeongjun-park/FlashRender/commits/main.atom"/>
+  <title>Recent Commits to FlashRender:main</title>
+  <updated>2026-09-08T09:44:11Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/fb8ac6b21a80e3d3befc9a0b664648b791e6ee75</id>
+    <link type="text/html" rel="alternate" href="https://github.com/byeongjun-park/FlashRender/commit/fb8ac6b21a80e3d3befc9a0b664648b791e6ee75"/>
+    <title>
+        fix minor error
+    </title>
+    <updated>2026-09-08T09:44:11Z</updated>
+    <media:thumbnail height="30" width="30" url="https://0.gravatar.com/avatar/e34ae3411d689b4280ff34c1b680f283?d=https%3A%2F%2Fgithub.githubassets.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png&amp;r=g&amp;s=30"/>
+    <author>
+      <name></name>
+      <email>pbj3810@kaist.ac.kr</email>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix minor error&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/253fa2c7f2ebbb6e5681fb6cecf92c6e72698fa1</id>
+    <link type="text/html" rel="alternate" href="https://github.com/byeongjun-park/FlashRender/commit/253fa2c7f2ebbb6e5681fb6cecf92c6e72698fa1"/>
+    <title>
+        update readme, refactorize codes
+    </title>
+    <updated>2026-09-06T17:37:17Z</updated>
+    <media:thumbnail height="30" width="30" url="https://0.gravatar.com/avatar/e34ae3411d689b4280ff34c1b680f283?d=https%3A%2F%2Fgithub.githubassets.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png&amp;r=g&amp;s=30"/>
+    <author>
+      <name></name>
+      <email>pbj3810@kaist.ac.kr</email>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;update readme, refactorize codes&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/9c4c38f970d8c6febd1f8c244b04f92c559341ed</id>
+    <link type="text/html" rel="alternate" href="https://github.com/byeongjun-park/FlashRender/commit/9c4c38f970d8c6febd1f8c244b04f92c559341ed"/>
+    <title>
+        Initial commit
+    </title>
+    <updated>2026-09-03T10:28:46Z</updated>
+    <media:thumbnail height="30" width="30" url="https://0.gravatar.com/avatar/e34ae3411d689b4280ff34c1b680f283?d=https%3A%2F%2Fgithub.githubassets.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png&amp;r=g&amp;s=30"/>
+    <author>
+      <name></name>
+      <email>pbj3810@kaist.ac.kr</email>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Initial commit&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

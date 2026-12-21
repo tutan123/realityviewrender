@@ -1,0 +1,181 @@
+{
+  "schema": "drive-render-a2-contract-v1",
+  "date": "2026-12-20",
+  "source": "tmp\\base15\\scenes\\stream\\follow\\jp1341\\scene.npz",
+  "frames": 37,
+  "size": [
+    320,
+    192
+  ],
+  "windows": [
+    {
+      "window": 0,
+      "range": [
+        0,
+        17
+      ],
+      "latent_range": [
+        0,
+        5
+      ],
+      "masks_equal": true,
+      "ray_max_abs": 0.03124523162841797,
+      "rope_max_abs": 4.959190047784766e-07
+    },
+    {
+      "window": 1,
+      "range": [
+        17,
+        37
+      ],
+      "latent_range": [
+        5,
+        10
+      ],
+      "masks_equal": true,
+      "ray_max_abs": 0.0624542236328125,
+      "rope_max_abs": 4.959190047784766e-07
+    }
+  ],
+  "references": [
+    {
+      "window": 0,
+      "frame_indices": [
+        0,
+        16
+      ],
+      "source_intrinsics_fx_fy_cx_cy": [
+        283.1666564941406,
+        263.07098388671875,
+        160.0,
+        96.0
+      ],
+      "target_intrinsics_fx_fy_cx_cy": [
+        187.6923065185547,
+        195.1999969482422,
+        160.0,
+        96.0
+      ],
+      "source_pose_centers": [
+        [
+          -0.009480930864810944,
+          0.021884195506572723,
+          9.536849021911621
+        ],
+        [
+          -0.06255488842725754,
+          -7.5317864418029785,
+          23.686023712158203
+        ]
+      ],
+      "latent_max_abs": 0.0,
+      "rays_max_abs": 0.0,
+      "latent_shapes": [
+        [
+          1,
+          16,
+          2,
+          24,
+          40
+        ],
+        [
+          1,
+          16,
+          2,
+          24,
+          40
+        ]
+      ],
+      "rays_shapes": [
+        [
+          1,
+          480,
+          6
+        ],
+        [
+          1,
+          480,
+          6
+        ]
+      ],
+      "note": "V15 refs use their own source intrinsics + raw-target anchor; identical to official encode_references when that K is supplied."
+    },
+    {
+      "window": 1,
+      "frame_indices": [
+        17,
+        36
+      ],
+      "source_intrinsics_fx_fy_cx_cy": [
+        283.1666564941406,
+        263.07098388671875,
+        160.0,
+        96.0
+      ],
+      "target_intrinsics_fx_fy_cx_cy": [
+        187.6923065185547,
+        195.1999969482422,
+        160.0,
+        96.0
+      ],
+      "source_pose_centers": [
+        [
+          -0.061494044959545135,
+          -8.00768756866455,
+          24.583301544189453
+        ],
+        [
+          -0.0807391032576561,
+          -17.067026138305664,
+          41.50318908691406
+        ]
+      ],
+      "latent_max_abs": 0.0,
+      "rays_max_abs": 0.0,
+      "latent_shapes": [
+        [
+          1,
+          16,
+          2,
+          24,
+          40
+        ],
+        [
+          1,
+          16,
+          2,
+          24,
+          40
+        ]
+      ],
+      "rays_shapes": [
+        [
+          1,
+          480,
+          6
+        ],
+        [
+          1,
+          480,
+          6
+        ]
+      ],
+      "note": "V15 refs use their own source intrinsics + raw-target anchor; identical to official encode_references when that K is supplied."
+    }
+  ],
+  "notes": [
+    "Target compact scene is already target-anchored (pose[0]=I); raw target first pose is retained in src['target_c2w'][0]. Using d['pose'][0]=I to anchor raw source poses would be wrong; the V15 helper correctly uses the raw-target anchor.",
+    "Official encode_references uses sample['target_intrinsics'][indices] for source rays, which is only valid for same-camera Waymo shifts. Cross-camera B-pillar/front references must use each source camera's K (V15 already does); the helper was verified by feeding that K through encode_references.",
+    "No reference/latent/ray change is made in A2; this is a frozen contract. Future causal reference policy must additionally restrict source frames to <= current time; V15's window-end references are offline-only."
+  ],
+  "anchor": {
+    "raw_target0_equals_src_target0": true,
+    "raw_target0_center": [
+      -7.599999904632568,
+      -7.254566142689961e-14,
+      6.099999904632568
+    ],
+    "anchored_target_pose0_identity_error": 1.7763568394002505e-15,
+    "convention": "p_source_anchored = inv(raw_target_c2w[0]) @ raw_source_c2w; target was anchored with the same raw_target_c2w[0]"
+  }
+}

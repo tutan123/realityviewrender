@@ -6,6 +6,11 @@
 
 | 问题 | 入口 |
 | --- | --- |
+| 从官方实现到 V1–V21 的全脉络、逐版动图与媒体 | [全脉络档案](../reports/12-atlas.html) · [技术时间线](atlas/timeline.md) · [基准核算](atlas/benchmark-synthesis.md) · [V22 阴性实验](atlas/V22-experiment.md) |
+| 官方论文 v3 × 官方开源代码逐行/逐式精读与我们的改进计划 | [论文×代码精读](../reports/13-paper-code.html) · [论文笔记](official/paper-reading.md) · [源码笔记](official/code-generator.md) · [改进计划](official/our-improvement-plan.md) |
+| 训练前沿调研：13 篇论文、Pixel-space/DLSS 专题与 G0–G5 训练路线 | [训练特辑报告](../reports/15-training-special.html) · [论文下载](training/papers/) · [笔记](training/notes/) · [资料索引](training/README.md) |
+| A1/A2 与 Q/S 第一轮真实训练结果、失败与下一步 | [A1 报告](experiments/A1-official-runtime.md) · [A2 契约](experiments/A2-geometry-reference.md) · [Q/S 实跑记录](experiments/QS-actual-runs.md) · [补充论文库](../papers/training-special/README.md) |
+| 深读论文、像素扩散专题与架构假说（12 张动态 SVG 的实跑读本） | [14 · 从两步教师到实时神经渲染](../reports/14-training-special.html) · [深度笔记](training-special/notes/) |
 | 作者与本地实现在哪些环节不同 | [全流程复核](AUDIT.md) · [59 项对比](../reports/09-base.html) |
 | 为什么旁车消失，PSR 能否替代两步 | [V20 实验与限制](versions/V20.md) · [V21 分窗与三方对照](../reports/09-base.html#v21) |
 | 每次发布要测什么 | [版本记录模板](versions/TEMPLATE.md) · [发布约定](../reports/README.md) |

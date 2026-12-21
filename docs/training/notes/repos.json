@@ -1,0 +1,1099 @@
+{
+  "schema_version": 1,
+  "audit": {
+    "title": "DriveRender open-source reproducibility audit: one-step/pixel-space generative rendering and driving world models",
+    "checked_at_utc": "2026-12-20T15:16:33Z",
+    "metadata_fetched_utc": {
+      "from": "2026-12-20T15:09:24Z",
+      "to": "2026-12-20T15:09:42Z"
+    },
+    "tree_fetched_utc": {
+      "from": "2026-12-20T15:09:49Z",
+      "to": "2026-12-20T15:10:11Z"
+    },
+    "sources": "GitHub REST API (unauthenticated) at api.github.com for repository metadata and recursive git trees; raw.githubusercontent.com for README.md, selected docs and LICENSE files. No repository was cloned, trained, or executed.",
+    "rate_limit_note": "Unauthenticated GitHub API core limit observed: 60/hour. Metadata and tree calls were spaced/cached; no authentication or external model APIs used.",
+    "stars_note": "Star/fork counts are point-in-time API values and are not evidence of quality or reproducibility.",
+    "timestamps_note": "All timestamps are UTC as returned by GitHub; updated_at can change for reasons other than code (stars/metadata). pushed_at is the code-push timestamp. checked_at_utc is when /repos metadata was fetched.",
+    "coverage_note": "16 repository records: 14 requested projects/links plus two explicitly labelled unofficial PyTorch MeanFlow ports to answer the 'exact URLs' requirement. Official PyTorch CIFAR-10 companion Gsunshine/py-meanflow is noted in the official MeanFlow record rather than audited as a separate row.",
+    "fields_note": "training_code_present/inference_code_present are based on README instructions plus presence of matching files in the recursive git tree at tree_sha. Reported hardware/VRAM are copied from project docs (and, for Waypoint-2 only, its linked arXiv paper); they were NOT measured locally."
+  },
+  "repos": [
+    {
+      "id": "anyflow",
+      "name": "AnyFlow (1.0 and 2.0)",
+      "full_name": "NVlabs/AnyFlow",
+      "url": "https://github.com/NVlabs/AnyFlow",
+      "officiality": "official",
+      "officiality_basis": "NVlabs repository; root README hosts the official AnyFlow 1.0 and AnyFlow 2.0 projects.",
+      "license": {
+        "label": "Apache-2.0",
+        "spdx": "Apache-2.0",
+        "notes": "Root LICENSE and AnyFlow2.0/LICENSE are Apache-2.0; README says each checkpoint has its own license."
+      },
+      "stars": 639,
+      "forks": 32,
+      "created_at_utc": "2026-03-24T14:57:50Z",
+      "updated_at_utc": "2026-12-20T13:08:18Z",
+      "pushed_at_utc": "2026-12-10T23:38:47Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:24Z",
+      "tree_sha": "4574824f514fbd34db6e67e4e80ba52dd31e254c",
+      "tree_truncated": false,
+      "key_claims": [
+        "AnyFlow 1.0: any-step video diffusion using on-policy flow-map distillation; supports causal and bidirectional video models and 1.3B-14B scales.",
+        "AnyFlow 2.0: unified diffusion-distillation framework for T2I, T2V, T2AV, Ref2VA, video world modeling and streaming generative rendering; data-free bidirectional distillation and autoregressive post-training."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "AnyFlow1.0/anyflow/trainers/trainer_wan_anyflow_onpolicy.py",
+        "AnyFlow1.0/anyflow/trainers/trainer_far_wan_anyflow_pretrain.py",
+        "AnyFlow1.0/options/train/",
+        "AnyFlow1.0/demo.py",
+        "AnyFlow2.0/anyflow/trainers/trainer_flux1_anyflow2.py",
+        "AnyFlow2.0/anyflow/trainers/trainer_wan_anyflow2.py",
+        "AnyFlow2.0/options/train/",
+        "AnyFlow2.0/demo.py",
+        "AnyFlow2.0/main.sh"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "AnyFlow 1.0: FAR-Wan2.1 1.3B/14B and Wan2.1-T2V 1.3B/14B Diffusers checkpoints",
+          "url": "https://huggingface.co/collections/nvidia/anyflow",
+          "availability": "Released on Hugging Face; four named links in AnyFlow1.0/README.md."
+        },
+        {
+          "name": "AnyFlow 2.0 LoRA collection (FLUX.1-Dev, FLUX.3-Base, Wan2.1-T2V-14B, H3 T2VA-33B, H3 Ref2VA-33B)",
+          "url": "https://huggingface.co/dc-ai/AnyFlow2-LoRA-Collections",
+          "availability": "Released on Hugging Face; base models must be downloaded separately, several with their own licenses/access conditions."
+        }
+      ],
+      "dataset_requirements": [
+        "AnyFlow 1.0: prompt/video dataset in its WebDataset/tar layout; docs/DATA.md and a small dc-ai/vidprom_dummy example are supplied. Base Wan2.1 models required.",
+        "AnyFlow 2.0: dc-ai/AnyFlow2-Dataset includes ~250K T2I prompts, ~248K T2V prompts, Ref2VA-20K reference media (two zip volumes) and 813 OmniVBench cases. FLUX.1-Dev, FLUX.3-Base, Wan2.1-T2V-14B and MiniMax-H3 bases downloaded separately.",
+        "License/access of prompts, Omni-R2V-derived references and base models must be checked individually."
+      ],
+      "reported_hardware": [
+        "AnyFlow 1.0 README commands: one node x 8 GPUs (no GPU model stated); models span 1.3B-14B.",
+        "AnyFlow 2.0 README training table: 16 x GB200 per flagship config; ~3.4 h (FLUX.1, 3,000 iters), ~4.3 h (FLUX.3, 3,000 iters), ~8.0 h (Wan2.1-14B, 1,000 iters), ~14.0 h (H3 T2VA, 1,000 iters), ~53.6 h (H3 Ref2VA, 1,000 iters). Single-machine examples use 4 GPUs; Slurm examples use 4 nodes."
+      ],
+      "reported_vram": "Not reported in READMEs or checked configs",
+      "reproducibility_caveats": [
+        "Two self-contained subprojects share one repository; use the documented sparse checkout to avoid pulling the other project.",
+        "Flagship AnyFlow 2.0 training is 16-GB200 scale; no 12GB configuration, peak-memory figure or measured runtime is provided.",
+        "Base models, LoRA checkpoints and datasets have separate licenses/access; large dataset archives and multi-volume Ref2VA extraction add setup steps.",
+        "README resource/time numbers are author reports, not independently reproduced in this audit."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/NVlabs/AnyFlow/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/NVlabs/AnyFlow/main/README.md",
+        "tree_url": "https://github.com/NVlabs/AnyFlow/tree/main"
+      },
+      "extra_links": {
+        "AnyFlow1.0 README": "https://github.com/NVlabs/AnyFlow/blob/main/AnyFlow1.0/README.md",
+        "AnyFlow2.0 README": "https://github.com/NVlabs/AnyFlow/blob/main/AnyFlow2.0/README.md",
+        "Paper 1.0": "https://arxiv.org/abs/2605.13724",
+        "Paper 2.0": "https://arxiv.org/abs/2612.05524"
+      }
+    },
+    {
+      "id": "flashrender",
+      "name": "FlashRender",
+      "full_name": "byeongjun-park/FlashRender",
+      "url": "https://github.com/byeongjun-park/FlashRender",
+      "officiality": "official",
+      "officiality_basis": "Author-owned repository; README explicitly says official PyTorch implementation of the paper.",
+      "license": {
+        "label": "Apache-2.0",
+        "spdx": "Apache-2.0",
+        "notes": "LICENSE and README agree."
+      },
+      "stars": 19,
+      "forks": 1,
+      "created_at_utc": "2026-08-07T05:01:00Z",
+      "updated_at_utc": "2026-12-18T03:38:29Z",
+      "pushed_at_utc": "2026-12-18T03:40:48Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:25Z",
+      "tree_sha": "fb8ac6b21a80e3d3befc9a0b664648b791e6ee75",
+      "tree_truncated": false,
+      "key_claims": [
+        "Camera-controlled video-to-video retake with video MeanFlow; 4-NFE sampling.",
+        "Three-stage recipe: multi-step flow matching, MeanFlow few-step training, then on-policy flow-map distillation."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "train.py",
+        "train_meanflow.py",
+        "train_onpolicy.py",
+        "extract_features.py",
+        "inference.py",
+        "evaluate.py",
+        "download_model.py",
+        "configs/"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "Stage 1 epoch_20.safetensors; Stage 2 meanflow_epoch_20.safetensors; Stage 3 onpolicy_epoch_5.safetensors",
+          "url": "https://huggingface.co/byeongjun-park/FlashRender",
+          "availability": "Released on Hugging Face; individual file links and download_model.py are in README."
+        }
+      ],
+      "dataset_requirements": [
+        "MultiCamVideo and SyncCamVideo training sets, arranged in the exact folder hierarchy shown in README (four MultiCamVideo configurations; SyncCamVideo/train/f24_aperture5).",
+        "Captioning is optional per README because dataset/metadata.csv is supplied; feature extraction uses extract_features.py and the bundled VIPE/VGGT geometry stack."
+      ],
+      "reported_hardware": [
+        "README: training is run on 8 GPUs; all three stage commands use torchrun --nproc-per-node=8. GPU model not stated."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Requires a long dependency chain (flash_attn, met3r, editable VIPE, VGGT, base checkpoints); feature extraction and captioning are extra stages.",
+        "Three-stage training needs stage-to-stage checkpoint paths; failing to carry those forward breaks the recipe.",
+        "8-GPU recipe with no VRAM estimate or 12GB guidance; paper/demo speed is not a local RTX3060 benchmark."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/byeongjun-park/FlashRender/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/byeongjun-park/FlashRender/main/README.md",
+        "tree_url": "https://github.com/byeongjun-park/FlashRender/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2609.03563",
+        "Project": "https://byeongjun-park.github.io/FlashRender/"
+      }
+    },
+    {
+      "id": "meanflow_official_jax",
+      "name": "MeanFlow — official JAX",
+      "full_name": "Gsunshine/meanflow",
+      "url": "https://github.com/Gsunshine/meanflow",
+      "officiality": "official",
+      "officiality_basis": "README explicitly says 'This is the official JAX implementation' of Mean Flows for One-step Generative Modeling.",
+      "license": {
+        "label": "MIT",
+        "spdx": "MIT",
+        "notes": "LICENSE present; README agrees."
+      },
+      "stars": 633,
+      "forks": 26,
+      "created_at_utc": "2025-06-23T22:06:37Z",
+      "updated_at_utc": "2026-12-16T07:15:47Z",
+      "pushed_at_utc": "2026-03-13T05:29:12Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:26Z",
+      "tree_sha": "d70cb55d298ee03c53bf6da67bec281082e4e2d9",
+      "tree_truncated": false,
+      "key_claims": [
+        "Official JAX implementation of MeanFlow for one-step generative modeling, tested on TPUs.",
+        "Provides MF-B/4 one-NFE sanity-check checkpoint; README reports expected FID 11.4 for that checkpoint."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "train.py",
+        "meanflow.py",
+        "configs/run_b4.yml",
+        "scripts/launch.sh",
+        "scripts/prepare_data.sh",
+        "utils/sample_util.py"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "MF-B/4 sanity-check checkpoint (Google Drive)",
+          "url": "https://drive.google.com/file/d/19MR1WLycyqc627gsOJF4yzR4ZkU8fvOu/view?usp=sharing",
+          "availability": "Released via Google Drive; manual download and unzip. FID stats are a separate Google Drive file linked in README."
+        }
+      ],
+      "dataset_requirements": [
+        "ImageNet train/val (256/512/1024 latent preparation supported); scripts/prepare_data.sh computes VAE latents and FID statistics. configs/run_b4.yml is the recommended MF-B/4 setup."
+      ],
+      "reported_hardware": [
+        "README: written and tested on TPUs, with JAX+TPU install script; later update mentions a JAX+GPU sanity check PR. No GPU count or VRAM reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Official code is JAX/TPU; a PyTorch/GPU port is a separate implementation with different maturity/parity. README links the authors' Gsunshine/py-meanflow (CIFAR-10) and several third-party ports.",
+        "Checkpoint and FID statistics live on Google Drive, not a versioned model registry; access and link stability are out of band.",
+        "No VRAM or 12GB recipe is reported."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/Gsunshine/meanflow/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/Gsunshine/meanflow/main/README.md",
+        "tree_url": "https://github.com/Gsunshine/meanflow/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2505.13447",
+        "Official companion PyTorch (CIFAR-10) named in README": "https://github.com/Gsunshine/py-meanflow"
+      }
+    },
+    {
+      "id": "meanflow_unofficial_haidog",
+      "name": "MeanFlow/iMF — unofficial PyTorch (haidog-yaqub)",
+      "full_name": "haidog-yaqub/MeanFlow",
+      "url": "https://github.com/haidog-yaqub/MeanFlow",
+      "officiality": "unofficial",
+      "officiality_basis": "README explicitly labels itself 'Unofficial implementation'; based on the papers and official imeanflow JAX repo.",
+      "license": {
+        "label": "MIT",
+        "spdx": "MIT",
+        "notes": "LICENSE present."
+      },
+      "stars": 1232,
+      "forks": 68,
+      "created_at_utc": "2025-05-20T19:56:10Z",
+      "updated_at_utc": "2026-12-14T05:27:37Z",
+      "pushed_at_utc": "2026-12-15T22:27:23Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:27Z",
+      "tree_sha": "5593307a2d159455281d6dbae3c89bc1c3381591",
+      "tree_truncated": false,
+      "key_claims": [
+        "Unofficial PyTorch implementation of MeanFlow and Improved Mean Flows (iMF), with MNIST, CIFAR-10 and ImageNet-latent configs.",
+        "Dual-head DiT: u for MeanFlow and v for flow matching; CFG as model input; optional finite-difference JVP using two forward passes to enable Flash Attention/FSDP without custom Triton kernels.",
+        "2026-12-15 update: example configs default to 2,500 flow-matching warmup steps; i-meanflow mode is described as more stable and recommended."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "train.py",
+        "meanflow.py",
+        "data.py",
+        "configs/mnist.py",
+        "configs/cifar10.py",
+        "configs/imagenet_latent.py",
+        "configs/mnist_fd.py"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "No pretrained weights",
+          "url": null,
+          "availability": "No checkpoint download is advertised in README or present in the git tree; README shows sample images from training."
+        }
+      ],
+      "dataset_requirements": [
+        "MNIST, CIFAR-10, or ImageNet latent representation (VAE); dataset selection is via configs/mnist.py, configs/cifar10.py and configs/imagenet_latent.py. Install torch, accelerate, torchvision, einops, tqdm, diffusers, timm."
+      ],
+      "reported_hardware": [
+        "README shows single-GPU python train.py and multi-GPU accelerate launch; finite_difference mode enables Flash Attention on supported GPUs in BF16/FP16. No GPU model, count or VRAM reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Community implementation, not an official release; README's images are not an independent full-paper reproduction.",
+        "Default autograd JVP path disables Flash Attention; the finite_difference alternative is an approximation (jvp_dt) and changes the training graph.",
+        "No released checkpoints; recent config default change (2,500 FM warmup steps) alters behavior. No VRAM data."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/haidog-yaqub/MeanFlow/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/haidog-yaqub/MeanFlow/main/README.md",
+        "tree_url": "https://github.com/haidog-yaqub/MeanFlow/tree/main"
+      },
+      "extra_links": {
+        "MeanFlow paper": "https://arxiv.org/abs/2505.13447",
+        "iMF paper": "https://arxiv.org/abs/2512.02012"
+      }
+    },
+    {
+      "id": "meanflow_unofficial_haoyi",
+      "name": "MeanFlow — unofficial PyTorch (HaoyiZhu)",
+      "full_name": "HaoyiZhu/MeanFlow-PyTorch",
+      "url": "https://github.com/HaoyiZhu/MeanFlow-PyTorch",
+      "officiality": "unofficial",
+      "officiality_basis": "README describes a PyTorch re-implementation based on the official JAX implementation and REPA; not author-official.",
+      "license": {
+        "label": "MIT",
+        "spdx": "MIT",
+        "notes": "LICENSE present."
+      },
+      "stars": 128,
+      "forks": 3,
+      "created_at_utc": "2025-06-24T04:03:42Z",
+      "updated_at_utc": "2026-09-04T18:15:23Z",
+      "pushed_at_utc": "2025-07-17T16:01:08Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:28Z",
+      "tree_sha": "cf7cd11aa46bcee571aba6d6dc9e868a90325edd",
+      "tree_truncated": false,
+      "key_claims": [
+        "PyTorch re-implementation of MeanFlow based on official JAX MeanFlow and REPA.",
+        "Provides ImageNet training and generation entry points for SiT-B/4, SiT-B/2, SiT-L/2 and SiT-XL/2; converted official SiT-B/4 PyTorch checkpoint offered."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "train_meanflow.py",
+        "generate_meanflow.py",
+        "meanflow.py",
+        "dataset.py",
+        "evaluator.py",
+        "preprocessing/README.md"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "Converted official SiT-B/4 PyTorch checkpoint (meanflow-B4.pth)",
+          "url": "https://drive.google.com/file/d/1jcsM02gvPWe0IkXkZhDmLk6bIucsJG-b/view?usp=sharing",
+          "availability": "Google Drive conversion of the official checkpoint; no separate trained weights advertised."
+        }
+      ],
+      "dataset_requirements": [
+        "ImageNet with the preprocessing guide in preprocessing/; training uses ImageNet latents and an ADM-compatible evaluation NPZ reference (VIRTUAL_imagenet256_labeled.npz)."
+      ],
+      "reported_hardware": [
+        "README example: torchrun 8 GPUs for generation and accelerate training; global batch 256 with gradient accumulation 2, 240 epochs. No GPU model or VRAM reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Author explicitly says it has not been trained/evaluated under the exact paper settings, so parity is unverified.",
+        "JVP is incompatible with FlashAttention: fused_attn must stay disabled for training; training was last pushed July 2025.",
+        "Some inherited REPA options (proj-coeff, encoder-depth) are retained but not implemented; must stay disabled. No VRAM data."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/HaoyiZhu/MeanFlow-PyTorch/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/HaoyiZhu/MeanFlow-PyTorch/main/README.md",
+        "tree_url": "https://github.com/HaoyiZhu/MeanFlow-PyTorch/tree/main"
+      },
+      "extra_links": {
+        "MeanFlow paper": "https://arxiv.org/abs/2505.13447"
+      }
+    },
+    {
+      "id": "imeanflow",
+      "name": "Improved Mean Flows (iMF) — official",
+      "full_name": "Lyy-iiis/imeanflow",
+      "url": "https://github.com/Lyy-iiis/imeanflow",
+      "officiality": "official",
+      "officiality_basis": "README explicitly says 'official JAX implementation' of Improved Mean Flows.",
+      "license": {
+        "label": "MIT",
+        "spdx": "MIT",
+        "notes": "LICENSE present; README agrees."
+      },
+      "stars": 374,
+      "forks": 21,
+      "created_at_utc": "2025-12-18T04:12:21Z",
+      "updated_at_utc": "2026-12-14T11:30:01Z",
+      "pushed_at_utc": "2026-02-27T06:15:54Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:29Z",
+      "tree_sha": "bf60cd7cb653f6628e59d48034b333c5eba445e2",
+      "tree_truncated": false,
+      "key_claims": [
+        "Official JAX implementation of Improved Mean Flows: On the Challenges of Fastforward Generative Models, written/tested on TPUs.",
+        "iMF-B/2, M/2, L/2 and XL/2 checkpoints at 1-2 NFE; README reports iMF-B/2 FID 3.37 and IS 256.0 on 50k samples."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "train.py",
+        "imf.py",
+        "configs/train_config.yml",
+        "configs/eval_config.yml",
+        "scripts/train.sh",
+        "scripts/eval.sh",
+        "utils/sample_util.py"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "iMF-B/2, iMF-M/2, iMF-L/2, iMF-XL/2 inference and full checkpoint zips",
+          "url": "https://huggingface.co/Lyy0725/iMF",
+          "availability": "Released on Hugging Face; individual zip links plus JAX/TPU and PyTorch FID-stat files in README."
+        }
+      ],
+      "dataset_requirements": [
+        "ImageNet train/val directory layout; prepare_data.sh encodes VAE latents and computes FID stats. configs/train_config.yml targets iMF-B/2; separate FID cache reference required."
+      ],
+      "reported_hardware": [
+        "README: JAX code written and tested on TPUs. Results are computed/reported in JAX; no GPU count/VRAM reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Default branch is JAX/TPU; README points to a separate 'torch' branch for PyTorch, which is not covered by the default-branch tree audited here.",
+        "README notes small FID/IS differences from computation setup; JAX/TPU and PyTorch reference statistics are separate files.",
+        "Checkpoint archives and stats require manual unzip; no VRAM guidance."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/Lyy-iiis/imeanflow/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/Lyy-iiis/imeanflow/main/README.md",
+        "tree_url": "https://github.com/Lyy-iiis/imeanflow/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2512.02012",
+        "Linked PyTorch branch": "https://github.com/Lyy-iiis/imeanflow/tree/torch"
+      }
+    },
+    {
+      "id": "pixelflow",
+      "name": "PixelFlow",
+      "full_name": "ShoufaChen/PixelFlow",
+      "url": "https://github.com/ShoufaChen/PixelFlow",
+      "officiality": "official",
+      "officiality_basis": "Author-owned repository for the PixelFlow paper; university/Adobe-affiliated project.",
+      "license": {
+        "label": "MIT",
+        "spdx": "MIT",
+        "notes": "GitHub API and LICENSE file agree; README itself has no license section."
+      },
+      "stars": 324,
+      "forks": 20,
+      "created_at_utc": "2025-04-11T01:26:59Z",
+      "updated_at_utc": "2026-11-27T18:59:47Z",
+      "pushed_at_utc": "2025-05-11T23:44:26Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:30Z",
+      "tree_sha": "8805204d1be8df22382280959b3063974ff3d77d",
+      "tree_truncated": false,
+      "key_claims": [
+        "Pixel-space flow-matching generative models that remove the need for a pretrained VAE and allow end-to-end training.",
+        "Cascade flow modeling for affordable pixel-space compute; class-to-image model is 677M parameters, reported FID 1.98 on ImageNet 256; text-to-image model is 882M."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "train.py",
+        "sample_ddp.py",
+        "app.py",
+        "configs/",
+        "pixelflow/"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "PixelFlow-Class2Image (677M)",
+          "url": "https://huggingface.co/ShoufaChen/PixelFlow-Class2Image",
+          "availability": "Released on Hugging Face."
+        },
+        {
+          "name": "PixelFlow-Text2Image (882M)",
+          "url": "https://huggingface.co/ShoufaChen/PixelFlow-Text2Image",
+          "availability": "Released on Hugging Face; no FID stated (N/A in README)."
+        }
+      ],
+      "dataset_requirements": [
+        "ImageNet for class-to-image training, organized in labeled class folders as prepared by the linked ImageNet extraction script. README does not document a text-to-image training corpus; app.py supports demo inference."
+      ],
+      "reported_hardware": [
+        "README training command: torchrun --nproc_per_node=8 train.py (PyTorch 2.6; flash-attention v2.7.4.post1 optional/required for training). No GPU model, count beyond the command, or VRAM reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Last pushed May 2025; pinned-era PyTorch 2.6/flash-attention environment.",
+        "README gives a text-to-image checkpoint but not its training dataset/FID; class-to-image is the fully documented training path.",
+        "No VRAM/throughput numbers; 12GB feasibility is untested here."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/ShoufaChen/PixelFlow/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/ShoufaChen/PixelFlow/main/README.md",
+        "tree_url": "https://github.com/ShoufaChen/PixelFlow/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2504.07963",
+        "Demo": "https://huggingface.co/spaces/ShoufaChen/PixelFlow"
+      }
+    },
+    {
+      "id": "jit",
+      "name": "JiT (Just Image Transformer)",
+      "full_name": "LTH14/JiT",
+      "url": "https://github.com/LTH14/JiT",
+      "officiality": "official (author-maintained PyTorch/GPU reimplementation)",
+      "officiality_basis": "First-author-owned repository; README calls it a PyTorch/GPU re-implementation of the paper and says the original implementation was JAX+TPU; it does not explicitly use the word official.",
+      "license": {
+        "label": "MIT",
+        "spdx": "MIT",
+        "notes": "LICENSE present."
+      },
+      "stars": 2592,
+      "forks": 174,
+      "created_at_utc": "2025-11-10T22:37:40Z",
+      "updated_at_utc": "2026-12-17T08:00:25Z",
+      "pushed_at_utc": "2025-12-08T07:11:31Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:31Z",
+      "tree_sha": "cbc743a2ada5e9762697da2c83f8c4f8379e8c17",
+      "tree_truncated": false,
+      "key_claims": [
+        "Minimalist, self-contained pixel-level high-resolution image diffusion transformer (Just Image Transformer).",
+        "PyTorch/GPU re-implementation of 'Back to Basics: Let Denoising Generative Models Denoise'; includes training, generation evaluation and reference FID stats."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "main_jit.py",
+        "engine_jit.py",
+        "model_jit.py",
+        "denoiser.py",
+        "prepare_ref.py",
+        "fid_stats/"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "Pre-trained PyTorch JiT models (B/16, B/32, L/16, L/32, H/16, H/32) in a Dropbox folder",
+          "url": "https://www.dropbox.com/scl/fo/3ken1avtsd81ip67b9qpi/AK218ZNvXKSv74igVvht4PQ?rlkey=14gjrblmljewpl6ygxzlr3njm&st=ffkl77al&dl=0",
+          "availability": "Released via Dropbox folder; no separate per-file links."
+        }
+      ],
+      "dataset_requirements": [
+        "ImageNet at IMAGENET_PATH; 256x256 uses JiT-B/16, 512x512 uses JiT-B/32 and noise_scale 2.0. Precomputed FID reference stats for 256 and 512 are checked into fid_stats/."
+      ],
+      "reported_hardware": [
+        "README: training scripts tested on 8 H200 GPUs; examples use torchrun --nproc_per_node=8 and 600 epochs. Evaluation examples also use 8 processes. No VRAM reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Author-maintained PyTorch/GPU port, but README does not explicitly call it official and does not link the original JAX/TPU implementation.",
+        "Training examples are 600-epoch, 8xH200-tested ImageNet runs; no small-GPU recipe or memory measurements.",
+        "Weights are on Dropbox; environment.yaml is old enough that README has an undefined-symbol torch workaround. No VRAM data."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/LTH14/JiT/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/LTH14/JiT/main/README.md",
+        "tree_url": "https://github.com/LTH14/JiT/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2511.13720"
+      }
+    },
+    {
+      "id": "pixeldit",
+      "name": "PixelDiT / PixelDiT2",
+      "full_name": "NVlabs/PixelDiT",
+      "url": "https://github.com/NVlabs/PixelDiT",
+      "officiality": "official",
+      "officiality_basis": "NVlabs repository for the PixelDiT and PixelDiT2 papers (NVIDIA + University of Rochester).",
+      "license": {
+        "label": "NVIDIA License (NSCLv1), non-commercial research/evaluation only",
+        "spdx": "NOASSERTION",
+        "notes": "GitHub API reports 'Other/NOASSERTION'; LICENSE text is the NVIDIA NSCLv1 source license, section 3.3 limits use to non-commercial research/evaluation. NOTICE says SANA-derived t2i files are Apache-2.0 and frozen encoders have separate terms."
+      },
+      "stars": 1036,
+      "forks": 80,
+      "created_at_utc": "2026-03-30T19:08:32Z",
+      "updated_at_utc": "2026-12-18T04:38:06Z",
+      "pushed_at_utc": "2026-10-16T04:33:41Z",
+      "default_branch": "master",
+      "checked_at_utc": "2026-12-20T15:09:33Z",
+      "tree_sha": "f7d7c35f71893d81c6e71d2576ea80601a1e8529",
+      "tree_truncated": false,
+      "key_claims": [
+        "Pixel-space diffusion transformers removing the VAE: PixelDiT (two-level patch DiT + pixel PiT) and PixelDiT2 (single-path patch DiT with representation grounding).",
+        "Reported ImageNet 256/512 FID 1.46/1.48 for PixelDiT2-H/16 and 1.61/1.81 for PixelDiT-XL; also releases a 1.3B 1024px T2I model (GenEval 0.74 at 1024, DPG-Bench 83.5).",
+        "README notes models are resumed every 4 hours using timestamps as seeds, so final results may differ slightly from uninterrupted runs."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "c2i/main.py",
+        "c2i/train_c2i.sh",
+        "c2i/src/",
+        "t2i/train.py",
+        "t2i/train.sh",
+        "t2i/inference.py",
+        "pixdit_core/"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "PixelDiT-ImageNet (XL 256/512 checkpoints)",
+          "url": "https://huggingface.co/nvidia/PixelDiT-ImageNet",
+          "availability": "Released on Hugging Face; auto-download via --ckpt_path."
+        },
+        {
+          "name": "PixelDiT2-ImageNet (H/16 256/512 checkpoints)",
+          "url": "https://huggingface.co/nvidia/PixelDiT2-ImageNet",
+          "availability": "Released on Hugging Face."
+        },
+        {
+          "name": "PixelDiT-T2I 1.3B 1024px model",
+          "url": "https://huggingface.co/nvidia/PixelDiT-1300M-1024px",
+          "availability": "Released on Hugging Face; auto-download by inference config."
+        }
+      ],
+      "dataset_requirements": [
+        "C2I ImageNet-256: preprocessing workflow from REPA-E. C2I 512: PixelDiT2 uses raw ImageNet JPEGs in train/ class folders; PixelDiT uses EDM2's dataset_tool.",
+        "T2I: staged 512 fixed -> 512 multi-aspect -> 1024 multi-aspect training via data_dir lists; t2i/README.md does not give a specific dataset composition or cleaning recipe.",
+        "PixelDiT2 also loads frozen DINOv3 encoder through timm; evaluation uses separate FID environments (ADM for PixelDiT, LTH14 torch-fidelity/JiT stats for PixelDiT2)."
+      ],
+      "reported_hardware": [
+        "C2I PixelDiT2: 4 nodes x 8 GPUs x batch 32 = global 1024 for 256px; 8 nodes x 8 GPUs x batch 16 = global 1024 for 512px. Evaluation examples use 8 GPUs, per-process batch 64 (256px) or 16 (512px).",
+        "T2I staged configs list per-GPU batch 8 (512px stages 1-2) and 3 (1024px stage 3); no node count. No GPU model or VRAM is reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Source license is NSCLv1 non-commercial (research/evaluation only), despite GitHub API showing only NOASSERTION. Commercial DriveRender use requires a separate license.",
+        "Mixed licensing: t2i subtree derives from SANA (Apache-2.0 per NOTICE); DINOv3/DINOv2 encoders and other third-party components have their own terms.",
+        "4-hour timestamp-seeded resumes mean the reported final outcome may differ from a single uninterrupted run. Separate environments and two different FID protocols add reproduction friction.",
+        "No VRAM figures; documented C2I training is multi-node 8-GPU-per-node scale, not a 12GB fine-tuning recipe."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/NVlabs/PixelDiT/blob/master/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/NVlabs/PixelDiT/master/README.md",
+        "tree_url": "https://github.com/NVlabs/PixelDiT/tree/master"
+      },
+      "extra_links": {
+        "PixelDiT2 paper": "https://arxiv.org/abs/2609.24919",
+        "PixelDiT paper": "https://arxiv.org/abs/2511.20645",
+        "C2I guide": "https://github.com/NVlabs/PixelDiT/blob/master/c2i/README.md",
+        "T2I guide": "https://github.com/NVlabs/PixelDiT/blob/master/t2i/README.md"
+      }
+    },
+    {
+      "id": "dip",
+      "name": "DiP — Taming Diffusion Models in Pixel Space",
+      "full_name": "NJU-PCALab/DiP",
+      "url": "https://github.com/NJU-PCALab/DiP",
+      "officiality": "official (lab repository; README does not explicitly say official)",
+      "officiality_basis": "NJU-PCALab organization repository matching the paper title/citation; README itself has no explicit official-code statement.",
+      "license": {
+        "label": "No license found",
+        "spdx": null,
+        "notes": "GitHub API license is null and no LICENSE file exists in the audited tree; no reuse rights are granted by default."
+      },
+      "stars": 84,
+      "forks": 1,
+      "created_at_utc": "2025-11-27T07:41:23Z",
+      "updated_at_utc": "2026-12-20T07:43:27Z",
+      "pushed_at_utc": "2026-06-15T06:40:41Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:34Z",
+      "tree_sha": "949294f290f2380a7767649f343679e24dab4410",
+      "tree_truncated": false,
+      "key_claims": [
+        "Efficient pixel-space diffusion with a global DiT on large patches plus a co-trained lightweight Patch Detailer Head for local detail; no VAE.",
+        "Claims up to 10x faster inference than the previous method with only +0.3% parameters; DiP-XL/16 (631M) reaches FID 1.79 on ImageNet 256 (ADM suite)."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "main.py",
+        "config.yaml",
+        "configs_c2i/dip_xl.yaml",
+        "src/diffusion/flow_matching/",
+        "src/diffusion/base/training.py"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "DiP-XL/16 ImageNet256 (631M)",
+          "url": "https://huggingface.co/zhen-nan/DiP",
+          "availability": "Released on Hugging Face (one checkpoint listed)."
+        }
+      ],
+      "dataset_requirements": [
+        "ImageNet256; ADM evaluation suite for FID. Training via python main.py fit -c configs_c2i/dip_xl.yaml; preprocessing/dataset details are not given in README and must be read from code/config."
+      ],
+      "reported_hardware": [
+        "README commands: training via fit; inference via predict with either 8 visible GPUs or 1 GPU. No GPU model, training time or VRAM reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "No LICENSE file and no API license; redistribution or commercial use is not licensed. Treat as research reading only until clarified with authors.",
+        "Only an ImageNet256 class-conditional checkpoint is listed; README points to a separate L2P repository for higher-resolution T2I.",
+        "No hardware/VRAM/training-budget details; config/code inspection is needed before attempting training."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/NJU-PCALab/DiP/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/NJU-PCALab/DiP/main/README.md",
+        "tree_url": "https://github.com/NJU-PCALab/DiP/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2511.18822"
+      }
+    },
+    {
+      "id": "pmf",
+      "name": "Pixel Mean Flows (pMF) — official",
+      "full_name": "Lyy-iiis/pMF",
+      "url": "https://github.com/Lyy-iiis/pMF",
+      "officiality": "official",
+      "officiality_basis": "README explicitly says 'official JAX implementation' of One-step Latent-free Image Generation with Pixel Mean Flows.",
+      "license": {
+        "label": "MIT",
+        "spdx": "MIT",
+        "notes": "LICENSE present; README agrees."
+      },
+      "stars": 307,
+      "forks": 16,
+      "created_at_utc": "2026-02-04T14:11:44Z",
+      "updated_at_utc": "2026-12-03T09:13:56Z",
+      "pushed_at_utc": "2026-02-19T15:45:25Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:36Z",
+      "tree_sha": "75f6073042c21f7104686261a0c4784db4ede9d1",
+      "tree_truncated": false,
+      "key_claims": [
+        "Official JAX implementation of Pixel Mean Flows: one-step latent-free image generation directly in pixel space.",
+        "Releases pMF-B/L/H at /16 for ImageNet 256 and /32 for ImageNet 512; README-reported FID 3.11/2.50/2.11 at 256 (B/L/H) and 3.64/2.73/2.37 at 512; results computed on TPU v5p-64.",
+        "Default branch is JAX/TPU; PyTorch code is on the 'torch' branch and HSDP training/inference code on the 'hsdp' branch."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "train.py",
+        "pmf.py",
+        "configs/pMF_B_16_config.yml",
+        "configs/eval_config.yml",
+        "scripts/train.sh",
+        "scripts/eval.sh",
+        "prepare_ref.py"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "pMF-B/L/H /16 and /32 inference and full checkpoint zips; FID stats for 256 and 512",
+          "url": "https://huggingface.co/Lyy0725/pMF",
+          "availability": "Released on Hugging Face; manual unzip and per-model config required."
+        }
+      ],
+      "dataset_requirements": [
+        "ImageNet at 256x256 and/or 512x512 in train/val class-folder layout; configure dataset.root and FID cache; per-model config files supplied. Default eval generates 50,000 samples."
+      ],
+      "reported_hardware": [
+        "README: JAX+TPU implementation; reported results computed on TPU v5p-64. PyTorch/HSDP on separate branches. No GPU count or VRAM reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Default branch is JAX/TPU; PyTorch is on a non-default branch and HSDP on another branch, so default-tree reproduction does not cover the PyTorch path.",
+        "FID stats computed on TPU/JAX can differ from GPU/PyTorch; use its provided GPU stats or prepare_ref.py to recompute.",
+        "Checkpoint/config mismatch is easy (model_str and sampling fields must be set); no VRAM guidance."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/Lyy-iiis/pMF/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/Lyy-iiis/pMF/main/README.md",
+        "tree_url": "https://github.com/Lyy-iiis/pMF/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2601.22158",
+        "PyTorch branch": "https://github.com/Lyy-iiis/pMF/tree/torch",
+        "HSDP branch": "https://github.com/Lyy-iiis/pMF/tree/hsdp"
+      }
+    },
+    {
+      "id": "pid",
+      "name": "PiD — Pixel Diffusion Decoder",
+      "full_name": "nv-tlabs/PiD",
+      "url": "https://github.com/nv-tlabs/PiD",
+      "officiality": "official",
+      "officiality_basis": "nv-tlabs repository for the PiD paper; README links the official paper/project/model weights.",
+      "license": {
+        "label": "Apache-2.0",
+        "spdx": "Apache-2.0",
+        "notes": "README and LICENSE both say Apache-2.0. GitHub API reports 'Other/NOASSERTION' because LICENSE is the short Apache notice. Backbone/VAE weights have separate terms."
+      },
+      "stars": 1098,
+      "forks": 64,
+      "created_at_utc": "2026-05-21T00:22:20Z",
+      "updated_at_utc": "2026-12-10T08:42:46Z",
+      "pushed_at_utc": "2026-07-22T02:08:59Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:38Z",
+      "tree_sha": "2c8814c2b91cc41a2be7809962c891e0d0ccff5f",
+      "tree_truncated": false,
+      "key_claims": [
+        "Plug-and-play pixel diffusion decoder replacing VAE/RAE decoders: maps latent representations to super-resolved pixels in one pass, unifying decoding and upsampling.",
+        "Training code for PixelDiT fine-tuning, PiD teacher training and PiD student distillation; released 4-step distilled checkpoints for FLUX, FLUX.2, SD3, SDXL, Qwen-Image, Z-Image, DINOv2 and SigLIP backbones at 2K or 2K-to-4K."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "scripts/train.py",
+        "pid/_src/trainer/trainer_distillation.py",
+        "pid/_src/models/pid_distill_model.py",
+        "pid/_src/inference/from_ldm.py",
+        "pid/_src/inference/from_clean.py",
+        "docs/training.md",
+        "docs/inference.md"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "PiD checkpoints for FLUX/FLUX.2/SD3/SDXL/Qwen-Image/Z-Image/DINOv2/SigLIP, plus PixelDiT 2kto4k fine-tune",
+          "url": "https://huggingface.co/nvidia/PiD",
+          "availability": "Released on Hugging Face; download checkpoints/*. All released PiD checkpoints are 4-step distilled; three undistilled v1.5 2kto4k checkpoints also listed."
+        }
+      ],
+      "dataset_requirements": [
+        "Example training data: MultiAspect-4K-1M (UltraFlux) metadata downloaded from Owen777/UltraFlux-v1; images are fetched and converted to WebDataset shards.",
+        "Custom data: same directory layout as raw_data/MultiAspect-4K-1M-download, shard with scripts/sharding_wds.py, register source in data_source_local.py and dataset_definition.py. Multi-resolution 2K-4K.",
+        "Separate frozen VAE/RAE encoder weights are read locally from checkpoints/; base diffusion backbones and evaluation assets are additional downloads."
+      ],
+      "reported_hardware": [
+        "Training guide commands use torchrun --nproc_per_node=4 for PixelDiT finetuning / teacher / distillation; some commands use 1 GPU.",
+        "Guide explicitly says 2kto4k and distillation experiments are 'memory intensive'; advises reducing batch size or increasing context_parallel_size. No GPU model, VRAM or runtime numbers are reported.",
+        "Inference examples range from single GPU to 4 GPUs at 2K/4K; no peak-memory numbers."
+      ],
+      "reported_vram": "Not reported; training guide warns 2kto4k and distillation are memory intensive",
+      "reproducibility_caveats": [
+        "2K-to-4K pixel decoding/training is explicitly memory intensive; no 12GB-tested recipe or VRAM number is published. Likely needs major batch/context-parallel changes before attempting on a 12GB GPU (unverified here).",
+        "Training pipeline needs many optional backbones/VAEs and a separate environment; `--pid_ckpt_type`/backbone compatibility must be matched or outputs differ.",
+        "GitHub API license is NOASSERTION, but README + LICENSE text are Apache-2.0; backbone/VAE and evaluation data keep their own licenses.",
+        "Released PiD checkpoints are 4-step distilled; undistilled checkpoints exist only for three v1.5 2kto4k backbones. No VRAM figures."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/nv-tlabs/PiD/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/nv-tlabs/PiD/main/README.md",
+        "tree_url": "https://github.com/nv-tlabs/PiD/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2605.23902",
+        "Project": "https://research.nvidia.com/labs/sil/projects/pid/",
+        "Training guide": "https://github.com/nv-tlabs/PiD/blob/main/docs/training.md"
+      }
+    },
+    {
+      "id": "genone",
+      "name": "GenOne",
+      "full_name": "lty2226262/GenOne",
+      "url": "https://github.com/lty2226262/GenOne",
+      "officiality": "official placeholder",
+      "officiality_basis": "README is the official GenOne code repository placeholder and the GitHub description says 'official code'; it currently contains only README.md.",
+      "license": {
+        "label": "No license found",
+        "spdx": null,
+        "notes": "GitHub API license is null, no LICENSE file, and tree contains only README.md."
+      },
+      "stars": 18,
+      "forks": 0,
+      "created_at_utc": "2026-12-08T12:19:19Z",
+      "updated_at_utc": "2026-12-16T02:05:10Z",
+      "pushed_at_utc": "2026-12-08T12:32:17Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:39Z",
+      "tree_sha": "576cb1089e771e664d1c728a2c2fa499ace36ab9",
+      "tree_truncated": false,
+      "key_claims": [
+        "Generate once, render multiple views: multi-camera driving video generation/reconstruction using a compact global scene-token representation (Q-Former) and an SRT-style decoder conditioned on camera rays and timestamps.",
+        "Claims 10.4x faster sampling than the per-view variant; supports image-to-video, video super-resolution and additional camera views in the same scene-token space.",
+        "README says code and checkpoints are coming soon while GenOne v2 (pixel-space decoder) is developed."
+      ],
+      "training_code_present": false,
+      "inference_code_present": false,
+      "code_evidence": [
+        "README.md only — recursive tree has 1 blob and no code directories"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "Checkpoints 'Coming Soon'",
+          "url": null,
+          "availability": "Not released; README badge and text say coming soon, with no link."
+        }
+      ],
+      "dataset_requirements": [
+        "Not stated in README; paper link is the only source of method details."
+      ],
+      "reported_hardware": [
+        "Not reported in README."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "README-only placeholder: code and checkpoints are explicitly unavailable, so nothing can be trained or inferred from this repo as of the snapshot.",
+        "No LICENSE file or API license: no reuse rights are granted. README plans a future GenOne v2 release with a pixel-space decoder, so the repository may change substantially.",
+        "No hardware/VRAM, dataset or implementation details are given; the paper's 10.4x sampling claim cannot be reproduced from this repo."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/lty2226262/GenOne/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/lty2226262/GenOne/main/README.md",
+        "tree_url": "https://github.com/lty2226262/GenOne/tree/main"
+      },
+      "extra_links": {
+        "Paper": "https://arxiv.org/abs/2611.41524",
+        "Project": "https://lty2226262.github.io/genone/"
+      }
+    },
+    {
+      "id": "waypoint2_world_engine",
+      "name": "Waypoint-2 — linked official repo is Overworldai/world_engine",
+      "full_name": "Overworldai/world_engine",
+      "url": "https://github.com/Overworldai/world_engine",
+      "officiality": "official associated inference repo (not a Waypoint-2 implementation)",
+      "officiality_basis": "The official Waypoint-2 project page (https://over.world/waypoint-2) links its GitHub button to Overworldai/world_engine. At the audited SHA this repo documents the Overworld inference engine for Waypoint-1/1.5, not Waypoint-2.",
+      "license": {
+        "label": "GPL-3.0",
+        "spdx": "GPL-3.0",
+        "notes": "LICENSE is GNU GPL v3; GitHub API agrees."
+      },
+      "stars": 199,
+      "forks": 31,
+      "created_at_utc": "2025-11-20T22:03:18Z",
+      "updated_at_utc": "2026-12-13T06:59:17Z",
+      "pushed_at_utc": "2026-09-30T09:18:30Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:39Z",
+      "tree_sha": "68b316390d576dd9f671f552803526bbf8eb2ed5",
+      "tree_truncated": false,
+      "key_claims": [
+        "Core inference library for Overworld world models: loads models/LoRAs and generates frames from text, controls and prior frames (DiT, autoencoder, text encoder, KV cache); optimized NVIDIA/AMD/Apple backends.",
+        "README quickstart uses Overworld/Waypoint-1.5-1B; Waypoint-1.5 returns 4x720x1280 frames per control input and exposes intw8a8 (NVIDIA 30xx+), fp8 (40xx/H100+) and nvfp4 (Blackwell) quantization.",
+        "Waypoint-2 paper: 1.49B-parameter separable causal video world model producing 720p at 75 FPS on RTX 5090; Table 5 reports 11.72 FPS on RTX 3060 (including decoding, full context) — paper claims, not tested by this repo."
+      ],
+      "training_code_present": false,
+      "inference_code_present": true,
+      "code_evidence": [
+        "examples/gen_sample.py",
+        "examples/benchmark.py",
+        "src/",
+        "pyproject.toml"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "Overworld/Waypoint-1.5-1B (README quickstart model)",
+          "url": "https://huggingface.co/Overworld/Waypoint-1.5-1B",
+          "availability": "Hosted on Hugging Face; README instructs setting HF_TOKEN. No Waypoint-2 checkpoint is referenced in the repo README or present in the tree."
+        }
+      ],
+      "dataset_requirements": [
+        "Linked repo is inference only: no training dataset or training pipeline is provided; prompts and control inputs are supplied at runtime.",
+        "Waypoint-2 paper describes training on gameplay and egocentric real-world video, but no dataset release or link is provided in the linked repo."
+      ],
+      "reported_hardware": [
+        "README: inference on NVIDIA/AMD/Apple consumer and datacenter GPUs; intw8a8 quantization supported on NVIDIA RTX 30xx/40xx/Ampere+, fp8 on 40xx/H100+, nvfp4 on Blackwell. No README VRAM or measured FPS figure.",
+        "Waypoint-2 paper (arXiv:2612.08135, Table 5): 1.49B model, 720p, 74.62 FPS including decoding on RTX 5090 and 11.72 FPS on RTX 3060; BF16, empty cache, full context window. No VRAM figure."
+      ],
+      "reported_vram": "Not reported in repo README or paper's throughput table",
+      "reproducibility_caveats": [
+        "Gap between paper and repo: at the audited SHA, no Waypoint-2 code, training code, weights or benchmark is present here. The public repo is an inference engine documented for Waypoint-1/1.5; the official project page links it as the GitHub destination.",
+        "The repo is inference-only; training a Waypoint-2-like model from this repository is not possible. GPL-3.0 applies to the engine.",
+        "No VRAM figures. The RTX 3060 11.72 FPS number comes from the paper's Table 5, not from a runnable release; cannot be reproduced until Waypoint-2 weights/code are published."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/Overworldai/world_engine/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/Overworldai/world_engine/main/README.md",
+        "tree_url": "https://github.com/Overworldai/world_engine/tree/main"
+      },
+      "extra_links": {
+        "Waypoint-2 project page": "https://over.world/waypoint-2",
+        "Waypoint-2 paper": "https://arxiv.org/abs/2612.08135"
+      }
+    },
+    {
+      "id": "mini_reality_view",
+      "name": "mini-reality-view",
+      "full_name": "TarunTomar122/mini-reality-view",
+      "url": "https://github.com/TarunTomar122/mini-reality-view",
+      "officiality": "unofficial",
+      "officiality_basis": "Independent personal project by TarunTomar122; not a paper-official repo.",
+      "license": {
+        "label": "No repository-level license found; third-party components non-commercial",
+        "spdx": null,
+        "notes": "GitHub API license null; no LICENSE file at tree root. README explicitly says nuScenes and CausVid are non-commercial (research only)."
+      },
+      "stars": 23,
+      "forks": 7,
+      "created_at_utc": "2026-11-25T06:22:20Z",
+      "updated_at_utc": "2026-12-18T04:49:55Z",
+      "pushed_at_utc": "2026-12-06T06:45:33Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:40Z",
+      "tree_sha": "6d3ce60d324d0e6b4b4768d06349abf297b30cc7",
+      "tree_truncated": false,
+      "key_claims": [
+        "Home-made Tesla-style chase-view Reality View from six nuScenes car cameras: DrivingForward makes 3D Gaussian splats, a splat chase render (832x480, virtual camera 7.5 m behind/2.4 m up) is composited with a car sprite, then CausVid (3-step Wan 2.1) + trained VACE branch fills holes and adds realism.",
+        "Trains only a small LoRA add-on on the VACE branch (951 clips, 3,000 steps) using splats rendered from the front-camera location; reuses the cleanup skill from an unseen chase camera at inference.",
+        "Reports a live end-to-end run at 10 fps with 3.4 s camera-to-screen on 6 A6000 GPUs; one-GPU zero-delay version is paused with fine grain/drift defects."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "scripts/train.py",
+        "scripts/train_video.py",
+        "scripts/train_wan_teacher.py",
+        "scripts/live_stream.py",
+        "scripts/ffgs_fast.py",
+        "scripts/live_egoctl.py",
+        "slurm/",
+        "mrv/"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "No hosted fine-tuned checkpoint URL",
+          "url": null,
+          "availability": "README points only to local run paths (e.g. runs/realook/fit-warm3e5/checkpoint-03000.pt) and local hf/ weights (Wan2.1-VACE-1.3B + CausVid); those weights/runs are not in the git tree or linked as downloads."
+        }
+      ],
+      "dataset_requirements": [
+        "nuScenes recordings with six surround cameras (research/non-commercial license); front-camera temporal pairs generated into splat controls; README cites 951 clips. Some pipeline scripts reference local cluster paths, Slurm, and separately downloaded Wan/CausVid weights."
+      ],
+      "reported_hardware": [
+        "Live result: 6 A6000 GPUs (1 for 3D splat step at 0.09 s, 1 reads, 3 draw, 1 generates pixels), 10 Hz, 3.4 s camera-to-screen.",
+        "Splat/sprite example uses a 2080 Ti; Slurm launchers are cluster-oriented. One-GPU zero-delay version is paused. No VRAM number reported."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "No root LICENSE/API license; README states nuScenes and CausVid are non-commercial research only. Reuse rights for this repo's own code are unclear.",
+        "Not a packaged single-GPU release: README relies on local runs/hf paths and Slurm; fine-tuned LoRA and base weights are not hosted in the repo README. Git tree is ~671 MB with many demo videos.",
+        "Latency and quality claims come from the author's 6-GPU live setup; one-GPU real-time is paused and has visible grain/drift. Training teaches front-camera restoration then applies it to an unseen chase view without ground-truth validation there."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/TarunTomar122/mini-reality-view/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/TarunTomar122/mini-reality-view/main/README.md",
+        "tree_url": "https://github.com/TarunTomar122/mini-reality-view/tree/main"
+      },
+      "extra_links": {
+        "Project page": "https://taruntomar122.github.io/mini-reality-view/"
+      }
+    },
+    {
+      "id": "open_revisualizer",
+      "name": "open-revisualizer",
+      "full_name": "waleedsworld/open-revisualizer",
+      "url": "https://github.com/waleedsworld/open-revisualizer",
+      "officiality": "unofficial",
+      "officiality_basis": "Independent open-source project; README explicitly says it is not affiliated with, sponsored or endorsed by Tesla or any car maker.",
+      "license": {
+        "label": "MIT for code; demo scene CC BY-NC-SA 4.0; Difix3D+ layer non-commercial",
+        "spdx": "MIT",
+        "notes": "LICENSE is MIT. README credits: Argoverse 2 demo scene/derived scene is CC BY-NC-SA 4.0; Difix3D+ generative layer is NVIDIA non-commercial; some assets CC BY 4.0."
+      },
+      "stars": 14,
+      "forks": 2,
+      "created_at_utc": "2026-11-22T02:19:21Z",
+      "updated_at_utc": "2026-12-15T09:16:55Z",
+      "pushed_at_utc": "2026-12-05T10:07:14Z",
+      "default_branch": "main",
+      "checked_at_utc": "2026-12-20T15:09:42Z",
+      "tree_sha": "f0354b808a359ac8789734f422e27648a9a56e12",
+      "tree_truncated": false,
+      "key_claims": [
+        "Argoverse 2 surround-camera drive -> dynamic 3D Gaussian splat scene (1.5M background Gaussians + 45 moving vehicles) -> real-time WebGL2 chase-camera viewer with game HUD, path ribbon, tap-to-go, dashcam strip and night mode.",
+        "Optional one-step image-to-image refinement of splat frames with Difix3D+ (nearest real camera as reference); reported +61 ms at 512x288 and +193 ms at 960x544 on RTX 4090, 22 ms/frame raw splat.",
+        "Per-scene offline reconstruction, not feed-forward: 30,000 iterations in 55 min on one RTX 4090 (~$0.70 on Vast.ai); held-out PSNR 23.0/SSIM 0.66/LPIPS 0.36. A feed-forward pixels-in/out model is roadmap work."
+      ],
+      "training_code_present": true,
+      "inference_code_present": true,
+      "code_evidence": [
+        "train/README.md",
+        "train/run_train.sh",
+        "train/preprocess_av2.py",
+        "train/export_scene.py",
+        "gen/README.md",
+        "web/",
+        "tools/make_synthetic_scene.py"
+      ],
+      "pretrained_weights": [
+        {
+          "name": "No hosted model checkpoint; demo scene assets bundled",
+          "url": null,
+          "availability": "Not a trained checkpoint release. Repo includes exported demo scene Web payload (~84 MB background + 45 actor files); training is per-scene from Argoverse 2."
+        }
+      ],
+      "dataset_requirements": [
+        "Argoverse 2 Sensor dataset log (7 ring cameras, lidar, ego poses, 3D boxes/tracks); example val log 3de5b5d6-68c4-3c95-84ed-be7c83d829f8, 10.5 s/105 frames, raw download ~945 MB. CC BY-NC-SA 4.0. Training uses external drivestudio/gsplat fork, SegFormer sky masks and patches."
+      ],
+      "reported_hardware": [
+        "Scene reconstruction: 1x RTX 4090, 30,000 iterations in 55 min on Vast.ai (~$0.70), 80 GB disk setup.",
+        "AI layer on RTX 4090: +61 ms/frame at 512x288 or +193 ms at 960x544; raw splat 22 ms/frame. Web viewer needs no GPU/build step and is claimed 60 fps on a laptop browser."
+      ],
+      "reported_vram": "Not reported",
+      "reproducibility_caveats": [
+        "Independent project, not a peer-reviewed official artifact; reconstruction is per-scene/test-time optimization, not a feed-forward generative model.",
+        "Code is MIT, but Argoverse 2 data/demo scene is CC BY-NC-SA 4.0 and the Difix3D+ layer is non-commercial; AI outputs inherit non-commercial constraints. Check licenses for any product use.",
+        "Training requires external drivestudio/gsplat fork/patches and dataset tooling; no VRAM reported. The generative path does not hit 60 fps (README says a smaller distilled model/TensorRT would be needed)."
+      ],
+      "evidence": {
+        "readme_url": "https://github.com/waleedsworld/open-revisualizer/blob/main/README.md",
+        "readme_raw_url": "https://raw.githubusercontent.com/waleedsworld/open-revisualizer/main/README.md",
+        "tree_url": "https://github.com/waleedsworld/open-revisualizer/tree/main"
+      },
+      "extra_links": {
+        "Demo": "https://waleedsworld.github.io/open-revisualizer/",
+        "Training guide": "https://github.com/waleedsworld/open-revisualizer/blob/main/train/README.md",
+        "Gen/I2I guide": "https://github.com/waleedsworld/open-revisualizer/blob/main/gen/README.md"
+      }
+    }
+  ]
+}

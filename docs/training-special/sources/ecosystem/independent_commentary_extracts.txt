@@ -1,0 +1,93 @@
+Independent / trade-press commentary extracts (saved 2026-12-20, Asia/Shanghai)
+Each block gives source metadata and short verbatim quotations. Full pages were fetched into this
+directory during research; where only a mirror was rendered, that is stated. Quotation marks inside
+a quote are represented with single quotes.
+
+===============================================================================
+Electrek — Fred Lambert — 2026-11-23T16:00:53+00:00
+"Tesla FSD v15 is AI4's last shot as Musk reveals how little compute is left"
+https://electrek.co/2026/11/23/tesla-fsd-v15-ai4-last-shot-compute-limit/
+===============================================================================
+- Musk called it 'real-time AI video generation (no gaming engine!) using just half of one AI4 TRIP accelerator.'
+- He explained that after Tesla moved a decoder into SRAM, 'we only have half a TRIP out of three on SoC B, for this reality visualizer, so spent the compute as best we could.'
+- He added that TRIP, Tesla's neural accelerator, 'basically only handles 8-bit int and has to run softmax in emulation mode in 28 steps.'
+- 'Dilreet Raju, who works on Tesla's AI silicon, wrote that the hardest work of his life was co-designing the v15 vision encoder "to squeeze out the last few percents of MFU from AI4."' MFU is model FLOPs utilization.
+- 'In another post, Musk described Reality View as a roughly 1-billion-parameter diffusion model running off the same vision encoder features "that are plugged into the 3B encoder model that produces the driving actions." He admitted the visualization's latency is "a bit high due to compute constraints."'
+
+===============================================================================
+KOCPC (King of Computer Media, English) — KOCPC Editor — 2026-11-24T16:22:17+08:00
+"Elon Musk personally explains Tesla's World Model and FSD v15 Reality View: a technical analysis of real-time generated driving visuals"
+https://en.kocpc.com.tw/archives/28114
+===============================================================================
+The article embeds the tweet blockquote:
+"In case anyone is curious: We've had a ~pixel-perfect world model since last year, which is critical for synthetic data generation. The (much) smaller version of that in the car is a conditional mean-flow model, based on the recent sequence of Tesla Universal Vision Encoder features, which are the same ones that are plugged into the 3B encoder model that produces the driving actions. We fork off from these UVE features, then run a separate ~1B diffusion model. This takes in the previous reality-view generation with added noise and then denoises it to the current visualization. It then produces a small video chunk (8 images at 36 fps, at the resolution of the UI screen). This work is done by 1/2 of a TRIP engine every UVE frame at 18 hz and is spread over 4 cycles. Currently, the latency is a bit high due to compute constraints, but we have ways to interleave newer UVE features along the diffusion transformer layers to cut roughly 35% of the latency."
+— Elon Musk (@elonmusk) November 22, 2026
+
+===============================================================================
+Ran Cheng — "No Game Engine: Taking Apart Tesla's Reality View" — 2026-11-22
+https://rancheng.github.io/no-game-engine/
+===============================================================================
+- "This post is me taking that claim apart: what's on the screen, what must be behind it, why it runs in real time, and what I'd build next. One warning before we start. The release is one day old. Tesla has published no paper. What I have is the release notes, a few posts from Ashok Elluswamy, and two replies from Elon Musk on X that turn out to be the most technical thing anyone at Tesla has said about it. I'll quote those in full below. Everything past them is my guess, and I'll say so."
+- "Musk doesn't say how many steps Tesla's model takes. The name says it's few." [This is inference, not a Tesla statement.]
+- "The generator works in chunks of 8 frames. At 36 fps that's 0.22 seconds, which is exactly the four 18 Hz encoder cycles Musk says the work is spread over."
+- "The design choice I like most is the split. The driving network never sees the picture. The picture never feeds back into the driving. They only share the encoder." [Inference/interpretation of 'fork off'.]
+- "So the realism comes from two places. The encoder carries the geometry ... The generator carries the appearance ... Put the two together and you get a picture that's right about positions and plausible about everything else."
+
+===============================================================================
+Bilawal Sidhu — Spatial Intelligence — 2026-11-24T14:09:01+00:00
+"Tesla Built a God's Eye View of Your Car"
+https://www.spatialintelligence.ai/p/tesla-built-a-gods-eye-view-of-your
+===============================================================================
+- "What's actually running in the car? I don't know. Because Elon dropped the sauce in a reply on X. The same vision features the car uses to figure out where to go fork off into a separate model that's about a billion parameters in size. This little model takes the frame it just drew, adds noise, almost like you're squinting, and paints the detail back in using what the cameras are seeing right now." [The author is explicit that he does not know the implementation.]
+
+===============================================================================
+TMTPost / HiEV — 肖恩, editor 德新 — 2026-11-26 13:47 (Beijing)
+"四大工程秘密：更逼真但更省算力，特斯拉FSD V15是如何实现Reality View？"
+https://www.tmtpost.com/8218542.html
+===============================================================================
+Examples of claims that go beyond the primary posts (grade C unless independently confirmed):
+- "它不再把画面强行塞进预设的 3D 边界框或占用栅格，而是基于数百万条互联网视频和特斯拉车队的真实路采数据做联合训练" (says UVE is jointly trained on millions of internet videos and real fleet data). The official release-note wording only says the upgraded vision encoder is 'trained on millions of internet videos'; 'jointly with fleet '路采 data' and the other cognitive claims in this sentence are not in that wording.
+- "实现 Reality View 的 1B 模型，就是这套云端世界模型面向车载实时推理的蒸馏版。" (says the 1B model is a distillation of the cloud world model for in-car real-time inference). Musk says the in-car version is a '(much) smaller version of that'; he does not say 'distilled', nor give a recipe.
+- The article also repeats accurate primary facts: 18 Hz feature stream, 8 frames, ~1B, '端到端产出，像素进、像素出' attributed to Ashok.
+
+===============================================================================
+36Kr / 汽车之心 (English edition) — 2026-11-25
+"Tesla FSD V15 Completely Shatters the 'Intelligent Driving Is Good Enough' Narrative"
+https://eu.36kr.com/en/p/4084804867795591
+===============================================================================
+- "When the FSD V15 update note was first released, Tesla's official AI account called it Tesla Augmented Reality, deleted the post 25 minutes later and reposted it, renaming it Tesla Reality View." [Not verified against a primary archive in this research; grade C for this episode.]
+- The article accurately relays the core of Musk's thread: 'conditional mean-flow model', ~1B, 'adds noise to the previously generated frame, then denoises it according to the latest visual features'.
+
+===============================================================================
+BBC News — Daniel Thomas — 2026-03-17T14:12:13Z
+"Nvidia faces backlash over 'breakthrough' AI graphics feature"
+https://www.bbc.com/news/articles/cdxg15eyv5ko
+===============================================================================
+- "'Clearly this is a massive glow-up for environments,' said video game critic Alex Donaldson on Bluesky. 'The character stuff is uncanny & weird tho, & it feels like artistic expression risks being squeezed out.'"
+- "Jeff Talbot, a concept artist at Gunfire Games, posted: 'This is NOT the direction games should be going in. Each DLSS 5 shot looked worse and had less character than the original.'"
+
+===============================================================================
+TechPowerUp — 2026-03-17
+"NVIDIA CEO Claims Gamers are 'Completely Wrong' About DLSS 5"
+https://www.techpowerup.com/347474/nvidia-ceo-claims-gamers-are-completely-wrong-about-dlss-5
+===============================================================================
+- "Well, first of all, they're completely wrong..." (Jensen Huang, as quoted in the report)
+- The report paraphrases Huang as saying DLSS 5 is not merely a post-processing tool but gives developers generative control at the geometry level, not just a filter on top of the pipeline.
+
+===============================================================================
+Notebookcheck — Fawad Murtaza — 2026-03-19T11:16:00+01:00
+"Digital Foundry's Alex Battaglia calls DLSS 5 out for messing with artistic vision and serious ethical concerns"
+https://www.notebookcheck.net/Digital-Foundry-s-Alex-Battaglia-calls-DLSS-5-out-for-messing-with-artistic-vision-and-serious-ethical-concerns.1253527.0.html
+===============================================================================
+- Battaglia says DLSS 5 seems to "trample on artistic vision in a very hardcore way".
+- The report says Battaglia argues DLSS 5 only appears to have access to 2D data such as motion vectors, not 3D face scans of game models, so it averages results from its training and gives characters an "AI slop" look. [This technical characterization is contested by NVIDIA's later descriptions; see the official extracts.]
+- The report also relays ethical concerns about developers not having been shown the visual impact. [Secondhand; not independently verified here.]
+
+===============================================================================
+TechSpot (syndicated on Yahoo) — 2026-09-03T12:10:38Z
+"RPCS3 emulator devs slam Nvidia DLSS 5 as 'AI-slop generator'..."
+https://tech.yahoo.com/gaming/articles/rpcs3-emulator-devs-slam-nvidia-121038370.html
+===============================================================================
+RPCS3 developers, quoted in the article:
+"A few people are testing a leaked DLSS 5 DLL on our renderer. We have seen the slop it generates."
+The article title/summary adds their complaint that the industry pushes "more upscalers and frame generation to hallucinate games and hide their lack of optimisation". [RPCS3 developers are emulator specialists, not a controlled visual-quality study.]

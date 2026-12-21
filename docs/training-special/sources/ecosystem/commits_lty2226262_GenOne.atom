@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/lty2226262/GenOne/commits/main</id>
+  <link type="text/html" rel="alternate" href="https://github.com/lty2226262/GenOne/commits/main"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/lty2226262/GenOne/commits/main.atom"/>
+  <title>Recent Commits to GenOne:main</title>
+  <updated>2026-12-08T12:32:17Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/576cb1089e771e664d1c728a2c2fa499ace36ab9</id>
+    <link type="text/html" rel="alternate" href="https://github.com/lty2226262/GenOne/commit/576cb1089e771e664d1c728a2c2fa499ace36ab9"/>
+    <title>
+        Update README.md
+    </title>
+    <updated>2026-12-08T12:32:17Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/11869313?s=30&amp;v=4"/>
+    <author>
+      <name>lty2226262</name>
+      <uri>https://github.com/lty2226262</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Update README.md&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/64a97f43300e9acd85d35a8849516c2cd3fddc78</id>
+    <link type="text/html" rel="alternate" href="https://github.com/lty2226262/GenOne/commit/64a97f43300e9acd85d35a8849516c2cd3fddc78"/>
+    <title>
+        Update README.md
+    </title>
+    <updated>2026-12-08T12:22:03Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/11869313?s=30&amp;v=4"/>
+    <author>
+      <name>lty2226262</name>
+      <uri>https://github.com/lty2226262</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Update README.md&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/9c5e0d47ad58f9d0130f73facc443a6c5d819ffe</id>
+    <link type="text/html" rel="alternate" href="https://github.com/lty2226262/GenOne/commit/9c5e0d47ad58f9d0130f73facc443a6c5d819ffe"/>
+    <title>
+        init
+    </title>
+    <updated>2026-12-08T12:20:10Z</updated>
+    <media:thumbnail height="30" width="30" url="https://1.gravatar.com/avatar/96d6e980da05b8574c088fe04d7704f7?d=https%3A%2F%2Fgithub.githubassets.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png&amp;r=g&amp;s=30"/>
+    <author>
+      <name></name>
+      <email>your.email@example.com</email>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;init&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

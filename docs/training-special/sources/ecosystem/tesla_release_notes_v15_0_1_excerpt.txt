@@ -1,0 +1,26 @@
+Source: https://www.fsddb.com/release-notes/2026.38.6.11
+Mirror title: Release Notes for 2026.38.6.11
+Accessed: 2026-12-20 (Asia/Shanghai)
+Note: fsddb.com is a third-party mirror. The same launch was announced by @Tesla on X
+(https://x.com/Tesla/status/2124222447855743019, 2026-11-21 UTC). tesla.com/fsd returned HTTP 403
+to this host on the access date, so the official release-note wording below was read from the mirror.
+
+Verbatim excerpt:
+
+FSD (Supervised) v15.0.1
+v15 upgrades every part of the end-to-end driving network. Includes:
+- Upgraded vision encoder shared between FSD, Robotaxi, and Optimus, which is trained on millions of internet videos for improved generalization and data efficiency, improving the critical intervention rate by 25x.
+- Introduced Tesla Reality View, replacing all of the explicit model signals into a single end-to-end visualization using less total compute.
+- Improved navigation by using an end-to-end learned model based on route preference data from the fleet.
+- Improved parking location selection by using personalized parking history, and the map will now display multiple parking options at your destination.
+- Improved driver monitoring by increasing vision-based attention monitoring availability with hats and sunglasses and decreasing strictness in higher speed driver profiles.
+- Improved detection of road signs, small animals, road debris, and chains.
+- Improved detection of potholes, road details, and avoidance of deep standing water.
+- Improved speed handling for each driver profile, school zones and speed limits, and inclement weather.
+- Improved Autoshift functionality by unifying with FSD-based gear predictions.
+
+Tesla Reality View
+- New real-time generative driving visualization that continuously streams a view from an arbitrary virtual camera situated above your vehicle, enabling you to see and control what FSD is planning to do.
+- Select between fullscreen visualizations, maps or a split view - or choose quiet mode for a calming cabin experience.
+- Upcoming navigation turns display directly in the driving visualization.
+- Turn signals are quieter and fade out after a few clicks.

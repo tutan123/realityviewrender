@@ -1,0 +1,395 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-20",
+  "scope": {
+    "papers_dir": "docs/training/papers",
+    "reference_paper": "paper.pdf (DriveRender)",
+    "method": "Local PDF extraction (pypdf / pypdfium2) plus GitHub raw README, GitHub API file tree, git ls-remote and Hugging Face HEAD checks. No external LLM APIs; no paper code was run.",
+    "page_number_convention": "physical PDF page",
+    "note": "Quantitative numbers are authors' reported values, not reproduced. 'Not reported' means absent from the checked PDF/README."
+  },
+  "papers": [
+    {
+      "id": "meanflow",
+      "title": "Mean Flows for One-step Generative Modeling",
+      "arxiv": "2505.13447",
+      "source_pdf": "meanflow_2505.13447.pdf",
+      "pages": 16,
+      "problem": "Flow Matching models instantaneous velocity; coarse discretization of curved marginal flow is inaccurate. MeanFlow learns a time-interval average velocity for one-step (1-NFE) generation, trained from scratch with no teacher, distillation or curriculum.",
+      "core_equations": [
+        {"label": "Eq.3", "text": "u(z_t,r,t) = (1/(t-r)) * integral_r^t v(z_tau,tau) d tau", "role": "average velocity field", "cite": "p.3 Sec 4.1 Eq.3"},
+        {"label": "Eq.5-6", "text": "u(z_t,r,t) = v(z_t,t) - (t-r) d/dt u(z_t,r,t); d/dt u = v d_z u + d_t u", "role": "MeanFlow Identity", "cite": "p.4 Sec 4.1 Eq.5-6"},
+        {"label": "Eq.9-11", "text": "L(theta)=E||u_theta(z_t,r,t)-sg(u_tgt)||^2; u_tgt=v_t-(t-r)(v_t d_z u_theta + d_t u_theta); z_t=(1-t)x+t epsilon, v_t=epsilon-x", "role": "training objective with stop-gradient on the JVP-dependent target", "cite": "p.5 Sec 4.1 Eq.9-11"},
+        {"label": "Eq.12", "text": "z_r=z_t-(t-r)u_theta(z_t,r,t); 1-step z_0=epsilon-u_theta(epsilon,0,1)", "role": "sampling", "cite": "p.5 Eq.12"},
+        {"label": "Eq.13-19", "text": "v_cfg=omega v(.|c)+(1-omega)v(.); u_tgt=tilde v_t-(t-r)(tilde v_t d_z u_theta+d_t u_theta); tilde v_t=omega v_t+(1-omega)u_theta(z_t,t,t)", "role": "CFG treated as a field and baked into the 1-NFE model", "cite": "p.6 Sec 4.2 Eq.13-19"}
+      ],
+      "training": {
+        "objective": "MSE to stop-gradient target; equals Flow Matching when r=t. Default only 25% of samples have r!=t (Table 1a); adaptive weighted squared-L2 with p=1 default (Sec 4.3, Table 1e).",
+        "teacher_student": "None; single network trained from scratch.",
+        "stop_gradient": "sg(u_tgt), including the JVP term, avoids double backpropagation.",
+        "jvp": "d/dt u = JVP of u at (z_t,r,t) along tangent (v,0,1); one extra backward-like pass to inputs only. JAX B/4 0.045 -> 0.052 s/iter (~16% overhead) (p.16 B.4; p.5 says <20%). Wrong tangent collapses FID (Table 1b: 268.06 with (v,0,0) vs 61.06).",
+        "flow_map_or_curvature": "Learns average velocity over an interval; no separate flow-map head. Motivated by curvature of marginal velocity trajectories.",
+        "distribution_matching": "None.",
+        "guidance": "Field-level CFG (Eq.13-19), no extra NFE. Improved kappa mixing of conditional/unconditional target in Eq.20-21 (p.15).",
+        "algorithm": "Alg.1: sample t,r; e~N; z=(1-t)x+t e; v=e-x; u,dudt=jvp(fn,(z,r,t),(v,0,1)); u_tgt=v-(t-r)dudt; loss=metric(u-stopgrad(u_tgt)). Alg.2: x=e-fn(e,r=0,t=1)."
+      },
+      "architecture_changes": "DiT blocks untouched; add positional embeddings for two times (best default (t,t-r)), each through a 2-layer MLP then sum; adaLN-Zero kept (p.7 Sec 4.3; p.14 Table 4).",
+      "data_compute": {
+        "data": "ImageNet 256x256 class-conditional, from scratch; pretrained VAE latent 32x32x4; CIFAR-10 also.",
+        "training_setup": "DiT-XL/2 676M, 240 epochs, batch 256, constant lr 1e-4, Adam(0.9,0.95), ema 0.9999; XL+ 1000 epochs (p.9 Table 2; p.14 Table 4). B/4 ablation 80 epochs; CIFAR U-Net ~55M, 800K iterations, batch 1024.",
+        "hardware": "No GPU/TPU count stated. Acknowledgements Google TPU Research Cloud (p.10); JAX implementation; JVP benchmark on v4-8 TPUs (p.16 B.4)."
+      },
+      "main_results": [
+        "ImageNet 256x256: MeanFlow-XL/2 676M 1-NFE FID 3.43; 2-NFE 2.20 (p.9 Table 2).",
+        "1-NFE FID 3.43 vs Shortcut-XL/2 10.60, iCT-XL/2 34.24; still above multi-step SiT-XL/2+REPA 1.42 (p.9 Table 2).",
+        "CIFAR-10 1-NFE FID 2.92 without preconditioner (p.9 Table 3)."
+      ],
+      "caveats_limitations": [
+        "No Limitations section in the paper.",
+        "Image generation only, class-conditional benchmarks; no video or text-to-video evidence.",
+        "1-NFE worse than 2-NFE of same family (3.43 vs 2.20); one step is a compute-quality tradeoff.",
+        "Expensive training at scale; no GPU count; JVP not a cheap add-on to a frozen-backbone head.",
+        "No code URL in PDF; no weights linked in PDF."
+      ],
+      "official_code": {
+        "repo": "https://github.com/Gsunshine/meanflow",
+        "status": "JAX implementation of MeanFlow; cited as the public MeanFlow codebase in iMF p.9 footnote 2 and p.6 ('same public code'). GitHub API 2026-12-20: 633 stars, JAX implementation of MeanFlow.",
+        "training_scripts": "Public JAX repo exists per citation; not inspected file-by-file in this note.",
+        "weights": "No official pretrained weights identified in the paper; all experiments trained from scratch."
+      },
+      "citations": ["meanflow_2505.13447.pdf p.3-7 Sec 4.1-4.3 Eq.3-19", "p.8 Table 1", "p.9 Tables 2-3", "p.10 acknowledgement", "p.14 Table 4", "p.16 Sec B.4"],
+      "rtx3060_12gb": {"full_training_feasible": false, "transferable_use": "average-velocity idea; not a practical head-only objective without JVP."}
+    },
+    {
+      "id": "imf",
+      "title": "Improved Mean Flows: On the Challenges of Fastforward Generative Models",
+      "arxiv": "2512.02012",
+      "source_pdf": "imf_2512.02012.pdf",
+      "pages": 13,
+      "problem": "Original MeanFlow's target depends on the network's own JVP prediction (not a standard regression) and fixes CFG scale at training. iMF reformulates it as a v-loss reparameterized by an average-velocity network and treats guidance as conditioning.",
+      "core_equations": [
+        {"label": "Eq.8-12", "text": "V_theta(z_t)=u_theta(z_t)+(t-r) JVP_sg(u_theta; v_theta); L=E||V_theta-(e-x)||^2; v_theta = u_theta(z_t,t,t) (boundary) or auxiliary head", "role": "v-loss reparameterization with stop-gradient inside the prediction", "cite": "p.3-5 Sec 4.1 Eq.8-12, Alg.1"},
+        {"label": "Eq.15", "text": "V_theta(.|c,omega)=u_theta(z_t|c,omega)+(t-r)JVP_sg", "role": "guidance scale and CFG interval become network conditions Omega={omega,t_min,t_max}", "cite": "p.5 Sec 4.2 Eq.15"},
+        {"label": "Eq.17", "text": "v_tgt=(e-x)+(1-1/omega)[u_theta(z_t,t,t|c,omega)-u_theta(z_t,t,t|empty,omega)]", "role": "target with flexible guidance", "cite": "p.9 App.A Eq.17 / Alg.2"}
+      ],
+      "training": {
+        "objective": "MSE ||V_theta(z_t)-(e-x)||^2 (Eq.10). Equivalent to MF objective but target is instantaneous conditional velocity e-x and network-independent (more stable; Fig.3 shows original MF loss high variance/non-decreasing).",
+        "teacher_student": "None; single network from scratch.",
+        "stop_gradient": "sg on dudt output inside V_theta (JVP_sg); helpful, removing gives higher-order gradients (p.5).",
+        "jvp": "JVP(u_theta; v_theta) uses predicted marginal v_theta instead of conditional e-x (lower input-tangent variance). v_theta: boundary u_theta(z_t,t,t), or auxiliary v-head sharing most layers (last 8 unshared, auxiliary FM loss ||v_theta-(e-x)||^2; p.9 App.A).",
+        "flow_map_or_curvature": "Same average-velocity/MeanFlow identity as original; no new curvature parameterization.",
+        "distribution_matching": "None.",
+        "guidance": "Guidance as explicit conditioning (omega plus CFG interval), sampled during training; enables changing omega at inference and improves FID. At omega=1 recovers no-CFG.",
+        "algorithm": "Alg.1: v=fn(z,t,t); u,dudt=jvp(fn,(z,r,t),(v,0,1)); V=u+(t-r)stopgrad(dudt); error=V-(e-x). Alg.2 adds v_c,v_u and v_tgt CFG target."
+      },
+      "architecture_changes": "Multi-token in-context conditioning replaces adaLN-Zero: class 8 tokens; time, guidance, interval 4 tokens each; concatenated with image tokens; remove adaLN-Zero with zero-residual init; SwiGLU/RMSNorm/RoPE in stronger variants. iMF-B 89M vs MF-B 131M (p.6 Sec 4.3; p.7 Table 1c; p.9 Table 4).",
+      "data_compute": {
+        "data": "ImageNet 256x256 class-conditional; pretrained VAE latent 32x32x4; from scratch. No other tasks.",
+        "training_setup": "iMF-B 89M 640 ep; M 174M 640 ep; L 409M 640 ep; XL 610M 800 ep; batch 256 (ablation)/1024 (main); lr 1e-4; Adam(0.9,0.95); ema 0.9999; 10 epoch warmup. Auxiliary head depth 8, 8 class tokens, 4 tokens per other condition (p.9 Table 4).",
+        "hardware": "JAX/TPUs; no GPU/TPU count reported; TPU Research Cloud (p.10)."
+      },
+      "main_results": [
+        "ImageNet 256 1-NFE: iMF-XL/2 610M FID 1.72; iMF-L 409M 1.86; iMF-M 174M 2.27; iMF-B 89M 3.39 (p.7-8 Tables 2-3).",
+        "Ablations B/2: original MF 6.17 w/ CFG -> v-loss boundary 5.97 -> aux head 5.68 -> omega-condition 5.52 -> Omega 4.57 -> in-context 4.09 -> advanced blocks 3.82 -> 640ep 3.39 (p.7 Table 1).",
+        "Without CFG, boundary v-loss 32.69 -> 29.42 FID (p.7 Table 1a); removing adaLN-Zero cuts params 133M -> 89M (Table 1c)."
+      ],
+      "caveats_limitations": [
+        "No Limitations section in the paper.",
+        "ImageNet only; no video/camera/NVS validation.",
+        "Requires from-scratch JAX TPU-scale training; inherits JVP dependency and full-model backprop.",
+        "Auxiliary v-head adds training-time parameters (not used at inference)."
+      ],
+      "official_code": {
+        "repo": "https://github.com/Lyy-iiis/imeanflow (official iMF; GitHub API description 'Official Implementation of iMF', 374 stars, 2026-12-20); builds on https://github.com/Gsunshine/meanflow",
+        "status": "Code available per paper footnote 2 and GitHub metadata; not run here.",
+        "training_scripts": "Referenced via paper footnote; not inspected line-by-line.",
+        "weights": "No weights link in PDF; not verified."
+      },
+      "citations": ["imf_2512.02012.pdf p.3-5 Sec 4.1 Eq.8-12", "p.5 Sec 4.2 Eq.15-17", "p.6-7 Sec 4.3 Table 1", "p.7-8 Tables 2-3", "p.9 Table 4, App.A, footnote 2"],
+      "rtx3060_12gb": {"full_training_feasible": false, "transferable_use": "flexible-guidance conditioning and v-loss stability lesson; not a head-only method."}
+    },
+    {
+      "id": "anyflow",
+      "title": "AnyFlow: Any-Step Video Diffusion Model with On-Policy Flow Map Distillation",
+      "arxiv": "2605.13724",
+      "source_pdf": "anyflow_2605.13724.pdf",
+      "pages": 19,
+      "problem": "Consistency distillation maps endpoints z_t->z_0; repeated re-noising drifts off the PF-ODE and quality degrades as more sampling steps are used. AnyFlow learns flow maps f_theta(z_t,t,r)->z_r over arbitrary intervals and uses on-policy flow-map backward simulation so one model supports any step budget, causal and bidirectional.",
+      "core_equations": [
+        {"label": "Eq.1-2", "text": "dz_t/dt=v(z_t,t); f_theta(z_t,t,r) approx z_r, 1>=t>r>=0; f(z_t,t,t)=z_t", "role": "flow map definition", "cite": "p.5 Sec 3.1 Eq.1-2"},
+        {"label": "Eq.3", "text": "L(theta)=E||u_theta(z_t,r,t)-sg(u_tgt)||^2; u_tgt=v(z_t,t)-(t-r) du/dt; f=z_t-(t-r)u_theta", "role": "MeanFlow-style forward objective", "cite": "p.5 Sec 3.1 Eq.3"},
+        {"label": "Eq.4", "text": "du/dt approx [u(z_t+dt v, r, t+dt)-u(z_t-dt v, r, t-dt)]/(2 dt)", "role": "central finite difference replaces JVP; two extra forwards, FSDP-friendly", "cite": "p.6 Sec 3.1 Eq.4"},
+        {"label": "Eq.5", "text": "grad_theta L_DMD = -E_t,z[(s_real(z_t,t)-s_fake(z_t,t)) d f_theta(z)/d theta]", "role": "DMD gradient", "cite": "p.6 Sec 3.2 Eq.5"},
+        {"label": "Eq.6", "text": "u=(1/g)(u_c-(1-g) sg(u_empty))", "role": "guidance-fused prediction", "cite": "p.8 Sec 4.2.1 Eq.6"},
+        {"label": "Eq.7", "text": "w_{t,r}=1 if t=r else mu_{t=r}/(||Delta||^2+c); 50% batch t=r", "role": "adaptive loss reweighting for post-training", "cite": "p.9 Sec 4.2.1 Eq.7"},
+        {"label": "Eq.8 + Alg.2", "text": "f(z_t,t,q) approx f(f(z_t,t,r),r,q); rollout z_t=f(z_T,T,t), z_r=f(z_t,t,r), z_0=f(z_r,r,0), then re-noise and DMD", "role": "flow-map backward simulation; all 3 segments with grad", "cite": "p.8 Alg.2; p.10 Sec 4.2.2 Eq.8"}
+      ],
+      "training": {
+        "objective": "Stage 1: forward MeanFlow flow-map objective with finite-difference d/dt, guidance-fused prediction, adaptive reweighting. Stage 2: joint forward flow-map + DMD on on-policy student rollouts.",
+        "teacher_student": "Student = pretrained Wan2.1 video diffusion fine-tuned to flow-map (LoRA r=256). Stage 1 data synthesized by Wan2.1-T2V-14B (256K prompt-video pairs). Stage 2 real-score teacher = frozen pretrained multi-step Wan2.1 (bidirectional; causal student uses bidirectional teacher); fake score auxiliary trained on student samples.",
+        "stop_gradient": "u_tgt stop-grad in flow-map objective; guidance-fused u_empty stop-grad; DMD gradient passes through entire flow-map rollout (Alg.2 marks every transition 'with grad').",
+        "jvp": "None; central finite difference Eq.4 (two extra forwards) because JVP is expensive and not FSDP-compatible; code compute_central_difference in trainer_wan_anyflow_pretrain.py L235-251.",
+        "flow_map_or_curvature": "Two-time flow map f_theta(z_t,t,r) via averaged velocity u_theta; interpolated timestep conditioning g emb(t)+(1-g) emb'(r), g=0.25, emb' initialized from pretrained emb (p.8).",
+        "distribution_matching": "DMD reverse-KL via real vs fake scores (Eq.5); on-policy backward simulation with shortcuts; arbitrary step budgets.",
+        "guidance": "Fused into prediction Eq.6, so CFG can be omitted at test time; aligns with pretrained guidance scale.",
+        "algorithm": "Alg.1 Forward: sample t,r; z=(1-t)x+t e; v=e-x; u_c=fn(z,c,t,r), u_empty=fn(z,empty,t,r); u=(u_c-(1-g)stopgrad(u_empty))/g; finite-diff du/dt using z+=z+eps v, z-=z-eps v; u_tgt=v-(t-r)du/dt; loss=metric(u-stopgrad(u_tgt)). Alg.2 On-policy: sample s~Uniform(1..T), t~Uniform(1..s), r=t-T/s; z_T~N; z_t=f(z_T,c,T,t) with grad; z_r=f(z_t,c,t,r) with grad; z0=f(z_r,c,r,0) with grad; after re-noising z0 update via distribution matching."
+      },
+      "architecture_changes": "Wan2.1 in Diffusers + additional r timestep conditioning and LoRA rank 256. Causal/FAR: asymmetric patchify kernels (3 full-token chunks kernel 2, rest kernel 4), chunk sizes 1 then 3, KV-cache reuse (p.10-11 Sec 4.3).",
+      "data_compute": {
+        "data": "256K synthetic prompt-video pairs generated from Wan2.1-T2V-14B; up to 81 frames, 480x832 (p.12 Sec 5.1).",
+        "training_setup": "Stage 1: 1.3B 6000 iter, global batch 32, lr 5e-5; 14B 4000 iter, batch 16. Stage 2: 800 iter, lr 2e-6. LoRA rank 256 both stages. AdamW. Timestep weight Beta(2,1.5) default (p.12-13; p.14 Fig.10).",
+        "hardware": "Training-cost table on one node with 8x NVIDIA H100; Wan2.1-1.3B-T2V batch 16: forward FM 5.8 s/iter causal (9.7 bidir), +guidance 7.8/12.3, +finite diff 10.4/16.8; on-policy 4-step 53.1/51.2 s/iter (+15.7%/+22.5% vs consistency backward sim); 16-step 53.1/51.2 vs 93.8/96.6 (-43.4%/-47.0%) (p.15-16 Table 5)."
+      },
+      "main_results": [
+        "VBench T2V Overall (p.12 Table 3): AnyFlow-Wan2.1-T2V-1.3B 4-NFE 83.48, 32-NFE 83.96 (rCM 1.3B 4-NFE 82.51); 14B 4-NFE 84.04, 32-NFE 84.10 (rCM 14B 4-NFE 83.73).",
+        "Causal AnyFlow-FAR-Wan2.1-1.3B: 4-NFE 83.54, 32-NFE 83.96; causal 14B: 4-NFE 84.05, 32-NFE 84.41 (p.12 Table 3).",
+        "VBench-I2V: AnyFlow-FAR-Wan2.1-14B 4-NFE 87.87 vs Wan2.1-I2V-14B 50x2-NFE 87.71 (p.12 Table 4).",
+        "Ablation: flow-map backward simulation improves both 4 and 32 NFE; consistency backward simulation degrades at 32 NFE (p.5 Table 2; p.10)."
+      ],
+      "caveats_limitations": [
+        "Depends on external (synthetic) data for flow-map training; distribution shift vs base model can produce smoother textures (p.17 Limitations).",
+        "256K synthetic data generated by a 14B teacher may inherit teacher biases/artifacts.",
+        "On-policy refinement requires fake score and full-rollout backprop; 4-step simulation costs more than consistency simulation (+15.7%/+22.5% at 4 steps).",
+        "No official stats for 1-NFE quality/diversity; target is any-step video T2V/I2V, not driving NVS."
+      ],
+      "official_code": {
+        "repo": "https://github.com/NVlabs/AnyFlow (AnyFlow1.0/)",
+        "status": "Official, Apache-2.0, HEAD 4574824f514fbd34db6e67e4e80ba52dd31e254c (2026-12-20); 639 stars. Actual training code and YAML present.",
+        "training_scripts": ["AnyFlow1.0/anyflow/trainers/trainer_wan_anyflow_pretrain.py", "AnyFlow1.0/anyflow/trainers/trainer_wan_anyflow_onpolicy.py", "AnyFlow1.0/anyflow/trainers/trainer_far_wan_anyflow_pretrain.py", "AnyFlow1.0/anyflow/trainers/trainer_far_wan_anyflow_onpolicy.py", "AnyFlow1.0/options/train/anyflow/*/*/*.yml"],
+        "weights": "Hugging Face nvidia/AnyFlow-FAR-Wan2.1-1.3B-Diffusers, nvidia/AnyFlow-FAR-Wan2.1-14B-Diffusers, nvidia/AnyFlow-Wan2.1-T2V-1.3B-Diffusers, nvidia/AnyFlow-Wan2.1-T2V-14B-Diffusers (README, 2026-12-20); model_index.json HEAD 200 for 1.3B T2V."
+      },
+      "citations": ["anyflow_2605.13724.pdf p.1 abstract", "p.5-6 Sec 3.1 Eq.1-5", "p.7-9 Sec 4.2.1 Alg.1 Eq.6-7", "p.9-10 Sec 4.2.2 Alg.2 Eq.8", "p.12 Sec 5.1 Tables 3-4", "p.15-16 Table 5", "p.17 Limitations"],
+      "rtx3060_12gb": {"full_training_feasible": false, "transferable_use": "flow-map backward simulation and DMD structure; only detach/segment ideas relevant to local heads; full training needs multi-GPU."}
+    },
+    {
+      "id": "anyflow2",
+      "title": "AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression",
+      "arxiv": "2612.05524",
+      "source_pdf": "anyflow2_2612.05524.pdf",
+      "pages": 18,
+      "problem": "Prior joint trajectory+distribution distillation (including AnyFlow) still loses diversity because trajectory supervision is on data/noise-interpolated states while distribution matching is on student states, and guidance inside large transitions is insufficient. AnyFlow 2.0 applies both on the same on-policy student intermediate states via Distributional Trajectory Regression (DTR).",
+      "core_equations": [
+        {"label": "Eq.1", "text": "v_theta(q)=sum_{k=1}^K phi_k(q) b_{theta,k}; b_{theta,k}=H_{theta,k}(h_theta), h_theta=F_theta(x_t,t,r,c); fixed triangular basis; K=128, 2 queries per transition; K=1 reduces to linear step", "role": "continuous curvature head", "cite": "p.5 Sec 3.2.1 Eq.1; p.7 Table 4"},
+        {"label": "Eq.2", "text": "x_theta(q)=x_t+(q-t) sum_k bar_phi_k(t,q) b_{theta,k}, q<t; dx/dq=v", "role": "decoded intermediate state; path-integral consistent", "cite": "p.6 Eq.2"},
+        {"label": "Eq.3-5", "text": "L_DTR=L_VR+lambda_DM L_DM; L_VR=E||v_theta(q)-v_phi(sg[x_theta(q)],q,c)||^2; grad_theta L_DM=E[w_DM (d x_tilde_u/d theta)^T sg[s_psi(x_tilde_u,u)-s_phi(x_tilde_u,u)]]", "role": "joint velocity regression and distribution matching at same student query state", "cite": "p.6-8 Sec 3.2.2 Eq.3-5"},
+        {"label": "Eq.6", "text": "x_hat_0^{t,q}=x_theta(q)-q bar v_theta(t,q); x_tilde_u=(1-u)x_hat_0^{t,q}+u epsilon, u in (r,t); L_fake=E||v_psi^fake(sg[x_tilde_u],u;t,q,c)-(epsilon-sg[x_hat_0^{t,q}])||^2", "role": "parameterized fake score with local re-noising", "cite": "p.8 Sec 3.2.3 Eq.6"}
+      ],
+      "training": {
+        "objective": "Single-stage DTR: L_VR + lambda_DM L_DM with a DMD-style score difference; fake score trained by velocity regression. Teacher-query state detached; distribution term differentiable through student query state. DM warmup 200 it; student:fake 1:1; DM weight 1.0 for Wan T2V.",
+        "teacher_student": "Frozen diffusion teacher phi; student LoRA rank 256; fake-score LoRA rank 256. Causal pipeline: Stage 1 causal teacher training; Stage 2 DTR causal student init (replaces ODE init); Stage 3 bidirectional refinement with asymmetric DMD.",
+        "stop_gradient": "Teacher-query state x_theta(q) detached for L_VR; score difference in L_DM stop-grad; gradient flows through d x_tilde_u/d theta; fake loss targets detached (sg[x_tilde_u], sg[x_hat_0]).",
+        "jvp": "None. Continuous curvature head with basis functions gives velocities/states at arbitrary q from one backbone evaluation.",
+        "flow_map_or_curvature": "K=128 velocity bases, triangular basis, 2 queries per transition; inference can fuse output projections per interval so base per-step cost preserved (p.6).",
+        "distribution_matching": "Distribution matching (DMD-style score difference) at every student query q jointly with velocity regression; parameterized fake score with local re-noising range (r,t) and source range (t,q) conditioning.",
+        "guidance": "Frozen teacher guidance; teacher guidance 1.0-5.0 depending on model (Wan 5.0, FLUX.3 4.0); skip-layer guidance for Wan (Table 4).",
+        "algorithm": "Table 4: velocity bases 128, queries 2; student/fake LoRA 256; global batch 16 video / 32 image; AdamW; student and fake lr 5e-5; 1,000 it video, 3,000 it image; EMA power 0.1; fake-score warmup 200; 1:1 updates; DM weight 1.0 Wan, 2.0 H3; 16xGB200. Table 5 causal: 16xGB200; e.g. streaming render Stage1 50 it, Stage3 350 it, batch 4, fake lr 4e-7, student lr 2e-6."
+      },
+      "architecture_changes": "Continuous curvature head attached to DiT hidden features (K=128 bases, 2 queries), fixed triangular basis. Inference fuses output projections into one head per interval (p.6). Models: FLUX.1-Dev-12B, FLUX.3-Base-5.6B, Wan2.1-T2V-14B, H3-T2VA-33B, H3-Ref2VA-33B, SolarWM-H3 / SolarRenderer-H3.",
+      "data_compute": {
+        "data": "Data-free bidirectional distillation uses prompts/data only: t2i-prompts-3m (~250K), VidProM (~248K), Omni-R2V-derived Ref2VA-20K plus small self-collected; H3 prompts rewritten by Gemini-3.5-Flash; dataset dc-ai/AnyFlow2-Dataset. 1024^2 images, 480x832 Wan 81 frames, 768x1344 H3 124 frames (Table 4). Causal world model/streaming render uses SolarWM-Data / SolarRenderer-Data (Table 5).",
+        "training_setup": "Table 4 all 16xGB200: FLUX1 3,000 it batch 32; FLUX3 3,000 it batch 32; Wan 1,000 it batch 16; H3 T2VA/Ref2VA 1,000 it batch 16; student/fake LoRA r=256; bases 128, queries 2; lr 5e-5; warmup 200.",
+        "hardware": "16x NVIDIA GB200 (p.7 Tables 4-5; p.10 Sec 4.1). README: FLUX.1-Dev ~3.4 h (3,000 iter), FLUX.3-Base ~4.3 h, Wan2.1-T2V-14B ~8.0 h (1,000 iter), H3 T2VA ~14.0 h, H3 Ref2VA ~53.6 h."
+      },
+      "main_results": [
+        "Table 1 (H3-T2VA-33B, 4 NFE): Linear+VR MMD2 10.46, VBench 85.38; Linear+DTR 7.81, 85.54; Curvature+VR 12.82, 85.13; Curvature+DTR 7.24, 85.72. Curvature head without distribution matching is worse than linear+VR.",
+        "FLUX.1-Dev 4 NFE: GenEval 71.06, DPG-Bench 84.81, OneIG-EN 42.51 (p.9 Table 6).",
+        "Wan2.1-T2V-14B 4 NFE: VBench Overall 85.02 (AnyFlow 85.06, rCM 84.81); diversity V-JEPA L2 3.36 vs AnyFlow 2.68 (p.10 Table 7).",
+        "H3-T2VA 4 NFE Overall 85.45 (teacher 32-NFE 84.95; PDMD 85.72); H3-Ref2VA Overall 65.90 (teacher 65.95) (p.11 Table 8).",
+        "Video World Model Orbia Overall 76.37 vs AnyFlow 72.41, Causal Forcing 74.30 after bidirectional refinement (p.13 Table 9); Streaming render Gemini Elo 1404 vs causal SolarRenderer 1312, 4-NFE bidir SolarRenderer 1413 (p.14 Table 10)."
+      ],
+      "caveats_limitations": [
+        "Limitation (p.14): DTR costs more than pure velocity regression because of online auxiliary fake-score training; only 4-NFE systematically evaluated; 1-2 NFE quality/diversity/trajectory not systematically studied.",
+        "Checkpoints for comparison were partly selected by visual inspection, which may differ from benchmark-optimal checkpoints (p.10 Sec 4.1).",
+        "Pure distribution matching loses diversity (Table 2: V-JEPA L2 3.54 -> 2.26); curvature head without DM does not help (Table 1).",
+        "Scale: 16xGB200, backbones 5.6B-33B; no AnyFlow2 1.3B model in README."
+      ],
+      "official_code": {
+        "repo": "https://github.com/NVlabs/AnyFlow (AnyFlow2.0/)",
+        "status": "Official, Apache-2.0, HEAD 4574824f514fbd34db6e67e4e80ba52dd31e254c (2026-12-20); full training/eval code and configs.",
+        "training_scripts": ["AnyFlow2.0/anyflow/trainers/trainer_wan_anyflow2.py", "AnyFlow2.0/anyflow/trainers/trainer_flux1_anyflow2.py", "AnyFlow2.0/anyflow/trainers/trainer_flux3_anyflow2.py", "AnyFlow2.0/anyflow/trainers/trainer_minmax_h3_anyflow2.py", "AnyFlow2.0/anyflow/trainers/trainer_minmax_h3_ref2va_anyflow2.py", "AnyFlow2.0/options/train/anyflow2_*/*.yml"],
+        "weights": "Hugging Face dc-ai/AnyFlow2-LoRA-Collections: FLUX.1-Dev/AnyFlow2-FLUX.1-Dev-4step.pt, FLUX.3-Klevin-Base/..., Wan2.1-T2V-14B/AnyFlow2-Wan2.1-T2V-14B-4step.pt (HEAD 200, 2,460,773,611 B), H3-T2VA-33B/..., H3-Ref2VA-33B/... (README 2026-12-20). Dataset dc-ai/AnyFlow2-Dataset."
+      },
+      "citations": ["anyflow2_2612.05524.pdf p.1 abstract", "p.4 Table 1", "p.5-6 Sec 3.2.1 Eq.1-2", "p.6 Sec 3.2.2 Eq.3-5 Table 3", "p.7 Tables 4-5", "p.8 Sec 3.2.3 Eq.6", "p.10 Sec 4.1", "p.13-14 Tables 9-10, Limitations"],
+      "rtx3060_12gb": {"full_training_feasible": false, "transferable_use": "head-capacity question only: linear+VR is a strong baseline; curvature without DM can be worse; DTR needs fake score and 16xGB200."}
+    },
+    {
+      "id": "flashrender",
+      "title": "FlashRender: Few-Step Generative Rendering via Camera-Controlled Video MeanFlow",
+      "arxiv": "2609.03563",
+      "source_pdf": "flashrender_2609.03563.pdf",
+      "pages": 24,
+      "problem": "Multi-step generative rendering (source video + target camera trajectory -> retake) is costly. Coarse sampling causes sampling-step-dependent camera control, a discretization-error manifestation correlated with high denoising-trajectory curvature. FlashRender targets 4-NFE retakes.",
+      "core_equations": [
+        {"label": "Eq.8", "text": "L_RETA(theta,phi)=-E[1/N sum_n sim(h_phi(x_src^[n]), y_tgt^[n])]; y_tgt=sg(f_VGGT(V_tgt)) after global attention with camera tokens; L1=L_CFM+lambda L_RETA, lambda=0.1", "role": "representation transformation and alignment of source-video hidden states to frozen VGGT target-view features", "cite": "p.5 Sec 4.1 Eq.8"},
+        {"label": "Eq.4,9-11", "text": "du/dt finite diff with z_t+-delta_t = z_t +- delta_t u_theta(z_t,t,t|c); emb_{r,t}=g emb_t(t)+(1-g) emb_r(r), g=0.75; v_theta=u_theta+(t-r)d/dt u_theta; v_tgt=(epsilon-x)+(1-1/omega)[u_theta(z_t,t,t|c)-u_theta(z_t,t,t|empty)], omega=5; Delta=v_theta-v_tgt; w=1/(||Delta||^2+C); L_MF=sg(w)||Delta||^2; L2=L_MF+lambda L_RETA", "role": "Stage 2 iMF-style MeanFlow fine-tune", "cite": "p.4-6 Sec 3 Eq.4, Sec 4.2 Eq.9-11"},
+        {"label": "Eq.12-14", "text": "G_theta(z1)=T^theta_{0<-t1} o T^theta_{t1<-t2} o T^theta_{t2<-t3} o T^theta_{t3<-1}(z1), (t1,t2,t3)=(0.249,0.499,0.749); z_t=(1-t)x+t eps, f_real=F_teacher(z_t,t,c); z~_t=(1-t)z^_0+t eps, f_fake=F_teacher(z~_t,t,c); L_GAN=E softplus(-D(f_fake)); L_D=...; L3=L_DMD+0.03 L_GAN", "role": "Stage 3 fixed 4-step on-policy flow-map distillation plus DMD2-style adversarial loss", "cite": "p.6 Sec 4.3 Eq.12-14"},
+        {"label": "Eq.15", "text": "sigma_i=s u_i/(1+(s-1)u_i), s=5; t=max(sigma1,sigma2), r=min; r=t with prob 0.5, r=0 with prob 0.1", "role": "Stage 2 time-pair sampling", "cite": "p.16 App.A Eq.15"},
+        {"label": "Eq.16", "text": "C(t_i)=|| (z_hat_ti-z_hat_ti-1)/(t_i-t_i-1) - (X1-X0) ||^2", "role": "discretized trajectory curvature diagnostic", "cite": "p.17 Sec B Eq.16"}
+      ],
+      "training": {
+        "objective": "Three stages: Stage1 L_CFM + 0.1 L_RETA (multi-step FlashRender-MS); Stage2 iMF-style MeanFlow v-loss + 0.1 L_RETA; Stage3 L_DMD + 0.03 L_GAN (adversarial on frozen teacher features).",
+        "teacher_student": "Stage 1 fine-tuned from Wan2.1-1.3B-CamCtrl; RETA target features from frozen VGGT on GT target video. Stage 2 student initialized from Stage 1; its own velocity predicts JVP tangent; CFG target uses its own u_theta at t. Stage 3 student=Stage 2 MeanFlow; teacher=frozen Stage 1 multi-step (p.6; p.16); fake score initialized from teacher and fine-tuned on self-rollouts; discriminator on frozen teacher features. Stage 3 student/fake training does not use RETA.",
+        "stop_gradient": "RETA target features y_tgt stop-grad and VGGT frozen; Stage2 dudt stop-grad inside V, vtgt stop-grad; Stage3 fake-score input/targets stop-grad, teacher and discriminator feature extractor frozen; student rollout all 4 transitions with grad.",
+        "jvp": "Finite-difference central approx in Stage2 Eq.4, delta_t e.g. 0.005; shifted latents use u_theta(z_t,t,t|c); no torch.func JVP.",
+        "flow_map_or_curvature": "Stage2 MeanFlow with interpolated timestep conditioning g=0.75; RETA reduces trajectory curvature (Fig.3, Fig.8b) and step-dependent camera drift; curvature metric Eq.16.",
+        "distribution_matching": "Stage3 DMD (Eq.7) + DMD2-style GAN (Eq.13-14); fake-score model trained by CFM on self-rollout samples; discriminator D on frozen teacher features of real vs self-rollout. L3=DMD+0.03 GAN.",
+        "guidance": "Stage2 CFG baked into target vtgt with omega=5 (Eq.11); Stage1 multi-step also uses CFG=5 at inference.",
+        "algorithm": "Stage1: 20k it lr 1e-4 update relative camera pose encoding, self-attention, cross-attention; text dropout 0.1; RETA from 8th DiT block. Stage2: 20k it lr 3e-5 update timestep embedding, relative pose encoding, self/cross-attn; text dropout 0.1; RETA retained. Stage3: 5k it lr 1e-5; one student update per 4 fake/discriminator updates; student updates same params as Stage2, fake updates Stage1 params; no RETA in Stage3. Alg.1/2 p.16. Inference: sigma shift 5.0; source camera via ViPE if not given; BLIP captions (p.16)."
+      },
+      "architecture_changes": "Wan2.1-1.3B-CamCtrl fine-tune; source+target video latents concatenated along token axis with shared 3D RoPE and shared target-trajectory RoCE; add frame-wise source-to-target relative pose P_src^-1 P_tgt to source latents; RETA adds lightweight 3D-conv projection head h_phi on source hidden at 8th DiT block and uses frozen VGGT target features for cosine alignment. No explicit point cloud.",
+      "data_compute": {
+        "data": "MultiCamVideo (Bai et al., 2025a) + SynCamVideo (Bai et al., 2025b); all training videos 81 frames at 480x832; captions via BLIP; source camera via ViPE if not given; RETA target features from target videos via frozen VGGT (README; p.15-16 App.A).",
+        "training_setup": "Global batch size 8; Stage1 20k it lr 1e-4; Stage2 20k it lr 3e-5; Stage3 5k it lr 1e-5; one student update per four fake/disc updates; 50% t=r and 10% r=0 sampling; s=5 shift; RETA lambda 0.1; GAN lambda 0.03; CFG omega 5.",
+        "hardware": "8 x RTX PRO 6000 GPUs; all three stages ~2 weeks (p.15 App.A). Inference runtime 0.2 min at 4 NFE vs 6.5 min multi-step, single NVIDIA B200 at 480x832 (p.1; p.7 Table 1)."
+      },
+      "main_results": [
+        "DAVIS 500 cases, 4-NFE FlashRender: Aesthetic 0.5182, Imaging 0.6654, Dyn-MEt3R 0.8571, MEt3R 0.3071 (lower better), TransErr 0.0122, RotErr 1.236; multi-step FlashRender-MS (2x50 NFE): 0.5214/0.6625/0.8491/0.3059/0.0143/1.486 (p.7 Table 1).",
+        "Few-step baselines: ReDirector-FS Aesthetic 0.5038, TransErr 0.0179, RotErr 1.746; NeoVerse Imaging 0.6715 (higher than FlashRender) but weaker geometry/camera (p.7 Table 1).",
+        "Ablation Table 2: full FlashRender 0.5182/0.6654/0.8571/0.0122/1.236; w/o RETA 0.5150/0.6558/0.8513/0.0139/1.685; w/o MeanFlow (skip Stage2) 0.5132/0.6312/0.8444/0.0128/1.294; w/o distillation (skip Stage3) 0.5140/0.6580/0.8564/0.0143/1.311; DMD2 0.5166/0.6629/0.8447/0.0129/1.544.",
+        "Stage3 using L_DMD+L_MF (AnyFlow style) vs L_DMD+L_GAN: Aesthetic 0.5142 vs 0.5182, RotErr 1.427 vs 1.236 (p.18 Table 4).",
+        "DyCheck: FlashRender 4-NFE outperforms multi-step baselines in Aesthetic 0.4454, Dyn-MEt3R 0.8424, MEt3R 0.3323, but PSNR 10.47/LPIPS 0.669 slightly behind some multi-step (p.9 Table 3)."
+      ],
+      "caveats_limitations": [
+        "Explicit limitation (p.20 Sec C.4): performance degrades substantially at 2 NFE; MeanFlow mitigates discretization error less effectively at very low budgets and limits subsequent on-policy distillation.",
+        "Dynamic object localization still lags recent 4D reconstruction methods.",
+        "Training requires large multi-view datasets, 8 GPUs, ~2 weeks; uses target-video VGGT features and 81-frame 480x832 latents.",
+        "Evaluation is DAVIS/DyCheck retakes, not multi-camera driving/ego-vehicle occlusion; runtime claims on B200 only.",
+        "RETA's target-view features require ground-truth target videos during training; not an inference-time free lunch."
+      ],
+      "official_code": {
+        "repo": "https://github.com/byeongjun-park/FlashRender",
+        "status": "Official, Apache-2.0, HEAD fb8ac6b21a80e3d3befc9a0b664648b791e6ee75 (2026-12-20); 19 stars. Full training/eval code present.",
+        "training_scripts": ["train.py (Stage1)", "train_meanflow.py (Stage2)", "train_onpolicy.py (Stage3)", "inference.py", "evaluate.py", "configs/base.yaml", "flashrender_utils/vggt_alignment_loss.py", "download_model.py"],
+        "weights": "Hugging Face byeongjun-park/FlashRender: epoch_20.safetensors (1,543,319,280 B), meanflow_epoch_20.safetensors (1,582,672,592 B), onpolicy_epoch_5.safetensors (1,657,823,568 B); all HEAD 200 (2026-12-20). README gives three-stage commands."
+      },
+      "citations": ["flashrender_2609.03563.pdf p.1 abstract", "p.3-4 Sec3 Eq.1-7", "p.4-6 Sec4.1-4.3 Eq.8-14", "p.7 Table 1", "p.8 Table 2", "p.9 Table 3", "p.15-16 App.A Eq.15 Alg.1-2", "p.17 SecB Eq.16", "p.18 Table 4", "p.20 SecC.4 Limitation"],
+      "rtx3060_12gb": {"full_training_feasible": false, "transferable_use": "RETA/representation alignment idea and step-consistency/curvature diagnostics; full 3-stage training needs 8 GPUs and ~2 weeks."}
+    }
+  ],
+  "driverender_reference": {
+    "title": "DriveRender: Geometry-Grounded Autoregressive Generative Rendering for Driving Scenes",
+    "source_pdf": "paper.pdf",
+    "psr_eq9": {
+      "text": "v_j^*=(z^{tau_j}-z^T_{j,2})/(sigma_{tau_j}-sigma_{tau_{j+1}})",
+      "meaning": "Student's single-step velocity must equal the net displacement of two frozen-teacher updates over the same nested-schedule interval; MSE regression to stop-grad target.",
+      "cite": "paper.pdf p.5 Sec3.4; p.13 App.B.2 Eq.9; p.13-14 App.C",
+      "setup": "Preceding checkpoint frozen as teacher; student initialized from teacher weights; same scene conditions and ground-truth histories; budgets 32->16->8->4->2->1; only 32,16,8,4 stages have a reported 1,000 steps each; 2->1 budget not reported.",
+      "diff_vs_meanflow": "Finite-interval displacement target, no JVP, no two-time input; teacher needs two forward steps (2 NFE) per sample. Not a continuous flow map, only a fixed short interval."
+    },
+    "rollout_dmd_eq10": {
+      "text": "g_DMD=(z_hat_phi-z_hat_psi)/mean(|z_tilde-z_hat_psi|); student target=detach(z_tilde - g_DMD)",
+      "meaning": "Geometry-anchored autoregressive rollout DMD: sample S=3 consecutive windows from student self-rollout (15 latent frames); frozen bidirectional teacher and auxiliary denoiser phi predict clean latents under the same conditions; normalized by per-sample mean abs teacher residual.",
+      "cite": "paper.pdf p.5 Sec3.4; p.13 App.B.2 Eq.10; p.13-14 App.C",
+      "teacher_student_aux": "Frozen bidirectional teacher psi; auxiliary denoiser phi trained separately on detached student outputs with flow-matching loss; generated histories detached between windows; gradients only through exit-step evaluations of selected supervised windows. 400 steps, lr 2e-6 for generator and aux; 5 aux updates per generator update after 200 warm-up steps.",
+      "diff_vs_anyflow_flashrender": "Unlike AnyFlow/FlashRender, no flow-map/JVP/curvature head and no adversarial discriminator; on-policy rollout is segmented (3 windows) with scene geometry/reference anchors carried into teacher. Lighter teacher backprop than FlashRender Stage3 but still needs teacher + aux denoiser."
+    },
+    "training_data_compute": {
+      "sequences": "1,595 sequences (Waymo 798, nuScenes 700, PandaSet 97); 78,876 augmented video sequences; all five/six cameras; Qwen3-VL-8B-Instruct captions; 480x832.",
+      "supervised": "3 consecutive windows, 5 video latent frames/window, 3 history latent frames, 2 reference images; 1.3B and 14B; AdamW lr 1e-5; 20k steps at 384x672 then 10k at 480x832; text/geometry/camera dropout 0.2, refs 0.15; first-window history noise 0.8; point-cloud latent noise 0.5.",
+      "distillation": "Guidance distill 800 steps (w_text=2.0, w_g=1.5, lr 5e-6); PSR 1,000 steps per stage for 32,16,8,4 (lr 5e-6); rollout DMD 400 steps (lr 2e-6, 5 aux:1 generator, aux warmup 200).",
+      "hardware": "GPU count / total training compute not reported in the paper. Only inference timing: 121 frames (12s) on an NVIDIA H20 GPU (p.7 Table 2)."
+    },
+    "caveats": [
+      "PSR 2->1 steps/budget not reported (App.C lists only 32,16,8,4).",
+      "No error bars/multiple seeds for main table; code verification not done here.",
+      "Long 55s/60s claims mostly internal/qualitative; public quantitative range WOD 50/152 frames, nuScenes 18s.",
+      "Eq.10 requires a frozen bidirectional teacher and benefits from scene anchors; not equivalent to distilling an arbitrary one-step student with a simple fake score."
+    ],
+    "weights_status": "Official repo XUjiayi777/DriveRender (local clones 5606c4d/1179cbd); local V15 notes list 1.3b_2step.safetensors, 1.3b_4step.safetensors and 14B one-step weights; local project did not reproduce author training."
+  },
+  "local_baselines": {
+    "v15": {
+      "doc": "docs/versions/V15.md",
+      "what": "No new weights. Original 1.3b_2step.safetensors (951 DiT tensors), author fixed prompt, full conditions, original Wan VAE; Euler schedule 1->5/6->0 (two steps). Optional --refs adds input/wide source reference. Aligned to author inference geometry.",
+      "reported": [
+        "Old six-route projection: author fixed prompt, 1-step forced LPIPS 0.2432 / MAE 28.89 vs two-step LPIPS 0.2405 / MAE 23.39 (same conditions).",
+        "New six-route geometry, held-out front camera, author two-step: LPIPS 0.2413, MAE 23.73 (fixed prompt).",
+        "Two-step + source reference: LPIPS 0.2129, MAE 21.80 (old geometry).",
+        "Taito 832x480 37-frame follow ~69.75 s (~0.53 FPS), first batch ~32.24 s."
+      ]
+    },
+    "v21": {
+      "doc": "docs/versions/V21.md",
+      "what": "Freeze official 1.3B two-step backbone. Fit three linear ridge residual velocity heads: first window, teacher-history continuation, student-history continuation. 2 follow routes x 6 seeds x 3 heads = 36 fits, 1,200 feature rows total. Student history comes from a first-window head fitted on the same training set. Continuation teacher and student use the same history. Increments are added directly to original weights. No DMD, no backbone update.",
+      "reported": [
+        "All-one-step RGB error across three routes improved 16.06 -> 15.46 from V20 to V21; edge F1 0.8077 -> 0.8084; Shinagawa first-window error worsened 16.00 -> 16.22 (V21.md top summary).",
+        "V21 37-frame 320x192 total 4.136 s vs V20 4.148 s; first frame 2.077 s; difference ~12 ms, no reliable speedup; first frame ~5 ms slower (V21.md top table).",
+        "With source-ref two-step teacher, V21 one-step first/continuation MAE 15.17/15.70; V21-one-step-then-two-step 13.43; V21 two-step-first then one-step 15.17/10.00 (V21.md split table).",
+        "V21 only for 37-frame 320x192 window experiments; first window uses future observation; three routes are in-distribution for V21 re-evaluation."
+      ]
+    },
+    "v9_v10": {
+      "doc": "docs/versions/V9-V10.md",
+      "what": "Prior local proof that limited 3060 training works by caching the frozen prefix: only 266,304 trainable parameters (rank-16 low-rank FFN update + output layer), 60 windows, 840 AdamW updates; single-GPU 3060 peak 3,097/2,939 MiB, 114.4/101.3 s training. Not full MeanFlow/DMD."
+    },
+    "earlier_dmd_experiments": "V13/V16 local DMD tests did not give consistent gains (V15/V16 docs; V16: DMD improved LPIPS but worsened MAE on 19/20 frames). Treat DMD as requiring protocol-matched A/B."
+  },
+  "comparison": {
+    "eq9_vs_flowmap": "DriveRender Eq.9 is structurally an interval-average-velocity regression target from a frozen two-step Euler teacher, denominator sigma_start-sigma_end. MeanFlow/AnyFlow differentiate average velocity wrt t (JVP/finite difference) and learn a continuous two-time flow map. PSR avoids extra derivative computation and two-time conditioning, but needs a teacher two-step endpoint per sample and only covers fixed short intervals.",
+    "eq10_vs_onpolicy_dmd": "DriveRender Eq.10 and AnyFlow/FlashRender Stage3 all use on-policy DMD under a frozen teacher. DriveRender samples 3 consecutive windows (15 latent frames), uses a frozen bidirectional teacher with scene anchors, detaches generated history and only backprops selected window exit steps. AnyFlow uses full flow-map rollout with gradient and a fake score; FlashRender uses fixed 4-step full-gradient rollout plus GAN on frozen teacher features. DriveRender is lighter but still not a head-only method.",
+    "v21_vs_anyflow2_heads": "V21 linear ridge heads are closest to AnyFlow2's 'Linear + velocity regression' baseline and its frozen-backbone spirit, but V21 has no joint distribution matching, no fake score and only 1,200 feature rows. AnyFlow2 Table 1 warns that increasing to a curvature head without DM makes MMD worse (10.46 -> 12.82) and VBench lower (85.38 -> 85.13); do not copy curvature head blindly with limited data.",
+    "v15_vs_flashrender_reta": "V15 already aligns the official two-step baseline, author geometry and optional references. FlashRender RETA is training-time representation alignment requiring a frozen VGGT encoder and GT target-view videos; not a drop-in inference module. Usable low-cost part is step-consistency/curvature diagnostics and the lesson that condition-side inconsistency may dominate.",
+    "no_free_lunch": "V21 timing shows NFE 2->1 did not reliably reduce end-to-end latency at 320x192: conditional processing, VAE, denoise and host round-trip dominate. Any training claim must report end-to-end measured time, not only NFE/DiT time."
+  },
+  "rtx3060_12gb_assessment": {
+    "realistic": [
+      "Frozen V15/V21 backbone + precomputed features + small output heads (proven locally: V21 ridge heads; V9/V10 266,304-param last-layer LoRA, ~3 GB peak).",
+      "Eq.9-style teacher-two-step average-velocity target for a linear/low-rank residual head on cached features. This is a simplification, not full PSR: fixed two-step teacher, no backbone update, no 32->1 chain.",
+      "Small-capacity nonlinear/curvature head only as a controlled ablation (1-4 bases or small MLP), with held-out routes and multiple seeds; AnyFlow2 shows capacity alone can hurt.",
+      "Step-consistency/curvature diagnostics of existing two-step teacher and outputs (FlashRender Sec B Eq.16 idea) before changing losses.",
+      "Use V21-style separated first-window / teacher-history / student-history heads and student-history matched training."
+    ],
+    "multi_gpu_or_large_data": [
+      "MeanFlow/iMF full training: from-scratch ImageNet-scale DiT with JVP, hundreds of epochs, batch 256-1024; JAX/TPU.",
+      "AnyFlow 1.0: 256K synthetic 81-frame 480x832 pairs, Wan2.1 1.3B/14B, LoRA r=256, two extra forward passes per step, on-policy rollout backprop + fake score; 8xH100 timing; not 12 GB feasible.",
+      "AnyFlow 2.0: 16xGB200, 5.6B-33B backbones, curvature head K=128 + DTR + parameterized fake score; 1,000-3,000 iter; no 1.3B variant.",
+      "FlashRender: 8xRTX PRO 6000, ~2 weeks, 81-frame 480x832, 20k+20k+5k iter, VGGT features + third 1.3B-scale fake-score/discriminator pathway.",
+      "DriveRender official distillation: 1,595 sequences / 78,876 augmented sequences, 1.3B/14B, 20k+10k supervised plus 800+4x1000+400 distill steps; GPU count not reported."
+    ],
+    "do_not_copy_blindly": [
+      "JVP/finite-difference average-velocity training: wrong tangent destroys FID (MeanFlow Table 1b); FSDP-scale video implementations use central differences with extra passes. With a frozen two-step teacher, Eq.9 target is simpler and safer first.",
+      "Curvature/continuous head without distribution matching: AnyFlow2 Table 1 shows Curvature+VR worse MMD/VBench than Linear+VR; needs DTR/fake score and large scale.",
+      "DMD without fake score, teacher type match and many samples: DM-only loses diversity (AnyFlow2 Table 2); V13/V16 local DMD inconsistent. DriveRender Eq.10 uses a frozen bidirectional teacher and scene anchors, not the local 1.3B one-step network.",
+      "Fixed CFG baked into target: iMF Fig.4 shows optimal guidance shifts with training length/NFE; validate omega and prompt/ref conditions separately.",
+      "FlashRender RETA / VGGT alignment as a drop-in: training-only, needs GT target-view videos and a frozen VGGT; not feasible without data/compute.",
+      "Treating lower NFE as guaranteed speedup: V21 shows ~12 ms total difference and +5 ms first frame at 320x192; measure end-to-end.",
+      "Cross-paper metric comparisons: VBench/FID/DAVIS numbers are not comparable to local held-out MAE/LPIPS."
+    ],
+    "minimal_experiment_order": [
+      "Freeze evaluation protocol: V15 two-step+source-ref teacher/quality reference; three routes equal-weight, multiple seeds; separate first/continuation windows; keep held-out routes out of fits.",
+      "Cache V15 features/shapes, original outputs, two-step teacher latents z^1, z^(5/6), endpoints and two-window histories; reuse V21 1,200-row feature matrix if possible, do not retrain backbone.",
+      "Implement Eq.9-target linear ridge head using frozen two-step teacher: compute v*=(z^tau_j - z^T_{j,2})/(sigma_j - sigma_{j+1}); compare with V21 endpoint heads on held-out routes; report params, fit time, peak VRAM.",
+      "Try small nonlinear head (2-layer MLP or 2-4 triangular bases) at ~V9/V10 parameter scale; stop if it does not beat linear on held-out data.",
+      "Diagnostic only: compare 1/2/4-step outputs and trajectory curvature (FlashRender Eq.16) on fixed windows; if condition drift dominates, fix geometry/condition first.",
+      "Only after positive head results: cached-prefix LoRA (V9/V10 style) with Eq.9 supervision; do not start full Eq.10 DMD/MeanFlow/AnyFlow/FlashRender training on 3060."
+    ]
+  },
+  "official_repositories": {
+    "NVlabs/AnyFlow": {
+      "url": "https://github.com/NVlabs/AnyFlow",
+      "checked_at": "2026-12-20",
+      "stars": 639,
+      "license": "Apache-2.0",
+      "head": "4574824f514fbd34db6e67e4e80ba52dd31e254c",
+      "keys": ["AnyFlow1.0/ with 4 trainers, configs, demo, LoRA conversion", "AnyFlow2.0/ with 7 trainers, 5 train configs", "weights on HF nvidia/AnyFlow-* and dc-ai/AnyFlow2-LoRA-Collections", "dataset dc-ai/AnyFlow2-Dataset"],
+      "code_evidence": ["AnyFlow1.0/anyflow/trainers/trainer_wan_anyflow_pretrain.py: compute_central_difference L235-251, guidance fusion L292-300, loss L302-316", "AnyFlow2.0/anyflow/trainers/trainer_wan_anyflow2.py: rollout states L132-216, distribution_loss L237-248, fake_loss L250-254, trajectory+distribution L286-296"]
+    },
+    "byeongjun-park/FlashRender": {
+      "url": "https://github.com/byeongjun-park/FlashRender",
+      "checked_at": "2026-12-20",
+      "stars": 19,
+      "license": "Apache-2.0",
+      "head": "fb8ac6b21a80e3d3befc9a0b664648b791e6ee75",
+      "keys": ["train.py Stage1", "train_meanflow.py Stage2", "train_onpolicy.py Stage3", "inference.py / evaluate.py", "configs/base.yaml", "VGGT code + vggt_alignment_loss.py", "download_model.py"],
+      "checkpoints_hf": {"epoch_20.safetensors": 1543319280, "meanflow_epoch_20.safetensors": 1582672592, "onpolicy_epoch_5.safetensors": 1657823568, "all_head_200": true}
+    },
+    "meanflow_code": {"url": "https://github.com/Gsunshine/meanflow", "status": "JAX MeanFlow implementation; cited in iMF p.9 footnote 2; 633 stars per GitHub API; no weights verified"},
+    "imf_code": {"url": "https://github.com/Lyy-iiis/imeanflow", "status": "GitHub description 'Official Implementation of iMF'; 374 stars per GitHub API; no weights verified"}
+  },
+  "verification_command_notes": [
+    "PDF text extracted with pypdf 6.19.0 (MeanFlow/iMF) and pypdfium2 (anyflow, anyflow2, flashrender; pypdf crashed on anyflow PDF).",
+    "GitHub API used for repo metadata and recursive tree; raw.githubusercontent.com for README and trainer files.",
+    "git ls-remote used for HEAD commit SHAs; Python urllib HEAD used for HF checkpoint existence/size (HTTP 200).",
+    "No external LLM APIs were used."
+  ]
+}

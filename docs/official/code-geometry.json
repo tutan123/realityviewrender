@@ -1,0 +1,858 @@
+{
+  "schema": "driverender.official.code-geometry.audit.v1",
+  "meta": {
+    "title": "DriveRender RealityView 几何/观测构建源码审计",
+    "audit_date": "2026-12-20",
+    "repo_root": "F:\\AgenticRobot\\driverender_github\\DriveRender-official",
+    "outer_commit": "1179cbdd0229e3dc89946d66f1fa25508086a627",
+    "nested_commit": "1179cbdd0229e3dc89946d66f1fa25508086a627",
+    "nested_repo": "F:\\AgenticRobot\\driverender_github\\DriveRender-official\\DriveRender",
+    "paper_pdf": "F:\\AgenticRobot\\driverender_github\\DriveRender.pdf",
+    "scope": [
+      "outer realityview/render.py, prepare.py, trajectory.py, vehicle.py, config.py, config/*.yaml, evaluate.py, inference.py",
+      "outer realityview/streaming/* all eight source files",
+      "outer realityview/preprocessing/* and datasets/*",
+      "outer preprocess/ entry points and converters, scripts/ entry points",
+      "nested driverender inference-side consumers of geometry: cli.py, dataset.py, rollout.py, wan_video_driverender.py, utils/geometry/camera.py",
+      "README.md, inference.py, pyproject.toml and README/preprocess docs for actual run semantics"
+    ],
+    "methods": [
+      "read tool line-numbered full reads for core files",
+      "git rev-parse / ls-files / status / hash objects for layout",
+      "SHA-256 recursive comparison of outer vs nested duplicates",
+      "pypdf extraction from local DriveRender.pdf (no network)",
+      "read-only npz schema inspection of bundled examples"
+    ],
+    "no_network": true,
+    "no_model_api": true,
+    "gpu_runs": false,
+    "official_code_modified": false,
+    "files_written": [
+      "docs/official/code-geometry.md",
+      "docs/official/code-geometry.json"
+    ]
+  },
+  "citation_conventions": {
+    "outer": "`outer:path:lines` means F:\\AgenticRobot\\driverender_github\\DriveRender-official\\path lines lines (1-based, read-tool line numbers).",
+    "nested": "`nested:path:lines` means F:\\AgenticRobot\\driverender_github\\DriveRender-official\\DriveRender\\path lines lines. For geometry duplicated files the outer copy was cited; for the driverender package the nested clone copy driverender/... is cited.",
+    "paper": "`paper p.N §...` refers to local DriveRender.pdf extracted with pypdf; not an upstream source file."
+  },
+  "layout_and_entrypoints": {
+    "git_and_case_collision": {
+      "finding": "outer and nested are two git worktrees/clones at the same commit. On this Windows host the outer tracked directory driverender/ and the nested clone directory DriveRender/ are the same path (case-insensitive), so outer tracked driverender files appear at DriveRender/cli.py etc and the nested clone package appears at DriveRender/driverender/cli.py. This is a local checkout artifact, NOT an upstream bug.",
+      "evidence": [
+        "git -C outer rev-parse HEAD => 1179cbdd0229e3dc89946d66f1fa25508086a627; git -C outer/DriveRender rev-parse HEAD => same",
+        "git -C outer status --short only reports ?? DriveRender/",
+        "outer git ls-files contains driverender/*, realityview/*, preprocess/*, scripts/*, tests/*; outer ls-files count 745",
+        "nested git ls-files count also 745; nested git status reports outer-owned root files as untracked",
+        "SHA-256 equality verified for DriveRender/cli.py == DriveRender/driverender/cli.py, rollout.py, dataset.py, pipelines/wan_video_driverender.py",
+        "recursive SHA-256 comparison over realityview(653 files), preprocess(38), tests(7), scripts(2): 0 mismatches"
+      ],
+      "do_not_report_as_bug": true
+    },
+    "inference_entry": {
+      "file": "outer:inference.py:1-7",
+      "chain": "python inference.py -> driverender.cli:main. The package is tracked as outer driverender/ and locally visible as DriveRender/cli.py; nested readable copy is DriveRender/driverender/cli.py.",
+      "pyproject_scripts": "outer:pyproject.toml:30-32 driverender=driverender.cli:main; driverender-preprocess=preprocess.cli:main",
+      "pyproject_packages": "outer:pyproject.toml:37-39 include driverender*, preprocess*, realityview*; package-data 41-49",
+      "deps_note": "pyproject lists base torch/numpy/transformers etc; opencv/scipy/numba/trimesh/triton are supplied by requirements.txt (outer:requirements.txt:1-23), so README says pip install -r requirements.txt (outer:README.md:50-58)."
+    },
+    "readme_install": [
+      "outer:README.md:43-58: clone, conda py3.12, pip install -r requirements.txt, BF16 NVIDIA GPU",
+      "outer:README.md:60-72: optional FlashAttention via scripts/install.py --attention-only; check_environment.py",
+      "outer:README.md:74-80: externally clone Pi3 into 3rdparty/Pi3 (pip editable) and gmos into 3rdparty/gmos; neither vendored (3rdparty absent)",
+      "outer:README.md:82-98: DriveRender 14B checkpoints 1/2/4-step and 1.3B 2-step; 3rdparty checkpoints Pi3X/GMOS-S lines 112-130; shared Wan VAE/T5/tokenizer lines 100-110",
+      "outer:README.md:183-193: streaming/offline preparation downloads executive-sedan.glb to checkpoints/realityview/sedan.glb; README says skip for the precomputed example"
+    ],
+    "run_paths": [
+      {
+        "name": "lane_change_prepared",
+        "command": "python inference.py --shift-m -3 --scene 001 --model 14b --steps 1  (or --cases examples/shift_3m.json ...)",
+        "chain": "root inference.py -> driverender.cli.main -> read examples manifest -> run_cases -> inspect_input -> load_generation_pipeline -> rollout.generate -> imageio mp4",
+        "refs": ["outer:README.md:138-173", "nested:driverender/cli.py:206-242", "nested:driverender/cli.py:245-350"],
+        "notes": "Requires prepared data/waymo_shifts from HuggingFace dataset; only non-RealityView case writes run.json because cli.py:329-330 skips RealityView. Default output outputs/driverender/<model>_<steps>step/<case_id>/generated.mp4 and run.json for lanechange."
+      },
+      {
+        "name": "realityview_prepared_example",
+        "command": "python -m realityview.inference --config realityview/config/examples.yaml --scene 161 --model 1.3b --steps 2",
+        "chain": "realityview.inference.main -> add_options(allow_input_dir=True)+add_prepared_options -> configuration -> examples.yaml prepared_inputs resolved relative to cfg file -> case dict type realityview -> driverender.cli.run_cases -> inspect_input -> load_sample -> rollout.generate",
+        "refs": ["outer:README.md:195-204", "outer:realityview/inference.py:10-46", "outer:realityview/config.py:249-264", "nested:driverender/cli.py:245-350"],
+        "notes": "No Pi3X/GMOS/vehicle is run; it consumes bundled frames_pc/camera_pose.npz/masks.npz. --scene accepts 161,353,000,001 per examples.yaml. --dry-run CPU validation only. Output default outputs/driverender/1.3b_2step/<folder.parent>_<folder.name>/generated.mp4. RealityView uses fixed prompt in realityview/__init__.py:36-39 and has no reference frames."
+      },
+      {
+        "name": "realityview_example_short",
+        "command": "--example (realityview.inference only) selects HERE/examples/argoverse2/161_preview (17 frames)",
+        "refs": ["outer:realityview/config.py:151-157", "outer:realityview/inference.py:18-27", "outer:tests/test_realityview_inference.py:26-29"],
+        "notes": "preview has 17 frames and is not listed in examples.yaml; command with --trajectory follow etc rejected because prepared inputs have fixed projections (config.py:233-246)."
+      },
+      {
+        "name": "realityview_streaming",
+        "command": "python -m realityview.streaming --config realityview/config/argoverse2.yaml --scene 161 --trajectory follow --align-lidar --num-frames 159 --model 1.3b --steps 2 --reconstruction-device cuda:0 --generation-device cuda:0 --cache-dir outputs/streaming_single/cache --output outputs/streaming_single --overwrite",
+        "refs": ["outer:README.md:206-285", "outer:realityview/streaming/__main__.py:13-92", "outer:realityview/streaming/plan.py:18-57", "outer:realityview/streaming/pipeline.py:41-155"],
+        "notes": "Full Pi3X reconstruction and generation in one command; requires processed/raw dataset YAML paths, CUDA/BF16, weights. default --num-frames 80, minimum 17. --dry-run prints schedule without files/weights. --cache-only fails if any window missing. Output args.output/streaming/<dataset>/<scene_label>/<trajectory>_f<count>_single_rope_graph/generated.mp4."
+      },
+      {
+        "name": "offline_prepare",
+        "command": "python -m realityview.prepare --config ... --scene ... [--depth-only] [--depth-cache ...]",
+        "refs": ["outer:realityview/prepare.py:160-217", "outer:realityview/config.py:139-294"],
+        "notes": "Runs Pi3X, GMOS-S, LiDAR alignment, projection, vehicle layer and writes input_root(cfg)/<scene>. prepare_scene precheck refuses existing non-depth-only folder. New depth/GMOS intermediates created in this mode live in TemporaryDirectory and disappear afterward unless preexisting or --depth-only."
+      },
+      {
+        "name": "dataset_preprocess",
+        "command": "python -m preprocess --dataset {argoverse2,nuscenes,pandaset,waymo} --data_root ... --target_dir ... [--split_file ... --process_keys ...]",
+        "refs": ["outer:preprocess/cli.py:16-87", "outer:preprocess/preprocessing.md:12-135"],
+        "notes": "Separate SDK environments per dataset documented in preprocessing.md; writes processed scene schema used by RealityView streaming/prepare. --process_keys default includes objects,dynamic_masks; however RealityView reads neither (uses GMOS-S instead)."
+      }
+    ],
+    "scripts": [
+      {"path": "scripts/check_environment.py", "lines": 48, "what": "checks CUDA/BF16 matmul, imports driverender, fused RoPE equality, ffmpeg", "refs": "outer:scripts/check_environment.py:10-44"},
+      {"path": "scripts/install.py", "lines": 179, "what": "--attention auto/fa2/fa3/sdpa; --attention-only skips requirements; downloads pinned FA source unless cached; auto catches optional failure", "refs": "outer:scripts/install.py:145-179"}
+    ]
+  },
+  "data_contracts": {
+    "offline_prepared_scene": {
+      "frames_pc": "T PNG 832x480 RGB of projected/filled point cloud + composited car; names 0000.png..; written BGR reversal by cv2. Ref outer:realityview/prepare.py:130-149",
+      "camera_pose.npz": {"cam_c2w_world": "float64 (T,4,4), target camera c2w in first-ego-normalized world (absolute)", "intrinsics": "float64 (T,4) [fx,fy,cx,cy] at 832x480 target, derived from trajectory follow/orbit K", "ref": "outer:realityview/prepare.py:133-137"},
+      "masks.npz": {"shape": "(T,480,832) integer", "alpha": "np.packbits(masks), uint8 flat bitstream, bool coverage = point cloud coverage OR visible car (opacity>0.05)", "dynamic": "np.packbits(motions), uint8 flat bitstream; dynamic&ok OR visible car", "refs": ["outer:realityview/prepare.py:138-157", "outer:realityview/render.py:154-163"]},
+      "meta": "none is written by prepare; dataset.inspect_input creates synthetic meta type realityview with scene=folder.name, num_frames/height/width from masks shape if meta.json missing (nested:driverender/dataset.py:45-62)"
+    },
+    "streaming_cache_window_npz": {
+      "rgb": "uint8 (B,480,832,3) real frame window only",
+      "alpha": "packed bits uint8 length B*480*832/8, unpack to bool coverage",
+      "dynamic": "packed bits uint8 same; read_window requires dynamic subset of coverage",
+      "intrinsics": "floating (B,4) at 832x480, float32 in writer",
+      "poses": "floating (B,4,4) target c2w RELATIVE to first target (=identity at frame 0), float32 in writer",
+      "file": "{start:06d}-{stop:06d}.npz; always real-frame stop=min(plan stop,count); padding only at read time by repeating last real frame for stop>count",
+      "refs": ["outer:realityview/streaming/cache.py:40-95", "outer:realityview/streaming/reconstruction.py:58-62,93-98"]
+    },
+    "model_sample": {
+      "offline_loader": "dataset.load_sample: cam_c2w_world anchored by inv(target[0])@target (float32); source_cam_c2w=None for RealityView; intrinsics float32; alpha/dynamic unpackbits count=prod(shape); point_cloud_video=frames_pc; history_video=None for RealityView",
+      "streaming_loader": "streaming.generate passes cache frames directly to generate_windows (source returns rgb,alpha,motion,intr,poses); poses already relative; no dataset.load_sample",
+      "reference_frames": "RealityView: sample history_video is None -> rollout.generate indices=[] and references=None for all windows. Only non-RealityView (frames_src) path uses 2 refs per window.",
+      "refs": ["nested:driverender/dataset.py:161-195", "nested:driverender/rollout.py:16-34,65-78,81-121", "nested:driverender/pipelines/wan_video_driverender.py:11-17"]
+    }
+  },
+  "modules": [
+    {
+      "path": "realityview/render.py", "root": "outer", "lines": 163,
+      "role": "核心投影/遮挡/填洞/合成：深度反投影为带色点云，splat到目标相机，Eq2选择性静态历史补洞，叠加车层。",
+      "key_functions": [
+        {"name": "splat(points,colors,moving,k)", "lines": "12-43", "returns": "(rgb float32累加, zbuf float32 min-z, weights float32, motion float32 weighted moving)"},
+        {"name": "unproject(data,images,*,filter_flying_points=False)", "lines": "46-61", "returns": "(xyz [C,h,w,3] float32 world, colors uint8 RGB resized, valid bool)"},
+        {"name": "_transform_axis(row,x,y,z)", "lines": "64-66", "returns": "row dot [x,y,z,1] float (njit inline)"},
+        {"name": "fill_static(points,colors,moving,view,k,source,owner,rgb,zbuf)", "lines": "70-95", "returns": "None; in-place owner/rgb/zbuf update for static points of one source"},
+        {"name": "eligible_holes(seen,min_area,diameter)", "lines": "97-107", "returns": "bool mask of missing pixels surviving ellipse-opening and connected-component area>=min_area"},
+        {"name": "source_indices(t,count,history_frames)", "lines": "110-114", "returns": "ordered source indices: causal reversed(t-history..t-1) or bidir sorted by abs(j-t) stable (t-1,t+1,t-2,t+2...)"},
+        {"name": "project(clouds,t,target,k,*,coverage_warping=True,hole_thresholds=HOLE_PRESETS['large'],history_frames=None)", "lines": "117-151", "returns": "((rgb uint8, z float32, seen bool, motion bool), coverage dict)"},
+        {"name": "composite(point_view,vehicle)", "lines": "154-163", "returns": "(rgb uint8, alpha bool, motion bool)"}
+      ]
+    },
+    {
+      "path": "realityview/prepare.py", "root": "outer", "lines": 217,
+      "role": "离线构建流水线：从深度缓存/GMOS/LiDAR/轨迹到点云投影、车层、PNG/NPZ；含独立逐帧模式（streaming复用）。",
+      "key_functions": [
+        {"name": "projection_stream(cfg,inputs,cache,gains,*,independent=False)", "lines": "25-117", "returns": "(target[T,4,4], intr[T,4], generator single(t) if independent else frames generator)"},
+        {"name": "render_scene(cfg,s,cache,folder)", "lines": "120-157", "returns": "None; writes frames_pc/*.png, camera_pose.npz, masks.npz"},
+        {"name": "prepare_scene(cfg,scene,depth_cache=None,depth_only=False)", "lines": "160-193", "returns": "None; depth cache or prepared input folder on disk"},
+        {"name": "main()", "lines": "196-217", "returns": "None (CLI)"}
+      ]
+    },
+    {
+      "path": "realityview/trajectory.py", "root": "outer", "lines": 53,
+      "role": "RealityView target相机轨迹：follow固定后上方追车/俯视，orbit从camera0 mount过渡后绕ego四段90度旋转。",
+      "key_functions": [
+        {"name": "ease(x)", "lines": "7-8", "returns": "0.5-0.5*cos(pi*clip(x,0,1)) float"},
+        {"name": "axis(angle,pitch)", "lines": "11-15", "returns": "3x3 camera-to-ego rotation with columns [right, down, forward]"},
+        {"name": "follow(ground,count=80)", "lines": "24-29", "returns": "(cams[T,4,4] tiled, Ks[T,3,3] tiled, zeros(count) unused yaw)"},
+        {"name": "orbit(mount,ground,k0,count=80)", "lines": "32-53", "returns": "(cams[T,4,4], focals[T,3,3] linearly lifted intrinsics, yaw[T] degrees unused by prepare)"}
+      ]
+    },
+    {
+      "path": "realityview/vehicle.py", "root": "outer", "lines": 154,
+      "role": "无学习参数的车模型层：GLB换轴/换色；透视校正barycentric栅格化2x超采样；软接触阴影。",
+      "key_functions": [
+        {"name": "raster(vertices,colors,faces,K,height,width)", "lines": "9-50", "returns": "(rgb float32, depth float32 z-buffer inf where empty)"},
+        {"name": "layer(car,camera_in_ego,intrinsics,ground=0.0,scale=2)", "lines": "53-101", "returns": "(rgb uint8, alpha float32 [0,1], depth float32 min-pooled z inf, shadow float32)"},
+        {"name": "load_black_car(asset,paint_color=(0.035,0.040,0.050))", "lines": "104-154", "returns": "(vertices, normals, colors[0,1] RGB, faces, gloss flags)"}
+      ]
+    },
+    {
+      "path": "realityview/config.py", "root": "outer", "lines": 294,
+      "role": "所有CLI/路径/阈值/模式校验与命名；不是纯配置常量，含hole/history/dataset/resolve验证。",
+      "key_functions": [
+        {"name": "validate_dataset(cfg)", "lines": "18-34", "returns": "None or ValueError (dataset in argoverse2/nuscenes/pandaset; depth_model pi3x; motion_source gmos_s; nuScenes test names)"},
+        {"name": "mode(cfg)", "lines": "37-43", "returns": "str pi3x_knn or pi3x"},
+        {"name": "hole_filter(cfg)", "lines": "46-66", "returns": "(area,diameter) or None when coverage_warping false; validates int ranges"},
+        {"name": "frame_count(cfg)", "lines": "69-73", "returns": "int >=17 default 80"},
+        {"name": "min_confidence(cfg)", "lines": "76-80", "returns": "float [0,1] default 0.1"},
+        {"name": "depth_root(cfg)", "lines": "83-86", "returns": "Path output_root/pi3x_pose_depth_conf[_f<count>]"},
+        {"name": "history_limit(cfg)", "lines": "89-99", "returns": "int for causal or None bidirectional; 'all' -> frame_count-1"},
+        {"name": "ground_height(cfg)", "lines": "102-108", "returns": "float ground z default -0.4 pandaset else 0.0"},
+        {"name": "input_root(cfg)", "lines": "111-136", "returns": "Path prepared projection root encoding trajectory/alignment/confidence/flags/holes/causal/count"},
+        {"name": "add_options(parser,*,allow_input_dir=False,single_frame=False)", "lines": "139-193", "returns": "None; adds argparse options and single_frame defaults"},
+        {"name": "configuration(parser,args)", "lines": "196-230", "returns": "cfg dict or {'prepared_inputs': folders}"},
+        {"name": "check_fixed_projection(parser,args)", "lines": "233-246", "returns": "None or parser.error for overrides on prepared inputs"},
+        {"name": "prepared_inputs(parser,args,paths)", "lines": "249-264", "returns": "list[Path] resolved against config file dir"},
+        {"name": "resolve_scenes(cfg,scenes)", "lines": "267-283", "returns": "list canonical scene ids (AV2 index->UUID, dedup)"},
+        {"name": "valid_scene_id(cfg,scene)", "lines": "286-294", "returns": "bool (AV2 UUID regex, otherwise 3 decimal digits; nuScenes <150)"}
+      ]
+    },
+    {
+      "path": "realityview/evaluate.py", "root": "outer", "lines": 101,
+      "role": "仅评价raw depth vs KNN depth correction的held-out静态LiDAR anchor absrel，不运行生成模型。",
+      "key_functions": [
+        {"name": "compare(cfg,scene_id,seed)", "lines": "17-76", "returns": "dict dataset/scene/seed/depth_model/min_depth_confidence/n/absrel{raw,knn}/local_fraction/per_camera_frame rows"},
+        {"name": "main()", "lines": "79-101", "returns": "None; writes output_root/held_out_<scene>_pi3x_conf<conf>.json"}
+      ]
+    },
+    {
+      "path": "realityview/inference.py", "root": "outer", "lines": 50,
+      "role": "RealityView prepared-example输入入口；构造case并交给driverender.cli.run_cases。",
+      "key_functions": [
+        {"name": "main(argv=None)", "lines": "10-46", "returns": "None (CLI); cases list with id/input_dir/scene/type/num_frames for prepared or non-prepared; run_cases"}
+      ]
+    },
+    {
+      "path": "realityview/__init__.py", "root": "outer", "lines": 39,
+      "role": "realityview包导出、默认常量与固定prompt。",
+      "key_functions": [{"name": "PROMPT constant", "lines": "36-39", "returns": "fixed English prompt string: A photorealistic shot of a black sedan driving along a road..."}]
+    },
+    {
+      "path": "realityview/preprocessing/cameras.py", "root": "outer", "lines": 124,
+      "role": "RGB/intrinsics去畸变+cover缩放/居中裁剪；GMOS mask remap；后视车体多边形排除；scene_cameras adapter调用。",
+      "key_functions": [
+        {"name": "camera_maps(scene,cam,frame)", "lines": "13-38", "returns": "dict mapx,mapy,k(832x480),raw_size,raw_fx,valid"},
+        {"name": "read_rgb(scene,t,c,m)", "lines": "41-46", "returns": "uint8 RGB 832x480 undistorted remap"},
+        {"name": "frame_rgb(cache,scene,t,c,m)", "lines": "49-52", "returns": "cached raw RGB if dict has images else read_rgb"},
+        {"name": "read_mask(path,m,shape)", "lines": "55-59", "returns": "bool mask remapped to depth grid shape"},
+        {"name": "remap_mask(mask,m,shape)", "lines": "62-66", "returns": "bool mask at shape (h,w); >128 strict"},
+        {"name": "dynamic_mask(t,c,m,shape)", "lines": "69-72", "returns": "bool [h,w] from motion_frames[t][c] or GMOS PNG remap"},
+        {"name": "camera_count(dataset)", "lines": "75-77", "returns": "int adapter.CAMERA_COUNT"},
+        {"name": "calibration(scene,raw,count,dataset='pandaset',align=True)", "lines": "79-80", "returns": "adapter.calibration(...) (rig,poses,scans)"},
+        {"name": "scene_cameras(cfg,scene_id,align)", "lines": "83-93", "returns": "(scene Path, rig, poses, scans, maps)"},
+        {"name": "setup_maps(scene,mask_path,dataset='pandaset')", "lines": "96-107", "returns": "list of camera maps; applies rear-mask polygons by dataset"},
+        {"name": "mask_body(rear,spec,polygon)", "lines": "110-117", "returns": "None; rear['valid'] &= ~remapped dilated polygon"},
+        {"name": "valid_pixels(camera,shape)", "lines": "120-124", "returns": "bool mask camera valid resized NEAREST to depth shape"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/pi3x.py", "root": "outer", "lines": 83,
+      "role": "Pi3X外部模型加载/输入尺度/K适配/调用/尺度恢复/conf sigmoid。",
+      "key_functions": [
+        {"name": "depth_size(width)", "lines": "8-10", "returns": "(width, round(width*480/(832*14))*14); DEPTH_SIZE=depth_size(504)=(504,294)"},
+        {"name": "load_model(path,device)", "lines": "16-19", "returns": "Pi3X.from_pretrained(path,local_files_only=True).to(device).eval()"},
+        {"name": "resized_intrinsics(intrinsics,width,height,size=DEPTH_SIZE)", "lines": "22-28", "returns": "float32 k scaled rows for Pi3X 504x294, cx/cy shifted +0.5 before scaling"},
+        {"name": "pose_scale(poses,predicted)", "lines": "31-44", "returns": "float median(actual_baseline/estimated_baseline) for long baselines or 1.0"},
+        {"name": "predict(model,images,poses,intrinsics,*,batch_size=1,size=DEPTH_SIZE)", "lines": "47-83", "returns": "(z float32 [N,*h,w] scaled, score sigmoid float32 [N,*h,w], k float32 at Pi3X grid with cx/cy -0.5)"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/depth.py", "root": "outer", "lines": 166,
+      "role": "Pi3X滑动窗口推理与重叠三角support/confidence加权融合；磁盘缓存读写、complete.json。",
+      "key_functions": [
+        {"name": "windows(count,size,overlap)", "lines": "12-19", "returns": "generator of (start,end) with step size-overlap"},
+        {"name": "load_depth(cache,t,maps,poses)", "lines": "22-40", "returns": "(z float32 [C,h,w], valid bool, k [C,3,3]); asserts camera_to_world==poses"},
+        {"name": "predict_windows(model,scene,maps,poses,plan,*,independent=False,read_rgb=None,size=DEPTH_SIZE)", "lines": "43-134", "returns": "generator (t, dict(depth,intrinsics,camera_to_world,confidence[,images]))"},
+        {"name": "predict(model,scene,maps,poses,cache,size,overlap)", "lines": "137-143", "returns": "None; writes cache/depths/%03d.npz"},
+        {"name": "estimate(cfg,s,cache)", "lines": "146-166", "returns": "None; writes depths + complete.json with lidar_alignment False and pose_scale_aligned True"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/cloud.py", "root": "outer", "lines": 103,
+      "role": "单帧读取（Pi3X depth+GMOS motion+可选LiDAR KNN）、scene输入校验/GMOS cache注入、构建(unproject+gain+road cast)points colors moving。",
+      "key_functions": [
+        {"name": "read_frame(cache,scene,t,maps,poses,lidar_pose,align,dataset='pandaset')", "lines": "13-46", "returns": "dict depth,valid,intrinsics,camera_to_world,moving,stats"},
+        {"name": "scene_inputs(cfg,s,cache,align)", "lines": "49-71", "returns": "(scene,rig,poses,scans,maps with motion_dir/min_depth_confidence); validates complete.json"},
+        {"name": "build_cloud(cache,scene,t,maps,poses,lidar_pose,align,dataset,filter_flying_points=False,gains=None,road_frame=None)", "lines": "74-103", "returns": "((xyz[N,3] float32 world, colors[N,3] uint8, moving[N] bool), stats list)"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/gmos.py", "root": "outer", "lines": 95,
+      "role": "外部GMOS-S可执行脚本调用、二进制mask校验、按dataset/split/count/scene缓存。",
+      "key_functions": [
+        {"name": "binary_mask(source,size)", "lines": "11-18", "returns": "PIL image 0/255 from P/L binary labels (max<=1), checks size"},
+        {"name": "motion_masks(cfg,scene,count,cameras)", "lines": "21-95", "returns": "Path output_root/gmos_s/<count>/<scene> containing t:03d_c.png and complete.json; raises on cache state mismatch"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/exposure.py", "root": "outer", "lines": 152,
+      "role": "跨相机/5帧间隔颜色增益估计（log gain rugged LS+时序平滑+软高光rolloff）、近路面品红偏色去饱和。",
+      "key_functions": [
+        {"name": "samples(cache,scene,maps,poses,t)", "lines": "14-36", "returns": "list per camera of (xyz[M,3] world, rgb[M,3] samples, proj 3x4, z[h,w], mask, blurred rgb[h,w,3])"},
+        {"name": "correspondences(source,target)", "lines": "39-50", "returns": "(source_colors[M,3], target_blur_colors[M,3]) for depth-consistent reprojections"},
+        {"name": "solve(count,n,measurements,fixed=None)", "lines": "53-83", "returns": "gains float64 [count,n,3] exp(clip(log_gain,-0.55,0.55))"},
+        {"name": "estimate(cache,scene,maps,poses,*,start=0,stop=None,fixed=None)", "lines": "86-123", "returns": "gains [num_frames,n,3] from neighboring ring cameras + lag-5 frames"},
+        {"name": "apply(colors,gains)", "lines": "126-134", "returns": "None; in-place per-image LUT with highlight knee rolloff"},
+        {"name": "reduce_road_cast(points,colors,moving,world_to_ego,ground)", "lines": "137-152", "returns": "None; in-place desaturate static low-saturation magenta casts within 0.4m of ground"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/filtering.py", "root": "outer", "lines": 48,
+      "role": "深度边缘拒绝 + 可选静态孤点支持投票过滤（动态点免支援检查）。",
+      "key_functions": [
+        {"name": "supported_depth(z,valid)", "lines": "8-26", "returns": "bool: votes>=4 of 8 neighbors within max(0.08m,4.5%z) OR any opposite pair close (thin structures)"},
+        {"name": "point_mask(data,*,filter_flying_points)", "lines": "29-48", "returns": "valid & ~depth_edges [& ~unsupported static if flag]; updates data['stats'] counters"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/alignment.py", "root": "outer", "lines": 183,
+      "role": "Pi3X depth对同帧LiDAR anchors做全局尺度+局部反深度线性KNN修正和评估all-in-one anchors。",
+      "key_functions": [
+        {"name": "edges(depth,valid)", "lines": "9-27", "returns": "bool [C,h,w] both sides of >4% inverse-depth discontinuity (3x3 mean) within valid"},
+        {"name": "lidar_points(path,dataset)", "lines": "30-31", "returns": "adapter(dataset).lidar_points(path) Nx3 float"},
+        {"name": "anchors(xyz,transform,k,mask)", "lines": "34-44", "returns": "(x int[], y int[], measured z float[]) from nearest LiDAR per pixel, 2<z<75m, mask"},
+        {"name": "knn_fit(depth,x,y,measured,valid,edge,*,queries=None)", "lines": "47-119", "returns": "(result depth float64, stats {scale,neighbors=12,inliers,local_pixels,valid_pixels})"},
+        {"name": "anchor_sets(depth,valid,dynamic,intrinsics,poses,lidar_pose,path,dataset)", "lines": "122-133", "returns": "generator (c, boundary=edge|dynamic, x, y, measured)"},
+        {"name": "correct(depth,valid,dynamic,intrinsics,poses,lidar_pose,path,dataset)", "lines": "136-183", "returns": "(out_depth float32 [C,h,w], stats per camera with anchors/scale/inliers/local_pixels/fit_absrel before-after)"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/datasets/__init__.py", "root": "outer", "lines": 15,
+      "role": "dataset adapter registry.",
+      "key_functions": [{"name": "adapter(name)", "lines": "12-15", "returns": "module argoverse2|nuscenes|pandaset or ValueError"}]
+    },
+    {
+      "path": "realityview/preprocessing/datasets/argoverse2.py", "root": "outer", "lines": 64,
+      "role": "AV2 ring相机7个；从SDK processed extrinsics/lidar/ego_pose与raw feather重启曝光同步，归一化到首LiDAR sweep ego；LiDAR点ego frame去自车框。",
+      "key_functions": [
+        {"name": "calibration(scene,raw,count,align=True)", "lines": "11-57", "returns": "(rig= mounts[0] cam0->ego, poses=origin@poses[rows]@mounts, scans=origin@lidar); validates ego_pose files"},
+        {"name": "lidar_points(path)", "lines": "60-64", "returns": "float32 xyz (from 4-float) ego frame, excludes self-car box and nonfinite"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/datasets/nuscenes.py", "root": "outer", "lines": 58,
+      "role": "nuScenes 6相机/BACK=5；从calibrated_sensor按intrinsics唯一匹配front_mount；归一化到首帧ego；LiDAR在sensor frame仅去平台半径。",
+      "key_functions": [
+        {"name": "front_mount(scene,raw)", "lines": "16-34", "returns": "rig 4x4 camera0->ego; exactly one calibrated_sensor matching intrinsics/0.txt"},
+        {"name": "calibration(scene,raw,count,align=True)", "lines": "37-42", "returns": "(rig, origin@cameras, origin@lidar_pose if align else [None]*count)"},
+        {"name": "rear_polygon(maps,spec)", "lines": "45-50", "returns": "polygon for CAM_BACK matched by raw_fx within 0.01"},
+        {"name": "lidar_points(path)", "lines": "53-58", "returns": "float32 xyz sensor frame filtered finite and xy norm>1.6"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/datasets/pandaset.py", "root": "outer", "lines": 58,
+      "role": "PandaSet 6相机；用LiDAR pose与front camera曝光时间估计固定rig(camera0->ego)，EGO_TO_PANDA轴对齐；LiDAR为5-float[right,forward,up,intensity,sensor_id]去自车框。",
+      "key_functions": [
+        {"name": "camera_rig(ego,times,camera,exposure)", "lines": "26-40", "returns": "rig 4x4 fixed mount; Slerp/linear interpolation of ego poses at exposure times; rotation mean via Rotation.mean, translation median"},
+        {"name": "calibration(scene,raw,count,align=True)", "lines": "43-50", "returns": "(rig, origin@cameras, origin@lidar) with origin=inv(cameras[0,0]@inv(rig))"},
+        {"name": "lidar_points(path)", "lines": "53-58", "returns": "float32 xyz 5-float first3, excludes body box, zeros and nonfinite"}
+      ]
+    },
+    {
+      "path": "realityview/preprocessing/datasets/poses.py", "root": "outer", "lines": 19,
+      "role": "共享txt位姿读取。",
+      "key_functions": [
+        {"name": "poses(folder,count)", "lines": "6-7", "returns": "stack loadtxt {t:03d}.txt -> [count,4,4]"},
+        {"name": "camera_poses(scene,count,cameras)", "lines": "10-19", "returns": "[count,cameras,4,4] from extrinsics/{t:03d}_{c}.txt"}
+      ]
+    },
+    {
+      "path": "realityview/streaming/__main__.py", "root": "outer", "lines": 96,
+      "role": "streaming CLI；configuration后强制关闭coverage_warping；stream plan/cache-only/dry-run/overwrite; 调用pipeline.run。",
+      "key_functions": [
+        {"name": "build_parser()", "lines": "13-61", "returns": "ArgumentParser with single_frame add_options + generation options + reconstruction/generation device/workers/cache flags"},
+        {"name": "main(argv=None)", "lines": "64-92", "returns": "None; validates worker count, sets coverage_warping False, describe, dry-run return, output-exists guard, run(args,cfg,plan)"}
+      ]
+    },
+    {
+      "path": "realityview/streaming/plan.py", "root": "outer", "lines": 57,
+      "role": "在启动CUDA前解析window_plan、真实帧窗口文件、缺失窗口、输出路径与dry-run打印。",
+      "key_functions": [
+        {"name": "Projection NamedTuple", "lines": "10-15", "returns": "(start:int, stop:int, path:Path)"},
+        {"name": "StreamPlan.__init__(args,cfg,scene_label)", "lines": "19-41", "returns": "attributes count, windows, output, folder(cache keyed by resolved scene), projections dict start->Projection, missing dict"},
+        {"name": "StreamPlan.describe(args)", "lines": "43-57", "returns": "None; prints counts/cache hits and per-window action/padding if dry-run"}
+      ]
+    },
+    {
+      "path": "realityview/streaming/cache.py", "root": "outer", "lines": 95,
+      "role": "投影窗口持久缓存：配置hash key、NPZ原子写、严格读校验、仅尾部padding。",
+      "key_functions": [
+        {"name": "cache_folder(root,cfg,scene)", "lines": "23-33", "returns": "root/dataset/scene/single_v2_<trajectory>_<sha256(yaml settings)[:16]>"},
+        {"name": "filename(folder,start,stop)", "lines": "36-37", "returns": "folder/{start:06d}-{stop:06d}.npz"},
+        {"name": "read_window(path,start,stop,count)", "lines": "40-79", "returns": "tuple(rgb uint8, alpha bool, dynamic bool, intrinsics float, targets float); validates fields; repeats last real frame if stop>count"},
+        {"name": "write_window(dest,frames,intrinsics,targets)", "lines": "82-95", "returns": "None; atomically writes stacked rgb/packed alpha/dynamic/intrinsics/poses via temp dir rename"}
+      ]
+    },
+    {
+      "path": "realityview/streaming/pipeline.py", "root": "outer", "lines": 155,
+      "role": "连接重建worker与生成器：queue等待、runtime验证、spawn worker、生成视频、临时输出成功后replace。",
+      "key_functions": [
+        {"name": "ProjectedWindows", "lines": "16-38", "returns": "callable(start,stop)->read_window arrays; receive waits queue for missing start, checks worker exit/out-of-order"},
+        {"name": "validate_runtime(args,cfg,needs_reconstruction)", "lines": "41-73", "returns": "dict config loaded from DEFAULT_MODEL_CONFIG; validates CUDA/BF16/model_assets/checkpoint and optional vehicle/Pi3 weights"},
+        {"name": "window_source(args,cfg,plan)", "lines": "76-109", "returns": "contextmanager yielding ProjectedWindows; spawn worker target reconstruct for plan.missing; joins/terminates"},
+        {"name": "generate(args,config,plan,source,movie)", "lines": "112-139", "returns": "None; loads pipeline+prompt, imageio writer fps10, generate_windows(... prefetch=not plan.missing, point_paths=...)"},
+        {"name": "run(args,cfg,plan)", "lines": "142-155", "returns": "None; validate_runtime, manual_seed, temp movie, window_source+generate, movie.replace(dest)"}
+      ]
+    },
+    {
+      "path": "realityview/streaming/reconstruction.py", "root": "outer", "lines": 121,
+      "role": "spawn worker：逐时间戳独立Pi3X推理，线程池投影/可选单帧曝光，写缓存并顺序通知；Projector注入全False motion仅车体被标运动。",
+      "key_functions": [
+        {"name": "load_model(cfg,device)", "lines": "15-22", "returns": "GraphPi3X(pi3x model); tries cache_rope(model,DEPTH_SIZE), prints cached Triton or native RoPE2D"},
+        {"name": "predict_frames(model,path,maps,poses,start,stop,readers)", "lines": "25-42", "returns": "generator (t,dict) from depth.predict_windows(independent=True) with prefetched RGB per camera through readers ThreadPool"},
+        {"name": "Projector.__init__(cfg,inputs)", "lines": "48-62", "returns": "maps with motion_frames all-False; depths dict; gains dict or None; targets=inv(target0)@targets float32; intrinsics float32; render=projection_stream(...independent=True) single(t)"},
+        {"name": "Projector.project(t,data)", "lines": "64-76", "returns": "(rgb,mask,motion) for timestamp t; optional exposure.estimate(depths,start=t,stop=t+1)[0]; finally removes depth/gain"},
+        {"name": "reconstruct(cfg,scene,missing,device,workers,output)", "lines": "79-121", "returns": "None; worker process: scene_cameras, Projector, load_model, predict_frames -> ThreadPool projector.project -> single writer write_window -> queue.put(start); pending<=2"}
+      ]
+    },
+    {
+      "path": "realityview/streaming/graph.py", "root": "outer", "lines": 100,
+      "role": "Pi3X CUDA Graph封装：固定rig/input shape，warmup/capture encoder+decode，forward中重算relative poses/extrinsics并copy后replay，SVD camera head留图外。",
+      "key_functions": [
+        {"name": "AllPoses", "lines": "7-17", "returns": "mask=ones(bool); sum()->numel; view(*shape)->view"},
+        {"name": "PoseBlock.forward(x,extrinsics,h,w,ph,pw,attn_mask=None)", "lines": "20-30", "returns": "ls1(attn(norm1(x),extrinsics,...))+ls2(mlp(norm2(x)))"},
+        {"name": "GraphPi3X.backbone()", "lines": "44-51", "returns": "decode(tokens+rays,n,h,w,extrinsics,mask) using cached images/extrinsics/rays"},
+        {"name": "GraphPi3X.capture(images,intrinsics,poses)", "lines": "53-80", "returns": "None; builds rays from inv(intrinsics)*get_pixel; warms up 2x side stream; captures self.output via torch.cuda.graph"},
+        {"name": "GraphPi3X.forward(images,*,intrinsics,poses,with_prior)", "lines": "82-100", "returns": "model.forward_head(*self.output,b,n,h,w,h//patch,w//patch); relative=se3_inverse(poses[:,0])@poses; baseline scale mean if max>=0.02; graph.replay"}
+      ]
+    },
+    {
+      "path": "realityview/streaming/rope.py", "root": "outer", "lines": 84,
+      "role": "Pi3X RoPE频率表缓存与Triton rotate kernel优化；可fallback原实现在非连续/头维不支持时。",
+      "key_functions": [
+        {"name": "_rotate(X,Cos,Sin,Out,B,H,N,sb,sh,sn,D,BLOCK)", "lines": "8-30", "returns": "triton.jit kernel; adjacent-head striding, pairs d^(D//4), preserves BF16 product rounding, contiguous output"},
+        {"name": "GridRoPE.__init__(original,size,patch)", "lines": "36-41", "returns": "limit=max(size)//patch+1; factors cache dict"},
+        {"name": "GridRoPE.forward(tokens,positions)", "lines": "43-72", "returns": "rotated contiguous tensor via cached cos/sin and _rotate, or self.original(...) fallback"},
+        {"name": "cache_rope(model,size)", "lines": "75-84", "returns": "bool replaced or False if original rope has no get_cos_sin (native CUDA op)"}
+      ]
+    },
+    {
+      "path": "preprocess/cli.py", "root": "outer", "lines": 87,
+      "role": "原始数据集转换入口：选择Processor、参数验证、按dataset分派。",
+      "key_functions": [
+        {"name": "build_parser()", "lines": "16-32", "returns": "ArgumentParser for dataset/data_root/target_dir/split/workers/scene ids/split_file/interpolate_N/process_keys"},
+        {"name": "main(argv=None)", "lines": "35-87", "returns": "None; kwargs to Processor(...).convert()"}
+      ]
+    },
+    {
+      "path": "preprocess/prepare_cases.py", "root": "outer", "lines": 184,
+      "role": "非RealityView：打包Waymo shift推理bundle，校验cam_c2w_world+cam_c2w_src_world并要求frames_src；对RealityView prepared目录不适用。",
+      "key_functions": [
+        {"name": "sha256(path)", "lines": "18-23", "returns": "hex digest"},
+        {"name": "copy_file(job)", "lines": "26-45", "returns": "dict path/bytes/sha256; verifies existing/copy"},
+        {"name": "main()", "lines": "58-180", "returns": "None; copied cases/meta and optional shift tar archives"}
+      ]
+    },
+    {
+      "path": "preprocess/argoverse/argoverse_preprocess.py", "root": "outer", "lines": 319,
+      "role": "AV2 10Hz processed转换：7 ring cameras/10Hz LiDAR，相机20Hz取最近曝光对齐LiDAR；写images/extrinsics(cam->ego CV)/lidar(ego xyz+intensity)/ego_pose(ego->city)/可选objects/dynamic_masks。",
+      "key_functions": [
+        {"name": "convert_one(scene_id)", "lines": "129-173", "returns": "writes per-frame images/calib/lidar/pose; optional masks/objects"},
+        {"name": "save_image", "lines": "175-184", "returns": "JGPs {frame:03d}_{cam idx}.jpg from RGB cam.img"},
+        {"name": "save_calib", "lines": "186-200", "returns": "extrinsics/{idx}.txt cam->ego CV; intrinsics/{idx}.txt [fx,fy,cx,cy,0..]"},
+        {"name": "save_lidar", "lines": "202-207", "returns": "lidar/{frame:03d}.bin (M,4) xyz+intensity ego frame"},
+        {"name": "save_pose", "lines": "209-217", "returns": "ego_pose/{frame:03d}.txt city_SE3_ego at LiDAR timestamp"},
+        {"name": "save_dynamic_mask", "lines": "219-253", "returns": "class all/human/vehicle box masks; not consumed by RealityView (next def save_objects starts 254)"}
+      ]
+    },
+    {
+      "path": "preprocess/nuscenes/nuscenes_preprocess.py", "root": "outer", "lines": 420,
+      "role": "nuScenes 2Hz/10Hz转换（interpolate_N=4在关键帧间线性生成时间戳，传感器取最近sample_data token）：6相机，extrinsics=camera c2w(ego@calib)，lidar sensor frame+独立lidar_pose，annotations可选。",
+      "key_functions": [
+        {"name": "get_interpolated_timestamps", "lines": "151-158", "returns": "list timestamps dividing keyframe intervals into N+1 equal steps"},
+        {"name": "_sensor_tokens", "lines": "160-173", "returns": "nearest sample_data token per target timestamp"},
+        {"name": "_sensor_pose", "lines": "197-200", "returns": "ego_pose @ calibrated_sensor (sensor->world)"},
+        {"name": "save_image", "lines": "202-209", "returns": "copies images to images/{frame:03d}_{cam}.jpg"},
+        {"name": "save_calib", "lines": "211-218", "returns": "extrinsics/{frame:03d}_{cam}.txt pose; intrinsics/{cam}.txt [fx,fy,cx,cy,0..]"},
+        {"name": "save_lidar", "lines": "223-235", "returns": "lidar/{frame:03d}.bin sensor-frame xyz+intensity; lidar_pose/{frame}.txt sensor->world"}
+      ]
+    },
+    {
+      "path": "preprocess/pandaset/pandaset_preprocess.py", "root": "outer", "lines": 409,
+      "role": "PandaSet 6相机转换：camera poses heading/position->mat c2w, LiDAR转ego帧5列，ego_pose用LiDAR pose，相机块标定/intrinsics；可选labels。",
+      "key_functions": [
+        {"name": "save_image", "lines": "141-148", "returns": "images/{frame:03d}_{idx}.jpg"},
+        {"name": "save_calib", "lines": "150-167", "returns": "extrinsics/{frame:03d}_{idx}.txt c2w; intrinsics/{idx}.txt [fx,fy,cx,cy,0..]"},
+        {"name": "save_lidar", "lines": "169-176", "returns": "lidar/{frame:03d}.bin 5 floats xyz+intensity+sensor id ego frame"},
+        {"name": "save_pose", "lines": "178-187", "returns": "ego_pose/{frame:03d}.txt from LiDAR pose heading/position"}
+      ]
+    },
+    {
+      "path": "preprocess/argoverse/__init__.py", "root": "outer", "lines": 35,
+      "role": "AV2 RING相机序与训练索引解析。",
+      "key_functions": [
+        {"name": "RING tuple", "lines": "8-16", "returns": "(ring_front_center, ring_front_left, ring_front_right, ring_side_left, ring_side_right, ring_rear_left, ring_rear_right)"},
+        {"name": "resolve_log_id(scene)", "lines": "26-35", "returns": "UUID string; numeric index selects training_logs()[i]"}
+      ]
+    },
+    {
+      "path": "preprocess/nuscenes/__init__.py", "root": "outer", "lines": 10,
+      "role": "nuScenes 相机序共享常量。",
+      "key_functions": [{"name": "CAMERAS tuple", "lines": "3-10", "returns": "(CAM_FRONT,CAM_FRONT_LEFT,CAM_FRONT_RIGHT,CAM_BACK_LEFT,CAM_BACK_RIGHT,CAM_BACK)"}]
+    },
+    {
+      "path": "README.md", "root": "outer", "lines": 360,
+      "role": "安装/权重/两条推理/数据预处理/工程优化说明；不是运行逻辑但决定README实际命令。",
+      "key_functions": []
+    },
+    {
+      "path": "inference.py", "root": "outer", "lines": 7,
+      "role": "根lane-change入口薄包装。",
+      "key_functions": [{"name": "module main import", "lines": "1-7", "returns": "from driverender.cli import main; __main__ calls main()"}]
+    },
+    {
+      "path": "pyproject.toml", "root": "outer", "lines": 49,
+      "role": "包名/入口脚本/依赖/包含的包与数据。",
+      "key_functions": []
+    },
+    {
+      "path": "scripts/check_environment.py", "root": "outer", "lines": 48,
+      "role": "环境BF16/CUDA/attention/RoPE/ffmpeg自检，不构建几何。",
+      "key_functions": [{"name": "main()", "lines": "10-44", "returns": "None or SystemExit on failed CUDA/BF16/RoPE checks"}]
+    },
+    {
+      "path": "scripts/install.py", "root": "outer", "lines": 179,
+      "role": "可选FlashAttention构建安装；不是几何路径。",
+      "key_functions": [{"name": "main()", "lines": "145-175", "returns": "None; --attention auto|fa3|fa2|sdpa; optional failure tolerated only auto"}]
+    },
+    {
+      "path": "driverender/cli.py", "root": "nested", "lines": 354,
+      "role": "生成CLI：模型/步数/sampler/checkpoint解析，RealityView与lanechange case校验、load pipeline、generate/gnerate video/run.json。",
+      "key_functions": [
+        {"name": "add_generation_options(parser)", "lines": "23-120", "returns": "adds model/steps/sampler/checkpoint/wan-dir/output/seed/attention/vae/cache/overwrite args"},
+        {"name": "load_generation_pipeline", "lines": "131-148", "returns": "driverender.loading.load_pipeline(...)"},
+        {"name": "parse_generation_args", "lines": "151-159", "returns": "args after resolve_model and seed range check"},
+        {"name": "resolve_model(args)", "lines": "162-185", "returns": "fills model default 14b, sampler from registry, output default outputs/driverender/<model>_<steps>step, checkpoint path, wan_dir"},
+        {"name": "main(argv=None,*,cases=None)", "lines": "206-242", "returns": "None; resolves lanechange manifest or JSON cases then run_cases"},
+        {"name": "run_cases", "lines": "245-350", "returns": "None; validates cases, dry-run return, CUDA/BF16, writes generated.mp4; only non-RealityView run.json"}
+      ]
+    },
+    {
+      "path": "driverender/dataset.py", "root": "nested", "lines": 195,
+      "role": "prepared case严格schema检查、懒加载frames_pc/target poses/alpha/dynamic；RealityView history_video=None。",
+      "key_functions": [
+        {"name": "frame_paths(folder)", "lines": "34-42", "returns": "sorted image Paths numerically if all decimal stems"},
+        {"name": "inspect_input(folder,max_frames=0)", "lines": "45-136", "returns": "dict folder,meta,paths,num_frames,prompt; validates >=17 frames 480x832 packed masks camera_pose keys uniform values finite intrinsics"},
+        {"name": "validate_case(case,meta)", "lines": "139-158", "returns": "None or ValueError mismatch"},
+        {"name": "load_sample(info)", "lines": "161-195", "returns": "dict history_video(None for RealityView), point_cloud_video FrameSequence, point_cloud_alpha_mask, point_cloud_motion_mask, target_cam_c2w anchored, source_cam_c2w(None for RV), target_intrinsics"}
+      ]
+    },
+    {
+      "path": "driverender/rollout.py", "root": "nested", "lines": 227,
+      "role": "自回归窗口生成；window_plan/padding/reference选择；把几何点云帧编码成latent，打包alpha/motion，逐窗口出视频。",
+      "key_functions": [
+        {"name": "window_plan(num_frames,window_latents=5,*,pad_last_window=False)", "lines": "16-29", "returns": "list of (z0,z1,p0=max(0,4*z0-3),p1=4*z1-3); latent_count=ceil((num_frames+3)/4); pad_last leaves last window end unclamped"},
+        {"name": "reference_indices(start,end,rng,count=2)", "lines": "32-34", "returns": "all indices if span<=count else sorted(rng.sample(span,count))"},
+        {"name": "prepared_window(sample,start,end)", "lines": "37-51", "returns": "(frames rgb, alpha, motion, intrinsics, target poses) sliced; tail padding repeats last frame/mask/pose"},
+        {"name": "camera_tokens(pipe,intrinsics,poses,height,width,device)", "lines": "54-62", "returns": "get_plucker_embedding(... height//16,width//16) cast to pipe dtype/device"},
+        {"name": "encode_references(pipe,sample,indices,height,width)", "lines": "65-78", "returns": "(latents cat along time, reference camera rays from target_intrinsics and source_cam_c2w at indices)"},
+        {"name": "generate(pipe,sample,prompt,steps,sampler,seed,writer)", "lines": "81-121", "returns": "generate_windows result; for RealityView history_video None -> reference indices empty and references None"},
+        {"name": "generate_windows(...)", "lines": "124-210", "returns": "streams frames to writer while carrying history=output[:,:,-3:], optional point latent cache and reference/prefetch"}
+      ]
+    },
+    {
+      "path": "driverender/pipelines/wan_video_driverender.py", "root": "nested", "lines": 131,
+      "role": "扩散pipeline入口：mask packify、prompt KV cache、点云latent/相机/reference/history送入DiT、flow-matching采样。",
+      "key_functions": [
+        {"name": "pack_masks(alpha,motion,first,points)", "lines": "11-17", "returns": "mask tensor [1,(c*t*y*x),f,h,w] with c=alpha[,motion], t=4,y=8,x=8; first repeats first frame 3x"},
+        {"name": "DriveRenderPipeline.encode_prompt", "lines": "42-59", "returns": "cached context tensor on device"},
+        {"name": "DriveRenderPipeline.forward", "lines": "61-125", "returns": "denoised latent output window; alpha/motion only via pack_masks if mask_patchify and use_motion_mask (read range 1-125; total file 131)"}
+      ]
+    },
+    {
+      "path": "driverender/utils/geometry/camera.py", "root": "nested", "lines": 22,
+      "role": "目标相机世界系Plücker ray嵌入采样（DiT patch中心）。",
+      "key_functions": [{"name": "get_plucker_embedding(intrinsics,cam_c2w,height,width,height_dit,width_dit)", "lines": "6-22", "returns": "[...,(moments,directions)] flatten(1,2) world-space Plucker rays; directions normalized (x=(u-cx)/fx,y=(v-cy)/fy,1) @ R^T; origins t; moments=cross(o,d)"}]
+    },
+    {
+      "path": "driverender/configs/models.json", "root": "nested", "lines": 20,
+      "role": "模型注册：checkpoint文件名、步数、默认sampler。",
+      "key_functions": []
+    },
+    {
+      "path": "driverender/configs/driverender.yaml", "root": "nested", "lines": 7,
+      "role": "模型几何条件默认开关。",
+      "key_functions": []
+    }
+  ],
+  "pipeline_steps": [
+    {"id": "P1", "title": "README/env/weights", "detail": "conda py3.12 + pip -r requirements + optional FA; clone third-party Pi3/gmos; download DriveRender/Wan/Pi3X/GMOS/sedan; run from repo root.", "refs": ["outer:README.md:43-130", "outer:pyproject.toml:30-48", "outer:scripts/check_environment.py:10-44"]},
+    {"id": "P2", "title": "dataset preprocessing (optional for example / needed for streaming/prepare)", "detail": "Convert raw to processed images/intrinsics/extrinsics/lidar/ego_pose|lidar_pose (+ optional annotation masks/instances). AV2 sync to LiDAR 10Hz; nuScenes nearest tokens at interpolated timestamps; PandaSet per-frame c2w + lidar pose.", "refs": ["outer:preprocess/cli.py:8-87", "outer:preprocess/preprocessing.md:124-135", "outer:preprocess/argoverse/argoverse_preprocess.py:129-217", "outer:preprocess/nuscenes/nuscenes_preprocess.py:151-235", "outer:preprocess/pandaset/pandaset_preprocess.py:141-187"]},
+    {"id": "P3", "title": "Pi3X depth estimation (offline)", "detail": "scene_cameras(align=False) -> Pi3X sliding windows [start,end) size24 overlap12; each window one example (multi-frame multi-cam). depth/conf/K float; blend overlapping windows by conf*triangular support before yielding ready frames; save float16 depth per frame + complete.json.", "refs": ["outer:realityview/preprocessing/depth.py:43-166", "outer:realityview/preprocessing/pi3x.py:47-83"]},
+    {"id": "P4", "title": "GMOS-S motion masks (offline only)", "detail": "Externally call inference_gmos_s.py with symlinked per-camera RGB; require binary 0/1 outputs; save 0/255 masks t:03d_c.png and complete.json; cached under output_root/gmos_s/<count>/<scene>.", "refs": ["outer:realityview/preprocessing/gmos.py:21-95"]},
+    {"id": "P5", "title": "cameras calibration/maps", "detail": "Read first frame images and per-cam intrinsics; resize-cover to 832x480 with undistortRectifyMap; valid map border; load rear_mask.json polygon dilated and erase from selected rear cameras' valid mask. Inject motion_dir and min_depth_confidence.", "refs": ["outer:realityview/preprocessing/cameras.py:13-124", "outer:realityview/preprocessing/cloud.py:49-71", "outer:realityview/rear_mask.json:1-23"]},
+    {"id": "P6", "title": "load depth + validity", "detail": "load z/conf/K; assert camera_to_world equals calibrated poses; valid = finite z>0 finite conf AND conf>min_conf AND valid_pixels resized to depth grid.", "refs": ["outer:realityview/preprocessing/depth.py:22-40"]},
+    {"id": "P7", "title": "LiDAR KNN alignment (if align_lidar)", "detail": "Use raw unaligned depth for anchors: edges, valid&~edge, erase dilated dynamic, project same-frame LiDAR nearest z (2..75m); median ratio trim; global scale fallback; local inverse-depth linear regression on same connected surface within 48px depth diff<=25%, >=4 anchors, clipped to 0.65..1.50x fallback; output only z changed, valid unchanged.", "refs": ["outer:realityview/preprocessing/alignment.py:9-183", "outer:realityview/preprocessing/cloud.py:13-46"]},
+    {"id": "P8", "title": "unproject + color + filters", "detail": "xyz=R_c2w K^-1 [x,y,1]^T z + t_c2w on 504x294 depth grid; RGB cv2.resize INTER_AREA to grid; point_mask rejects inverse-depth discontinuity pixels always, plus unsupported static points only if filter_flying_points (GMOS dynamic exempt).", "refs": ["outer:realityview/render.py:46-61", "outer:realityview/preprocessing/filtering.py:8-48"]},
+    {"id": "P9", "title": "exposure gains and road-cast correction", "detail": "Offline full-clip estimate(): neighboring ring cameras + lag-5 cross-camera and same-camera samples, depth-consistent correspondences; solve log RGB gains IRLS with prior + temporal smoothness. Apply per-camera LUT with >1 highlight rolloff. Optional static near-ground magenta desaturation via world_to_ego row2, ground.", "refs": ["outer:realityview/preprocessing/exposure.py:14-152", "outer:realityview/prepare.py:124-129", "outer:realityview/preprocessing/cloud.py:94-102"]},
+    {"id": "P10", "title": "target camera trajectory", "detail": "follow fixed rear elevated pitch27 K488/416/240; orbit lift from camera0 mount pose/k0 to circle R7.6 H6.1 pitch27 around ego with four 90deg eased yaws on i=2t fixed schedule. target=E_t@cams_in_ego where E_t=poses[:,0]@inv(rig). intr=[fx,fy,cx,cy].", "refs": ["outer:realityview/trajectory.py:7-53", "outer:realityview/prepare.py:41-46"]},
+    {"id": "P11", "title": "splat current cloud to target", "detail": "w2c transform; 2-pass: min-z buffer then accept z+1<=(zmin+1)*1.02020134, bilinear 2x2 weight*depth attenuation max(z,0.1)^-10 floor1e-10; average RGB; motion weight ratio>0.5; seen=weight>0.", "refs": ["outer:realityview/render.py:12-43,117-136"]},
+    {"id": "P12", "title": "Eq2 gap-limited static history fill", "detail": "If coverage_warping: eligible=opened missing (ellipse diameter 9/3) connected areas>=1024/64 px, frozen before fills; owner -2 for noneligible missing, -1 for eligible, t for seen; iterate source indices (causal prior nearest first; bidir all others nearest first, earlier before later on ties); fill_static only static points: no bilinear, 2x2 nearest-depth per source, first owner wins; final seen=owner>=0. z/motion not modified by fills.", "refs": ["outer:realityview/render.py:97-151", "outer:realityview/config.py:14,46-66,89-99"]},
+    {"id": "P13", "title": "vehicle raster layer + composite", "detail": "Load GLB base-color/vertex classes, override paint/glass/tire, map axes to ego (z,x,y), rest min z=0 then +ground. Rasterize triangles 2x with perspective-correct z-buffer and shading; downsample rgb/alpha AREA and depth min-pool; add ground superellipse contact shadow using calibrated rays in ego. Composite car only when opacity alpha>0 and (~point coverage or car depth<=point z+0.1); shadow darkens only point-covered pixels; visible car pixels added to alpha and motion.", "refs": ["outer:realityview/vehicle.py:9-154", "outer:realityview/render.py:154-163", "outer:realityview/prepare.py:47,77-115"]},
+    {"id": "P14", "title": "save prepared artifacts or streaming cache", "detail": "Offline: frames_pc/*.png RGB, camera_pose.npz absolute target c2w + intr, masks.npz packed bits + shape. Streaming: per-window NPZ rgb/alpha/dynamic/intrinsics/poses (poses already relative to first target), atomically written and queue-notified.", "refs": ["outer:realityview/prepare.py:120-157", "outer:realityview/streaming/cache.py:82-95", "outer:realityview/streaming/reconstruction.py:90-100"]},
+    {"id": "P15", "title": "model loading and geometry conditioning", "detail": "dataset.load_sample anchors target poses to first camera, unpacks masks, point_cloud_video=frames_pc, history_video=None for RealityView. rollout window_plan latent_count=ceil((T+3)/4), windows of 5 latents; target cameras at frames slice 0,4,... first window / 3,7,... later; pack alpha/motion masks on 4-frame x 8x8 VAE grid; target Plucker rays; for non-RV only two random references per window from frames_src with source-cam rays. No reference frames for RealityView.", "refs": ["nested:driverender/dataset.py:161-195", "nested:driverender/rollout.py:16-34,54-78,81-121,140-210", "nested:driverender/pipelines/wan_video_driverender.py:11-17,61-125", "nested:driverender/utils/geometry/camera.py:6-22"]},
+    {"id": "P16", "title": "video output", "detail": "imageio writer fps=10 quality=9 macro_block_size=1; temp video then replace; lanechange writes run.json, RealityView prepared and streaming do not.", "refs": ["outer:realityview/streaming/pipeline.py:112-155", "nested:driverender/cli.py:296-350", "outer:README.md:232-236,258-262"]}
+  ],
+  "algorithms": [
+    {
+      "id": "A01", "name": "unproject pixel-to-world (z-depth pinhole)",
+      "formula": "xyz[c,h,w] = R_c2w[c] @ inv(K[c]) @ [x,y,1]^T * depth[c,h,w] + t_c2w[c]",
+      "inputs": "depth [C,294,504] float, K [C,3,3] Pi3X-grid index-center, poses camera_to_world [C,4,4], RGB images resized to grid",
+      "outputs": "xyz world-normalized [C,h,w,3] float32; colors uint8; validity from point_mask",
+      "notes": "pixel indices x,y are integer grid centers; z is local camera z (not Euclidean range); RGB uses cv2.resize INTER_AREA to (w,h).",
+      "refs": ["outer:realityview/render.py:46-61", "outer:realityview/preprocessing/pi3x.py:22-28,81-83"]
+    },
+    {
+      "id": "A02", "name": "two-pass bilinear splat with tolerance and depth^10 attenuation",
+      "formula": "zbuf[p]=min(z_i) over 2x2 footprints; accept if z_i+1 <= (zbuf+1)*1.02020134; atom w=max(z_i,0.1)^-10 clamped >=1e-10; RGB[p]=Σ w*bilin*color / Σ w*bilin; motion[p]=(Σ_{moving} w*bilin)/(Σ w*bilin)>0.5",
+      "inputs": "points in target camera coords [N,3], colors [N,3], moving [N], K (fx,fy,cx,cy)",
+      "outputs": "(rgb accum float32, zbuf min z float32, weights float32, motion weighted float32); project averages RGB to uint8, seen=weight>0, motion bool",
+      "notes": "Fixed 480x832; stage0 considers all 2x2 including zero-weight corners; stage1 skips weight<=0. At most 2x2 integer footprint. Depth tolerance approx relative 2.02% +0.0202 m. No color/alpha interpolation in history fill.",
+      "refs": ["outer:realityview/render.py:12-43,129-136,151"]
+    },
+    {
+      "id": "A03", "name": "eligible holes = ellipse opening then 8-connected area",
+      "formula": "missing=~seen; opened=open(missing, ellipse(diameter)); labels,stats=connectedComponentsWithStats(opened,8); eligible=(stats.area>=min_area)&(label!=0)&~seen",
+      "presets": {"large": {"min_area_px": 1024, "diameter_px": 9}, "small": {"min_area_px": 64, "diameter_px": 3}},
+      "notes": "Opening erodes thin missing branches before area measure. Eligibility frozen once before source loop; holes shrinking into components stay eligible. Only opened pixels can receive history fill; noneligible missing permanently invalid. Overrides: min_hole_area/hole_kernel_size or small_ variants; odd diameter 1..479, area 1..399360.",
+      "refs": ["outer:realityview/render.py:97-107,138-149", "outer:realityview/config.py:14,46-66"]
+    },
+    {
+      "id": "A04", "name": "time/priority ordering of history sources",
+      "formula": "causal: reversed(range(max(0,t-history_frames),t)); bidirectional: sorted({j!=t}, key=abs(j-t)) stable",
+      "notes": "bidirectional stable tie order yields t-1 then t+1 then t-2 then t+2... (past first). causal default config history_frames=10; 'all' -> count-1; history=0 -> no sources. In prepare causal uses a rolling recent dict with absolute t; noncausal precomputes all clouds then parallel warps.",
+      "refs": ["outer:realityview/render.py:110-114", "outer:realityview/prepare.py:94-109"]
+    },
+    {
+      "id": "A05", "name": "fill_static first-owner hard fill",
+      "formula": "for each static point (moving==False) in source j: project via view=inv(target); for 2x2 integer footprint around floor(u),floor(v): if owner==-1 or (owner==j and depth<zbuf): owner=j; zbuf=depth; rgb=color_j; no alpha blend; motion unchanged",
+      "notes": "No bilinear blending; within source nearest depth wins; across sources earlier source owns pixel permanently. Current seen pixels owner=t cannot be overwritten. Filled pixels may keep z=inf and motion=False, so car may draw over them (cz<=inf).",
+      "refs": ["outer:realityview/render.py:70-95,142-151", "outer:realityview/render.py:157-163"]
+    },
+    {
+      "id": "A06", "name": "composite vehicle over point projection",
+      "formula": "opacity = alpha * ((~ok) | (cz <= z+0.1)); rgb_out = rgb*(1-shadow*ok)*(1-opacity)+mesh*opacity; visible=opacity>0.05; alpha_out=ok|visible; motion_out=(dynamic&ok)|visible",
+      "notes": "Shadow only affects point-covered pixels before car blend; darkens max 0.42. Car hidden by points if cz>z+0.1. All visible car pixels count as motion; no depth update for filled history pixels.",
+      "refs": ["outer:realityview/render.py:154-163", "outer:realityview/vehicle.py:90-101"]
+    },
+    {
+      "id": "A07", "name": "follow trajectory fixed rear-top pose",
+      "formula": "R=axis(0deg,27deg), t=[-7.6,0,ground+6.1]; K=[[488,0,416],[0,488,240],[0,0,1]]; cams/K tiled count",
+      "notes": "axis columns: right=(0,-1,0), down=(-sin27,0,-cos27), forward=(cos27,0,-sin27). Camera pitch down 27 deg, 7.6m behind ego origin, ego-ground+6.1 high. Returns zero yaw unused.",
+      "refs": ["outer:realityview/trajectory.py:11-29"]
+    },
+    {
+      "id": "A08", "name": "orbit trajectory eased lift + four 90deg yaw segments",
+      "formula": "i=2t; lift=ease((i-5)/20); a=Σ_{n=0..3} 90*ease((i-32-32n)/24); center=[-7.6cos(a),-7.6sin(a),ground+6.1]; pos=(1-lift)mount.pos+lift center; R=turn(lift) if i<25 else axis(a,27); K=(1-lift)k0+lift Kfollow",
+      "notes": "turn=Slerp from camera0 mount rotation to axis(0,27). i<=5 lift0; i>=25 lift1. a=0 for i<=32; reaches 360 at i>=152 => default 80 frames reaches at t=76 then holds last pose; 17 frames ends at i=32 with no yaw rotation (only relocated/reoriented to orbit start); count is not normalized so 156/159/196-frame clips would hold after finish. Third return yaw is degree value, unused by prepare.",
+      "refs": ["outer:realityview/trajectory.py:7-53", "outer:realityview/config.py:69-73"]
+    },
+    {
+      "id": "A09", "name": "vehicle mesh canonicalization and material override",
+      "formula": "v_ego=(z,x,y)_model via v@basis.T; normals=mesh.vertex_normals@inv(tR)@basis.T normalized; v[:,2]-=min z; color override name contains paint|blue, glass, tyre/tire/rubber/tread/sidewall; gloss flag names paint,blue,chrome,glass,lens",
+      "notes": "Uses trimesh scene geometry nodes; baseColorTexture via visual.to_color else baseColorFactor or gray; no alpha/transparent handling; assumes rigid transforms; asset not in repo.",
+      "refs": ["outer:realityview/vehicle.py:104-154"]
+    },
+    {
+      "id": "A10", "name": "vehicle rasterization and 2x supersampling",
+      "formula": "uv=(x/z*fx+cx,y/z*fy+cy); per triangle bbox pixel centers (x+0.5,y+0.5): barycentric wa,wb,wc>= -1e-6; iz=wa/za+wb/zb+wc/zc; z=1/iz; if z<depth then rgb=(wa ca/za+wb cb/zb+wc cc/zc)/iz; skip if min vertex z<0.05; cull den<1e-8; scale=2 then cv2.resize rgb/alpha INTER_AREA; depth=reshape(480,2,832,2).min((1,3)); alpha=isfinite(depth_hr); rgb/=max(alpha,1e-6)",
+      "notes": "No backface culling or near-plane clipping (triangles with any vertex behind 0.05 discarded); shading in ego coords with light [-0.35,0.25,1.0], Blinn-Phong power 55, fresnel; alpha after area downsample is fractional coverage threshold-free for composite alpha multiplication; depth min-pooled can come from a different highres sample than color.",
+      "refs": ["outer:realityview/vehicle.py:9-101"]
+    },
+    {
+      "id": "A11", "name": "vehicle soft ground contact shadow",
+      "formula": "ray=(u-cx)/fx,(v-cy)/fy,1 rotated by R_c2w; dist=(ground-camera_z)/min(ray_z,-1e-6); hit=camera+ray*dist; shape=(hit_x/2.30)^6+(hit_y/0.92)^6; shadow=0.42*exp(-shape*0.55); zero if ray_z>=0 or dist<=0",
+      "notes": "Superellipse centered at ego origin on local z=ground plane, half extents 2.30m x 0.92m; max darkening 0.42; computed for every frame regardless of car visibility.",
+      "refs": ["outer:realityview/vehicle.py:90-101"]
+    },
+    {
+      "id": "A12", "name": "Pi3X windowed depth and overlap blending",
+      "formula": "windows step=size-overlap; plan=(start,end,ready_end=end if end==count else end-overlap); non-independent: support=ok*min(t-start+1,end-t); score=conf*ok; weight=score*support; depth=Σz*weight/Σweight; confidence=Σweight/Σsupport; yield only t<ready_end",
+      "notes": "For default size24 overlap12 each frame may receive contributions from up to 2 windows; only frames before end-overlap (or all in last window) are finalized in current pass. Non-independent online: one Pi3X example per window with all frames*cameras views; streaming independent: one example per timestamp with C views and no blend, invalid->0.",
+      "refs": ["outer:realityview/preprocessing/depth.py:12-19,43-143"]
+    },
+    {
+      "id": "A13", "name": "Pi3X metric scale recovery from camera baselines",
+      "formula": "actual=pdist(real camera centers); estimated=pdist(predicted camera centers); if actual.max()<0.02 scale=1 else keep=(actual>=max(0.02,median(actual)))&(estimated>1e-6); scale=median(actual[keep]/estimated[keep]); z*=scale",
+      "notes": "Only predicted camera centers used for scale (predicted poses not output). pairwise distances invariant to Pi3X world frame. Failure if collapsed predicted centers or no keep.",
+      "refs": ["outer:realityview/preprocessing/pi3x.py:31-44,75-83"]
+    },
+    {
+      "id": "A14", "name": "LiDAR KNN depth correction",
+      "formula": "global scale=median(measured/depth[anchor]); keep ratios in (0.65s,1.50s); surface=valid&~edge&depth>1e-3; per-query k=12 nearest anchors within 48px same 4-connected label and anchor depth within 25% of query; fit observed inverse depth b=1/measured vs anchor inverse depth a=1/nearby with distance^-2 weights and ridge=(0.02 mean_a)^2; fitted_b=slope/query_z+shift; result=1/fitted if >=4 accepted & positive finite, clipped [0.65,1.50]*fallback; else fallback=depth*scale",
+      "notes": "anchors: LiDAR points nearest per pixel, z>0.01 then rint uv, only depth 2..75m, anchors mask valid&~edge&~dilated dynamic 5x5&z>1e-3; boundary passed to surface is edge|dynamic (un-dilated). valid unchanged; if all dynamic/no valid depth leaves depth unchanged with fallback stats; else no anchors raises.",
+      "refs": ["outer:realityview/preprocessing/alignment.py:34-183"]
+    },
+    {
+      "id": "A15", "name": "Exposure gain robust log least squares",
+      "formula": "edges from neighboring ring camera pairs + lag5 cross-camera/same-camera; delta=median log(target/source) RGB; weight=min(1,n/220)/(1+(MAD/0.10)^2); solve min_w Σ w(a,b)(g_a-g_b-delta)^2 + 0.025||g||^2 + 0.35||Dg||^2 with 3 IRLS reweights w=base/max(1,residual/0.08); clip log g ±0.55; gain=exp; apply LUT: gain<=1 x*gain, gain>1 & level>knee=200+55*(level-knee)/(255-knee), knee=200/max(1,gain)",
+      "notes": "samples stride every 5px offset 2 on depth grid; exclude dynamic, dark/bright (min<=22,max>=241), z<=2 or >=65, depth edges (dilate-erode>=0.08z). correspondences need target valid mask and |target_depth-reproj_z|<0.1*z. fixed boundary API exists but not used by in-repo callers. Temporal diff on flattened (t,c) states also couples boundary camera pairs.",
+      "refs": ["outer:realityview/preprocessing/exposure.py:14-134"]
+    },
+    {
+      "id": "A16", "name": "Road magenta cast correction",
+      "formula": "height=|(points@world_to_ego[2,:3]+world_to_ego[2,3])-ground|; idx=(height<0.40)&~moving; saturation=(max-min)/max(max,1); fade=clip((0.40-height)/0.20,0,1); magenta=clip((0.5(r+b)-g)/12,0,1); blend=0.88*fade*magenta*clip((0.42-saturation)/0.14,0,1); rgb+=blend*(gray-rgb), gray=0.299r+0.587g+0.114b",
+      "notes": "Only colors in place, static points within 0.4m of ground; preserves green bike lane; world_to_ego=rig@inv(poses[t,0]).",
+      "refs": ["outer:realityview/preprocessing/exposure.py:137-152", "outer:realityview/prepare.py:37-39,61"]
+    },
+    {
+      "id": "A17", "name": "Flying/isolated static point filter",
+      "formula": "tolerance=max(0.08,0.045*z); votes = count of 8 neighbors (z>0 & |z_neighbor-z|<tol); line = any opposite pair along 4 axes both close; supported=(votes>=4)|line; reject edges always; unsupported=valid&~edge&~moving&~supported kept? -> removed if filter_flying_points",
+      "notes": "Depth-edge test is inverse depth 1/z >1.04 local 3x3 mean on either side dilated one pixel; always removes both sides of occlusion edges. Dynamic points exempt from support vote. Updates stats.",
+      "refs": ["outer:realityview/preprocessing/filtering.py:8-48", "outer:realityview/preprocessing/alignment.py:9-27"]
+    },
+    {
+      "id": "A18", "name": "Streaming window scheduling and cache key",
+      "formula": "latent_count=ceil((num_frames+3)/4); windows start=0,5,10...; (z0,z1,p0=4z0-3 clipped 0,p1=4z1-3); pad_last_window=(sampler=='euler'); stop=min(p1,count); cache key sha256(yaml.safe_dump(settings without gmos_* and output_root/depth_window/depth_overlap/motion_source/projection_workers, sort_keys=True))[:16]; folder=root/dataset/resolved_scene/single_v2_<trajectory>_<sig>; file={start:06d}-{stop:06d}.npz",
+      "notes": "1.3b default sampler euler -> pad last window; 14b dmd default -> not padded. start is latent-window start; p0/p1 are frame ranges. AV2 numeric index resolves to UUID for cache sharing, output keeps raw scene_label. build uses default args.output if none.",
+      "refs": ["outer:realityview/streaming/plan.py:18-57", "outer:realityview/streaming/cache.py:12-37", "nested:driverender/rollout.py:16-29", "nested:driverender/configs/models.json:3-19"]
+    },
+    {
+      "id": "A19", "name": "Target camera Plücker embedding",
+      "formula": "u=(col+0.5)*width/width_dit; v=(row+0.5)*height/height_dit; d_cam=normalize((u-cx)/fx,(v-cy)/fy,1); direction=R_c2w d_cam; origin=t_c2w; moments=cross(origin,direction); out=concat(moments,directions).flatten(1,2)",
+      "notes": "height_dit=height//16=30,width_dit=width//16=52; poses passed are already anchored to frame0 (offline loader) or cache relative (streaming); camera tokens use target_intrinsics and target poses at latent frames. Reference rays (non-RV only) use source_cam_c2w with target_intrinsics.",
+      "refs": ["nested:driverender/utils/geometry/camera.py:6-22", "nested:driverender/rollout.py:54-62,65-78,157-191"]
+    },
+    {
+      "id": "A20", "name": "Reference frame selection (non-RealityView only)",
+      "formula": "rng=random.Random(seed) per clip; per window span=range(p0,p1); count=2; if len(span)<=2 picks=span else picks=sorted(rng.sample(span,2)); padded indices clipped min(i,frame_count-1); latents=pipe.vae.encode(history_video[i]) one frame each; rays=Plucker(target_intrinsics[i],source_cam_c2w[i])",
+      "notes": "RealityView sample history_video=None -> indices=[] per window -> references=(None,None); so no reference appearance or reference camera conditioning in released RealityView inference. README/paper reference conditioning applies only frames_src cases in this code.",
+      "refs": ["nested:driverender/rollout.py:32-34,65-78,81-121,140-210", "nested:driverender/dataset.py:185-195"]
+    },
+    {
+      "id": "A21", "name": "Mask packification to VAE latent blocks",
+      "formula": "masks=[alpha,motion if not None]; if first: prepend/repeat first frame 3 extra frames along time; rearrange c (f t) (h y) (w x) -> 1 (c t y x) f h w with t=4,y=8,x=8",
+      "notes": "Input H=480,W=832; y/x 8-pixel blocks -> h=60,w=104 latent grid; channels c*t*y*x=2*4*8*8=512. First window duplicates first frame so 17 frames become 20 =5 latent frames. Used only if encoder.point_cloud_patch_embedding.mask_patchify is not None; motion only if encoder.use_motion_mask. driverender.yaml enables both.",
+      "refs": ["nested:driverender/pipelines/wan_video_driverender.py:11-17,77-83", "nested:driverender/configs/driverender.yaml:1-7"]
+    },
+    {
+      "id": "A22", "name": "Pi3X CUDA Graph relative-pose normalization",
+      "formula": "relative=se3_inverse(poses[:,0])@poses; baseline=norm(relative[:,1:,:3,3]); scale=1.0 if max(baseline)<0.02 else mean(baseline)+1e-8; relative[..., :3,3]/=scale; extrinsics=se3_inverse(relative); copy images/extrinsics; graph.replay; forward_head outside graph",
+      "notes": "Graph captures only first call's fixed images/extrinsics shape, intrinsics-derived rays (self.rays) and mask; forward accepts intrinsics but does not recapture rays. Requires b=1,n>=2. SVD camera head left outside graph for numerical reasons comment. Warmup 2x on side stream.",
+      "refs": ["outer:realityview/streaming/graph.py:33-100"]
+    },
+    {
+      "id": "A23", "name": "Grid RoPE cache / Triton rotation",
+      "formula": "limit=max(size)//patch+1 (=37 for 504x294 patch14); key=(device,dtype,D,positions.shape); cos,sin=original.get_cos_sin(D//2,limit,device,dtype); factors=table[positions].flatten(-2).unsqueeze(1); _rotate pairs d with d^(D//4), casts x*cos and y*sin to x.dtype before add/sub, writes contiguous layout",
+      "notes": "fallback original if tokens.stride(-1)!=1 or D not in {64,128}; cache_rope returns False when original rope has no get_cos_sin. Requires triton import; requirements only installs on Linux x86_64.",
+      "refs": ["outer:realityview/streaming/rope.py:8-84"]
+    }
+  ],
+  "paper_mapping": [
+    {
+      "id": "PM1", "paper_claim": "Coverage-aware geometric warping Eq.(2): initial nearest source projection G_t,M_t then progressively fill only previously uncovered pixels with other source projections; update M_t after each projection.",
+      "paper_ref": "paper p.4 §3.2 Eq.(2); p.3-4",
+      "code_refs": ["outer:realityview/render.py:117-151", "outer:realityview/prepare.py:65-75"],
+      "status": "implemented_with_extra_limits",
+      "notes": "Initial G_t is bilinear depth-weighted splat of current frame t. (1-M) is replaced by frozen eligible holes from ellipse-opening and min-area; owner -1/seen t. History fill is 1-bit static point color (no bilinear/weighted blend), nearest-z within a source, first source owns. Time window/history cap optional. Comment at render.py:127 explicitly says Apply the mask update from Eq. 2 with optional time and gap limits."
+    },
+    {
+      "id": "PM2", "paper_claim": "Dynamic points only from temporally corresponding/current frame; static points only from other frames, avoiding ghosting/trails.",
+      "paper_ref": "paper p.4 §3.2 Fig.3; p.13 data curation",
+      "code_refs": ["outer:realityview/render.py:39-40,73-75,151", "outer:realityview/preprocessing/cloud.py:24-38,98"],
+      "status": "implemented_offline_only",
+      "notes": "Offline: GMOS-S dynamic bool current splat included and motion-ratio; fill_static skips moving. Streaming bypasses GMOS-S (motion all False), only visible car overlay adds motion; other moving objects can be warped as static. So the paper rule does not hold for the released streaming path."
+    },
+    {
+      "id": "PM3", "paper_claim": "Static observations current + up to five preceding frames for training data curation; dynamic only current.",
+      "paper_ref": "paper p.13 C Implementation Details",
+      "code_refs": ["outer:realityview/config/argoverse2.yaml:18-20", "outer:realityview/config/nuscenes.yaml:18-20", "outer:realityview/config/pandaset.yaml:18-20", "outer:realityview/config.py:89-99"],
+      "status": "differs_default_inference",
+      "notes": "All three released RealityView YAMLs default causal history_frames: 10 (not 5); code permits any nonnegative int or all. Paper statement is training data curation and cannot be equated to inference; still a real default difference worth flagging."
+    },
+    {
+      "id": "PM4", "paper_claim": "Geometry-aware reference conditioning: reference video frames plus per-reference Plucker ray embeddings provide appearance/semantic and viewpoint cues; two reference images per training window.",
+      "paper_ref": "paper p.4 §3.2 Reference Conditioning; p.5 training three windows/two refs; p.12 B.1",
+      "code_refs": ["nested:driverender/dataset.py:185-195", "nested:driverender/rollout.py:32-34,65-78,81-121"],
+      "status": "not_used_for_realityview",
+      "notes": "RealityView loader sets history_video=None and encode path leaves references None and indices empty; only non-RealityView cases with frames_src (Waymo lanechange bundle) select two refs per window from frames_src images, using target_intrinsics + source_cam_c2w as reference rays. Target camera Plucker still present for all. Hence released RealityView is pointcloud+generated-history+camera conditioned, not reference-video conditioned."
+    },
+    {
+      "id": "PM5", "paper_claim": "Rendering-validity and motion masks are embedded and added to geometry tokens (supp B.1).",
+      "paper_ref": "paper p.12 B.1",
+      "code_refs": ["nested:driverender/pipelines/wan_video_driverender.py:11-17,77-83", "nested:driverender/configs/driverender.yaml:1-7", "outer:realityview/prepare.py:152-157"],
+      "status": "implemented",
+      "notes": "alpha coverage and dynamic boolean masks are packified into 8x8-pixel/4-frame channels as geometry mask; driverender.yaml enables use_point_cloud_masks/use_motion_mask. First window repeats first mask 3x for causal head."
+    },
+    {
+      "id": "PM6", "paper_claim": "Staged distillation (joint guidance -> progressive step reduction 32..1 -> geometry-anchored rollout DMD) and 1/2/4-step checkpoints; autoregressive generation windows with 5 latent frames and 3 history latent frames.",
+      "paper_ref": "paper p.5 §3.3-3.4, p.12-13 supplementary, p.5 §4.1",
+      "code_refs": ["nested:driverender/configs/models.json:3-19", "nested:driverender/rollout.py:16-29,81-121,140-210", "outer:README.md:34,89,156"],
+      "status": "inference_only_weights_no_training_code",
+      "notes": "Registry maps 14b 1/2/4 (dmd) and 1.3b 2/4 (euler); rollout carries last 3 generated latents as history and window_plan uses 5 latents per window. No training/distillation/teacher code in repo; README line34 plans future release of training code/dataset tools; README line89 says weights not trained at scale on RealityView, early preview. Cannot verify distillation from source."
+    },
+    {
+      "id": "PM7", "paper_claim": "Long-horizon autoregressive rendering on diverse driving datasets (20 WOD scenes, 798 Waymo/700 nuScenes/97 PandaSet; 5 cameras Waymo,6 cameras nuScenes/PandaSet).",
+      "paper_ref": "paper p.5-6 experiments; p.13 C",
+      "code_refs": ["outer:realityview/config.py:18-34", "outer:realityview/preprocessing/datasets/argoverse2.py:8", "outer:realityview/preprocessing/datasets/nuscenes.py:12", "outer:realityview/preprocessing/datasets/pandaset.py:10", "outer:README.md:197-204"],
+      "status": "extension_beyond_paper",
+      "notes": "RealityView adds Argoverse2 with 7 ring cameras (paper data list has no AV2), plus GMOS-S dynamic masks, sedan GLB overlay, follow/orbit trajectories and bundled prepared examples. Paper has no word RealityView in extracted text. Do not transfer paper Waymo metrics to RealityView; README explicitly calls it early preview."
+    },
+    {
+      "id": "PM8", "paper_claim": "User-specified target camera trajectories P_tar; evaluated with FID/FVD/IQ/NTA-IoU/NTL-IoU/CLIP-V.",
+      "paper_ref": "paper p.2-3 Eq.(1); p.5-6 metrics",
+      "code_refs": ["outer:realityview/trajectory.py:24-53", "outer:realityview/evaluate.py:1,17-76"],
+      "status": "narrow_release_and_eval_mismatch",
+      "notes": "Released RealityView geometry only hardcodes follow and orbit parameterization; no general camera path input in realityview inference. evaluate.py is only raw-vs-KNN depth anchor absrel on held-out 20% anchors, not video quality metrics. No code for the paper metrics in repo."
+    },
+    {
+      "id": "PM9", "paper_claim": "Point cloud scaffold estimated by Pi3X; reconstruction aligned with LiDAR measurements and expressed in shared coordinate system (p.3, p.13).",
+      "paper_ref": "paper p.3 §3.1; p.13 C",
+      "code_refs": ["outer:realityview/preprocessing/pi3x.py:31-83", "outer:realityview/preprocessing/alignment.py:34-183", "outer:realityview/preprocessing/depth.py:43-134"],
+      "status": "implemented_with_details",
+      "notes": "Pi3X depth conf scaled by predicted camera-baseline ratio; K adjusted to 504x294 and returned at that grid; offline sliding windows merged by confidence*position triangular support; optional KNN LiDAR correction of depth only. Predicted Pi3X poses are not used for geometry, only scale. Paper omits these detailed conventions."
+    }
+  ],
+  "discrepancies": [
+    {"id": "D1", "severity": "informational", "title": "Local Windows case-insensitive merge of outer driverender/ and nested DriveRender/ clone", "evidence": ["git HEADs equal 1179...", "outer git status only ?? DriveRender/", "on-disk cli/rollout/dataset/pipeline copies SHA-256 equal", "653 realityview files 0 SHA mismatches"], "impact": "None upstream; do not report duplicate code or untracked files as author bug. Cite outer for outer-tracked files and nested:driverender/... for package consumer."},
+    {"id": "D2", "severity": "high_for_streaming_claim", "title": "Streaming disables coverage-aware warping / history hole fill", "evidence": ["outer:realityview/streaming/__main__.py:70-71 sets cfg['coverage_warping']=False after configuration", "outer:realityview/prepare.py:77-92 independent path uses warp(t,{t:build(t)})", "outer:realityview/streaming/reconstruction.py:48-60"], "impact": "Streaming projections are single-timestamp splats only. Config's coverage_warping/hole_mode/history_frames/temporal_mode do not produce Eq2 fill in streaming. README streaming output therefore differs geometrically from offline prepare(Eq2) path."},
+    {"id": "D3", "severity": "high_for_motion", "title": "Streaming ignores GMOS-S; only visible ego vehicle pixels count as motion", "evidence": ["outer:realityview/streaming/reconstruction.py:46-55 injects all-False motion_frames", "outer:realityview/preprocessing/cameras.py:69-72 prefers motion_frames", "outer:realityview/streaming/reconstruction.py:85-87 calls cameras.scene_cameras not scene_inputs/GMOS", "outer:realityview/render.py:154-163 composite adds visible car to motion", "outer:realityview/streaming/cache.py:14-20 IGNORED_SETTINGS excludes motion_source and gmos_*"], "impact": "Other moving traffic/pedestrians are not labelled dynamic and are warped as static; streaming deviates from config.validate_dataset's motion_source gmos_s and paper dynamic rule. This is deliberate simplification per Projector docstring."},
+    {"id": "D4", "severity": "medium", "title": "Eq2 implementation adds hole eligibility thresholds and non-bilinear hard fill not described in Eq2", "evidence": ["outer:realityview/render.py:97-151", "outer:realityview/config.py:14,46-66", "outer:realityview/render.py:70-95"], "impact": "Only missing pixels surviving opening (9px/3px) and connected area >=1024/64 are filled. Other uncovered pixels remain invalid. History color is point color with 2x2 nearest-z, not bilinear weighted reprojection; final coverage may be lower but cleaner than paper's literal full (1-M) fill. Comment says optional time and gap limits."},
+    {"id": "D5", "severity": "medium", "title": "Default RealityView inference history_frames=10 vs paper data curation up to 5 preceding", "evidence": ["outer:realityview/config/argoverse2.yaml:18-20", "outer:realityview/config/nuscenes.yaml:18-20", "outer:realityview/config/pandaset.yaml:18-20", "paper p.13 C says up to five preceding frames"], "impact": "Cannot assume config reproduces paper training-time warping budget. Paper sentence refers training curation; inference default is 10."},
+    {"id": "D6", "severity": "high_for_parity", "title": "RealityView released path does not use reference video frames", "evidence": ["nested:driverender/dataset.py:185-195 history_video=None for REALITYVIEW_TYPES", "nested:driverender/rollout.py:93-104 indices empty when history_video is None", "nested:driverender/rollout.py:106-119 references list absent/None", "paper p.4 reference conditioning claim"], "impact": "RealityView generator conditions only on geometry frames+masks, target camera Plucker, generated history, fixed prompt. Appearance/semantic reference branch of paper is inactive here. Only non-RealityView Waymo frames_src cases use reference indices/rays."},
+    {"id": "D7", "severity": "medium", "title": "Reference ray intrinsics uses target_intrinsics with source_cam_c2w", "evidence": ["nested:driverender/rollout.py:65-78: get_plucker_embedding(pipe, sample['target_intrinsics'][indices], sample['source_cam_c2w'][indices],...) "], "impact": "For lane-change inputs where source and target cameras may have different intrinsics, reference rays are not strictly the source camera geometry. Currently no effect on RealityView (no references)."},
+    {"id": "D8", "severity": "medium", "title": "evaluate.py only tests depth correction raw vs KNN, not paper metrics", "evidence": ["outer:realityview/evaluate.py:1,17-76", "paper p.5-6 FID/FVD/IQ/NTA-IoU/NTL-IoU/CLIP-V"], "impact": "Do not cite evaluate.py as generation-quality benchmark. It requires GMOS-S via scene_inputs and only held-out depth absrel/local_fraction JSON."},
+    {"id": "D9", "severity": "medium", "title": "preprocess dynamic_masks/objects exports are not consumed by RealityView", "evidence": ["outer:realityview/config.py:24-25 requires motion_source gmos_s", "outer:realityview/preprocessing/gmos.py:21-95 sole motion mask source in scene_inputs", "outer:realityview/preprocessing/cameras.py:69-72 reads motion_dir image", "outer:preprocess/cli.py:28-31 default process_keys includes objects,dynamic_masks"], "impact": "Pipeline is not un-wired, but annotation masks are dead for RealityView (may feed other training/vis). README/preprocessing test examples omit them for test splits. No code path maps preprocess/dynamic_masks to realityview camera motion."},
+    {"id": "D10", "severity": "medium", "title": "Orbit trajectory schedule is absolute i=2t and not normalized to clip length", "evidence": ["outer:realityview/trajectory.py:39-52", "outer:realityview/config.py:69-73 min count17", "README bundled scenes 159/156/196/80 frames"], "impact": "17 frames end at i=32: lift done but yaw a=0, so only transition to orbit start no visible orbit. Default80 reaches 360 at t=76 and holds 3 frames. Longer clips (e.g. 159 orbit) would hold final camera pose for the remaining majority; README streaming 159-frame command uses follow so example unaffected. If someone uses --trajectory orbit with >80 frames, expect static camera after finish."},
+    {"id": "D11", "severity": "low", "title": "README advertises 1.3B 2-step only; model registry also lists 1.3b 4-step", "evidence": ["outer:README.md:86-87 only 1.3b_2step", "nested:driverender/configs/models.json:12-17 has checkpoints 2 and 4", "outer:tests/test_realityview_streaming.py:63-76 expects 1.3b_4step.safetensors"], "impact": "Probably internal/extra checkpoint; not downloadable per README table. Not a geometry bug; do not claim 1.3b 4-step weights available."},
+    {"id": "D12", "severity": "low", "title": "prepare_scene new depth/GMOS intermediates live in TemporaryDirectory and vanish after normal prepare", "evidence": ["outer:realityview/prepare.py:165-192", "lines176-178 cache=work/'depth' when not depth_only", "lines187-188 output_root=work when gmos cache absent", "TemporaryDirectory exits at line192 after partial.rename"], "impact": "Unless user first runs --depth-only or has existing caches, a normal prepare recomputes Pi3X depth and GMOS every run and leaves only prepared scene. Comment says keep new intermediates out of scene; usage surprise/perf cost, not correctness."},
+    {"id": "D13", "severity": "low", "title": "prepare_scene requires pre-existing cache layouts + complete.json; gmos cache state ignores weights content", "evidence": ["outer:realityview/preprocessing/gmos.py:23-40 only state fields dataset/split/scene/frames/cameras/source/stride/images path", "outer:realityview/preprocessing/cloud.py:51-65 strict complete.json", "outer:realityview/streaming/cache.py:23-33 settings hash excludes file content"], "impact": "Changing weights or images in place at same path does not invalidate caches; README tells use fresh cache/replace. Any changed complete.json fields causes raise not silent reuse."},
+    {"id": "D14", "severity": "low", "title": "Streaming accepts legacy hidden flags with no effect", "evidence": ["outer:realityview/streaming/__main__.py:52-60: --single-frame,--cache-rope,--cuda-graph store_true suppressed; --depth-width choices only (504,); --history-frames choices (0,)"], "impact": "CLI compatibility residue, not placeholders. Do not infer those flags alter behaviour; coverage_warping fixed False and depth width fixed."},
+    {"id": "D15", "severity": "low", "title": "Offline and streaming geometry cache schema / anchoring differ", "evidence": ["outer:realityview/prepare.py:133-137 stores absolute cam_c2w_world + intrinsics float64; masks.npz has shape", "outer:realityview/streaming/reconstruction.py:61 targets=inv(target0)@target float32; cache writer keys poses/intrinsics float32", "nested:driverender/dataset.py:173-174 anchors offline again"], "impact": "Do not swap files between paths. Offline realityview.inference reads frames_pc/masks.npz/camera_pose.npz; streaming reads its own rgb/alpha/dynamic/intrinsics/poses npz. Both ultimately feed anchored target poses to model. Sampling pad differs accordingly."},
+    {"id": "D16", "severity": "low", "title": "Unused fixed-gain boundary support and smoothing across flattened camera boundary", "evidence": ["outer:realityview/preprocessing/exposure.py:53-83 fixed arg", "estimate:86-123 never passes fixed from in-repo callers", "lines69-70 diff on time-major (t,c) flattened states"], "impact": "fixed is dead capability. 0.35 diff smoothness also couples last camera of frame t to first camera of frame t+1 (minor prior effect). Not proven visible bug."},
+    {"id": "D17", "severity": "low", "title": "External-model interfaces not bundled/verified by repo", "evidence": ["outer:README.md:74-80 requires cloning Pi3 and gmos; 3rdparty absent", "outer:realityview/preprocessing/pi3x.py:16-19,pi3 API", "outer:realityview/preprocessing/gmos.py:41-47,67-92 CLI/file assumptions", "gmos.py:51 error mentions 3rdparty/README.md absent"], "impact": "End-to-end cannot run without fetching external repos/weights. Model names in code are Pi3X class and gmos_s script flags; no local version pin/commit. This is untested, not a proven code bug."},
+    {"id": "D18", "severity": "low", "title": "preprocess/prepare_cases.py is Waymo lanechange-only, not for RealityView prepared scenes", "evidence": ["outer:preprocess/prepare_cases.py:1,99-105 requires cam_c2w_src_world/frames_src", "outer:realityview/prepare.py writes only cam_c2w_world,no source", "outer:realityview/config.py:18-34 rejects dataset waymo"], "impact": "Do not use prepare_cases.py to package RealityView; its mask/camera key checks are for lanechange training bundles. README lanechange inference dataset from HuggingFace is this path."},
+    {"id": "D19", "severity": "info", "title": "tests cover only CLI/schedule/cache/composite mock, not geometry kernels or GPU", "evidence": ["outer:tests/test_realityview_streaming.py:121-141 only composite imported", "no tests importing render.splat/project/fill_static/vehicle.py/trajectory.py/preprocessing depth/alignment etc (grep)", "outer:tests/test_realityview_inference.py:11-45 CLI/prepared only"], "impact": "Any claimed correctness of Pi3X/GMOS/CUDA graph/knn/orbit must be manually verified or GPU-tested. This audit did static reading only."}
+  ],
+  "untested_or_missing": [
+    "No GPU execution in this audit; no model weights/third-party repos available locally (`3rdparty` absent). All runtime behaviour claims are static from source and README, not empirical.",
+    "No tests in repo for render.splat, project, fill_static, eligible_holes, source_indices (except composite in streaming test), vehicle.raster/layer/load_black_car, trajectory.follow/orbit, prepare.projection_stream/render_scene/prepare_scene, preprocessing/pi3x/depth/cloud/gmos/exposure/filtering/alignment/cameras, streaming reconstruction.load_model/predict_frames/GraphPi3X/GridRoPE/reconstruct. Only CPU schedule/cache mocks and composite unit test exist.",
+    "External `pi3`/`Pi3X` API compatibility, `pi3.utils.geometry.get_pixel/se3_inverse`, and exact output keys `camera_poses/local_points/conf` are assumptions not verified locally; no pinned external commit in repo/README.",
+    "External `Jyxarthur/gmos` `inference_gmos_s.py` CLI flags/output tree/PIL mask format unverified; README download links/checkpoints not downloaded; `gmos.py:51` refers to absent 3rdparty/README.md.",
+    "No training/distillation/teacher code: README says future release; the repo is inference-only for geometry and generation. Paper staged distillation cannot be source-audited.",
+    "No paper metrics implementation: FID/FVD/IQ/NTA-IoU/NTL-IoU/CLIP-V not in repo. evaluate.py is depth-correction held-out anchor absrel only.",
+    "RealityView generation path never supplies reference frames (history_video=None) so appearance/reference Plucker conditioning claimed in paper is absent for this path; Waymo non-RV path uses it with target-intrinsics/source-pose ray mix.",
+    "Streaming path lacks coverage-aware static history fill and GMOS-S masks; only ego vehicle overlay is motion. Other moving objects may be treated as static. No evidence this was validated broadly; README calls early preview.",
+    "Orbit schedule not normalized: for 17-frame preview no yaw revolution; after t≈76 of default80 it holds final pose; longer clips would largely freeze. No test covers orbit output; no bundled example generator script in repo to cross-check example npz were generated with exactly this function (inferred from code path).",
+    "Vehicle GLB `sedan.glb` not present; mesh coordinate assumption (glTF (x,y,z)->ego (z,x,y)), material name overrides, scale, orientation, actual visual quality unverified. No backface culling, no per-material alpha, no near-plane clipping (triangles with any vertex z<0.05 dropped), static geometry only.",
+    "Exposure estimation has unused fixed-boundary API; its temporal smoothness couples flattened camera-index boundary pairs; depth-edge/exposure sample thresholds not tested on real frames. Raw vs KNN evaluation itself depends on GMOS-S masks via scene_inputs and is not independent noise-free ground truth for dynamic objects.",
+    "gmos cache state and streaming cache sha settings do not include weight content hashes; in-place weight changes at same paths can return stale caches. README advises fresh cache dirs; no automatic invalidation.",
+    "prepare_scene normal mode leaves newly computed depth/GMOS masks only in TemporaryDirectory (deleted after prepare) unless caches preexist; --depth-only persists depth. This could be perceived as missing cache persistence but code comment intends intermediates outside scene.",
+    "No end-to-end integration test in repo for streaming worker queue + generation; no test for --cache-only, --overwrite, output-exists, error propagation beyond dry-run/mocks; README examples were not executed here (no GPU/weights).",
+    "No test/implementation for arbitrary user-specified camera trajectories beyond bundled follow/orbit trajectories and prepared Waymo shifts; no camera path interpolation general solver.",
+    "Local checkout note: nested clone & case-insensitive merge creates duplicate readable paths; do not treat as upstream bug or rely on it on Linux. Root inference.py import driverender.cli works in a clean single clone; local Windows merged path also importable case-insensitively."
+  ],
+  "evaluate_scope": {
+    "what": "Only raw Pi3X depth vs KNN-corrected depth absrel on held-out 1/5 static LiDAR anchors (per frame/camera), weighted by held-out counts, plus local_fraction of successfully locally fitted queries.",
+    "not": ["video quality", "FID/FVD/IQ/NTA-IoU/NTL-IoU/CLIP-V", "full pipeline with GMOS masks/generation", "arbitrary scene generalization", "generated image PSNR/LPIPS"],
+    "procedure": ["scene_inputs(...,True) -> raw uncorrected read_frame(...,align=False)", "anchor_sets(raw depth,valid,dynamic,intr,poses,lidar_pose,path,dataset) gives static valid non-edge non-dilated-dynamic anchors 2..75m", "rng seeded default772; permute anchors; first floor(n/5) held-out, rest fit", "knn_fit(raw depth, train anchors, valid[c], boundary=edge|dynamic, queries=test)", "error=mean(|d[test]/z_lidar-1|) for raw and knn; weighted mean over rows", "local_fraction=sum(stats.local_pixels)/sum(held_out)"],
+    "refs": ["outer:realityview/evaluate.py:1,17-101", "outer:realityview/preprocessing/alignment.py:47-183"],
+    "output": "cfg['output_root']/held_out_<scene>_pi3x_conf<min_confidence>.json"
+  },
+  "streaming_assessment": {
+    "verdict": "wired experimental/early-preview inference path, not a stub/pass placeholder; true multiprocessing+queue+cache+CUDA Graph+Triton wrappers exist, but geometry is simplified vs offline Eq2.",
+    "real_components": ["CLI/StreamPlan schedule/window files", "cache sha key/atomic writes/strict reads/padding", "spawn worker queue wait + exit checks + terminate finally", "independent per-timestamp Pi3X calls with reader prefetch", "Projector threads/optional per-frame exposure/KNN/filter/road cast", "GraphPi3X CUDA Graph capture/replay", "GridRoPE Triton cached rotation with fallback", "validation CUDA/BF16/assets/checkpoint", "load_generation_pipeline+encode_prompt+imageio+generate_windows", "temp movie publish only after both worker/generation succeed"],
+    "not_real_or_missing": ["no TODO/FIXME/pass found in audited files", "no coverage_warping in streaming (forced False)", "no GMOS-S motion or history fill", "no reference frames for RealityView", "no in-repo real GPU/integration test", "third-party model/repos absent", "legacy hidden CLI flags accepted but unused", "no production quality claim (README early preview)"],
+    "evidence_refs": ["outer:realityview/streaming/__main__.py:13-92", "outer:realityview/streaming/plan.py:10-57", "outer:realityview/streaming/cache.py:12-95", "outer:realityview/streaming/pipeline.py:16-155", "outer:realityview/streaming/reconstruction.py:15-121", "outer:realityview/streaming/graph.py:7-100", "outer:realityview/streaming/rope.py:8-84", "outer:README.md:89,286-317"]
+  },
+  "test_coverage": [
+    {"file": "tests/test_realityview_streaming.py", "lines": 181, "covers": ["required --steps/checkpoint names", "follow/orbit distinct plan cache/output", "dry-run no files", "window padding & shared AV2 cache aliases", "missing-only worker notifications (mocked queue)", "composite visible-car motion rule (mocked projection_stream)", "cache rejects missing/outside-coverage motion", "replay pads last frame"], "not_covers": ["real reconstruct/CUDA/graph/rope/pi3x/gmos", "splat/project/fill_static/holes/vehicle raster/trajectory"], "refs": ["outer:tests/test_realityview_streaming.py:19-181"]},
+    {"file": "tests/test_realityview_inference.py", "lines": 45, "covers": ["--example 17-frame preview dry-run", "examples.yaml ids/dirs match --input-dir", "invalid scene and fixed-projection override rejected"], "not_covers": ["model generation", "geometry"], "refs": ["outer:tests/test_realityview_inference.py:11-45"]},
+    {"file": "tests/test_lane_change.py", "lines": 33, "covers": ["--shift-m case selection/filtering"], "not_covers": ["RealityView geometry"], "refs": ["outer:tests/test_lane_change.py:9-33"]}
+  ],
+  "open_audit_notes": [
+    "Citations in Markdown are shorthand outer:/nested: paths; full roots defined in citation_conventions.",
+    "All line ranges are from read-tool output; files with blank lines line counts from PowerShell Get-Content Count agreed.",
+    "No files except the two deliverables were written. Read-only git/npz/PDF operations were used."
+  ]
+}

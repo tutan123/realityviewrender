@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/XUjiayi777/DriveRender/commits/main</id>
+  <link type="text/html" rel="alternate" href="https://github.com/XUjiayi777/DriveRender/commits/main"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/XUjiayi777/DriveRender/commits/main.atom"/>
+  <title>Recent Commits to DriveRender:main</title>
+  <updated>2026-12-19T11:58:11Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/1179cbdd0229e3dc89946d66f1fa25508086a627</id>
+    <link type="text/html" rel="alternate" href="https://github.com/XUjiayi777/DriveRender/commit/1179cbdd0229e3dc89946d66f1fa25508086a627"/>
+    <title>
+        Simplify README
+    </title>
+    <updated>2026-12-19T11:58:11Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/113188201?s=30&amp;v=4"/>
+    <author>
+      <name>XUjiayi777</name>
+      <uri>https://github.com/XUjiayi777</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Simplify README&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/5606c4dc33fd4ea7671cb765049fb8624f28efdc</id>
+    <link type="text/html" rel="alternate" href="https://github.com/XUjiayi777/DriveRender/commit/5606c4dc33fd4ea7671cb765049fb8624f28efdc"/>
+    <title>
+        Release DriveRender and accelerate RealityView inference
+    </title>
+    <updated>2026-12-18T13:23:38Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/113188201?s=30&amp;v=4"/>
+    <author>
+      <name>XUjiayi777</name>
+      <uri>https://github.com/XUjiayi777</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Release DriveRender and accelerate RealityView inference
+
+Include runnable examples and optimized DiT inference. Replay causal VAE chunks with CUDA Graphs, reuse history buffers, and enable channels-last convolutions for RealityView. Cache fixed prompt embeddings and point-cloud latents across runs.
+
+Test cache integrity, causal state updates and graph replay across windows.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/6815ec71cbb81df24e5f45ecc8b24957b75969a2</id>
+    <link type="text/html" rel="alternate" href="https://github.com/XUjiayi777/DriveRender/commit/6815ec71cbb81df24e5f45ecc8b24957b75969a2"/>
+    <title>
+        streaming init
+    </title>
+    <updated>2026-12-18T03:42:21Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/113188201?s=30&amp;v=4"/>
+    <author>
+      <name>XUjiayi777</name>
+      <uri>https://github.com/XUjiayi777</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;streaming init&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/beefaa81f440d89ed559f8fd1f7e0041ed0c1e79</id>
+    <link type="text/html" rel="alternate" href="https://github.com/XUjiayi777/DriveRender/commit/beefaa81f440d89ed559f8fd1f7e0041ed0c1e79"/>
+    <title>
+        init
+    </title>
+    <updated>2026-12-07T08:25:35Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/113188201?s=30&amp;v=4"/>
+    <author>
+      <name>XUjiayi777</name>
+      <uri>https://github.com/XUjiayi777</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;init&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

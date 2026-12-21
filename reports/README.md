@@ -6,6 +6,10 @@
 
 | 想看什么 | 从这里开始 |
 | --- | --- |
+| 一次看完整条脉络、逐版动态 SVG 与视频截图 | [12 · 全脉络档案](12-atlas.html)：官方 + V1–V21，另含 V22 本地阴性实验 |
+| 论文 v3 与官方代码逐章精读、15 张动态 SVG、对自研工程的改进计划 | [13 · 论文 × 官方代码精读](13-paper-code.html) |
+| 训练特辑：一步流/蒸馏、Waypoint-2/GenOne/Tesla Reality View、Pixel-space diffusion 专题、DLSS、可执行训练与架构路线 | [15 · DriveRender 训练特辑](15-training-special.html) |
+| 训练实跑读本：A1/A2、Q1–Q5、S1/S2 成片与失败；MeanFlow 族、FlashRender、Waypoint-2、GenOne、像素扩散与 DLSS 的深读与架构假说 | [14 · 从两步教师到实时神经渲染](14-training-special.html) |
 | 版本变化和视频 | [02 · 项目进展](02-progress.html#v21) · [V6 测速](02-progress.html#v6) · [V20 回放](11-official.html#watch-v20-closed) |
 | 同一输入下，官方、上一版和本版有什么不同 | [09 · V21 对照](09-base.html#v21) · [59 项流程与权重索引](09-base.html#flowaudit)。原 13 的对照内容已合并到这里。 |
 | 学习官方方法 | [11 · 作者的技术链路](11-official.html) 按论文、作者源码和权重解释几何、网络、采样、蒸馏和评测。 |

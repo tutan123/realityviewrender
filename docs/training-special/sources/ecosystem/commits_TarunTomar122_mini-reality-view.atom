@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/TarunTomar122/mini-reality-view/commits/main</id>
+  <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commits/main"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/TarunTomar122/mini-reality-view/commits/main.atom"/>
+  <title>Recent Commits to mini-reality-view:main</title>
+  <updated>2026-12-06T06:45:27Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/6d3ce60d324d0e6b4b4768d06349abf297b30cc7</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/6d3ce60d324d0e6b4b4768d06349abf297b30cc7"/>
+    <title>
+        Pause: best result (live end to end) highlighted in README and site, …
+    </title>
+    <updated>2026-12-06T06:45:27Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Pause: best result (live end to end) highlighted in README and site, current work as a side note
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/05d87d482957e0af2b168f25f9d846a09b753dde</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/05d87d482957e0af2b168f25f9d846a09b753dde"/>
+    <title>
+        Live page update
+    </title>
+    <updated>2026-12-06T06:45:24Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Live page update
+
+Co-Authored-By: Claude Opus 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8cc6967d65ca658b79d90de0bc5e4a00ce09eb69</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/8cc6967d65ca658b79d90de0bc5e4a00ce09eb69"/>
+    <title>
+        Log: wanviewer01 trained, gates running
+    </title>
+    <updated>2026-12-06T06:37:18Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: wanviewer01 trained, gates running
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8530ccbe9aa50452402a558d1681f888bbf0b5ab</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/8530ccbe9aa50452402a558d1681f888bbf0b5ab"/>
+    <title>
+        Log: on-track check
+    </title>
+    <updated>2026-12-06T05:56:37Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: on-track check
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/217eea6dea0567688c114ca92234bc483b3158bc</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/217eea6dea0567688c114ca92234bc483b3158bc"/>
+    <title>
+        Log: on-track check, wanviewer01 training
+    </title>
+    <updated>2026-12-06T05:16:32Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: on-track check, wanviewer01 training
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/b8b68f520ce7582273a3745a02a6053956f8dfe9</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/b8b68f520ce7582273a3745a02a6053956f8dfe9"/>
+    <title>
+        Log: Astra GO for the wanviewer01 arm
+    </title>
+    <updated>2026-12-06T04:59:15Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: Astra GO for the wanviewer01 arm
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/78a588595d88a53513377fc50971b295908c683e</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/78a588595d88a53513377fc50971b295908c683e"/>
+    <title>
+        Log: corrected probe passed; Astra release review
+    </title>
+    <updated>2026-12-06T04:55:47Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: corrected probe passed; Astra release review
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/6bcc80401eea9efb3cb83091ab2ed802984cfc1f</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/6bcc80401eea9efb3cb83091ab2ed802984cfc1f"/>
+    <title>
+        Log: on-track check
+    </title>
+    <updated>2026-12-06T04:36:26Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: on-track check
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/396deab09a9bf614010e24448bb44ee11cde9cca</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/396deab09a9bf614010e24448bb44ee11cde9cca"/>
+    <title>
+        Log: Astra GO for the corrected probe (arm held)
+    </title>
+    <updated>2026-12-06T04:34:32Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: Astra GO for the corrected probe (arm held)
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/4ff94b855af99efc2db213a5f33405453c7db207</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/4ff94b855af99efc2db213a5f33405453c7db207"/>
+    <title>
+        Log: 091299f to Astra for review
+    </title>
+    <updated>2026-12-06T04:33:00Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: 091299f to Astra for review
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/091299f1a31d47b6175d7589feb8f4acd64aade7</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/091299f1a31d47b6175d7589feb8f4acd64aade7"/>
+    <title>
+        Wan viewer probe: timed window includes the arm&#39;s per-update logging;…
+    </title>
+    <updated>2026-12-06T04:32:23Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Wan viewer probe: timed window includes the arm&amp;#39;s per-update logging; checkpoint I/O timed separately
+
+Astra review of 785f399 (blocking): the arm&amp;#39;s per-update record (bank counts, flushed DISTILL_UPDATE line, atomic
+rewrite of updates.json) is now live_distill.log_update, used by train() and inside the probe&amp;#39;s timed window; the timer
+stops after it returns. The disposable log is pre-filled to the arm&amp;#39;s largest size (50 entries at update 200).
+Checkpoint save time (every 5 updates and at milestones in the arm) is measured once on a disposable file and
+reported separately. Timed rows keep plane, t and graded item per plane; &amp;#39;allocator_headroom_gib&amp;#39; = total - peak
+reserved. Self-test: the shared log appends and rewrites the file and prints one line per update.
+
+Co-Authored-By: Claude Opus 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/53a35f76d4e7a635f4023cb7a52c30e94cf2b9e7</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/53a35f76d4e7a635f4023cb7a52c30e94cf2b9e7"/>
+    <title>
+        Log: Astra review of 785f399, one blocking item (timer)
+    </title>
+    <updated>2026-12-06T04:31:07Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: Astra review of 785f399, one blocking item (timer)
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8258d1e976a2a4f1a50d844ca619b3e9c589bc9a</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/8258d1e976a2a4f1a50d844ca619b3e9c589bc9a"/>
+    <title>
+        Log: 785f399 to Astra for review
+    </title>
+    <updated>2026-12-06T04:29:26Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: 785f399 to Astra for review
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/785f3991ff0eb81c18d81421cd6ed28c4c594905</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/785f3991ff0eb81c18d81421cd6ed28c4c594905"/>
+    <title>
+        Full-Wan viewer pilot: per-plane-mean loss, sparse-plane fallback, me…
+    </title>
+    <updated>2026-12-06T04:28:24Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Full-Wan viewer pilot: per-plane-mean loss, sparse-plane fallback, median calibration, plain timed updates
+
+Astra decision on the failed probe (only timing failed; plane 18&amp;#39;s three vehicle observations gave 80% of the Wan
+norms):
+1. Timing: after the coefficient is frozen, main@150 and its Adam state are restored again into a disposable run and
+   one warm-up plus three timed updates go through the arm&amp;#39;s own update (live_distill.run_update, now module level and
+   used by train()): switched history, all four scored planes on the final step, eligible vehicle planes on both sides
+   of the switch, no calibration gradients, replays or cache copies; CUDA-synchronised around each full update
+   (case loading, rollout, backward, clipping, Adam, reset). All three &amp;lt;= 80 s with &amp;gt;= 1 GiB headroom; the
+   instrumented runs are timed and reported separately.
+2. Sparse planes: the viewer groups need &amp;gt;= 8 vehicle tile observations at &amp;gt;= 2 distinct places, counted after the
+   per-tick photo exclusion; other planes get the 64 px guard alone. Calibration: four drives with eligible planes in
+   at least two bands, chosen from the frozen training counts alone before anything runs; coefficient = MEDIAN over
+   eligible calibration planes of norm(grad 0.05 x tiny) / norm(grad combined Wan); every norm recorded; guard-only
+   rows are outside the estimate; the correctness (switch) rows are recorded separately.
+3. Loss: per-plane means over the vehicle tiles, each 4 px diagonal separately: (mean log power diff)^2, relu(mean
+   ratio excess)^2, (mean log ring power diff)^2, squared after the mean, equal diagonal weights; guard and foliage
+   logging kept; permutation-invariant.
+4. Gate: load_pass recomputes the median NaN-safely (a NaN recompute fails) and requires three timed updates within
+   80 s and 1 GiB headroom.
+Self-tests: permutation invariance, one-sided excess, sparse/empty fallback (guard alone), eligibility after photo
+exclusion, median coefficient (guard rows excluded), gate (NaN recompute, timing), plane and switch selection.
+
+Co-Authored-By: Claude Opus 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/1ccf58bb384f7011025dd1516b9e3d7beb62488f</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/1ccf58bb384f7011025dd1516b9e3d7beb62488f"/>
+    <title>
+        Log: Astra decision on the full-Wan probe
+    </title>
+    <updated>2026-12-06T04:24:52Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: Astra decision on the full-Wan probe
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/6363aed7bd7f785c5225e528dc1904fa57a64c17</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/6363aed7bd7f785c5225e528dc1904fa57a64c17"/>
+    <title>
+        Log: full-Wan probe failed only on time; Astra decision requested
+    </title>
+    <updated>2026-12-06T04:23:28Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: full-Wan probe failed only on time; Astra decision requested
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/e6da853fdf7830856f1eeaa3682329cbc7b89c3e</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/e6da853fdf7830856f1eeaa3682329cbc7b89c3e"/>
+    <title>
+        Log: training tiles frozen and inspected, probe released
+    </title>
+    <updated>2026-12-06T04:07:50Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: training tiles frozen and inspected, probe released
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/dbecf8ab60badc0cd9cf5b2d5bd4c3a9a7a6a151</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/dbecf8ab60badc0cd9cf5b2d5bd4c3a9a7a6a151"/>
+    <title>
+        Log: on-track check
+    </title>
+    <updated>2026-12-06T03:58:40Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: on-track check
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8216ca60c5815c7bb02cc29228a3b1f9752b457d</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/8216ca60c5815c7bb02cc29228a3b1f9752b457d"/>
+    <title>
+        Log: on-track check
+    </title>
+    <updated>2026-12-06T03:16:23Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: on-track check
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/95c23047b62cc833843896e71a0bcd8e167018cd</id>
+    <link type="text/html" rel="alternate" href="https://github.com/TarunTomar122/mini-reality-view/commit/95c23047b62cc833843896e71a0bcd8e167018cd"/>
+    <title>
+        Log: Astra GO for freeze and probe (arm held)
+    </title>
+    <updated>2026-12-06T02:51:44Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/137032355?s=30&amp;v=4"/>
+    <author>
+      <name>TarunAdobe</name>
+      <uri>https://github.com/TarunAdobe</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Log: Astra GO for freeze and probe (arm held)
+
+Co-Authored-By: Claude Sonnet 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

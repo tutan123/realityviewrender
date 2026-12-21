@@ -1,0 +1,421 @@
+{
+  "schema_version": "1.0",
+  "topic": "Pixel-space / pixel-wise diffusion and real-time neural rendering: literature, official NVIDIA DLSS facts, and DriveRender assessment",
+  "language": "zh-CN",
+  "evidence_cutoff": "2026-12-20",
+  "scope": "Read PixelDiT v2 fully; downloaded and read five additional 2025-2026 papers; checked NVIDIA official pages and Streamline guides. Only public PDFs were downloaded; no model weights were downloaded.",
+  "pointer_legend": {
+    "PD": "PixelDiT (arXiv:2511.20645v2), PDF section/table/page",
+    "PF": "PixelFlow (arXiv:2504.07963v1), PDF section/table",
+    "pMF": "pixel MeanFlow (arXiv:2601.22158v3), PDF section/table",
+    "DiP": "DiP (arXiv:2511.18822v3), PDF section/table",
+    "PiD": "PiD (arXiv:2605.23902v1), PDF section/table",
+    "VP": "Video-PiD (arXiv:2612.01206v1), PDF section/table",
+    "DLSS5-A": "NVIDIA GeForce News, 2026-03-16 announcement",
+    "DLSS5-B": "NVIDIA GeForce News, 2026-09-01 NBA 2K27 launch article",
+    "DLSS5-dev": "NVIDIA Technical Blog, 2026-09-22 developer article",
+    "DLSS4": "NVIDIA GeForce News, 2025-01-06 DLSS 4 article",
+    "DLSS-tech": "NVIDIA DLSS Technology page (retrieved 2026-12-20)",
+    "SL-SR": "NVIDIA Streamline ProgrammingGuideDLSS.md",
+    "SL-RR": "NVIDIA Streamline ProgrammingGuideDLSS_RR.md",
+    "NS": "NVIDIA Technical Blog, neural shading explainer, 2025-11-13",
+    "RTXKit": "NVIDIA Technical Blog, Get Started with Neural Rendering Using NVIDIA RTX Kit",
+    "DR-Code": "Repository docs/official/code-generator.md",
+    "DR-realtime": "Repository docs/realtime.md"
+  },
+  "terminology": [
+    {
+      "sense": "pixel-space generation",
+      "definition": "Diffusion/flow denoising operates on RGB pixels without a VAE latent. Examples: PixelDiT, PixelFlow, pMF.",
+      "not_equivalent": "Not the same as per-pixel independent sampling or a pixel-space decoder."
+    },
+    {
+      "sense": "pixel-level local refinement",
+      "definition": "A coarse global model plus a dense per-pixel or per-patch local detail branch, trained end-to-end in pixel space. Examples: PixelDiT PiT branch, DiP Patch Detailer Head.",
+      "not_equivalent": "Not necessarily a standalone post-process or a whole-generator replacement."
+    },
+    {
+      "sense": "image-space prediction at the renderer/decoder boundary",
+      "definition": "A latent generator remains upstream; a conditional pixel model decodes, upsamples, or refines to RGB. PiD and Video-PiD are generative pixel decoders; DLSS is real-time neural rendering.",
+      "not_equivalent": "DLSS 5 is not described by NVIDIA as diffusion; PiD/Video-PiD inference need not be multi-step iterative diffusion."
+    }
+  ],
+  "papers": [
+    {
+      "id": "pixeldit",
+      "title": "PixelDiT: Pixel Diffusion Transformers for Image Generation",
+      "authors": ["Yongsheng Yu", "Wei Xiong", "Weili Nie", "Yichen Sheng", "Shiqiu Liu", "Jiebo Luo"],
+      "affiliations": ["NVIDIA", "University of Rochester"],
+      "arxiv_id": "2511.20645",
+      "arxiv_version": "v2",
+      "version_date": "2026-04-16",
+      "local_pdf": "papers/training-special/pixeldit-2511.20645.pdf",
+      "local_text": "papers/training-special/text/pixeldit-2511.20645.txt",
+      "pdf_bytes": 23710147,
+      "sha256": "72DE48B44936DC51C95334B557832A39B8A3F89D4B2DD8FD3B6C25A3A59B8293",
+      "method": "Single-stage pixel-space Rectified Flow model with a dual-level fully transformer architecture: a patch-level DiT captures global semantics; a pixel-level DiT (PiT) refines dense per-pixel details.",
+      "architecture": {
+        "patch_level": "p=16 non-overlapping patches, N DiT blocks, 2D RoPE, RMSNorm; T2I uses MM-DiT with frozen Gemma-2 text stream.",
+        "pixel_level": "Each pixel linearly embedded to D_pix=16; M PiT blocks operate per pixel; pixel-wise AdaLN maps each semantic token to p^2*6*D_pix per-patch modulation values; pixel token compaction compresses p^2 pixel tokens to one token for cross-patch self-attention then expands back; a residual path preserves pixel detail.",
+        "param_counts": "PixelDiT-B 184M; L 569M; XL 797M (N=26, M=4, D=1152, 16 heads, Dpix=16). T2I 1.311B (N=14, M=2, D=1536, 24 heads, Dpix=16).",
+        "pretrained_aux": "Frozen DINOv2 REPA alignment (lambda=0.5; XL block 8; T2I 512 stage block 6) and frozen Gemma-2 text encoder; REPA disabled at 1024 stage. No VAE, but not free of pretrained representation models."
+      },
+      "objective": "Rectified Flow velocity matching in pixel space plus REPA feature alignment; FlowDPM-Solver sampling; no distillation. Default 100 steps for ImageNet and 25 for T2I.",
+      "training_scale": {
+        "imagenet": "XL: 1.6M iterations, batch 256, EMA 0.9999, AdamW bf16, logit-normal timesteps; 320 epochs main. 512x512: fine-tune 530 epochs from 320-epoch 256 checkpoint.",
+        "t2i": "Approx. 26M image-text pairs at 1024 resolution and varied aspect ratios; 400K iterations at 512x512 batch 1024 then 100K iterations at 1024x1024 batch 768. Derived exposures approx. 486.4M pair draws; GPU count/hours not reported.",
+        "hardware": "GPU count and GPU-hours not reported. Throughput measured on one A100, fp16, 25 steps."
+      },
+      "results": {
+        "imagenet_256": {"gFID": 1.61, "sFID": 4.68, "IS": 292.7, "precision": 0.78, "recall": 0.64, "setting": "PixelDiT-XL, 320 epochs, 100 steps, CFG 2.75 interval [0.10,0.90]"},
+        "imagenet_512": {"gFID": 1.81, "sFID": 5.61, "IS": 278.6, "precision": 0.78, "recall": 0.67, "setting": "320-epoch 256 checkpoint + 530 epochs at 512"},
+        "imagenet_256_80ep": {"gFID": 2.36, "sFID": 5.11, "IS": 282.3, "precision": 0.80, "recall": 0.57},
+        "imagenet_256_800ep": {"gFID": 1.54, "sFID": 4.49, "IS": 297.0, "precision": 0.78, "recall": 0.65},
+        "t2i_512": {"GenEval": 0.78, "DPG-Bench": 83.7, "throughput_samples_per_s_A100_fp16": 1.07},
+        "t2i_1024": {"GenEval": 0.74, "DPG-Bench": 83.5, "throughput_samples_per_s_A100_fp16": 0.33},
+        "background_editing": {"dataset": "FlowEdit 281 pairs; error outside SAM3 edit bounding box", "PixelDiT": {"MSE": 0.001522, "SSIM": 0.8628}, "SD3": {"MSE": 0.004349, "SSIM": 0.8400}, "FLUX": {"MSE": 0.009105, "SSIM": 0.8254}, "derived": "PixelDiT MSE is about 5.98x lower than FLUX"}
+      },
+      "efficiency": {
+        "gflops_forward_madd2": {"256_p16": 311.19, "512_p16": 1352.24, "1024_p16": 7147.17},
+        "no_compaction": "82,247 GFLOPs and OOM at training scale (Table 6)",
+        "no_pixel_pathway_attention": "279 GFLOPs; worse: 2.56 vs 2.36 FID at 80 epochs and 2.22 vs 1.97 at 160 epochs",
+        "ablation_fid_80ep": {"vanilla_DiT16": 9.84, "plus_RoPE_RMSNorm": 8.53, "plus_PiT_patchwise_AdaLN_no_compaction": "OOM", "plus_token_compaction": 3.50, "plus_pixelwise_AdaLN": 2.36},
+        "repa_ablation": "Without REPA: 80 epochs FID 6.58/IS 165.96 vs with 2.36/282.3; 160 epochs 4.33/242.4 vs 1.97/299.4 (Table 11)"
+      },
+      "distillation": "None in PixelDiT itself; main sampling is 25-100 steps. pMF demonstrates from-scratch one-step pixel MeanFlow with a different JiT/iMF backbone; PiD demonstrates DMD2 4-step distillation of a PixelDiT-based conditional decoder. Neither is evidence that the original PixelDiT generator was distilled.",
+      "limitations": [
+        "1.3B T2I can fail on geometrically and texturally complex objects such as hands and intricate architecture.",
+        "Velocity prediction is prone to loss spikes, especially deep/long training; fully eliminating them without efficiency loss remains open.",
+        "Uses frozen DINOv2/Gemma-2 priors; REPA removal substantially degrades FID/IS.",
+        "Still below the best latent models on some metrics; authors state a quality gap remains.",
+        "Pixel-level path still processes H*W positions; token compaction only reduces cross-patch attention length."
+      ],
+      "driverender_relevance": "Main evidence that VAE compression can visibly hurt small text/background preservation and that a small dense pixel branch improves detail; also gives the cost blueprint for why a full PixelDiT is too large for single 3060 training.",
+      "key_findings": [
+        {"claim": "VAE reconstruction already corrupts small scene text before latent editing; PixelDiT avoids that encoder.", "evidence": "Figure 1(b), Sec. 4.4; background MSE 0.001522 vs FLUX 0.009105, SSIM 0.8628 vs 0.8254 (Table 14)", "pointer": "[PD Fig.1, Sec.4.4, Table14]"},
+        {"claim": "Efficiency comes from pixel token compaction plus pixel-wise AdaLN; no compaction OOMs at 82,247 GFLOPs while the full model is 311 GFLOPs.", "evidence": "Tables 5-6, Sec. 4.5", "pointer": "[PD Sec.3.2, Sec.4.5, Tables5-6]"},
+        {"claim": "PixelDiT is not a few-step model, but its prior can be adapted and DMD2-distilled in a conditional decoder as in PiD.", "evidence": "Sec.4.1 sampling; PiD Sec.3.4 and 4.2", "pointer": "[PD Sec.4.1; PiD Sec.3.4,4.2]"}
+      ]
+    },
+    {
+      "id": "pixelflow",
+      "title": "PixelFlow: Pixel-Space Generative Models with Flow",
+      "authors": ["Shoufa Chen", "Chongjian Ge", "Shilong Zhang", "Peize Sun", "Ping Luo"],
+      "affiliations": ["The University of Hong Kong", "Adobe"],
+      "arxiv_id": "2504.07963",
+      "arxiv_version": "v1",
+      "version_date": "2025-04-10",
+      "code_url": "https://github.com/ShoufaChen/PixelFlow",
+      "local_pdf": "papers/training-special/pixelflow-2504.07963.pdf",
+      "local_text": "docs/training-special/sources/pixelwise/pixelflow-2504.07963.txt",
+      "pdf_bytes": 3528332,
+      "sha256": "6C15F0751E67F7EC5F29FF4BC0415B4EB44B775B2E1334A09271319D86FBE126",
+      "method": "End-to-end multi-resolution cascaded flow matching directly in raw pixel space with one shared DiT-XL parameter set; low-resolution stages are denoised first and progressively upsampled with renoising.",
+      "architecture": "DiT-XL/4 pixel patchify, 2D RoPE, sinusoidal resolution embedding, sequence packing for mixed-resolution batches; T2I adds cross-attention conditioned on Flan-T5-XL. Default kickoff 8x8 tokens at patch 4 (32x32 image); the 256 class model uses four stages.",
+      "objective": "Within each resolution stage, interpolate between stage start/end noisy images at the stage's two scales and regress the velocity MSE; train by uniformly sampling stages.",
+      "param_counts": {"class_XL": "677M", "t2i": "0.9B"},
+      "sampling": {"steps": "Defaults/ablation use 30 Euler steps per stage or adaptive Dopri5; DiP's unified table lists 120x2 NFE for PixelFlow-XL/4 (four stages x30, CFG doubles).", "cfg": "Stage-wise increasing CFG max 2.40; improves FID 2.43 to 1.98 in Table 3c."},
+      "results": {"imagenet_256": {"FID": 1.98, "sFID": 5.83, "IS": 282.1, "precision": 0.81, "recall": 0.60}, "t2i_512": {"GenEval_no_rewrite": 0.60, "GenEval_rewrite": 0.64, "DPG": 77.93, "T2I_CompBench_color_shape_texture_no_rewrite": [0.7578, 0.4529, 0.6006], "with_rewrite": [0.7689, 0.5059, 0.6273]}},
+      "efficiency": {"gflops_per_forward": "5,818 GFLOPs for PixelFlow-XL/4 at 256 per PixelDiT Table 15 under unified multiply-add=2 convention", "throughput": "0.05 samples/s at 512x512 on one A100, fp16, per PixelDiT Table 4 (measured by PixelDiT authors)", "latency": "7.50 s per 256 sample in DiP's same-hardware comparison, exact GPU not named", "bottleneck": "Final full-resolution stage accounts for about 80% of total inference time (Limitations)."},
+      "training_scale": "ImageNet-1K, AdamW constant LR 1e-4; XL main result 320 epochs as listed in PixelDiT Table 1. T2I two-stage: 256 ImageNet-pretrained init then LAION subset at 256, then curated high-aesthetic 512 fine-tune. GPU count/hours not reported.",
+      "limitations": ["Final full-resolution attention dominates inference (~80% time).", "Convergence slows as sequence length grows.", "Training hardware/compute hours not reported.", "T2I scores depend on prompt rewriting."],
+      "driverender_relevance": "Shows end-to-end pixel flow without VAE/upsampler is viable, but its full-resolution stage cost and p=4 token count (24,960/frame at 480x832) make it a poor direct 3060 choice.",
+      "key_findings": [
+        {"claim": "PixelFlow is a 2025 HKU/Adobe pixel-space cascade flow paper, not PixelDiT and not latent diffusion.", "evidence": "Title page authors/affiliations; arXiv metadata 2504.07963v1; Sec.3", "pointer": "[PF title page; arXiv metadata]"},
+        {"claim": "One shared pixel DiT models multiple resolutions; no separate VAE or upsampler networks.", "evidence": "Sec.3.2-3.4, Fig.2", "pointer": "[PF Sec.3.2-3.4, Fig.2]"},
+        {"claim": "It reaches FID 1.98 at 256 but the last stage costs ~80% inference.", "evidence": "Table4; Limitations", "pointer": "[PF Table4, Limitations]"}
+      ]
+    },
+    {
+      "id": "pixel_mean_flows",
+      "title": "One-step Latent-free Image Generation with Pixel Mean Flows",
+      "authors": ["Yiyang Lu", "Susie Lu", "Qiao Sun", "Hanhong Zhao", "Zhicheng Jiang", "Xianbang Wang", "Tianhong Li", "Zhengyang Geng", "Kaiming He"],
+      "affiliations": ["MIT", "CMU"],
+      "arxiv_id": "2601.22158",
+      "arxiv_version": "v3",
+      "version_date": "2026-05-09",
+      "first_version_date": "2026-01-29",
+      "code_url": "https://github.com/Lyy-iiis/pMF",
+      "local_pdf": "papers/training-special/pixelmeanflows-2601.22158.pdf",
+      "local_text": "docs/training-special/sources/pixelwise/pixelmeanflows-2601.22158.txt",
+      "pdf_bytes": 22119262,
+      "sha256": "EEB12D58CAD222029D10C2549E68CB68DE890DAE84DCF1B1692C4368E47004A0",
+      "method": "pixel MeanFlow (pMF): network directly predicts clean-image-like x_theta; convert to average velocity u=(z_t-x_theta)/t and train with iMF-style MeanFlow identity/JVP v-loss; enables one-step latent-free generation.",
+      "architecture": "Improved MeanFlow iMF-style DiT/Transformer with large patches, x-prediction, auxiliary heads; B/L/H depths 16/32/48, widths 768/1024/1280.",
+      "objective": "pMF loss ||V_theta-v||^2 in velocity space with network output on x manifold; add LPIPS/ConvNeXt-V2 perceptual losses on direct x output (applied when noise is below threshold).",
+      "param_counts": {"B_H_series": "B 119M, L 411M, H 956M; H/32 959M", "note": "B16 118M/119M differ by rounding across Tables5-6"},
+      "sampling": {"nfe": 1, "cfg": "Guidance is conditioned in the network/training following iMF; results evaluated at optimal guidance scale and interval; inference is a single network pass."},
+      "results": {
+        "imagenet_256": {"model": "pMF-H/16", "params": 956000000, "gflops": 271, "nfe": 1, "FID": 2.22, "IS": 268.8},
+        "imagenet_512": {"model": "pMF-H/32", "params": 959000000, "gflops": 272, "nfe": 1, "FID": 2.48, "IS": 284.9},
+        "one_step_latent_iMF_XL2_256": {"FID": 1.72, "params": "610M(+49M)", "gflops": "175(310)"},
+        "x_vs_u_prediction_ablation": {"B16_256_160ep": {"x_pred_FID": 9.56, "u_pred_FID": 164.89}},
+        "perceptual_loss_ablation_B16_256": {"MSE": 9.56, "plus_LPIPS": 5.62, "plus_LPIPS_plus_ConvNeXt": 3.53}
+      },
+      "training_scale": "ImageNet class-conditional only. JAX/TPU, Muon optimizer, batch 1024; B/L/H trained 320/320/360 epochs for main system comparison; 50% r!=t sampling in final runs. Uses LPIPS VGG and ConvNeXt-V2 perceptual networks. Number of TPUs/wall-clock not reported.",
+      "limitations": ["Class-conditional ImageNet only; no T2I/video evaluation.", "One-step quality still above one-step latent iMF (2.22 vs 1.72 FID at 256 in Table 6) and far from multi-step latent top results.", "Uses pretrained perceptual feature networks, so not trained from only raw pixels and labels in the strictest sense.", "TPU count/hours and inference latency not reported.", "Architecture is JiT/iMF-style, not PixelDiT; transfer to PixelDiT is untested."],
+      "driverender_relevance": "Existence proof for one-step latent-free pixel generation from scratch and for direct pixel-space perceptual losses; not a ready replacement for our generator and not a 3060-scale method.",
+      "key_findings": [
+        {"claim": "pMF is a from-scratch one-step pixel generator with no distillation, reaching FID 2.22/2.48 at 256/512.", "evidence": "Abstract; Tables5-7; Sec.6.3", "pointer": "[pMF Abstract, Sec.6.3, Tables5-7]"},
+        {"claim": "x-prediction is crucial at high-dimensional pixel patches: 9.56 FID vs 164.89 for direct u-prediction in B/16 ablation.", "evidence": "Table 2", "pointer": "[pMF Sec.6.1, Table2]"},
+        {"claim": "Direct pixel output allows perceptual losses, improving FID 9.56 to 3.53.", "evidence": "Fig.3", "pointer": "[pMF Sec.4.4, Fig.3]"}
+      ]
+    },
+    {
+      "id": "dip",
+      "title": "DiP: Taming Diffusion Models in Pixel Space",
+      "authors": ["Zhennan Chen", "Junwei Zhu", "Xu Chen", "Jiangning Zhang", "Xiaobin Hu", "Hanzhen Zhao", "Chengjie Wang", "Jian Yang", "Ying Tai"],
+      "affiliations": ["Nanjing University", "Tencent Youtu Lab", "National University of Singapore (NUS)"],
+      "arxiv_id": "2511.18822",
+      "arxiv_version": "v3",
+      "version_date": "2026-03-26",
+      "first_version_date": "2025-11-24",
+      "venue": "CVPR 2026",
+      "code_url": "https://github.com/NJU-PCALab/DiP",
+      "local_pdf": "papers/training-special/dip-2511.18822.pdf",
+      "local_text": "docs/training-special/sources/pixelwise/dip-2511.18822.txt",
+      "pdf_bytes": 16032607,
+      "sha256": "0A855DCD2383D36B98EB02E0FC494734DA01B183BDEF470BEDC4BC6881684F26",
+      "method": "Pixel-space flow/diffusion with global-local split: a DDT/DiT backbone on 16x16 image patches constructs global structure; a co-trained lightweight Patch Detailer Head (4 down/4 up convolution U-Net) per patch predicts noise at every denoising step using both original noisy pixels and global context.",
+      "architecture": "DDT variant 26-layer DiT hidden 1152, 16 heads, p=16; detailer bottleneck fuses 512-channel conv features with 1152-d global feature; post-hoc placement after the final DiT block, not test-time post-processing.",
+      "objective": "Flow matching plus representation alignment (DDT objective); end-to-end training of backbone and local head. Euler solver; interval CFG scale 2.9 on [0.11,0.97] per appendix.",
+      "param_counts": {"total": "631M", "detailer_increment": "about 2M / 0.3% over 629M backbone"},
+      "sampling": {"nfe": "100x2 for best 1.79; 75x2 for 1.98 at 320 epochs; x2 denotes CFG branches", "default": "Euler-100 in main results"},
+      "results": {
+        "imagenet_256": {"160ep": {"FID": 2.16, "sFID": 4.79, "IS": 276.8, "latency_s": 0.92, "nfe": "100x2"}, "320ep": {"FID": 1.98, "sFID": 4.57, "IS": 282.9, "latency_s": 0.70, "nfe": "75x2"}, "600ep": {"FID": 1.79, "sFID": 4.59, "IS": 281.9, "latency_s": 0.92, "nfe": "100x2"}},
+        "imagenet_512": {"FID": 2.31, "sFID": 4.48, "IS": 291.68, "model": "DiP-XL/32", "params": 631000000}
+      },
+      "training_scale": "ImageNet class-conditional 256, global batch 256, AdamW lr1e-4, weight decay0, EMA0.9999, bf16 mixed precision. 160-epoch variant costs 92x8 GPU-hours (about 736 GPU-hours); 600-epoch best. GPU model not named. DiT-only 629M cost 84x8 GPU-hours at 160 epochs.",
+      "limitations": ["Only ImageNet class-conditional; T2I/video left to future work.", "Detailer processes each patch independently in parallel; no explicit cross-boundary pixel interaction is modeled.", "Latency measured on unnamed hardware; cannot assign GPU class.", "Best 600-epoch training cost is not separately stated.", "Local perceptual detail improvements do not guarantee faithful text/edges across all domains."],
+      "driverender_relevance": "Strongest evidence that a tiny co-trained local pixel head beats scaling the global backbone (5.28->2.16 FID at 160 epochs; deeper 32-layer only 4.91), supporting a small convolutional ROI refiner for DriveRender.",
+      "key_findings": [
+        {"claim": "A 0.3% parameter convolutional Patch Detailer Head improves FID from 5.28 to 2.16 at 160 epochs relative to DiT-only.", "evidence": "Table2; Sec.4.3", "pointer": "[DiP Table2, Sec.4.3]"},
+        {"claim": "Best FID 1.79 at 600 epochs, latency 0.92 s at 256 with 100x2 NFE and 631M params.", "evidence": "Table1", "pointer": "[DiP Table1]"},
+        {"claim": "Head is co-trained at every denoising step, not merely post-processing; it has local convolution inductive bias.", "evidence": "Sec.3.3-3.4; Fig.5-6", "pointer": "[DiP Sec.3.3-3.4, Figs.5-6]"}
+      ]
+    },
+    {
+      "id": "pid",
+      "title": "PiD: Fast and High-Resolution Latent Decoding with Pixel Diffusion",
+      "authors": ["Yifan Lu", "Qi Wu", "Jay Zhangjie Wu", "Zian Wang", "Huan Ling", "Sanja Fidler", "Xuanchi Ren"],
+      "affiliation": "NVIDIA",
+      "arxiv_id": "2605.23902",
+      "arxiv_version": "v1",
+      "version_date": "2026-05-22",
+      "project_url": "https://research.nvidia.com/labs/sil/projects/pid/",
+      "local_pdf": "papers/training-special/pid-2605.23902.pdf",
+      "local_text": "docs/training-special/sources/pixelwise/pid-2605.23902.txt",
+      "pdf_bytes": 35949602,
+      "sha256": "A75FE0A840F20339C5570A7A4D0E77B66D9BA631AAF4637CF78C78C18C5BB94F",
+      "method": "Reformulates latent-to-pixel decoding as conditional pixel diffusion, unifying decoding and 4x/8x upsampling in one generative module. A lightweight ControlNet-style adapter injects noise-corrupted latents with sigma-aware gating; DMD2 distills a 4-step student with CFG embedded; partially denoised latents allow early termination of the base LDM.",
+      "architecture": "Starts from 1.3B PixelDiT-T2I; patch16, hidden1536, 24 heads, N=14 MM-DiT blocks, M=2 PiT pixel blocks, Dpix=16; NTK-aware RoPE for high res. Latent adapter: conv16->512, 4 pre-activation residual blocks, per-block linear heads, injected every two blocks; sigma noise in [0,0.8]; gate sigmoid(linear([h,l])-alpha*sigma).",
+      "objective": "Rectified-flow velocity matching in target pixel space; first pretrain a high-res T2I pixel prior, then jointly fine-tune backbone and latent adapter on noisy latents; finally DMD2 distribution-matching distillation with projected GAN regularization and CFG distillation.",
+      "param_counts": {"prior": "1.3B PixelDiT-T2I", "adapter": "separate parameter count not stated in read text"},
+      "sampling": {"student_nfe": 4, "base_ldm": "PiD(24/28) means base LDM stopped at 24 of 28 steps, then 4-step pixel decoder; other latents use analogous partial steps", "quality_tradeoff": "early stop lets PiD imagine more details; last 3-5 base steps give best visual quality in Fig.8"},
+      "results": {
+        "rtx5090_2048": {"compiled_latency_ms": 979.3, "peak_decoder_memory_gb": 13.0, "eager_latency_ms": 1388.8, "eager_memory_gb": 16.5},
+        "gb200_2048": {"compiled_latency_ms": 208.8, "eager_latency_ms": 505.1},
+        "h100_2048": {"compiled_latency_ms": 446.0, "eager_latency_ms": 797.0},
+        "rtx5090_4k": {"compiled_latency_s": 9.238, "peak_memory_gb": 22.5, "eager": "OOM"},
+        "quality_FLUX1_24_28": {"NIQE": 3.50, "best_baseline_NIQE": 4.04, "Unipercept_IAA": 66.21, "best_baseline_IAA": 64.12, "compiled_GB200_ms": 211.2, "baselines_compiled_GB200_ms": {"SeedVR2_3B": 1237.5, "TSD_SR": 724.8, "InvSR_1": 1017.7, "RealESRGAN": 62.2}},
+        "small_text_student_vs_teacher": {"student_PSNR": 24.19, "student_SSIM": 0.964, "student_LPIPS": 0.09, "teacher25_PSNR": 25.00, "teacher25_SSIM": 0.965, "teacher25_LPIPS": 0.18}
+      },
+      "training_scale": {"data": "MultiAspect-4K-1M + rendered PDF + internal high-res, Q-Align filtered to 2.6M high-quality images; 16:9,4:3,1:1,3:4,9:16 buckets, 2K training crops up to 2688x1536", "highres_prior": "128 H100 GPUs about 1 day; 20K iterations batch128 lr2e-5", "adapter": "64 H100 GPUs about half day; 30K iterations batch64 lr5e-5", "distillation": "128 H100 GPUs about 2 hours; 3000 iterations batch16 lr1e-5, context parallel 8", "4k_recipe": "96 GB200 GPUs context parallel2 for prior/teacher; 96 GB200 context parallel4 for distillation"},
+      "limitations": ["Very large training compute (128 H100-days) and 1.3B prior; not a 3060 recipe.", "Generative decoding can synthesize plausible details not faithful to source; early termination increases invention.", "Small-text LPIPS improves but PSNR/SSIM are not higher than teacher.", "Quality evaluation mostly no-reference perceptual metrics and MLLM pairwise preference.", "Consumer RTX 5090 2048 decoding already uses 13.0 GB compiled peak; 4K uses 22.5 GB compiled."],
+      "driverender_relevance": "Closest blueprint for a latent-conditioned pixel decoder/refiner: sigma-aware noisy latent adapter + gating + optional 4-step DMD2. Borrow the interface idea; do not copy 1.3B scale or 128-H100 training to a single 3060.",
+      "key_findings": [
+        {"claim": "PiD replaces VAE decoding with conditional pixel diffusion that unifies decoding and 4x/8x upsampling.", "evidence": "Abstract; Sec.3", "pointer": "[PiD Abstract, Sec.3]"},
+        {"claim": "Compiled 4-step PiD decodes 512-latent to 2048x2048 in 979.3 ms with 13.0 GB peak on RTX 5090; 208.8 ms on GB200.", "evidence": "Table3, Abstract", "pointer": "[PiD Abstract, Table3]"},
+        {"claim": "Noise-corrupted latent training and sigma-aware gating allow early exit from base LDM; early stop can imagine details.", "evidence": "Sec.3.2-3.4, Sec.4.4, Fig.6, Fig.8", "pointer": "[PiD Sec.3.2-3.4, Sec.4.4]"},
+        {"claim": "Small-text perception improves (LPIPS 0.09) but pixel fidelity is not strictly higher than multi-step teacher (PSNR 24.19 vs 25.00).", "evidence": "Table2", "pointer": "[PiD Table2]"}
+      ]
+    },
+    {
+      "id": "videopid",
+      "title": "Video-PiD: One-Step High Resolution Streaming Pixel Diffusion Renderer for Video World Models",
+      "authors": ["Xijun Wang", "Yizhen Zhang", "Zanwei Zhou", "Yuchi Xu", "Liangyu Yuan", "Yicheng Ji", "Wenbo Su", "Xin Li", "Zhibo Chen", "Bo Zheng"],
+      "affiliations": ["University of Science and Technology of China", "Alibaba Group", "Shanghai Jiao Tong University", "Zhejiang University"],
+      "arxiv_id": "2612.01206",
+      "arxiv_version": "v1",
+      "version_date": "2026-12-01",
+      "local_pdf": "papers/training-special/videopid-2612.01206.pdf",
+      "local_text": "docs/training-special/sources/pixelwise/videopid-2612.01206.txt",
+      "pdf_bytes": 26349193,
+      "sha256": "053EEF011085064DB4035EF65F1C733E0152AE23A4C7DE0C298A3E0D4B0788F3",
+      "method": "Streaming pixel-space diffusion/flow renderer for the output stage of interactive video world models. Directly maps final upstream latents to high-resolution temporally coherent RGB in one forward pass per chunk, unifying decoding, spatial upsampling, and detail synthesis.",
+      "architecture": "Hybrid Visual DiT (3D RoPE, local spatial window + block-causal temporal mask, bounded KV history) and parallel causal multiscale convolutional U-Net (bounded conv histories, temporal stride phases). Lightweight latent-space-specific causal interfaces for Wan2.1, Wan2.2, MiniMax H3 convert native latents to a shared frame-aligned feature grid.",
+      "objective": "Perturbation-conditioned flow matching across a progressive curriculum; then one-step adversarial post-training at flow time t=1 with L2 reconstruction plus spatial DINOv2 and video V-JEPA-2.1 feature-adversarial losses.",
+      "param_counts": "not reported in paper",
+      "sampling": {"render_nfe": "one forward pass per 8-RGB-frame chunk", "input_latents": "final denoised latents; not partially denoised latents"},
+      "results": {"benchmark": "GenRender-300, five upstream interactive video generators, output 2560x1440, 200-frame 2K videos", "hardware": "one NVIDIA H800 GPU for backend runtime/memory", "quality": "MUSIQ +1.9 to +3.4 over native VAE decoding + FlashVSR Plus Turbo for all five generators; all four perceptual metrics improved", "latency_s": {"range": "12.11-12.42", "baseline_range": "24.99-25.61", "speedup": "2.06-2.09x"}, "peak_memory_GiB": {"range": "27.04-31.03", "baseline_range": "30.44-33.76", "reduction": "8.1-11.2%"}, "speedup_vs_fast_decoder_plus_FlashVSR": "1.78-1.85x", "speedup_vs_SeedVR2_3B_cascades": "20.2-20.9x with competitive perceptual quality"},
+      "training_scale": {"data": "approx. 20.7M image candidates and 11.2M video records (MultiAspect-4K-1M, Megalith-10M, refinement corpus, gameplay, scenery) plus 156,556 generated pairs (45,540 synthesized RGB clips + 111,016 native Wan2.1 latent sequences) with pseudo-HQ targets", "curriculum": "Stage1 1 frame ~480p 50K iter lr1e-4; Stage2 25 frames bidirectional 200K iter lr3e-5; Stage3 25 frames 480p-2K 30K iter lr2e-5; Stage4 49 frames block-causal 15K iter lr2e-5; interfaces 20K iter each; Stage5 adversarial 1K iter lr1e-5, global batch128 images/16 videos", "gpu_count_hours": "not reported"},
+      "limitations": ["Parameters and training GPU count/hours not reported.", "27-31 GiB peak and 12 s for 200 frames at 2K are measured on an H800, not consumer 3060.", "12.1 s/200 frames is about 16-16.5 fps for the 2K backend on H800, not 30 fps on 3060.", "Consumes only final denoised latents; no partial-latent early exit.", "Trained from scratch with a large data/curriculum pipeline; not a lightweight retraining recipe."],
+      "driverender_relevance": "System blueprint for bounded-state streaming decoder, hybrid transformer/conv branch, and heterogeneous latent interfaces; too large/slow to be the first DriveRender move and not shown on 3060 or 480x832.",
+      "key_findings": [
+        {"claim": "Video-PiD unifies latent decoding, upsampling, and detail synthesis in one forward per chunk with block-causal bounded state.", "evidence": "Abstract; Sec.3.1-3.2; Fig.2", "pointer": "[VP Abstract, Sec.3.1-3.2]"},
+        {"claim": "At 2560x1440 on H800, 200 frames take 12.11-12.42 s and peak memory 27.04-31.03 GiB, with 2.06-2.09x speedup and MUSIQ +1.9-3.4.", "evidence": "Table1, Sec.4.2", "pointer": "[VP Table1, Sec.4.2]"},
+        {"claim": "It is a one-step adversarial post-trained flow renderer, not iterative diffusion sampling.", "evidence": "Sec.3.4, Eq.1", "pointer": "[VP Sec.3.4, Eq.1]"}
+      ]
+    }
+  ],
+  "nvidia_official": [
+    {
+      "id": "DLSS4",
+      "title": "NVIDIA DLSS 4 Introduces Multi Frame Generation & Enhancements For All DLSS Technologies",
+      "publisher": "NVIDIA GeForce News",
+      "date": "2025-01-06",
+      "url": "https://www.nvidia.com/en-us/geforce/news/dlss4-multi-frame-generation-ai-innovations/",
+      "local_text": "docs/training-special/sources/pixelwise/dlss4-innovations.txt",
+      "verified_facts": ["DLSS 4 introduced Multi Frame Generation and Transformer models for DLSS Ray Reconstruction, DLSS Super Resolution, and DLAA; at launch said first real-time use of transformers in graphics.", "Transformer model uses self-attention across pixels in the frame and over multiple frames, about double the parameters of the CNN model, improves temporal stability/reduced ghosting/detail in motion.", "At launch, Multi Frame Generation uses RTX 50 Series and 5th-gen Tensor Cores to generate up to 3 additional frames per traditionally rendered frame; in NVIDIA's Cyberpunk 2077 example up to 8x frame rate with the full suite. The new frame generation model is 40% faster, uses 30% less VRAM, and runs once per rendered frame.", "DLSS 3 Frame Generation model uses game data such as motion vectors and depth plus an optical flow field; DLSS 4 replaces hardware optical flow generation with an efficient AI model."],
+      "not_claimed": "Does not call DLSS diffusion; Transformer is the neural backbone, not a generative diffusion process."
+    },
+    {
+      "id": "DLSS-tech",
+      "title": "NVIDIA DLSS Technology",
+      "publisher": "NVIDIA",
+      "date": "living page retrieved 2026-12-20",
+      "url": "https://www.nvidia.com/en-us/geforce/technologies/dlss/",
+      "local_text": "docs/training-special/sources/pixelwise/dlss-tech.txt",
+      "verified_facts": ["DLSS is a suite of neural rendering technologies powered by RTX Tensor Cores. DLSS 4.5 introduced Dynamic Multi Frame Generation and second-generation Transformer models for Super Resolution and Ray Reconstruction; DLSS 5 adds 3D-Guided Neural Rendering.", "Super Resolution uses multiple lower-res images, motion data and prior-frame feedback; Ray Reconstruction replaces hand-tuned denoisers with an NVIDIA supercomputer-trained AI network generating pixels between sampled rays; second-gen Transformer improves stability/anti-aliasing.", "Compatibility table: DLSS 5 3D-Guided Neural Rendering and Dynamic MFG only RTX 50 Series; Frame Generation RTX 40/50; Ray Reconstruction, Super Resolution and DLAA support RTX 20/30/40/50.", "Current DLSS 4.5-related page says Multi Frame Generation can use AI to generate up to five frames per rendered frame; this differs from the DLSS 4 launch wording and must be version-qualified."],
+      "not_claimed": "No architecture, diffusion objective, parameter count or training details for DLSS 5."
+    },
+    {
+      "id": "DLSS5-A",
+      "title": "NVIDIA DLSS 5 Delivers AI-Powered Breakthrough In Visual Fidelity For Games",
+      "publisher": "NVIDIA GeForce News",
+      "author": "Henry Lin",
+      "date": "2026-03-16",
+      "url": "https://www.nvidia.com/en-us/geforce/news/dlss5-breakthrough-in-visual-fidelity-for-games/",
+      "local_text": "docs/training-special/sources/pixelwise/dlss5-breakthrough.txt",
+      "verified_facts": ["DLSS 5 introduces a real-time neural rendering model that adds photoreal lighting and materials.", "Takes a game's color and motion vectors for each frame as input and uses an AI model anchored to source 3D content and consistent from frame to frame; up to 4K real time.", "Trained end-to-end to understand scene semantics such as characters, hair, fabric, translucent skin and lighting conditions by analyzing a single frame.", "Developer controls include intensity, color grading and masking; integrates through NVIDIA Streamline."],
+      "not_claimed": "Does not publish model internals; does not state it is diffusion."
+    },
+    {
+      "id": "DLSS5-B",
+      "title": "DLSS 5 Available Now: 3D-Guided Neural Rendering Debuts In NBA 2K27 For All GeForce RTX 50 Series GPUs, And On GeForce NOW",
+      "publisher": "NVIDIA GeForce News",
+      "author": "Henry Lin",
+      "date": "2026-09-01",
+      "url": "https://www.nvidia.com/en-us/geforce/news/dlss-5-3d-guided-neural-rendering/",
+      "local_text": "docs/training-special/sources/pixelwise/dlss5-nba2k27.txt",
+      "verified_facts": ["Launched in NBA 2K27 on all GeForce RTX 50 Series GPUs and laptops and on GeForce NOW; optional final stage alongside rasterization, ray tracing, path tracing, and other DLSS features.", "Uses the game-engine rendered frame with artist-designed geometry, textures and lighting buffers as foundation; takes frame color and motion vectors as input.", "Trained to recognize engine data such as color, surface albedo, detailed lighting, surface normals; analyzes single-frame objects, materials, spatial relationships and light sources.", "Strict one-frame-in, one-frame-out, deterministic, temporally stable using engine motion vectors; runs locally on RTX 50 at up to 4K.", "Explicitly contrasts standard diffusion models: same text prompt ten times gives ten different outputs, unsuitable for game consistency; DLSS 5 is deterministic.", "Controls: Structure Intensity (high-frequency AO, reflections, subsurface scattering), Tone Intensity (low-frequency lighting/color), semantic masks, engine-level masks; several selectable models.", "NVIDIA says within six months it went from dual RTX 5090 to a single RTX 50 GPU, 5x performance improvement."],
+      "not_claimed": "Does not disclose architecture, weights, training scale, loss or whether any diffusion-derived component is used; only official wording can be cited."
+    },
+    {
+      "id": "DLSS5-dev",
+      "title": "What's New for Game Developers: DLSS 5 with 3D-Guided Neural Rendering, NVIDIA ACE Updates, and New RTX Kit Capabilities",
+      "publisher": "NVIDIA Technical Blog",
+      "date": "2026-09-22",
+      "url": "https://developer.nvidia.com/blog/whats-new-for-game-developers-dlss-5-with-3d-guided-neural-rendering-nvidia-ace-updates-and-new-rtx-kit-capabilities/",
+      "local_text": "docs/training-special/sources/pixelwise/dlss5-devs.txt",
+      "verified_facts": ["Operates as a final neural-rendering stage on a strict one-frame-in, one-frame-out model with game-engine motion vectors for deterministic output locally on RTX 50 Series at up to 4K.", "Uses frame color and motion vectors while grounded in artist-authored geometry, textures and lighting buffers; compact specialized model.", "Offers model selection, Structure/Tone Intensity, semantic AI mask and engine-level masks."],
+      "not_claimed": "No training objective, diffusion/flow formulation, model size or layer details."
+    },
+    {
+      "id": "SL-SR",
+      "title": "Streamline Programming Guide - DLSS",
+      "publisher": "NVIDIA (GitHub NVIDIAGameWorks/Streamline)",
+      "url": "https://github.com/NVIDIAGameWorks/Streamline/blob/main/docs/ProgrammingGuideDLSS.md",
+      "local_text": "docs/training-special/sources/pixelwise/streamline-dlss-guide.txt",
+      "verified_facts": ["DLSS requires depth, motion vectors, render-resolution input color and final-resolution output color buffers.", "Exposure texture optional/recommended, otherwise auto-exposure; jitter offset is passed in pixel-space constants and projection matrices should not contain jitter; motion vector scaling conventions specified."],
+      "not_claimed": "No claim that albedo/normals are required Super Resolution inputs."
+    },
+    {
+      "id": "SL-RR",
+      "title": "Streamline Programming Guide - DLSS-RR",
+      "publisher": "NVIDIA (GitHub NVIDIAGameWorks/Streamline)",
+      "url": "https://github.com/NVIDIAGameWorks/Streamline/blob/main/docs/ProgrammingGuideDLSS_RR.md",
+      "local_text": "docs/training-special/sources/pixelwise/streamline-rr-guide.txt",
+      "verified_facts": ["Ray Reconstruction inputs include diffuse albedo, specular albedo, shading normals, roughness, noisy color, motion vectors, depth, and optional specular motion vectors or specular hit distance plus matrices."],
+      "not_claimed": "No general claim that every DLSS component consumes these buffers."
+    },
+    {
+      "id": "NS",
+      "title": "How to Get Started with Neural Shading for Your Game or Application",
+      "publisher": "NVIDIA Technical Blog",
+      "date": "2025-11-13",
+      "url": "https://developer.nvidia.com/blog/how-to-get-started-with-neural-shading-for-your-game-or-application/",
+      "local_text": "docs/training-special/sources/pixelwise/neural-shading.txt",
+      "verified_facts": ["Neural shading means making part of the graphics pipeline trainable, using small neural networks executed inline in shaders; applications include neural texture compression, neural materials, lighting approximation, denoising and geometry.", "Neural materials distill complex layered material shader code/textures into compact runtime networks; not the same as DLSS 5's final screen-space neural rendering stage."],
+      "not_claimed": "Not the same technology as DLSS 5; no claim that DLSS 5 uses these networks internally."
+    },
+    {
+      "id": "RTXKit",
+      "title": "Get Started with Neural Rendering Using NVIDIA RTX Kit",
+      "publisher": "NVIDIA Technical Blog",
+      "url": "https://developer.nvidia.com/blog/get-started-with-neural-rendering-using-nvidia-rtx-kit/",
+      "local_text": "docs/training-special/sources/pixelwise/rtx-kit.txt",
+      "verified_facts": ["RTX Kit is a suite of neural rendering SDKs; RTX Neural Shaders train/deploy neural networks inside shaders for materials, volumes, geometry, compression; RTX Neural Materials and Texture Compression are specific applications; Neural Radiance Cache is an indirect-lighting application."],
+      "not_claimed": "Not a disclosure of DLSS 5 internals."
+    }
+  ],
+  "dlss_question_answer": {
+    "is_dlss_5_diffusion": "Not described as diffusion by NVIDIA. The official launch article explicitly contrasts 'standard diffusion model' randomness with DLSS 5 deterministic single-frame output. It is a generative real-time neural renderer; architecture and loss are undisclosed, so one should not assert mathematical non-diffusion either. 'Transformer' in DLSS 4 is a backbone fact for SR/RR/DLAA, not evidence of diffusion.",
+    "verified_guidance": ["Super Resolution: color, depth, motion vectors, exposure, jitter constants, prior frames/history.", "Ray Reconstruction: diffuse/specular albedo, normals, roughness, color, motion vectors, depth, specular motion vectors/hit distance.", "DLSS 5: officially color + motion vectors as inputs; trained to recognize surface albedo, lighting, normals from the rendered frame; deterministic single frame.", "Frame Generation: motion vectors, depth, optical-flow data; RTX 40/50; MFG RTX 50 only.", "RTX 3060: supports SR/RR, not MFG or DLSS 5."],
+    "third_party_claims": "No third-party claims were used as evidence; all DLSS statements above are from NVIDIA official pages or the official NVIDIA Streamline repository."
+  },
+  "driverender_analysis": {
+    "source_facts": {
+      "native_resolution": "480x832",
+      "preview_resolution": "320x192",
+      "gpu": "single RTX 3060 12 GB",
+      "vae": "Wan VAE: 16 latent channels, spatial compression 8, temporal compression 4; latent grid at 480x832 is 60x104",
+      "generator_tokens": "after 2x2 latent patchify: 30x52=1,560 tokens per latent frame at native; 20x12=240 at preview",
+      "latent_window": "five latent frames -> 7,800 native / 1,200 preview generator tokens per window",
+      "streaming_vae_first_window": "first window with five latent frames decodes to 4L-3=17 RGB frames",
+      "pointers": ["[DR-Code L63-65, L314, L329]", "[DR-realtime L69]"]
+    },
+    "derived_calculations": [
+      {"name": "RGB scalar ratio", "formula": "480*832*3 / (320*192*3)", "result": "1,198,080 / 184,320 = 6.5x", "assumption": "per RGB frame; no temporal factor"},
+      {"name": "VAE scalar compression", "formula": "(H*W*3)/(16*(H/8)*(W/8))", "result": "12x spatially for both resolutions; about 48x if nominal temporal compression 4 is additionally counted", "assumption": "scalar values, not generator token count; 480*832*3=1,198,080 vs 60*104*16=99,840"},
+      {"name": "PixelDiT p16 patch tokens per RGB frame", "formula": "(H/16)*(W/16)", "result": "240 preview / 1,560 native", "assumption": "patch-level stream only; same count as generator DiT tokens per latent frame but inputs are raw 16x16x3=768 RGB values"},
+      {"name": "PixelDiT dense pixel positions per RGB frame", "formula": "H*W with Dpix=16", "result": "61,440 / 399,360 positions; hidden scalar states 983,040 / 6,389,760", "assumption": "single 16-d activation per pixel, excluding intermediate projections/MLP/AdaLN"},
+      {"name": "PixelFlow p4 tokens per RGB frame", "formula": "(H/4)*(W/4)", "result": "3,840 preview / 24,960 native; 16x latent-token count, 256x self-attention pairs vs 240/1,560", "assumption": "full-resolution stage only; attention pair count N^2 per layer"},
+      {"name": "PixelDiT T2I per-pixel AdaLN scalars", "formula": "patches * p^2 * 6 * Dpix = patches * 24,576", "result": "5,898,240 preview / 38,338,560 native per PiT layer per frame", "assumption": "T2I config p=16,Dpix=16; modulation values, not parameters"},
+      {"name": "First window RGB frame expansion", "formula": "4*5-3=17", "result": "17 RGB frames; p16 patch tokens 4,080 preview / 26,520 native; PixelFlow p4 tokens 65,280 / 424,320", "assumption": "per RGB frame p16/p4 patch counts; no extra temporal compression in counts"},
+      {"name": "Area-extrapolated PixelDiT-XL forward FLOPs", "formula": "7147.17 GFLOPs * (H*W)/(1024^2)", "result": "approx 419 GFLOPs (0.42 TFLOPs) preview / 2,722 GFLOPs (2.72 TFLOPs) native per forward", "assumption": "rough order-of-magnitude using Table16 1024^2,p16,class XL; not measured at DriveRender resolution or T2I model; 25 steps x CFG2 gives approx 21 TFLOPs / 136 TFLOPs per sample"},
+      {"name": "Training memory floor for full AdamW mixed precision", "formula": "~16 bytes per parameter for weights+grads+moment states (bf16 weights plus fp32 master/grad/m/v)", "result": "1.3B -> >20 GB; 797M -> ~12.75 GB, both before activations", "assumption": "standard mixed-precision AdamW order-of-magnitude; typical implementations may use more; derived not measured; explains why full fine-tune on 12 GB is infeasible while small adapter fine-tune is plausible if activations fit"}
+    ],
+    "where_pixel_might_win": [
+      {"target": "small scene text / background preservation", "evidence": "PixelDiT Fig.1(b), Table14: editing background MSE 0.001522 vs FLUX 0.009105; SSIM 0.8628 vs 0.8254", "caveat": "not a driving-text benchmark; generative text can be plausible but wrong"},
+      {"target": "fine car silhouettes / thin structures / local texture", "evidence": "DiP detailer 0.3% params: FID 5.28->2.16 at 160 epochs; PixelDiT FID 1.61/1.81; PixelFlow qualitative fur/hair; pMF perceptual loss improves FID", "caveat": "FID/qualitative image results, no guarantee for 16x16 patch boundaries or our car masks"},
+      {"target": "small-text strokes / reflections and highlights", "evidence": "PiD small-text LPIPS 0.09 vs teachers 0.16-0.21; VAE small text visibly corrupted in PiD Fig.5; pixel branch avoids VAE downsampling", "caveat": "LPIPS is perceptual; PiD student PSNR/SSIM not higher than teacher. Reflections are view-dependent; pixel model alone does not guarantee 3D/temporal consistency."}
+    ],
+    "hybrid_proposal": {
+      "principle": "Keep the existing latent generator and geometry conditions; freeze large models; spend a small pixel budget on ROI high-frequency correction; use generative conditional pixel diffusion only if deterministic supervision is insufficient.",
+      "stage_A_deterministic_residual_refiner": {
+        "place": "after frozen Wan VAE decoder, native 480x832; optional low-res 320x192 baseline",
+        "architecture": "small gated residual 3-8 layer / 3-scale conv U-Net (roughly 1-8M trainable parameters), FiLM/geometry conditioning, zero-initialized residual head, x_hat=x_vae + m_roi * R_phi(x_vae,z,g,warp(history))",
+        "conditions": "decoded RGB; VAE latent; projected depth/visibility; camera rays; instance/track masks; reference-warped RGB; temporal error/confidence",
+        "losses": ["Charbonnier/L1 reconstruction to high-quality target", "(1-SSIM)", "LPIPS perceptual", "occlusion-masked warped temporal consistency; mask out reflections/unoccluded-disoccluded regions", "edge/ROI weighting on car boundaries, road markings, small text, specular bands", "reference consistency where covered"],
+        "why_first": "one forward, deterministic, no sampling noise or hallucination; 2M-param DiP head shows local inductive bias can beat backbone scaling; trainable on 12GB if backbone and VAE are frozen and activations are controlled"
+      },
+      "stage_B_conditional_one_step_pixel_head": {
+        "when": "only if deterministic refiner cannot recover genuinely missing high-frequency detail",
+        "architecture": "upgrade refiner to conditional one-step flow/pixel decoder: noise-conditioned target x_t, latent z_t possibly noisy with sigma-aware gate, geometry g, predicts velocity or residual; optionally consumes partially denoised base latent as PiD; ROI-gated fallback for text/traffic-sign areas",
+        "training": "perturbation-conditioned curriculum: synthetic degradation + VAE bottleneck + real/generated pairs; flow-matching loss plus reconstruction, perceptual and masked temporal losses; add temporal/causal training after single-frame; DMD2/consistency only after latency is proven",
+        "safety_gate": "generative velocity only in selected uncertain non-semantic ROI; text/plates/traffic signs require verifiable references or conservative fallback"
+      },
+      "stage_C_full_pixel_diffusion": "offline upper-bound research only: small-resolution PixelDiT/DiP-style probe on larger GPUs; not the production path on one RTX 3060 12GB."
+    },
+    "evaluation_plan": ["Frozen VAE round-trip upper-bound to separate compression loss from generation error", "Four arms: latent+VAE; latent+better decoder; +ROI residual refiner; +conditional one-step pixel head", "Report full-frame and ROI metrics: PSNR, SSIM, LPIPS, car-mask boundary F1/Chamfer, OCR character accuracy for small text, reflection-band error, temporal warp error/flicker", "Measure end-to-end latency and peak VRAM on RTX 3060 at 320x192 and 480x832; report NFE and first/continuation window separately", "Stop if deterministic refiner has no significant ROI gain or exceeds latency budget; do not scale up generative model to chase FID"],
+    "risks": ["hallucinated text/plates/objects; temporal shimmer from per-frame generative details; VAE bottleneck already removed information that a post-decoder refiner cannot recover without references", "generative FID/LPIPS gains may come from sharper invented texture, not faithful reconstruction", "cross-patch/tile seams from local refiner; need overlap/feather or global low-res context", "single 3060 cannot train full 1.3B/797M models with AdamW; avoid making demos depend on cloud/RTX50-only features"],
+    "dlss_caveat": "DLSS analogy is inspiration, not technical equivalence: DLSS 5 is RTX 50-only deterministic single-frame neural rendering with undisclosed architecture and game-engine guidance; it is not described as diffusion and RTX 3060 does not support DLSS 5. DriveRender has no game-engine G-buffer and must validate geometry/noise itself."
+  },
+  "top_insights": [
+    "Latent won on cost, not because pixels are inherently low quality: PixelDiT-XL 311 GFLOPs/forward reaches FID 1.61, while PixelFlow-XL/4 is 5,818 GFLOPs/forward; efficiency came from patch-level global modeling plus cheap pixel-level refinement/compaction.",
+    "PixelDiT gives concrete evidence that VAE bottlenecks hit small details: editing background MSE 0.001522 vs FLUX 0.009105 and SSIM 0.8628 vs 0.8254; but this is not a universal VAE-failure law or a driving guarantee.",
+    "PixelDiT is not distilled; pMF proves from-scratch one-step latent-free pixel generation with a different backbone, and PiD shows DMD2 4-step distillation of a PixelDiT-based conditional decoder. Transferring MeanFlow directly to PixelDiT is untested.",
+    "Small local pixel heads can be the best marginal compute: DiP's 0.3%-parameter convolutional detailer takes FID from 5.28 to 2.16 at 160 epochs, beating scaling the global backbone deeper (4.91) or wider (2.83, 1.1B).",
+    "Latest pixel decoding is becoming a generative output stage: PiD (latent 512 -> 2048 under 1 s, 13GB on RTX5090) and Video-PiD (2K streaming, 12.11-12.42 s for 200 frames on H800) unify decode/upsample/detail, but their compute scales are far above a single RTX 3060.",
+    "NVIDIA official materials do not describe DLSS 5 as diffusion; they explicitly contrast it with standard diffusion randomness and describe deterministic one-frame-in one-frame-out neural rendering. DLSS 4's transformer belongs to SR/RR/DLAA and MFG uses game motion/depth data. RTX 3060 supports SR/RR, not MFG or DLSS 5.",
+    "For DriveRender, the pixel bill is severe: 480x832 has 6.5x the pixels and generator tokens of 320x192; PixelFlow p=4 is 24,960 tokens per native RGB frame, and PixelDiT's dense branch still processes 399,360 positions. The first move should be a frozen-backbone, geometry-guided ROI residual refiner (1-8M trainable parameters), then optionally a one-step conditional pixel head, not full-frame pixel diffusion."
+  ],
+  "deliverables": {
+    "report": "docs/training-special/notes/pixelwise.md",
+    "metadata_json": "docs/training-special/notes/pixelwise.json",
+    "downloaded_pdfs": ["papers/training-special/pixelflow-2504.07963.pdf", "papers/training-special/pixelmeanflows-2601.22158.pdf", "papers/training-special/dip-2511.18822.pdf", "papers/training-special/pid-2605.23902.pdf", "papers/training-special/videopid-2612.01206.pdf"],
+    "existing_pixeldit_pdf": "papers/training-special/pixeldit-2511.20645.pdf",
+    "fetched_texts_dir": "docs/training-special/sources/pixelwise/"
+  }
+}

@@ -1,0 +1,358 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/42j2hWkjezGxJ5JWjlcSZxN3guA</id>
+  <title>arXiv Query: search_query=&amp;id_list=2504.07963,2601.22158,2511.18822,2605.23902,2612.01206,2611.18549,2611.04764,2611.17336,2609.00798,2607.15585,2607.14898&amp;start=0&amp;max_results=20</title>
+  <updated>2026-12-20T15:19:54Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=20&amp;id_list=2504.07963,2601.22158,2511.18822,2605.23902,2612.01206,2611.18549,2611.04764,2611.17336,2609.00798,2607.15585,2607.14898" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>20</opensearch:itemsPerPage>
+  <opensearch:totalResults>11</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2609.00798v1</id>
+    <title>Advanced Pixel Diffusion Model with Guided Sparse Global Refinement</title>
+    <updated>2026-09-01T06:50:37Z</updated>
+    <link href="https://arxiv.org/abs/2609.00798v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2609.00798v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Pixel-space diffusion has recently emerged as a promising direction for high-fidelity image generation by modeling images directly in the original pixel domain. However, pixel-space diffusion is computationally demanding due to the extremely high dimensionality of natural images. For efficiency, existing pixel diffusion models either compromise fine details with large-patch tokenization or confine subsequent refinement within individual patches. Such intra-patch refinement inevitably restricts structural continuity across patch boundaries and long-range token interactions, limiting refinement quality. To address these issues, we propose PixSGR, a novel Pixel diffusion framework with Sparse Global Refinement tailored for modeling the distribution of natural images directly in pixel space. PixSGR starts from a supervised low-channel bottleneck to efficiently capture the low-dimensional manifold of natural images. It then progressively expands the channel dimensionality and spatial resolution to recover increasingly fine-grained structures. At the spatial refinement stage, coarse-scale attention maps preselect globally relevant interactions to pre-sparsify fine-scale attention, enabling non-local refinement beyond isolated patches without the quadratic cost of dense attention. Extensive experiments on ImageNet validate the effectiveness of PixSGR. It achieves an FID of 1.51 at 256$\times$256 and maintains performance when scaled to 512$\times$512, attaining an FID of 1.60.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-09-01T06:50:37Z</published>
+    <arxiv:comment>Code: https://github.com/CVL-UESTC/PixSGR</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Weiyi You</name>
+    </author>
+    <author>
+      <name>Jinhua Zhang</name>
+    </author>
+    <author>
+      <name>Xingyu Zhou</name>
+    </author>
+    <author>
+      <name>Wei Long</name>
+    </author>
+    <author>
+      <name>Junyu Lou</name>
+    </author>
+    <author>
+      <name>Shuhang Gu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2607.14898v1</id>
+    <title>FlashDecoder: Real-Time Latent-to-Pixel Streaming Decoder with Transformers</title>
+    <updated>2026-07-16T12:16:12Z</updated>
+    <link href="https://arxiv.org/abs/2607.14898v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2607.14898v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Real-time video generation demands fast decoding as much as fast denoising, yet current latent video diffusion models rely on 3D convolutional decoders that are slow and memory-intensive at high resolutions or for long video. We introduce FlashDecoder, a fast, memory-efficient pure-Transformer video decoder that decodes latents to pixels frame by frame. At each step, the current frame attends only to a fixed-size window of past frames through a rolling KV cache. The fixed temporal window keeps decoding fast and memory bounded regardless of video length, enabling constant-latency streaming. Because frames are processed sequentially, temporal causality is enforced without explicit attention masks, enabling training at resolutions up to 1080p and matching the reconstruction quality of convolutional decoders. On the Wan2.1 and Wan2.2 latent spaces, FlashDecoder matches each convolutional decoder in reconstruction quality (e.g., 41.55dB vs. 41.49dB PSNR at 1080p) while decoding 3.6x-4.7x faster with up to 11x less memory on a single H100 GPU. With architecture-aware inference optimizations, the speedup widens to 12x.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-16T12:16:12Z</published>
+    <arxiv:comment>CVPR2026</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Minguk Kang</name>
+    </author>
+    <author>
+      <name>Suha Kwak</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.17336v1</id>
+    <title>Back to Pixels: Lifting Latent Video Diffusion into Pixel Space</title>
+    <updated>2026-11-12T18:59:55Z</updated>
+    <link href="https://arxiv.org/abs/2611.17336v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.17336v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Frontier video generation models work in a VAE latent space that compresses video in both space and time. This compression made training tractable, but now limits high-resolution, controllable, and interactive generation -- doubling resolution quadruples token count, conditions apply to groups of frames rather than individual ones, and each response must wait for the rest of its multi-frame block. We present PixVid, a simple yet effective method that lifts a pretrained latent video model to directly generate every frame in pixel space. PixVid keeps the diffusion transformer and replaces the VAE decoder with a convolutional head that renders its outputs into pixels. We find that predicting clean video rather than velocity, together with a larger noise shift, is key to quality. Finetuned from Wan2.1-14B, PixVid is competitive with the latent baseline within $\sim 1.3$M training clips. Working framewise in pixels, it generates at $2\times$ higher resolution with the same per-frame token count, keeps depth-conditioned video editing aligned under fast motion, and responds to each action at the next frame. Project page: https://chenshuo20.github.io/PixVid/</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-12T18:59:55Z</published>
+    <arxiv:comment>Project Page: https://chenshuo20.github.io/PixVid/</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yanke Song</name>
+    </author>
+    <author>
+      <name>Shuo Chen</name>
+    </author>
+    <author>
+      <name>Chris Rockwell</name>
+    </author>
+    <author>
+      <name>Guande He</name>
+    </author>
+    <author>
+      <name>Nan Liu</name>
+    </author>
+    <author>
+      <name>Desai Xie</name>
+    </author>
+    <author>
+      <name>Tianpei Gu</name>
+    </author>
+    <author>
+      <name>Yong-Hyun Park</name>
+    </author>
+    <author>
+      <name>Aryan V S</name>
+    </author>
+    <author>
+      <name>Dennis Yuren Menn</name>
+    </author>
+    <author>
+      <name>Ming-Hsuan Yang</name>
+    </author>
+    <author>
+      <name>Xun Huang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2607.15585v1</id>
+    <title>SPEED: One-Step Pixel Diffusion for High-quality Video Frame Interpolation</title>
+    <updated>2026-07-17T03:07:18Z</updated>
+    <link href="https://arxiv.org/abs/2607.15585v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2607.15585v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Despite the success of diffusion models in Video Frame Interpolation (VFI), existing methods still suffer from two critical limitations. First, latent diffusion inevitably loses fine-grained details when reconstructing images from latent representations back to the pixel space. Second, multi-step sampling incurs prohibitive memory consumption and inference latency. To address these issues, we propose SPEED, a one-step pixel diffusion framework for high-quality VFI. Specifically, SPEED employs a progressive multi-stage architecture with dynamic patch scaling to effectively learn multi-scale motion, structural, and appearance representations. Furthermore, we propose a novel Noise-Update-Only Attention mechanism to prevent semantic degradation of the clean condition frames while reducing the computational overhead by nearly 50%. Besides, we introduce a Drift-aware Timestep Sampling strategy coupled with a tailored training objective to directly predict images in the pixel space, enabling one-step inference without compromising the quality of the generated frames. Extensive experiments show that SPEED achieves state-of-the-art performance. On SNU-FILM, SPEED reduces LPIPS by 8.8% while delivering 63.3% faster inference and 10.6% lower memory usage. On challenging 4K benchmarks, it further surpasses prior methods by up to 51.5% in LPIPS.</summary>
+    <category term="cs.MM" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-17T03:07:18Z</published>
+    <arxiv:comment>ACM MM2026</arxiv:comment>
+    <arxiv:primary_category term="cs.MM"/>
+    <author>
+      <name>Zihao Zhang</name>
+    </author>
+    <author>
+      <name>Haoyu Zhao</name>
+    </author>
+    <author>
+      <name>Siqian Yang</name>
+    </author>
+    <author>
+      <name>Yidi Wu</name>
+    </author>
+    <author>
+      <name>Yudong Jiang</name>
+    </author>
+    <author>
+      <name>Zuxuan Wu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2605.23902v1</id>
+    <title>PiD: Fast and High-Resolution Latent Decoding with Pixel Diffusion</title>
+    <updated>2026-05-22T17:59:42Z</updated>
+    <link href="https://arxiv.org/abs/2605.23902v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2605.23902v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Most practical high-resolution text-to-image systems, including latent diffusion and autoregressive models, perform generation in a compact latent space, and a decoder maps the generated latents back to pixels. Yet the latent-to-pixel decoder is reconstruction-oriented, optimized to invert the encoder rather than synthesize more details, and becomes increasingly costly at megapixel scale. This drawback calls for a more expressive and efficient decoding paradigm. Motivated by recent progress in scalable pixel-space diffusion, we introduce PiD, a Pixel diffusion Decoder that reformulates latent decoding as conditional pixel diffusion, unifying decoding and upsampling into one generative module. By denoising directly in high-resolution pixel space, PiD synthesizes $4\times$ and even $8\times$ upscaled images with low latency. For latent conditioning, a lightweight sigma-aware adapter injects noise-corrupted latents into the pixel diffusion backbone, enabling PiD to decode partially denoised latents and terminate the latent diffusion process early. To further improve efficiency, we distill the model using DMD2, reducing inference to just 4 steps. PiD applies to both conventional VAE latents and semantic latents (e.g., SigLIP, DINOv2) used in recent RAE-based models. PiD decodes latents of $512 \times 512$ images into $2048 \times 2048$ pixels in under 1 second with 13 GB peak memory on a consumer RTX 5090, and as fast as 210 ms on a GB200 GPU, about $6\times$ faster than cascaded diffusion-based super-resolution pipelines with better visual fidelity.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-05-22T17:59:42Z</published>
+    <arxiv:comment>Project Page: https://research.nvidia.com/labs/sil/projects/pid/</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yifan Lu</name>
+    </author>
+    <author>
+      <name>Qi Wu</name>
+    </author>
+    <author>
+      <name>Jay Zhangjie Wu</name>
+    </author>
+    <author>
+      <name>Zian Wang</name>
+    </author>
+    <author>
+      <name>Huan Ling</name>
+    </author>
+    <author>
+      <name>Sanja Fidler</name>
+    </author>
+    <author>
+      <name>Xuanchi Ren</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2511.18822v3</id>
+    <title>DiP: Taming Diffusion Models in Pixel Space</title>
+    <updated>2026-03-26T11:05:22Z</updated>
+    <link href="https://arxiv.org/abs/2511.18822v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2511.18822v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Diffusion models face a fundamental trade-off between generation quality and computational efficiency. Latent Diffusion Models (LDMs) offer an efficient solution but suffer from potential information loss and non-end-to-end training. In contrast, existing pixel space models bypass VAEs but are computationally prohibitive for high-resolution synthesis. To resolve this dilemma, we propose DiP, an efficient pixel space diffusion framework. DiP decouples generation into a global and a local stage: a Diffusion Transformer (DiT) backbone operates on large patches for efficient global structure construction, while a co-trained lightweight Patch Detailer Head leverages contextual features to restore fine-grained local details. This synergistic design achieves computational efficiency comparable to LDMs without relying on a VAE. DiP is accomplished with up to 10$\times$ faster inference speeds than previous method while increasing the total number of parameters by only 0.3%, and achieves an 1.79 FID score on ImageNet 256$\times$256.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-11-24T06:55:49Z</published>
+    <arxiv:comment>Accepted by CVPR 2026</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Zhennan Chen</name>
+    </author>
+    <author>
+      <name>Junwei Zhu</name>
+    </author>
+    <author>
+      <name>Xu Chen</name>
+    </author>
+    <author>
+      <name>Jiangning Zhang</name>
+    </author>
+    <author>
+      <name>Xiaobin Hu</name>
+    </author>
+    <author>
+      <name>Hanzhen Zhao</name>
+    </author>
+    <author>
+      <name>Chengjie Wang</name>
+    </author>
+    <author>
+      <name>Jian Yang</name>
+    </author>
+    <author>
+      <name>Ying Tai</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2601.22158v3</id>
+    <title>One-step Latent-free Image Generation with Pixel Mean Flows</title>
+    <updated>2026-05-09T16:47:56Z</updated>
+    <link href="https://arxiv.org/abs/2601.22158v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2601.22158v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Modern diffusion/flow-based models for image generation typically exhibit two core characteristics: (i) using multi-step sampling, and (ii) operating in a latent space. Recent advances have made encouraging progress on each aspect individually, paving the way toward one-step diffusion/flow without latents. In this work, we take a further step towards this goal and propose "pixel MeanFlow" (pMF). Our core guideline is to formulate the network output space and the loss space separately. The network target is designed to be on a presumed low-dimensional image manifold (i.e., x-prediction), while the loss is defined via MeanFlow in the velocity space. We introduce a simple transformation between the image manifold and the average velocity field. In experiments, pMF achieves strong results for one-step latent-free generation on ImageNet at 256x256 resolution (2.22 FID) and 512x512 resolution (2.48 FID), filling a key missing piece in this regime. We hope that our study will further advance the boundaries of diffusion/flow-based generative models.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-01-29T18:59:56Z</published>
+    <arxiv:comment>Tech report. Code at https://github.com/Lyy-iiis/pMF</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yiyang Lu</name>
+    </author>
+    <author>
+      <name>Susie Lu</name>
+    </author>
+    <author>
+      <name>Qiao Sun</name>
+    </author>
+    <author>
+      <name>Hanhong Zhao</name>
+    </author>
+    <author>
+      <name>Zhicheng Jiang</name>
+    </author>
+    <author>
+      <name>Xianbang Wang</name>
+    </author>
+    <author>
+      <name>Tianhong Li</name>
+    </author>
+    <author>
+      <name>Zhengyang Geng</name>
+    </author>
+    <author>
+      <name>Kaiming He</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.18549v1</id>
+    <title>JVT: Just Video Transformer makes pixel-space video diffusion simple</title>
+    <updated>2026-11-13T18:55:25Z</updated>
+    <link href="https://arxiv.org/abs/2611.18549v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.18549v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Direct diffusion modeling of high-dimensional raw video data is challenging, and existing pixel-space methods often rely on specialized architectures. We introduce JVT (Just Video Transformer), a simple large-patch DiT-style Transformer for pixel-space video diffusion, without a pretrained autoencoder, auxiliary detailers, cascaded stages, or U-Net-style skip connections. We systematically examine video patch embeddings, register tokens, and adaptive layer normalization to identify design choices that balance generation quality and computational efficiency. The resulting JVT design achieves generation quality competitive with latent diffusion baselines in both class-conditioned and unconditional settings. The pixel-space formulation of JVT also naturally supports joint generation of pixel-aligned modalities. We demonstrate this capability through camera-conditioned RGB-disparity generation, which improves camera following relative to RGB-only baselines and yields explicit scene geometry without an additional reconstruction model at inference. These results highlight the potential of simple DiT-style Transformers for pixel-space video diffusion, and we hope our findings offer useful insights and practical guidance for future research.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-13T18:55:25Z</published>
+    <arxiv:comment>23 pages</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Jianjun Zhou</name>
+    </author>
+    <author>
+      <name>Hua Geng</name>
+    </author>
+    <author>
+      <name>Haoyu Guo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2504.07963v1</id>
+    <title>PixelFlow: Pixel-Space Generative Models with Flow</title>
+    <updated>2025-04-10T17:59:56Z</updated>
+    <link href="https://arxiv.org/abs/2504.07963v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2504.07963v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present PixelFlow, a family of image generation models that operate directly in the raw pixel space, in contrast to the predominant latent-space models. This approach simplifies the image generation process by eliminating the need for a pre-trained Variational Autoencoder (VAE) and enabling the whole model end-to-end trainable. Through efficient cascade flow modeling, PixelFlow achieves affordable computation cost in pixel space. It achieves an FID of 1.98 on 256$\times$256 ImageNet class-conditional image generation benchmark. The qualitative text-to-image results demonstrate that PixelFlow excels in image quality, artistry, and semantic control. We hope this new paradigm will inspire and open up new opportunities for next-generation visual generation models. Code and models are available at https://github.com/ShoufaChen/PixelFlow.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-04-10T17:59:56Z</published>
+    <arxiv:comment>Technical report. Code: https://github.com/ShoufaChen/PixelFlow</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Shoufa Chen</name>
+    </author>
+    <author>
+      <name>Chongjian Ge</name>
+    </author>
+    <author>
+      <name>Shilong Zhang</name>
+    </author>
+    <author>
+      <name>Peize Sun</name>
+    </author>
+    <author>
+      <name>Ping Luo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.01206v1</id>
+    <title>Video-PiD: One-Step High Resolution Streaming Pixel Diffusion Renderer for Video World Models</title>
+    <updated>2026-12-01T07:49:46Z</updated>
+    <link href="https://arxiv.org/abs/2612.01206v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.01206v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Interactive video world models require high-fidelity, temporally coherent visual feedback under tight latency constraints, yet low-resolution latents and accelerated sampling degrade visual quality. Standard backends decode latents with a native VAE before applying separate video refinement, incurring sequential overhead. We present Video-PiD, a streaming pixel-space diffusion renderer that directly maps generative latents to high-resolution, temporally coherent video in one forward pass per chunk, unifying decoding, upsampling, and detail synthesis. A visual transformer organizes spatiotemporal context while a parallel causal pixel branch synthesizes fine detail, using block-causal attention and bounded state for continuous output. Lightweight conditioning interfaces allow this shared renderer to support diverse upstream generators with different latent representations. To build this rendering prior from scratch without pretrained video backbones, we use a perturbation-conditioned progressive curriculum across spatial, temporal, and multi-resolution stages. We then adapt this prior to generated output distributions using generated inputs paired with enhanced pseudo-HQ targets, mitigating synthesis blur, visual hallucinations, and autoregressive flicker. Finally, spatial and temporal adversarial post-training enables one-step rendering with fine visual detail and temporal coherence. At 2560 x 1440 on GenRender-300, Video-PiD improves all four perceptual quality metrics across five video generators while achieving a 2.06-2.09x speedup and reducing peak GPU memory by 8.1-11.2% over native VAE decoding followed by FlashVSR Plus Turbo.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T07:49:46Z</published>
+    <arxiv:comment>10 pages, 4 figures. Xijun Wang and Yizhen Zhang contributed equally</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xijun Wang</name>
+    </author>
+    <author>
+      <name>Yizhen Zhang</name>
+    </author>
+    <author>
+      <name>Zanwei Zhou</name>
+    </author>
+    <author>
+      <name>Yuchi Xu</name>
+    </author>
+    <author>
+      <name>Liangyu Yuan</name>
+    </author>
+    <author>
+      <name>Yicheng Ji</name>
+    </author>
+    <author>
+      <name>Wenbo Su</name>
+    </author>
+    <author>
+      <name>Xin Li</name>
+    </author>
+    <author>
+      <name>Zhibo Chen</name>
+    </author>
+    <author>
+      <name>Bo Zheng</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.04764v1</id>
+    <title>Pixel-space video generation with U-JiT</title>
+    <updated>2026-11-03T12:11:03Z</updated>
+    <link href="https://arxiv.org/abs/2611.04764v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.04764v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Latent diffusion and flow matching models are ubiquitous in state-of-the-art generative video models. While highly effective, relying on pretrained autoencoders to compress the data into a lower-dimensional latent space also comes with drawbacks. First, training proceeds in two stages: autoencoder pretraining, with compression and reconstruction objectives, followed by latent generative model training, precluding fully end-to-end training. Second, autoencoders also lead to an inherent loss of signal, and the trade-off between reconstruction quality and generative performance in the latent space is still an active area of research. In this paper we explore the viability of generative video models directly in pixel space. We analyze recent approaches in pixel-space generative modeling of images that rely on basic transformer designs, and identify several shortcomings that limit their effectiveness for the high-dimensional pixel-space video generation. To overcome these limitations, we propose a UNet-like transformer architecture along with improvements to the training recipe and sampling strategy. We conduct controlled experiments, training latent and pixel-space models from scratch on Kinetics-600. For the standard frames-to-video task at 128 resolution, our U-JiT model improves generative FVD by 27% over prior state-of-the-art results, and by 14% against the JiT pixel-space baseline. Scaling to higher 256 resolution, we find the improvement over pixel-space and latent-based models grows as we increase the spatiotemporal compression rate up to $64 \times 64 \times 8$. Finally, we find that U-JiT improves per-frame FID by 27% over latent models and 61% over pixel-space models on class-to-video generation, with respectively 9% and 56% reduction in FVD.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-03T12:11:03Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Théophane Vallaeys</name>
+    </author>
+    <author>
+      <name>Jakob Verbeek</name>
+    </author>
+    <author>
+      <name>Matthieu Cord</name>
+    </author>
+  </entry>
+</feed>

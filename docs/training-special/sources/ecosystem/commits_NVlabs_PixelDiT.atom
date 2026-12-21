@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/NVlabs/PixelDiT/commits/master</id>
+  <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commits/master"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/NVlabs/PixelDiT/commits/master.atom"/>
+  <title>Recent Commits to PixelDiT:master</title>
+  <updated>2026-10-16T04:33:40Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/f7d7c35f71893d81c6e71d2576ea80601a1e8529</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/f7d7c35f71893d81c6e71d2576ea80601a1e8529"/>
+    <title>
+        Update README.md
+    </title>
+    <updated>2026-10-16T04:33:40Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/272345583?s=30&amp;v=4"/>
+    <author>
+      <name>wxiong-vision</name>
+      <uri>https://github.com/wxiong-vision</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Update README.md&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/493a52140b8bb6e4a89482a947a6cc9d36c76e1d</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/493a52140b8bb6e4a89482a947a6cc9d36c76e1d"/>
+    <title>
+        Merge pull request #20 from sarahwu185/sarwu/update_readme_with_pip
+    </title>
+    <updated>2026-10-15T23:07:58Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/272345583?s=30&amp;v=4"/>
+    <author>
+      <name>wxiong-vision</name>
+      <uri>https://github.com/wxiong-vision</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #20 from sarahwu185/sarwu/update_readme_with_pip
+
+update readme with pip info&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/bc9ef312343d7f4a5c5c4991cb4531c8a7bfecb8</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/bc9ef312343d7f4a5c5c4991cb4531c8a7bfecb8"/>
+    <title>
+        update readme with pip info
+    </title>
+    <updated>2026-10-15T23:02:46Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/176179645?s=30&amp;v=4"/>
+    <author>
+      <name>sarahwu185</name>
+      <uri>https://github.com/sarahwu185</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;update readme with pip info
+
+update readme with pip info
+
+update readme with pip info&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/9afa949ce78afc691afff17e5f8e0372de34e0a6</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/9afa949ce78afc691afff17e5f8e0372de34e0a6"/>
+    <title>
+        Update README.md
+    </title>
+    <updated>2026-10-15T22:52:48Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/272345583?s=30&amp;v=4"/>
+    <author>
+      <name>wxiong-vision</name>
+      <uri>https://github.com/wxiong-vision</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Update README.md&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/c60c5b5834b74d70185173b8ef8dc93fda8807e2</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/c60c5b5834b74d70185173b8ef8dc93fda8807e2"/>
+    <title>
+        Merge pull request #19 from sarahwu185/sarwu/add_proj_toml
+    </title>
+    <updated>2026-10-15T22:08:47Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/272345583?s=30&amp;v=4"/>
+    <author>
+      <name>wxiong-vision</name>
+      <uri>https://github.com/wxiong-vision</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #19 from sarahwu185/sarwu/add_proj_toml
+
+add pyproject toml&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/97a2b0ce1d4148ef4a8d7c2036eb62d51ae027b9</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/97a2b0ce1d4148ef4a8d7c2036eb62d51ae027b9"/>
+    <title>
+        changed project name
+    </title>
+    <updated>2026-10-15T21:58:30Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/176179645?s=30&amp;v=4"/>
+    <author>
+      <name>sarahwu185</name>
+      <uri>https://github.com/sarahwu185</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;changed project name&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/b38f30562d13ba8f06394a4a59311dcd4875809c</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/b38f30562d13ba8f06394a4a59311dcd4875809c"/>
+    <title>
+        update setup tools version
+    </title>
+    <updated>2026-10-15T16:58:00Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/176179645?s=30&amp;v=4"/>
+    <author>
+      <name>sarahwu185</name>
+      <uri>https://github.com/sarahwu185</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;update setup tools version&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/a2e7a90f306c2f7e71a5508ababa0927b629ca0d</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/a2e7a90f306c2f7e71a5508ababa0927b629ca0d"/>
+    <title>
+        add pyproject toml
+    </title>
+    <updated>2026-10-14T01:32:19Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/176179645?s=30&amp;v=4"/>
+    <author>
+      <name>sarahwu185</name>
+      <uri>https://github.com/sarahwu185</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;add pyproject toml&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8f83fa88a7b9dab575e5a45dafe3bb3c308685e0</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/8f83fa88a7b9dab575e5a45dafe3bb3c308685e0"/>
+    <title>
+        pixeldit2 code
+    </title>
+    <updated>2026-10-02T03:32:32Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;pixeldit2 code&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/41f73006ae532b0b41fee72b181dc22891a5a01a</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/41f73006ae532b0b41fee72b181dc22891a5a01a"/>
+    <title>
+        Update README.md
+    </title>
+    <updated>2026-07-08T00:20:17Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/272345583?s=30&amp;v=4"/>
+    <author>
+      <name>wxiong-vision</name>
+      <uri>https://github.com/wxiong-vision</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Update README.md&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/bd63ecbd89c071a1f009492e2c2eff271df64291</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/bd63ecbd89c071a1f009492e2c2eff271df64291"/>
+    <title>
+        Add paperswithcode badges to README
+    </title>
+    <updated>2026-06-16T02:09:08Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add paperswithcode badges to README&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/25e1073c25a820dd567dc43762058ebd5f889552</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/25e1073c25a820dd567dc43762058ebd5f889552"/>
+    <title>
+        Add acknowledgements
+    </title>
+    <updated>2026-06-12T18:14:00Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add acknowledgements&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/4c190329dcc7ee228c80e243e6717b016ca46f39</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/4c190329dcc7ee228c80e243e6717b016ca46f39"/>
+    <title>
+        Fix a silent bug: Fix x_pos and y_pos calculations in precompute_freq…
+    </title>
+    <updated>2026-06-10T16:59:45Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Fix a silent bug: Fix x_pos and y_pos calculations in precompute_freqs_cis_ex2d&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/f5ed1f6014c93def68bba38866b8da4077e6f678</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/f5ed1f6014c93def68bba38866b8da4077e6f678"/>
+    <title>
+        Merge pull request #8 from NVlabs/feat/pit-post-modulation
+    </title>
+    <updated>2026-06-10T07:37:39Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #8 from NVlabs/feat/pit-post-modulation
+
+ PiT post-modulation to mitigate training loss spikes (#6)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/98cb443fd9dca7f8550446e74280d60199c22eeb</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/98cb443fd9dca7f8550446e74280d60199c22eeb"/>
+    <title>
+        Add PiT post-modulation option to mitigate training loss spikes (#6)
+    </title>
+    <updated>2026-06-10T07:11:54Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add PiT post-modulation option to mitigate training loss spikes (#6)
+
+Opt-in pit_adaln_post_modulation flag for the PiT (pixel-level) blocks: each block applies a 4-way scale/shift to the attention &amp;amp; MLP outputs (no gate) instead of the default 6-way pre-modulation on the inputs, which mitigates the loss/grad-norm spikes reported in #6. Backward compatible (default off); shared by c2i and t2i. Adds matching *_pit_post_modulation configs and a configurable SaveImagesHook.predict_tag. Docs updated.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/07015dd233bab8a057ac6edc7b67711da5ba896e</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/07015dd233bab8a057ac6edc7b67711da5ba896e"/>
+    <title>
+        Add attribution comments
+    </title>
+    <updated>2026-04-09T23:51:28Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add attribution comments&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/f33052569072402ae6596e2c40e7b772331b2f22</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/f33052569072402ae6596e2c40e7b772331b2f22"/>
+    <title>
+        Create SECURITY.md
+    </title>
+    <updated>2026-04-07T14:39:19Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Create SECURITY.md&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/4225ca5fd865fc1d3da2ab592704e75f776009fa</id>
+    <link type="text/html" rel="alternate" href="https://github.com/NVlabs/PixelDiT/commit/4225ca5fd865fc1d3da2ab592704e75f776009fa"/>
+    <title>
+        init
+    </title>
+    <updated>2026-04-07T14:27:56Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/16068966?s=30&amp;v=4"/>
+    <author>
+      <name>yeates</name>
+      <uri>https://github.com/yeates</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;init&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

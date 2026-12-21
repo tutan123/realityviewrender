@@ -1,0 +1,1085 @@
+
+----PAGE 1----
+One-step Latent-free Image Generation with Pixel Mean Flows
+Yiyang Lu * 1 Susie Lu * 1 Qiao Sun * 1 Hanhong Zhao * 1 Zhicheng Jiang 1 Xianbang Wang 1
+Tianhong Li 1 Zhengyang Geng 2 Kaiming He 1
+zt r = 1.0 r = 0.8 r = 0.5 r = 0.0 r = 1.0 r = 0.8 r = 0.5 r = 0.0
+t = 1.0
+t = 0.8
+t = 0.5
+t = 0.1
+ u(zt, r, t) x(zt, r, t)
+average velocity denoised images
+Figure 1.The pixel MeanFlow (pMF) formulation, driven by the manifold hypothesis. (Left): Following MeanFlow (Geng et al.,
+2025a), pMF aims to approximate theaverage velocity field u(zt, r, t) induced by the underlying ODE trajectory (black). We define a new
+field x(zt, r, t)≜z t−t·u(z t, r, t), which behaves like denoised images. We hypothesize thatx approximately lies on a low-dimensional
+data manifold (orange curve) and can therefore be more accurately approximated by a neural network.(Right): Visualization of the
+quantities zt, u, x obtained by tracking an ODE trajectory via simulation. The average velocity field u corresponds tonoisyimages and is
+inevitably higher-dimensional; the induced field x corresponds to approximately clean or blurred images, which can be easier to model by
+a neural network.
+Abstract
+Modern diffusion/flow-based models for image
+generation typically exhibit two core character-
+istics: (i) usingmulti-stepsampling, and (ii) op-
+erating in alatentspace. Recent advances have
+made encouraging progress on each aspect in-
+dividually, paving the way towardone-step dif-
+fusion/flow without latents. In this work, we
+take a further step towards this goal and propose
+“pixel MeanFlow” (pMF). Our core guideline is
+to formulate the network output space and the
+loss space separately. The network target is de-
+signed to be on a presumed low-dimensional im-
+age manifold (i.e., x-prediction), while the loss
+is defined via MeanFlow in the velocity space.
+We introduce a simple transformation between
+the image manifold and the average velocity field.
+In experiments, pMF achieves strong results for
+one-step latent-free generation on ImageNet at
+256×256 resolution (2.22 FID) and 512×512 res-
+olution (2.48 FID), filling a key missing piece in
+this regime. We hope that our study will further
+advance the boundaries of diffusion/flow-based
+generative models.
+*Equal contribution. 1MIT 2CMU.
+1. Introduction
+Modern diffusion/flow-based models for image generation
+are largely characterized by two core aspects: (i) using
+multi-stepsampling (Sohl-Dickstein et al., 2015), and (ii)
+operating in alatentspace (Rombach et al., 2022). Both
+aspects concern decomposing a highly complex generation
+problem into more tractable subproblems. While these have
+been the commonly used solutions, it is valuable, from
+both scientific and efficiency perspectives, to investigate
+alternatives that do not rely on these components.
+The community has made encouraging progress on each
+of the two aspectsindividually. On one hand, Consistency
+Models (Song et al., 2023) and subsequent developments,
+e.g., MeanFlow (MF) (Geng et al., 2025a), have substan-
+tially advanced few-/one-step sampling. On the other hand,
+there have been promising advances in image generation in
+the raw pixel space,e.g., using “Just image Transformers”
+(JiT) (Li & He, 2025). Taken together, it appears that the
+community is now equipped with the key ingredients for
+one-step latent-free generation.
+However, merging these two separate directions poses a
+more demanding task for the neural network, which should
+not be assumed to have infinite capacity in practice. On one
+hand, in few-step modeling, a single network is responsi-
+1
+arXiv:2601.22158v3  [cs.CV]  9 May 2026
+----PAGE 2----
+One-step Latent-free Image Generation with Pixel Mean Flows
+ble for modeling trajectories across different start and end
+points; on the other hand, in the pixel space, the model must
+explicitly or implicitly perform compression and abstraction
+(i.e., manifold learning) in the absence of pre-trained latent
+tokenizers. Given the challenges posed by each individ-
+ual issue, it is nontrivial to design a unified network that
+simultaneously satisfies properties of both aspects.
+In this work, we proposepixel MeanFlow(pMF) for one-
+step latent-free image generation. pMF follows the im-
+proved MeanFlow (iMF) (Geng et al., 2025b) that learns
+the average velocity field (namely, u) using a loss defined
+in the space of instantaneous velocity (namely, v). On the
+other hand, following JiT (Li & He, 2025), pMF directly
+parameterizes a denoised-image-like quantity (namely, x-
+prediction), which is expected to lie on a low-dimensional
+manifold. To accommodate both formulations, we intro-
+duce a conversion that relates the fields v, u, and x. We
+empirically show that this formulation better aligns with
+the manifold hypothesis (Chapelle et al., 2006) and yields a
+more learnable target (see Fig .1).
+Generally speaking, pMF learns a network that directly
+maps noisy inputs to image pixels. It enables a “what-you-
+see-is-what-you-get” property, which is not the case for
+multi-step or latent-based methods. This property makes the
+usage of the perceptual loss (Zhang et al., 2018) a natural
+component for pMF, further enhancing generation quality.
+Experimental results show that pMF performs strongly
+for one-step latent-free generation, reaching 2.22 FID at
+256×256 and 2.48 FID at 512×512 on ImageNet (Deng
+et al., 2009). We further demonstrate that a proper prediction
+target (Chapelle et al., 2006) is critical: directly predicting
+a velocity field in pixel space leads to catastrophic perfor-
+mance. Our study reveals that one-step latent-free genera-
+tion is becoming both feasible and competitive, marking a
+solid step towarddirect generative modelingformulated as
+a single, end-to-end neural network.
+2. Related Work
+Diffusion and Flow Matching.Diffusion models (Sohl-
+Dickstein et al., 2015; Ho et al., 2020; Song et al., 2021a)
+and Flow Matching (Lipman et al., 2023; Liu et al., 2023; Al-
+bergo & Vanden-Eijnden, 2023) have become cornerstones
+of modern generative modeling. These approaches can be
+formulated as learning probability flows that transform one
+distribution into another. During inference, samples are
+generated by solving differential equations (SDEs/ODEs),
+often through a numerical solver with multiple function
+evaluations.
+In today’s practice, diffusion/flow-based methods often op-
+erate in a latent space (Rombach et al., 2022). The latent
+tokenizer substantially reduces the dimensionality of the
+space, while enabling a focus on high-level semantics (via
+the perceptual loss (Zhang et al., 2018)) and forgiving low-
+level nuance (via the adversarial loss (Goodfellow et al.,
+2014)). Latent-based methods have become the standard
+choice for high-resolution image generation (Rombach et al.,
+2022; Peebles & Xie, 2023; Ma et al., 2024).
+Pixel-space Diffusion and Flows.Before the prevalence of
+using latents, diffusion models were originally developed in
+the pixel-space (Ho et al., 2020; Song et al., 2021b; Nichol &
+Dhariwal, 2021; Dhariwal & Nichol, 2021). These methods
+are in general based on a U-net structure (Ronneberger et al.,
+2015), which, unlike Vision Transformers (ViT) (Dosovit-
+skiy et al., 2021), does not rely on aggressive patchification.
+There has been a recent trend in investigating pixel-space
+Transformermodels for diffusion and flows (Chen et al.,
+2025a; Wang et al., 2025; Lei et al., 2026; Li & He, 2025;
+Yu et al., 2025b; Ma et al., 2025; Chen et al., 2025b). To ad-
+dress the high dimensionality of thepatchspace, a series of
+work focuses on designing a “refiner head” that covers the
+details lost in patch-based Transformers. Another solution,
+proposed in JiT (Li & He, 2025), predicts the denoised im-
+age (i.e., x) that is hypothesized to lie on a low-dimensional
+manifold (Chapelle et al., 2006).
+One-step Diffusion and Flows.It is of both practical and
+theoretical interest to study reducing steps in diffusion/flow-
+based models. Early explorations (Salimans & Ho, 2022;
+Meng et al., 2023) along this direction rely on distilling
+pretrained multi-step models into few-step variants. Consis-
+tency Models (CM) (Song et al., 2023) demonstrate that it
+is possible to train one-step models from scratch. CM and
+its improvements (Song et al., 2024; Geng et al., 2024; Lu
+& Song, 2025) aim to learn a network that maps any point
+along the ODE trajectory to its end point.
+A series of one-step models (Kim et al., 2024; Boffi et al.,
+2025; Frans et al., 2025; Zhou et al., 2025; Geng et al.,
+2025a;b) have been developed to characterize SDE/ODE
+trajectories. Conceptually, these methods predict a quantity
+that depends on two time steps along a trajectory. The
+designs of these different methods typically differ inwhat
+quantity is to be predicted, as well as in how the quantity
+of interest is characterized by a loss function. Our method
+addresses these issues too. We provide detailed discussions
+in context later (Sec. 4.5).
+3. Background
+Our pMF is built on top of Flow Matching (Lipman et al.,
+2023; Liu et al., 2023; Albergo & Vanden-Eijnden, 2023),
+MeanFlow (Geng et al., 2025a;b), and JiT (Li & He, 2025).
+We briefly introduce the background as follows.
+2
+----PAGE 3----
+One-step Latent-free Image Generation with Pixel Mean Flows
+Table 1.Prediction space and loss space.Here, all methods
+are Transformer-based. The notations include noise ϵ, data x,
+instantaneous velocity v, and average velocity u. Prediction space
+is that of the direct output of the network; loss space is that of
+the regression target. When the prediction and loss spaces do
+not match, a space conversion is introduced. Here, the compared
+methods are: DiT (Peebles & Xie, 2023), SiT (Ma et al., 2024),
+MeanFlow (MF) (Geng et al., 2025a), improved MF (iMF) (Geng
+et al., 2025b), and JiT (Li & He, 2025).
+pred. space conversion loss space
+DiT ϵ-ϵ
+SiT v-v
+MF u-u
+iMF u u→v v
+JiT x x→v v
+pMF x x→u→v v
+Flow Matching.Flow Matching (FM) learns a velocity field
+v that maps a prior distributionpprior to the data distribution
+pdata. We consider the standard linear interpolation schedule:
+zt = (1−t)x+tϵ(1)
+with data x∼p data and noise ϵ∼p prior (e.g., Gaussian),
+and time t∈[0,1] . At t= 0 , there is: z0∼p data. The
+interpolation yields aconditionalvelocityv≜z ′
+t:
+v=ϵ−x(2)
+FM optimizes a network vθ, parameterized byθ, by mini-
+mizing a loss function in thev-space (namely, “v-loss”):
+LFM =E t,x,ϵ∥vθ(zt,t)−v∥ 2.(3)
+It is shown (Lipman et al., 2023) that the underlying target
+ofvθ is themarginalvelocityv(z t,t)≜E[v|z t,t].
+At inference time, samples are generated by solving the
+ODE: dzt/dt=v θ(zt,t) , from t= 1 to t= 0 , with
+z1 =ϵ∼p prior. This can be done by numerical methods
+such as Euler or Heun-based solvers.
+Flow Matching with x-prediction.The quantity v in
+Eq. (2) is a noisy image. To facilitate the usage of Trans-
+formers operated on pixels, JiT (Li & He, 2025) opts to
+parameterize the data x by the neural network and convert
+it to velocityvby: 1
+vθ(zt,t) := 1
+t (zt−xθ(zt,t)),(4)
+where xθ =net θ is the direct output of a Vision Trans-
+former (ViT) (Dosovitskiy et al., 2021). This formulation is
+referred to as x-prediction, whereas the v-lossin Eq. (2) is
+used for training. Tab. 1 lists the relation.
+1In JiT (Li & He, 2025), t= 0 corresponds to the noise side,
+in contrast to our convention of t= 1 . Their convention leads to a
+coefficient of 1
+1−t , rather than 1
+t here.
+Mean Flows.The MeanFlow (MF) framework (Geng et al.,
+2025a) learns anaverage velocityfield u for few-/one-step
+generation. With FM’s v viewed as theinstantaneous veloc-
+ity, MF defines the average velocityuas:
+u(zt,r,t)≜ 1
+t−r
+Z t
+r
+v(zτ,τ)dτ,(5)
+wherer andt are two time steps: 0≤r≤t≤1 . This defi-
+nition leads to aMeanFlow Identity(Geng et al., 2025a;b):
+v(zt,t) =u(z t,r,t) + (t−r) d
+dt u(zt,r,t),(6)
+This identity provides a way for defining a prediction func-
+tion with a networkuθ (Geng et al., 2025b):
+Vθ ≜u θ + (t−r)·JVP sg.(7)
+Here, the capital Vθ corresponds to the left-hand side
+of Eq. (6), and on the right-hand side, JVP denotes the
+Jacobian-vector product for computing d
+dt uθ, with “sg” de-
+noting stop-gradient. We follow the JVP computation and
+implementation of iMF (Geng et al., 2025b), which is not
+the focus of our paper. With the definition in Eq. (7), iMF
+minimizes the v-loss like Eq. (3),i.e., ∥Vθ−v∥ 2. This
+formulation can be viewed as u-predictionwith v-loss(see
+also Tab. 1).
+4. Pixel MeanFlow
+To facilitate one-step, latent-free generation, we introduce
+pixel MeanFlow (pMF). The core design of pMF is to estab-
+lish a connection between the different fields of u, v, and
+x. We want the network to directly output x, like JiT (Li &
+He, 2025), whereas one-step modeling is performed on the
+space ofuandvas in MeanFlow (Geng et al., 2025a;b).
+4.1. The Denoised Image Field
+As discussed in Sec. 3, both iMF (Geng et al., 2025b)
+and JiT (Li & He, 2025) can be viewed as minimizing the
+v-loss, while iMF performs u-predictionand JiT performs
+x-prediction. Accordingly, we introduce a connection be-
+tweenuand a generalized form ofx.
+Consider the average velocity field u defined in Eq. (5): this
+field represents an underlyingground-truthquantity that
+depends on pdata,pprior, and the time schedule, butnoton
+the network (and thus has no dependence on parametersθ).
+We induce a new fieldx(zt,r,t)defined as:
+x(zt,r,t)≜z t−t·u(z t,r,t). (8)
+As detailed below, this field x serves a role similar tode-
+noised images. Unlike other quantities that are sometimes
+3
+----PAGE 4----
+One-step Latent-free Image Generation with Pixel Mean Flows
+referred to as “x” in prior works, our field x(zt,r,t) is in-
+dexed by two time steps, r andt: for any given zt, our x
+is a 2D field indexed by (r,t) , rather than a 1D trajectory
+indexed only byt.
+4.2. The Generalized Manifold Hypothesis
+Fig. 1 visualizes the field of u and the field of x by simu-
+lating one ODE trajectory obtained from a pretrained FM
+model. As illustrated, u consists ofnoisyimages, because,
+as a velocity field, u contains both noise and data compo-
+nents. In contrast, the field x has the appearance of denoised
+images: they are nearly clean images, or overly denoised im-
+ages that appear blurry. Next, we discuss how the manifold
+hypothesis can be generalized to this quantityx.
+Note that the time step r in MF satisfies: 0≤r≤t . We
+first show that the boundary cases at r=t and r= 0
+can approximately satisfy the manifold hypothesis; we then
+discuss the case0<r<t.
+Boundary case I: r=t .When r=t , the average ve-
+locity u degenerates to the instantaneous velocity v,i.e.,
+u(zt,t,t) =v(z t,t). In this case, Eq. (8) gives us:
+x(zt,t,t) =z t−t·v(z t,t).(9)
+This is essentially the x-prediction target used in JiT (Li &
+He, 2025): see Eq. (4). Intuitively, this x is the denoised
+image to be predicted by JiT. This denoised image can be
+blurry if the noise level is high (as it should be the expecta-
+tion of different image samples that can produce the same
+noisy data zt). As widely observed in classical image de-
+noising research, these denoised images can be assumed as
+approximately on a low-dimensional (orlower-dimensional)
+manifold (Vincent et al., 2008). See the images correspond-
+ing tor=tin Fig. 1(right).
+Boundary case II: r= 0 .The definition of u in Eq. (5)
+gives: u(zt,0,t) = 1
+t
+Rt
+0 v(zτ,τ)dτ= 1
+t (zt−z 0). Substi-
+tuting it into Eq. (8) gives:
+x(zt,0,t) =z 0,(10)
+i.e., it is the endpoint of the ODE trajectory. For a ground-
+truth ODE trajectory, there is: z0∼p data, that is, it should
+follow the image distribution. Therefore, we can assume
+thatx(zt,0,t)is approximately on the image manifold.
+General case: r∈(0,t) .Unlike the boundary cases, the
+quantity x(zt,r,t) is not guaranteed to correspond to an
+(possibly blurry) image sample from the data manifold. Nev-
+ertheless, empirically, our simulations (Fig. 1, right) suggest
+that x appears like a denoised image. It stands in sharp
+contrast to velocity-space quantities ( u in Fig. 1), which
+are significantly noisier. This comparison suggests that x
+may be easier to model by a neural network than the noisier
+Algorithm 1pixel MeanFlow: training.
+Note: in PyTorch and JAX,jvpreturns the function output and JVP.
+# net: x-prediction network
+# x: training batch in pixels
+t, r = sample t r()
+e = randn like(x)
+z = (1 - t) * x + t * e
+# average velocity u from x-prediction
+def u_fn(z, r, t):
+return (z - net(z, r, t)) / t
+# instantaneous velocity v at time t
+v = u_fn(z, t, t)
+# predict u and dudt
+u, dudt = jvp(u_fn, (z, r, t), (v, 0, 1))
+# compound function V
+V = u + (t - r) * stopgrad(dudt)
+loss = metric(V, e - x)
+u. Our experiments in Sec. 5 and Sec. 6 show that, for
+our pixel-space model, x-prediction performs effectively,
+whereasu-prediction degrades severely.
+4.3. Algorithm
+The induced field x in Eq. (8) provides a re-parameterization
+of the MeanFlow network. Specifically, we let the network
+netθ directly output x, and compute the corresponding
+velocity fielduvia Eq. (8) as
+uθ(zt,r,t) = 1
+t
+ 
+zt−xθ(zt,r,t)
+
+.(11)
+Here, xθ(zt,r,t) :=net θ(zt,r,t) is the direct output of
+the network, following JiT. This formulation is a natural
+extension of Eq. (4).
+We incorporate uθ in (11) into the iMF formulation (Geng
+et al., 2025b),i.e., using Eq. (7) with v-loss. Specifically,
+our optimization objective is:
+LpMF =E t,r,x,ϵ∥Vθ−v∥ 2,(12)
+whereV θ ≜u θ + (t−r)·JVP sg.
+Conceptually, this is v-losswith x-prediction, while x is
+converted to the v-space by the relation of x→u→V for
+regressingv. Tab. 1 summarizes the relation.
+The corresponding pseudo-code is in Alg. 1. Following
+iMF (Geng et al., 2025b), this algorithm can be extended to
+support CFG (Ho & Salimans, 2021), which we omit here
+for brevity and we elaborate on in the appendix.
+4
+----PAGE 5----
+One-step Latent-free Image Generation with Pixel Mean Flows
+4.4. Pixel MeanFlow with Perceptual Loss
+The network xθ(zt,r,t) directly maps a noisy input zt to
+a denoised image. This enables a “what-you-see-is-what-
+you-get” behavior at training time. Accordingly, in addition
+to the ℓ2 loss, we can further incorporate the perceptual
+loss (Zhang et al., 2018). Latent-based methods (Rombach
+et al., 2022) benefit from perceptual losses during tokenizer
+reconstruction training, whereas pixel-based methods have
+not readily leveraged this benefit.
+Formally, as xθ is a denoised image in pixels, we directly
+apply the perceptual loss (e.g., LPIPS (Zhang et al., 2018))
+on it. Our overall training objective isL=L pMF +λL perc,
+whereLperc denotes the perceptual loss between xθ and
+the ground-truth clean image x, and λ is a weight hyper-
+parameter. In practice, the perceptual loss can be applied
+only when the added noise is below a certain threshold (i.e.,
+t≤t thr), such that the denoised image is not too blurry.
+We investigate the standard LPIPS loss based on the VGG
+classifier (Simonyan & Zisserman, 2015) and a variant based
+on ConvNeXt-V2 (Woo et al., 2023) (see Appendix A).
+4.5. Relation to Prior Works
+Our pMF is closely related to several prior few-/one-step
+methods, which we discuss next. The relations and differ-
+ences involve the prediction target and training formulation.
+Consistency Models (CM)(Song et al., 2023; 2024; Geng
+et al., 2024; Lu & Song, 2025) learn a mapping from a noisy
+sample zt directly to a generated image. In our notation,
+this corresponds tofixingthe endpoint to r= 0 . In our
+(r,t) -coordinate plane, this amounts to sampling along the
+line ofr= 0for anyt.
+In addition, while consistency models aim to predict an
+image, they often employ a pre-conditioner (Karras et al.,
+2022) that modifies the underlying prediction target. In our
+notation, their xθ has a form of xθ :=c skip·z t +c out·
+netθ. Unless cskip is zero, the network doesnotperform
+x-prediction. We provide ablation study in experiments.
+Consistency Trajectory Models(CTM) (Kim et al., 2024)
+formulate a two-time quantity and enable flexible (r,t) -
+plane modeling. Unlike MeanFlow, which is based on a
+derivative formulation, CTM relies on integrating the ODE
+during training. Besides, CTM adopts a pre-conditioner,
+similar to CM, and therefore does not directly output the
+image through the network.
+Flow Map Matching(FMM) (Boffi et al., 2025) is also
+based on a two-time quantity (referred to as a Flow Map),
+for which several training objectives have been developed.
+In our notation, the Flow Map plays a role likedisplacement,
+i.e., zt−zr. This quantity generally does not lie on a low-
+dimensional manifold (e.g., z1−z 0 is a noisy image), and a
+Figure 2.Toy Experiment.A 2D toy dataset is linearly pro-
+jected into a D-dimensional observation space using a fixed,
+D×2 column-orthonormal projection matrix. We train Mean-
+Flow models with either the original u-prediction or the proposed
+x-prediction, for D∈{2,8,16,512} . We visualize 1-NFE gen-
+eration results. The models use the same 7-layer ReLU MLP
+backbone with 256 hidden units. The x-prediction formulation
+produces reasonably good results, whereas u-prediction fails in
+the case of high-dimensional observation spaces.
+further re-parameterization may be desired in the demanding
+scenario considered in this paper.
+5. Toy Experiments
+We demonstrate with a 2D toy experiment (Fig. 2) that x-
+prediction is preferable in MeanFlow when the underlying
+data lie on a low-dimensional manifold. The experimental
+setting follows the one in Li & He (2025).
+Formally, we consider an underlying data distribution (here,
+Swiss roll) defined on a 2D space. The data is projected into
+aD-dimensionalobservationspace using a D×2 column-
+orthogonal matrix. We train MeanFlow models on the D-
+dim observation space, for D∈{2,8,16,512} . We com-
+pare the u-prediction in Geng et al. (2025b) with our x-
+prediction. The network is a 7-layer ReLU MLP with 256
+hidden units.
+Fig. 2 shows that x-prediction performs reasonably well,
+whereas u-prediction degrades rapidly when D increases.
+We observe that this performance gap is reflected by the dif-
+ferences in the training loss (noting that both minimize the
+same v-loss): x-prediction yields lower training loss than
+the u-prediction counterpart. This suggests that predicting
+xis easier for a network with limited capacity.
+6. ImageNet Experiments
+We conduct ablation on ImageNet (Deng et al., 2009) at
+resolution 256×256 by default. We report Fr´echet Inception
+Distance (FID; Heusel et al. (2017)) on 50,000 generated
+samples. All of our models generateraw pixelimages with
+asinglefunction evaluation (1-NFE).
+5
+----PAGE 6----
+One-step Latent-free Image Generation with Pixel Mean Flows
+Table 2. x-prediction is crucial for high-dimensional pixel-
+space generation.We compare x- and u-prediction on ImageNet
+using a fixed sequence length of 16 2.(a): At64 ×64resolu-
+tion, the patch dimension is 48 (4×4×3). Both prediction targets
+work well.(b): At256 ×256resolution, the patch dimension is
+768 (16×16×3). u-prediction fails catastrophically, whereas x-
+prediction performs reasonably well. This baseline (with 9.56
+FID) is our ablation setting. For fair comparison, no bottleneck
+embedding (Li & He, 2025) is adopted in our ablation. (Settings:
+Muon optimizer, MSE loss, 160 epochs).
+img model patch seqpatch 1-NFE FID
+size arch size lendim x-predu-pred
+(a) 64×64 B/4 42 162 48 3.80 3.82
+(b) 256×256 B/16 162 162 768 9.56 164.89
+We adopt the iMF architecture (Geng et al., 2025b), which
+is a variant of the DiT design (Peebles & Xie, 2023). Un-
+less specified, we set the patch size to 16×16 (denoted as
+pMF/16). Ablation models are trainedfrom scratchfor 160
+epochs. More details are in Appendix A.
+6.1. Prediction Targets of the Network
+Our method is based on the manifold hypothesis, which
+assumes that x is in a low-dimensional manifold and easier
+to predict. We verify this assumption in Tab. 2.
+First, we consider the case of 64×64 resolution as a simpler
+setting. With a patch size of 4×4, the patch dimension is 48
+(4×4×3). This dimensionality is substantially lower than
+the network capacity (hidden dimension 768). As a result,
+pMF performs well under bothx- andu-prediction.
+Next, we consider the case of 256×256 resolution. With a
+patch size of 16×16, as common practice, the patch dimen-
+sion is 768 (16×16×3). This leads to a high-dimensional
+observation space that is more difficult for a neural net-
+work to model. In this case, only x-prediction performs
+well, suggesting thatxis on a lower-dimensional manifold
+and is therefore more amenable to learning. In contrast,
+u-prediction fails catastrophically: as a noisy quantity, u
+has full support in the high-dimensional space and is much
+harder to model. These observations are consistent with
+those in Li & He (2025).
+6.2. Ablations Studies
+We further ablate other important factors, discussed next.
+Optimizer.We find that the choice of optimizer plays an
+important role in pMF. In Fig. 3a, we compare the standard
+Adam optimizer (Kingma & Ba, 2015) with the recently
+proposedMuon(Jordan et al., 2024). Muon exhibits faster
+convergence and substantially improved FID.
+In our preliminary experiments, we compared Adam with
+Muon onmulti-stepdiffusion: while Muon exhibits faster
+convergence, we did not observe a final improvement. This
+0 40 80 120 160
+Epochs
+0
+20
+40
+60
+801-NFE  FID
+ 18.88
+9.56
+Adam
+Muon
+(a)Muonvs. Adam.Muon converges faster and achieves bet-
+ter FID. At 320 epochs, Adam reaches 11.86 FID, while Muon
+achieves 8.71 FID. (Settings: pMF-B/16, MSE loss)
+0 40 80 120 160
+Epochs
+0
+5
+10
+15
+201-NFE  FID
+9.56
+5.62
+3.53
+MSE
++ LPIPS
++ LPIPS + ConvNeXt
+(b)Perceptual loss.Using standard VGG-based LPIPS as well
+as a ConvNeXt-based variant leads to improved FID. (Settings:
+pMF-B/16, Muon optimizer)
+Figure 3.Training curves of pMFon ImageNet 256×256 with
+pixel-space, 1-NFE generation.
+suggests that the benefit of faster convergence is more pro-
+nounced in oursingle-stepsetting. In MeanFlow, the stop-
+gradient target (e.g., Eq. (12)) depends on the network eval-
+uation, and a better network in early epochs (enabled by
+Muon) can provide a more accurate target. Accordingly, the
+benefit of faster convergence is further amplified.
+Perceptual loss.Thus far, our ablation studies are con-
+ducted using a simpleℓ2 loss. In Fig. 3b, we further incorpo-
+rate perceptual loss. Using the standard VGG-based LPIPS
+(Zhang et al., 2018) improves FID from 9.56 to 5.62; incor-
+porating a ConvNeXt-V2 variant (Woo et al., 2023) further
+improves FID to 3.53. Overall, incorporating perceptual
+loss leads to an improvement of about 6 FID points.
+In standard latent-based methods (Rombach et al., 2022),
+perceptual loss plays a key role in training the V AE tok-
+enizer (often in conjunction with an adversarial loss, which
+we do not investigate). We note that the V AE decoder di-
+rectly outputs a reconstructed image (i.e., x) in pixel space,
+making the use of perceptual loss amenable. As our genera-
+tor likewise outputs x in pixel space in one step, it naturally
+benefits from the same property.
+Alternative: pre-conditioner.Pre-conditioners (Kar-
+ras et al., 2022) have been a common strategy for re-
+parameterizing the predict target. Using our notation, a
+pre-conditioner performs: xθ =c skip·z t +c out·net θ.
+6
+----PAGE 7----
+One-step Latent-free Image Generation with Pixel Mean Flows
+Table 3.Alternative designs of pMF, evaluated on ImageNet
+256×256 with pixel-space, 1-NFE generation. (Settings: pMF-
+B/16, Muon optimizer, w/ perceptual loss, 160 epochs)
+pre-conditionedx-pred x-pred
+linear EDM-style sCM-style (no pre-cond)
+1-NFE FID 34.61 14.43 13.81 3.53
+(a)Comparison with pre-conditioners.A pre-conditioner trans-
+forms the direct network output into x, and may therefore cause it
+to deviate from a low-dimensional manifold.
+time sampler 1-NFE FID
+onlyr=t 194.53
+onlyr= 0 389.28
+onlyr=tandr= 0 106.59
+0≤r≤t(ours) 3.53
+(b)Comparison on time samplers. Our method, following Mean-
+Flow, performs time sampling in the (r, t)-coordinate plane. Our
+sampler covers the full region in 0≤r≤t . Restricting to a single
+line (r=t, orr= 0) or to both lines leads to failure.
+We compare three variants of pre-conditioners: (i) linear
+(cskip = 1−t ,cout =t ); (ii) the EDM style (Karras et al.,
+2022); and (iii) the sCM style (Lu & Song, 2025).
+Tab. 3a compares the pre-conditioners used in place of
+pMF’s x-prediction. Both the EDM- and sCM-style pre-
+conditioners outperform a naive linear variant, suggesting
+that performance depends strongly on the choice of param-
+eterization. However, in the very high-dimensional input
+regime considered here, our simple x-prediction is prefer-
+able and achieves better performance. This is because, un-
+less cskip = 0 , the network prediction deviates from the
+x-space and may lie on a higher-dimensional manifold.
+Alternative: time samplers.Our method performs time
+sampling in the (r,t) -coordinate plane. We study alternative
+designs that restrict time sampling to specific cases:(i)only
+r=t , which amounts to Flow Matching;(ii)only r= 0 ,
+which conceptually analogize the CM (Song et al., 2023)
+regime; and(iii)a combination of both.
+Tab. 3b shows the results of these restricted time samplers.
+None of these alternatives is sufficient to address the chal-
+lenging scenario considered here. This comparison suggests
+that MeanFlow methods leverage the relations across (r,t)
+points to learn the field, and restricting time sampling to one
+or two lines may undermine this formulation.
+High-resolution generation.In Tab. 4, we investigate pMF
+at resolution 256, 512, and 1024. We keep the sequence
+length unchanged (16 2), thereby roughly maintaining the
+computational cost across different resolutions. Doing so
+leads to an aggressively large patch size (e.g., 642) and patch
+dimensionality (e.g., 12288).
+Tab. 4 shows that pMF can effectively handle this highly
+challenging case. Even though the observation space is
+high-dimensional, our model always predicts x, whose un-
+Table 4.High-resolution generationon ImageNet. We fix
+sequence length (16 2) by increasing patch size, pMF performs
+strongly despite the extremely high per-patch dimensionality. (Set-
+tings: Muon optimizer, w/ perceptual loss, 160 epochs)
+img model patch seq patchhidden 1-NFE
+size arch size len dimdim FID
+256×256 B/16 16 2 162 768 768 3.53
+512×512 B/32 32 2 162 3072 768 4.06
+1024×1024 B/64 64 2 162 12288 768 4.58
+Table 5.Scalability.Increasing the model size and training epochs
+improves results. (Settings: Muon optimizer, w/ perceptual loss)
+1-NFE FID
+depth width # params Gflops 160-ep 320-ep
+B/16 16 768 119 34 3.53 3.12
+L/16 32 1024 411 117 2.85 2.52
+H/16 48 1280 956 271 2.57 2.29
+derlying dimensionality does not grow proportionally. This
+enables a highly FLOP-efficient solution for high-resolution
+generation,e.g., as will be shown in Tab. 7 at 512×512.
+Scalability.In Tab. 5, we report results of increasing the
+model size and training epochs. As expected, pMF benefits
+from scaling along both axes. Qualitative examples are
+provided in Fig. 4 and Appendix B.
+6.3. System-level Comparisons
+We compare with previous methods in Tab. 6 (256×256)
+and Tab. 7 (512×512). Given that few existing methods are
+bothone-step and latent-free, we include multi-step and/or
+latent-based methods for reference. We consider methods
+that are trainedfrom scratch, without distillation.
+ImageNet 256×256.Tab. 6 shows that our method achieves
+2.22 (at 360 epochs). To our knowledge, the only other
+method in this category (one-step, latent-free diffusion/flow)
+is the recently proposed EPG (Lei et al., 2026), which
+reaches 8.82 FID with self-supervised pre-training.
+GANs (Goodfellow et al., 2014) are another category of
+methods that are competitive for one-step, latent-free gener-
+ation. In comparison with the leading GAN results, our pMF
+achieves comparable FID with substantially lower compute,
+as well as better scalability. In contrast to the GAN methods
+in Tab. 6, which are ConvNet-based, our pMF adopts large-
+patch Vision Transformers, which are more FLOPs-efficient.
+For example, StyleGAN-XL (Sauer et al., 2022) costs 1574
+Gflops per forward, 5.8×more than our pMF-H/16.
+Compared to multi-step and/or latent-based methods, pMF
+remains competitive and substantially narrows the gap.
+ImageNet 512×512.Tab. 7 shows that pMF achieves 2.48
+FID at 512×512. Notably, it produces these results with a
+computational cost (in terms of both parameter count and
+Gflops)comparableto its 256×256 counterpart. In fact, the
+only overhead comes from the patch embedding and pre-
+7
+----PAGE 8----
+One-step Latent-free Image Generation with Pixel Mean Flows
+Table 6.System-level comparison on ImageNet 256×256 gen-
+eration.FID and IS (Salimans et al., 2016) are evaluated on 50k
+samples, reported with CFG if applicable.×2 in NFEs indicates
+that CFG doubles NFEs at inference time. All parameters and
+Gflops are reported as “generator (decoder)” for latent-space mod-
+els. Gflops are for a single forward pass. The properties of 1-NFE
+or pixel-space are highlighted by blue.[1] Peebles & Xie 2023, [2] Ma et al.
+2024, [3] Yu et al. 2025a, [4] Zheng et al. 2026, [5] Dhariwal & Nichol 2021, [6] Hoogeboom
+et al. 2023, [7] Kingma & Gao 2023, [8] Hoogeboom et al. 2025, [9] Li & He 2025, [10] Yu et al.
+2025b, [11] Song et al. 2024, [12] Frans et al. 2025, [13] Geng et al. 2025a, [14] Geng et al. 2025b,
+[15] Brock et al. 2019, [16] Sauer et al. 2022, [17] Kang et al. 2023, [18] Lei et al. 2026.
+ImgNet 256×256 NFE space params Gflops FID↓ IS↑
+Multi-step Latent-space Diffusion/Flow
+DiT-XL/2 [1] 250×2 latent 675M (49M) 119 (310) 2.27 278.2
+SiT-XL/2 [2] 250×2 latent 675M (49M) 119 (310) 2.06 277.5
+SiT-XL/2 + REPA [3] 250×2 latent 675M (49M) 119 (310) 1.42 305.7
+RAE + DiTDH-XL/2 [4] 50×2 latent 839M (415M) 146 (106) 1.13 262.6
+Multi-step Pixel-space Diffusion/Flow
+ADM-G [5] 250×2 pixel 554M 1120 4.59 186.7
+SiD, UViT [6] 1000×2 pixel 2.5B 555 2.44 256.3
+VDM++ [7] 256×2 pixel 2.5B 555 2.12 267.7
+SiD2, Flop Heavy [8] 512×2 pixel - 653 1.38 -
+JiT-G/16 [9] 100×2 pixel 2B 383 1.82 292.6
+PixelDiT-XL/16 [10] 100×2 pixel 797M 311 1.61 292.7
+1-NFE Latent-space Diffusion/Flow
+iCT-XL/2 [11] 1 latent 675M (49M) 119 (310) 34.24 -
+Shortcut-XL/2 [12] 1 latent 676M (49M) 119 (310) 10.60 102.7
+MeanFlow-XL/2 [13] 1 latent 676M (49M) 119 (310) 3.43 247.5
+iMF-XL/2 [14] 1 latent 610M (49M) 175 (310) 1.72 282.0
+1-NFE Pixel-space GAN
+BigGAN-deep [15] 1 pixel 56M 59 6.95 171.4
+StyleGAN-XL [16] 1 pixel 166M 1574 2.30 260.1
+GigaGAN [17] 1 pixel 569M - 3.45 225.5
+1-NFE Pixel-space Diffusion/Flow
+EPG-L/16 [18] 1 pixel 540M 113 8.82 -
+pMF-B/16 (ours) 1 pixel 118M 33 3.12 254.6
+pMF-L/16 (ours) 1 pixel 410M 117 2.52 262.6
+pMF-H/16 (ours) 1 pixel 956M 271 2.22 268.8
+diction layers, which have more channels; all Transformer
+blocks maintain the same computational cost.
+Overhead of latent decoders.We note that, with the
+progress of one-step methods, the overhead of the latentde-
+coderis no longer negligible. This overhead has frequently
+been overlooked in prior studies. For example, the standard
+SD-V AE decoder (Rombach et al., 2022) takes 310G and
+1230G flops at resolution 256 and 512, which alone exceeds
+the computational cost of our entire generator.
+7. Conclusion
+In essence, an image generation model is a mapping from
+noise to image pixels. Due to the inherent challenges of
+generative modeling, the problem is commonly decomposed
+into more tractable subproblems, involving multiple steps
+and stages. While effective, these designs deviate from the
+end-to-end spirit of deep learning.
+Our study on pMF suggests that neural networks are highly
+expressive mappings and, when appropriately designed, are
+capable of learning complex end-to-end mappings,e.g., di-
+rectly from noise to pixels. Beyond its practical potential,
+we hope that our work will encourage future exploration of
+direct, end-to-end generative modeling.
+Table 7.System-level comparison on ImageNet 512×512 gen-
+eration.pMF employs an aggressive patch size of 32, resulting
+in low computational cost similar to 256×256, while achieving
+strong performance. Notations are similar to Tab. 6.[1] Peebles & Xie
+2023, [2] Ma et al. 2024, [3] Yu et al. 2025a, [4] Zheng et al. 2026, [5] Dhariwal & Nichol 2021,
+[6] Hoogeboom et al. 2023, [7] Kingma & Gao 2023, [8] Hoogeboom et al. 2025, [9] Li & He 2025,
+[10] Lu & Song 2025, [11] Hu et al. 2025, [12] Brock et al. 2019, [13] Sauer et al. 2022.
+ImgNet 512×512 NFE space params Gflops FID↓ IS↑
+Multi-step Latent-space Diffusion/Flow
+DiT-XL/2 [1] 250×2 latent 675M (49M) 525 (1230) 3.04 240.8
+SiT-XL/2 [2] 250×2 latent 675M (49M) 525 (1230) 2.62 252.2
+SiT-XL/2 + REPA [3] 250×2 latent 675M (49M) 525 (1230) 2.08 274.6
+RAE + DiTDH-XL/2 [4] 50×2 latent 831M (415M) 642 (408) 1.13 259.6
+Multi-step Pixel-space Diffusion/Flow
+ADM-G [5] 250×2 pixel 559M 1983 7.72 172.7
+SiD, UViT [6] 1000×2 pixel 2.5B 555 3.02 248.7
+VDM++ [7] 256×2 pixel 2.5B 555 2.65 278.1
+SiD2, Flop Heavy [8] 512×2 pixel - 653 1.48 -
+JiT-G/32 [9] 100×2 pixel 2B 384 1.78 306.8
+1-NFE Latent-space Diffusion/Flow
+sCT-XXL [10] 1 latent 1.5B (49M) 552 (1230) 4.29 -
+MeanFlow-RAE [11] 1 latent 841M (415M) 643 (408) 3.23 -
+1-NFE Pixel-space GAN
+BigGAN-deep [12] 1 pixel 56M 76 7.50 152.8
+StyleGAN-XL [13] 1 pixel 168M 2061 2.41 267.8
+1-NFE Pixel-space Diffusion/Flow
+pMF-B/32 (ours) 1 pixel 120M 34 3.70 271.9
+pMF-L/32 (ours) 1 pixel 413M 117 2.75 276.8
+pMF-H/32 (ours) 1 pixel 959M 272 2.48 284.9
+class 12: house finch, linnet, Carpodacus mexicanus
+class 309: bee
+class 698: palace
+class 825: stone wall
+class 973: coral reef
+Figure 4.Qualitative results of 1-NFE pixel-space generation
+on ImageNet 256×256.We showuncuratedresults of pMF-H/16
+on the five classes listed here; more are in Appendix B.
+8
+----PAGE 9----
+One-step Latent-free Image Generation with Pixel Mean Flows
+Acknowledgements
+We greatly thank Google TPU Research Cloud (TRC) for
+granting us access to TPUs. S. Lu, Q. Sun, H. Zhao, Z.
+Jiang and X. Wang are supported by the MIT Undergraduate
+Research Opportunities Program (UROP). We thank our
+group members for helpful discussions and feedback.
+References
+Albergo, M. S. and Vanden-Eijnden, E. Building normaliz-
+ing flows with stochastic interpolants. InICLR, 2023.
+Boffi, N. M., Albergo, M. S., and Vanden-Eijnden, E. Flow
+map matching with stochastic interpolants: A mathemati-
+cal framework for consistency models.TMLR, 2025.
+Brock, A., Donahue, J., and Simonyan, K. Large scale gan
+training for high fidelity natural image synthesis. InICLR,
+2019.
+Chapelle, Olivier, Sch¨olkopf, Bernhard, Zien, and Alexan-
+der.Semi-Supervised Learning. MIT Press, Cambridge,
+MA, USA, 2006.
+Chen, S., Ge, C., Zhang, S., Sun, P., and Luo, P. Pixelflow:
+Pixel-space generative models with flow.arXiv preprint
+arXiv:2504.07963, 2025a.
+Chen, Z., Zhu, J., Chen, X., Zhang, J., Hu, X., Zhao, H.,
+Wang, C., Yang, J., and Tai, Y . Dip: Taming diffusion
+models in pixel space.arXiv preprint arXiv:2511.18822,
+2025b.
+Deng, Jia, Dong, Wei, Socher, Richard, Li, Li-Jia, Li, Kai,
+Fei-Fei, and Li. Imagenet: A large-scale hierarchical
+image database. InCVPR, 2009.
+Dhariwal, P. and Nichol, A. Diffusion models beat gans on
+image synthesis. InNeurIPS, 2021.
+Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weissenborn,
+D., Zhai, X., Unterthiner, T., Dehghani, M., Minderer,
+M., Heigold, G., Gelly, S., Uszkoreit, J., and Houlsby, N.
+An image is worth 16x16 words: Transformers for image
+recognition at scale. InICLR, 2021.
+Frans, K., Hafner, D., Levine, S., and Abbeel, P. One step
+diffusion via shortcut models. InICLR, 2025.
+Geng, Z., Pokle, A., Luo, W., Lin, J., and Kolter, J. Z.
+Consistency models made easy. InICLR, 2024.
+Geng, Z., Deng, M., Bai, X., Kolter, J. Z., and He, K. Mean
+flows for one-step generative modeling. InNeurIPS,
+2025a.
+Geng, Z., Lu, Y ., Wu, Z., Shechtman, E., Kolter, J. Z.,
+and He, K. Improved mean flows: On the chal-
+lenges of fastforward generative models.arXiv preprint
+arXiv:2512.02012, 2025b.
+Goodfellow, I. J., Pouget-Abadie, J., Mirza, M., Xu, B.,
+Warde-Farley, D., Ozair, S., Courville, A., and Bengio, Y .
+Generative adversarial nets. InNeurIPS, 2014.
+Goyal, P., Doll ´ar, P., Girshick, R., Noordhuis, P.,
+Wesolowski, L., Kyrola, A., Tulloch, A., Jia, Y ., and
+He, K. Accurate, large minibatch sgd: Training imagenet
+in 1 hour.arXiv preprint arXiv:1706.02677, 2017.
+Heusel, M., Ramsauer, H., Unterthiner, T., Nessler, B., and
+Hochreiter, S. Gans trained by a two time-scale update
+rule converge to a local nash equilibrium. InNeurIPS,
+2017.
+Ho, J. and Salimans, T. Classifier-free diffusion guidance.
+InNeurIPS Workshop, 2021.
+Ho, J., Jain, A., and Abbeel, P. Denoising diffusion proba-
+bilistic models. InNeurIPS, 2020.
+Hoogeboom, E., Heek, J., and Salimans, T. Simple diffusion:
+End-to-end diffusion for high resolution images. InICML,
+2023.
+Hoogeboom, E., Mensink, T., Heek, J., Lamerigts, K., Gao,
+R., and Salimans, T. Simpler diffusion (sid2): 1.5 fid on
+imagenet512 with pixel-space diffusion. InCVPR, 2025.
+Hu, Z., Lai, C.-H., Wu, G., Mitsufuji, Y ., and Ermon, S.
+Meanflow transformers with representation autoencoders.
+arXiv preprint arXiv:2511.13019, 2025.
+Jordan, Keller, Jin, Yuchen, Boza, Vlado, Jiacheng, You,
+Cecista, Franz, Newhouse, Laker, Bernstein, and Jeremy.
+Muon: An optimizer for hidden layers in neural networks,
+2024. URL https://kellerjordan.github.
+io/posts/muon.
+Kang, M., Zhu, J.-Y ., Zhang, R., Park, J., Shechtman, E.,
+Paris, S., and Park, T. Scaling up gans for text-to-image
+synthesis. InCVPR, 2023.
+Karras, T., Aittala, M., Aila, T., and Laine, S. Elucidating
+the design space of diffusion-based generative models. In
+NeurIPS, 2022.
+Kim, D., Lai, C.-H., Liao, W.-H., Murata, N., Takida, Y .,
+Uesaka, T., He, Y ., Mitsufuji, Y ., and Ermon, S. Consis-
+tency trajectory models: Learning probability flow ode
+trajectory of diffusion. InICLR, 2024.
+Kingma, D. P. and Ba, J. Adam: A method for stochastic
+optimization. InICLR, 2015.
+9
+----PAGE 10----
+One-step Latent-free Image Generation with Pixel Mean Flows
+Kingma, D. P. and Gao, R. Understanding diffusion ob-
+jectives as the elbo with simple data augmentation. In
+NeurIPS, 2023.
+Lei, J., Liu, K., Berner, J., Yu, H., Zheng, H., Wu, J., and
+Chu, X. There is no vae: End-to-end pixel-space genera-
+tive modeling via self-supervised pre-training. InICLR,
+2026.
+Li, T. and He, K. Back to basics: Let denoising generative
+models denoise.arXiv preprint arXiv:2511.13720, 2025.
+Lipman, Y ., Chen, R. T. Q., Ben-Hamu, H., Nickel, M., and
+Le, M. Flow matching for generative modeling. InICLR,
+2023.
+Liu, X., Gong, C., and Liu, Q. Flow straight and fast:
+Learning to generate and transfer data with rectified flow.
+InICLR, 2023.
+Lu, C. and Song, Y . Simplifying, stabilizing and scaling
+continuous-time consistency models. InICLR, 2025.
+Lu, Y ., Sun, Q., Wang, X., Jiang, Z., Zhao, H., and He, K.
+Bidirectional normalizing flow: From data to noise and
+back.arXiv preprint arXiv:2512.10953, 2025.
+Ma, N., Goldstein, M., Albergo, M. S., Boffi, N. M., Vanden-
+Eijnden, E., and Xie, S. Sit: Exploring flow and diffusion-
+based generative models with scalable interpolant trans-
+formers. InECCV, 2024.
+Ma, Z., Wei, L., Wang, S., Zhang, S., and Tian, Q. Deco:
+Frequency-decoupled pixel diffusion for end-to-end im-
+age generation.arXiv preprint arXiv:2511.19365, 2025.
+Meng, C., Rombach, R., Gao, R., Kingma, D. P., Ermon,
+S., Ho, J., and Salimans, T. On distillation of guided
+diffusion models. InCVPR, 2023.
+Nichol, A. and Dhariwal, P. Improved denoising diffusion
+probabilistic models. InICML, 2021.
+Peebles, W. and Xie, S. Scalable diffusion models with
+transformers. InICCV, 2023.
+Rombach, R., Blattmann, A., Lorenz, D., Esser, P., and
+Ommer, B. High-resolution image synthesis with latent
+diffusion models. InCVPR, 2022.
+Ronneberger, O., Fischer, P., and Brox, T. U-net: Convolu-
+tional networks for biomedical image segmentation. In
+MICCAI, 2015.
+Salimans, T. and Ho, J. Progressive distillation for fast
+sampling of diffusion models. InICLR, 2022.
+Salimans, T., Goodfellow, I., Zaremba, W., Cheung, V .,
+Radford, A., and Chen, X. Improved techniques for
+training gans. InNeurIPS, 2016.
+Sauer, A., Schwarz, K., and Geiger, A. Stylegan-xl: Scaling
+stylegan to large diverse datasets. InSIGGRAPH, 2022.
+Simonyan, K. and Zisserman, A. Very deep convolutional
+networks for large-scale image recognition. InICLR,
+2015.
+Sohl-Dickstein, J., Weiss, E. A., Maheswaranathan, N., and
+Ganguli, S. Deep unsupervised learning using nonequi-
+librium thermodynamics. InICML, 2015.
+Song, Yang, Dhariwal, and Prafulla. Improved techniques
+for training consistency models. InICLR, 2024.
+Song, J., Meng, C., and Ermon, S. Denoising diffusion
+implicit models. InICLR, 2021a.
+Song, Y ., Sohl-Dickstein, J., Kingma, D. P., Kumar, A., Er-
+mon, S., and Poole, B. Score-based generative modeling
+through stochastic differential equations. InICLR, 2021b.
+Song, Y ., Dhariwal, P., Chen, M., and Sutskever, I. Consis-
+tency models. InICML, 2023.
+Vincent, Pascal, Larochelle, Hugo, Bengio, Yoshua, Man-
+zagol, and Pierre-Antoine. Extracting and composing
+robust features with denoising autoencoders. InICML,
+2008.
+Wang, S., Gao, Z., Zhu, C., Huang, W., and Wang, L.
+Pixnerd: Pixel neural field diffusion.arXiv preprint
+arXiv:2507.23268, 2025.
+Woo, S., Debnath, S., Hu, R., Chen, X., Liu, Z., Kweon,
+I. S., and Xie, S. Convnext v2: Co-designing and scaling
+convnets with masked autoencoders. InCVPR, 2023.
+Yu, S., Kwak, S., Jang, H., Jeong, J., Huang, J., Shin, J., and
+Xie, S. Representation alignment for generation: Training
+diffusion transformers is easier than you think. InICLR,
+2025a.
+Yu, Y ., Xiong, W., Nie, W., Sheng, Y ., Liu, S., and Luo, J.
+Pixeldit: Pixel diffusion transformers for image genera-
+tion.arXiv preprint arXiv:2511.20645, 2025b.
+Zhang, R., Isola, P., Efros, A. A., Shechtman, E., and Wang,
+O. The unreasonable effectiveness of deep features as a
+perceptual metric. InCVPR, 2018.
+Zheng, B., Ma, N., Tong, S., and Xie, S. Diffusion trans-
+formers with representation autoencoders. InICLR, 2026.
+Zhou, L., Ermon, S., and Song, J. Inductive moment match-
+ing. InICML, 2025.
+10
+----PAGE 11----
+One-step Latent-free Image Generation with Pixel Mean Flows
+Table 8.Configurations and hyper-parameters. †: for ablation
+studies.[1] Li & He 2025, [2] Jordan et al. 2024, [3] Goyal et al. 2017.
+configs pMF-B pMF-L pMF-H
+depth 16 32 48
+hidden dim 768 1024 1280
+attn heads 12 16 16
+patch sizeimage size/ 16
+noise scaleimage size/ 256
+aux-head depth 8
+class tokens 8
+time tokens 4
+guidance tokens 4
+interval tokens 4
+bottleneck dim [1] 128 128 256
+linear layer initN(0,σ 2),σ 2 = 0.1/fan in
+epochs 160 † / 320 320 360
+batch size 1024
+optimizer Muon [2], with(β 1,β 2) = (0.9,0.95)
+learning rate constant 1e-3
+lr warmup [3] 0 epoch
+weight decay, dropout 0.0
+ema half-life (Mimgs) {500, 1000, 2000}
+ratio ofr̸=t50%
+(t,r)condt−r
+t,rsampler logit-normal(0.8, 0.8)
+cls drop [3] 0.1
+CFG distβ1 2 2
+LPIPS weight 0.4
+ConvNeXt weight 0.1
+thresholdt thr 0.8
+A. Implementation Details
+A.1. Configurations
+The configurations and hyper-parameters are summarized
+in Tab. 8. Our implementation is based on iMF (Geng et al.,
+2025b), which is based on JAX and TPUs.
+CFG.We strictly follow iMF’s CFG implementation, with
+the network conditioned on CFG scale interval. The CFG
+scale and interval sampling strategy during training remains
+the same. FID results are evaluated at optimal guidance
+scale and interval. The pseudo-code2 is provided in Alg. 2.
+EMA.Our EMA implementation follows EDM (Karras
+et al., 2022). We maintain several EMA decay rates and
+select the best-performing one during inference.
+Perceptual Loss.We use the standard LPIPS (Zhang et al.,
+2018) based on the VGG classifier and a variant based on
+ConvNeXt-V2 (Woo et al., 2023) as perceptual losses. Our
+implementation follows Lu et al. (2025). Additionally, we
+apply random crop and resize to 224×224 on both images
+(generated and ground-truth) before we apply perceptual
+loss, serving as an augmentation on segmentation signals.
+2For brevity, we omit the implementation of guidance interval
+in the pseudo-code.
+Algorithm 2pixel MeanFlow: training guidance.
+Note: in PyTorch and JAX,jvpreturns the function output and JVP.
+# net: x-prediction network
+# x, c: training and condition batch
+t, r, w = sample t r cfg()
+e = randn like(x)
+z = (1 - t) * x + t * e
+# average velocity u from x-prediction
+def u_fn(z, r, t, w, c):
+return (z - net(z, r, t, w, c)) / t
+# cond and uncond instantaneous velocity v
+v_c = u_fn(z, t, t, w, c)
+v_u = u_fn(z, t, t, w, None)
+# Compute CFG target (same as iMF)
+v_g = (e - x) + (1 - 1 / w) * (v_c - v_u)
+# predict u and dudt
+u, dudt = jvp(u_fn, (z, r, t, w, c),
+(v_c, 0, 1, 0, 0))
+# compound function V
+V = u + (t - r) * stopgrad(dudt)
+loss = metric(V, stopgrad(v_g))
+Longer training.For Tabs. 6 and 7, we adopt a slightly
+modified training setup to better suit longer runs. Specif-
+ically, we double the noise scale by using a logit-normal
+time sampler logit-normal(0.0, 0.8). In addition, to obtain a
+smoother sampling distribution, we sample (t,r) uniformly
+from [0,1] with 10% probability (instead of always using
+the default sampler). Finally, we reduce the thresholdtthr to
+0.6 to account for the increased noise scale.
+A.2. Visualization of the generalized denoised images
+In Fig. 1, we visualize the underlyingaverage velocity field
+u and the inducedgeneralized denoised images x by simu-
+lating an ODE trajectory fromt= 1 tot= 0 . The images
+of u are shown as−u for better visualization. We use the
+pretrained JiT-H/16 to obtain the instantaneous velocity v
+and solve the ODE trajectory{zt}1
+t=0 via a numerical ODE
+solver. Based on the simulated trajectory, we compute u
+andxfor different(r,t)pairs via Eq. (5) and Eq. (8).
+B. Visualizations
+We provide additional qualitative results in Fig 5 and Fig 6.
+These results are uncurated samples of the classes listed as
+conditions. These results are from our pMF-H/16 model for
+1-NFE ImageNet 256×256 generation. Here, we set CFG
+scaleω= 7.0 and CFG interval [0.1,0.7] . This evaluation
+setting corresponds to an FID of 2.74 and an IS of 290.0.
+11
+----PAGE 12----
+One-step Latent-free Image Generation with Pixel Mean Flows
+class 20: water ouzel, dipper
+ class 39: common iguana, iguana, Iguana iguana
+class 42: agama
+ class 81: ptarmigan
+class 108: sea anemone, anemone
+ class 288: leopard, Panthera pardus
+class 323: monarch, monarch butterfly, milkweed butterfly, Danaus plexippus
+ class 327: starfish, sea star
+class 458: brass, memorial tablet, plaque
+ class 525: dam, dike, dyke
+class 533: dishrag, dishcloth
+ class 547: electric locomotive
+Figure 5. Uncurated1-NFE pixel class-conditional generation samples of pMF-H/16 on ImageNet 256×256.
+12
+----PAGE 13----
+One-step Latent-free Image Generation with Pixel Mean Flows
+class 611: jigsaw puzzle
+ class 628: liner, ocean liner
+class 640: manhole cover
+ class 668: mosque
+class 685: odometer, hodometer, mileometer, milometer
+ class 741: prayer rug, prayer mat
+class 947: mushroom
+ class 976: promontory, headland, head, foreland
+class 979: valley, vale
+ class 980: volcano
+class 985: daisy
+ class 991: coral fungus
+Figure 6. Uncurated1-NFE pixel class-conditional generation samples of pMF-H/16 on ImageNet 256×256.
+13

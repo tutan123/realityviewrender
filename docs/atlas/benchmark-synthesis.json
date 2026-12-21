@@ -1,0 +1,2740 @@
+{
+  "schema_version": "1.0",
+  "title": "DriveRender benchmark synthesis: official baseline vs V1–V21 self-developed routes",
+  "generated_date": "2026-12-20",
+  "repository_root_at_generation": "F:/AgenticRobot/DriveRender",
+  "scope": "只基于仓库 benchmarks/*.json、docs/、README.md、reports/src 与 reports/02-progress.html 的定量二次核算；没有调用外部模型或联网数据。",
+  "definitions": {
+    "median": "每个方法 3 轮分别取中位数（statistics.median）；median_seconds、median_first_seconds 都按此。",
+    "offline_fps": "offline_fps = frames / median_seconds = 37 / median_seconds（V21 表）。JSON 保留全精度，正文四舍五入到 2 位。",
+    "time_pct_of_official": "100 × median_seconds(arm) / median_seconds(official_plain)；<100 表示更快。",
+    "time_delta_pct_vs_official": "(median_seconds(arm)/median_seconds(official_plain) − 1) × 100；负数表示更快。",
+    "speedup_vs_official": "median_seconds(official_plain) / median_seconds(arm)；>1 表示比官方快；<1 表示更慢（如 0.884×）。",
+    "fps_pct_of_official": "100 × offline_fps(arm) / offline_fps(official_plain) = 100 / time_pct_of_official。",
+    "first_frame_delta_s_vs_official": "median_first_seconds(arm) − median_first_seconds(official_plain)；正数表示等更久。",
+    "first_frame_pct_of_official": "100 × median_first_seconds(arm) / median_first_seconds(official_plain)。",
+    "mae_vs_official": "对三站 jp1341、jp3525、jp18277 的 v21.json cases[site][arm].vs_plain.mae 取等权平均。RGB 8 位 0–255 平均绝对差；越小越像官方无参考两步输出，不是越接近真实。官方 plain 按定义为 0。",
+    "edge_f1_vs_official": "对三站的 v21.json cases[site][arm].vs_plain.edge 取等权平均。Canny(60,150,L2gradient)+3×3 膨胀（1 像素容差）的 F1；越大越像官方轮廓，不是真实画质。官方 plain 按定义为 1。",
+    "mae_vs_teacher_ref": "对三站的 v21.json cases[site][arm].all.mae 取等权平均；参照是同样的源图/投影/提示/随机数下的 V15 两步+参考教师（arm=teacher）。教师自身定义为 0；官方 plain 无此口径（null，不补算）。",
+    "edge_f1_vs_teacher_ref": "对三站的 cases[site][arm].all.edge 取等权平均；参照同上。",
+    "mae_gap_vs_official": "等于 mae_vs_official（官方基准为 0，差距绝对值就是 MAE 本身）。",
+    "mae_ratio_to_v15_teacher": "mae_vs_official(arm) / mae_vs_official(v15_two_step_refs)。例如 2.38 表示对官方的 MAE 差距是 V15 行的 2.38 倍。",
+    "mae_delta_pct_vs_v15_teacher": "(mae_vs_official(arm)/mae_vs_official(teacher) − 1) × 100。",
+    "edge_f1_deficit_vs_official_pp": "(1 − edge_f1_vs_official) × 100，离官方边缘 F1=1 的百分点差。",
+    "edge_f1_delta_pp_vs_v15_teacher": "(edge_f1_vs_official(arm) − edge_f1_vs_official(teacher)) × 100；负数表示比 V15 行低多少个百分点。",
+    "adjacent_pairs.delta_to_minus_from": "所有 delta 均为 to − from；时间负数=to 更快；speedup_to_vs_from = from_median_seconds / to_median_seconds；百分比以 from 为分母。",
+    "quality_reading": "两类 MAE/F1 都是相对某一个模型输出的相似度，不是同机位真实跟车影像的质量；数据中也没有同机位实拍真值。"
+  },
+  "official_native_832x480_context": {
+    "site": "jp15367-stream",
+    "seed": 72367,
+    "frames": 37,
+    "resolution": [
+      832,
+      480
+    ],
+    "steps": 2,
+    "seconds": 62.24147050001193,
+    "first_seconds": 30.362137600022834,
+    "derived_fps": 0.5944589628548849,
+    "peak_mib": 8229.31005859375,
+    "archived": true,
+    "source": "benchmarks/official18.json#scenes.jp15367-stream.timing.native; benchmarks/base15.json#native.stream",
+    "note": "这是官方原生 832×480 的归档单次运行，站点 jp15367、seed 72367；五路表的官方行是作者模型+本地 320×192 适配、站点 jp1341、seed 58341、三轮中位数。场景/尺寸/种子不同，不计算两者加速比，也不能把 5.076 s 当作原生 832×480 性能。"
+  },
+  "v21_single_run_context": {
+    "source": "benchmarks/v21.json#speed_jp1341",
+    "note": "V21.md 首窗/续窗表和“保留首次消融的单次耗时”用这一组单次热模型结果；README 与主表用 compare21.json 三轮中位数。不要混用两组数字。",
+    "runs": {
+      "teacher": {
+        "steps_per_window": [
+          2,
+          2
+        ],
+        "seconds": 5.683905699988827,
+        "first_seconds": 2.817567399935797,
+        "peak_mib": 3987.03564453125
+      },
+      "v20": {
+        "steps_per_window": [
+          1,
+          1
+        ],
+        "seconds": 4.237447899999097,
+        "first_seconds": 2.135926299961284,
+        "peak_mib": 3987.03564453125
+      },
+      "v21": {
+        "steps_per_window": [
+          1,
+          1
+        ],
+        "seconds": 4.139524199999869,
+        "first_seconds": 2.041066600009799,
+        "peak_mib": 3987.03564453125
+      },
+      "teacher_then_v21": {
+        "steps_per_window": [
+          2,
+          1
+        ],
+        "seconds": 5.002471899962984,
+        "first_seconds": 2.967718099942431,
+        "peak_mib": 3987.03564453125
+      },
+      "v21_then_teacher": {
+        "steps_per_window": [
+          1,
+          2
+        ],
+        "seconds": 4.849493499961682,
+        "first_seconds": 2.0270670999307185,
+        "peak_mib": 3987.03564453125
+      }
+    }
+  },
+  "v20_closed_context": {
+    "source": "benchmarks/v20.json#closed",
+    "routes": [
+      "jp3525-front",
+      "jp18277-front",
+      "jp1341"
+    ],
+    "stats": {
+      "teacher": {
+        "per_route_seconds": {
+          "jp3525-front": 6.012875900021754,
+          "jp18277-front": 5.812042200006545,
+          "jp1341": 5.663790899910964
+        },
+        "total_seconds": 17.488708999939263,
+        "mean_seconds_per_route": 5.829569666646421,
+        "total_fps_111": 6.346952196436312,
+        "per_route_first_seconds": {
+          "jp3525-front": 3.1854705000296235,
+          "jp18277-front": 2.9259786000475287,
+          "jp1341": 2.8203997999662533
+        },
+        "mean_first_seconds": 2.9772829666811353,
+        "calls_per_route": 4
+      },
+      "raw": {
+        "per_route_seconds": {
+          "jp3525-front": 4.079318400006741,
+          "jp18277-front": 4.104775100015104,
+          "jp1341": 4.224847099976614
+        },
+        "total_seconds": 12.40894059999846,
+        "mean_seconds_per_route": 4.13631353333282,
+        "total_fps_111": 8.94516329621352,
+        "per_route_first_seconds": {
+          "jp3525-front": 2.0461915000341833,
+          "jp18277-front": 2.046977399964817,
+          "jp1341": 2.0980825000442564
+        },
+        "mean_first_seconds": 2.0637504666810855,
+        "calls_per_route": 2
+      },
+      "new": {
+        "per_route_seconds": {
+          "jp3525-front": 4.104546800022945,
+          "jp18277-front": 4.0922157999593765,
+          "jp1341": 4.109086200012825
+        },
+        "total_seconds": 12.305848799995147,
+        "mean_seconds_per_route": 4.101949599998382,
+        "total_fps_111": 9.020101075843202,
+        "per_route_first_seconds": {
+          "jp3525-front": 2.0530084000201896,
+          "jp18277-front": 2.0361193999415264,
+          "jp1341": 2.0765850000316277
+        },
+        "mean_first_seconds": 2.055237599997781,
+        "calls_per_route": 2
+      }
+    },
+    "note": "V20 “new”=PSR 12 组新头；raw=直接一步旧头；teacher=两步加参考。三段合计 111 帧含一段训练路线 jp1341；每条路线单次运行，无三轮中位数。"
+  },
+  "protocols": {
+    "v21_fair_3round_median": {
+      "title": "V21 五路同口径计时：品川 jp1341，37 帧，三轮中位数",
+      "device": "NVIDIA GeForce RTX 3060",
+      "site": "jp1341",
+      "seed": 58341,
+      "resolution": [
+        320,
+        192
+      ],
+      "frames": 37,
+      "window_frames": [
+        17,
+        20
+      ],
+      "rounds": 3,
+      "rotation_order": [
+        [
+          "plain",
+          "teacher",
+          "v20",
+          "v21",
+          "v21_then_teacher"
+        ],
+        [
+          "v20",
+          "v21",
+          "v21_then_teacher",
+          "plain",
+          "teacher"
+        ],
+        [
+          "v21_then_teacher",
+          "plain",
+          "teacher",
+          "v20",
+          "v21"
+        ]
+      ],
+      "aggregation": "每个方法分别取 3 轮 seconds、first、peak_mib 的中位数；offline_fps = frames / median_seconds。",
+      "warmup": "预热后三轮；compare21.json 未记录预热次数。",
+      "timing_includes": [
+        "条件处理（源图/历史等）",
+        "VAE 编解码",
+        "去噪",
+        "结果回传内存"
+      ],
+      "timing_excludes": [
+        "模型加载",
+        "相机采集/输入收集",
+        "几何投影",
+        "视频写盘",
+        "网络传输/浏览器显示"
+      ],
+      "boundaries_note": "首帧口径从已准备好的条件开始，不含首窗 17 帧的采集；10 Hz 输入还要等 1.6 s 才收齐。首窗用了第 17 帧（未来一帧）参考，续窗用到第 37 帧，不能等同于逐帧在线延迟。",
+      "source": "benchmarks/compare21.json；benchmarks/v21.json；README.md L11-L21；docs/versions/V21.md L9-L33"
+    },
+    "v1_initial_function_check": {
+      "title": "V1 初始功能检查：单图原地旋转 5°，832×480，17 帧，两步",
+      "device": "RTX 3060 12 GB",
+      "resolution": [
+        832,
+        480
+      ],
+      "frames": 17,
+      "steps": 2,
+      "timing_denoise_only_includes": [
+        "仅去噪"
+      ],
+      "timing_34_50_includes": [
+        "权重加载",
+        "编解码",
+        "去噪"
+      ],
+      "timing_excludes": [
+        "Python 启动",
+        "准备输入",
+        "写视频"
+      ],
+      "note": "首个提交的单相机非官方实现；虚拟相机原地向右旋转 5°，不是真实跟车/横移场景。",
+      "source": "docs/legacy.md L93-L105；reports/src/history.md L11-L22"
+    },
+    "v6_rtx3060_aligned_single_run": {
+      "title": "V6 模型常驻生成吞吐：公开六路 57 帧（17/20/20），RTX 3060 12 GB，单轮",
+      "device": "NVIDIA GeForce RTX 3060 12 GB",
+      "torch": "2.8.0+cu128",
+      "diffusers": "0.36.0",
+      "seed": 58341,
+      "frames": 57,
+      "window_frames": [
+        17,
+        20,
+        20
+      ],
+      "rounds": 1,
+      "timing_includes": [
+        "投影视频与参考图编码",
+        "掩码与射线",
+        "DiT",
+        "视频解码",
+        "回传",
+        "MP4 写入"
+      ],
+      "timing_excludes": [
+        "模型加载",
+        "读 NPZ",
+        "降采样",
+        "相机同步",
+        "深度",
+        "分割",
+        "投影",
+        "叠自车",
+        "展示"
+      ],
+      "note": "模型常驻；PyTorch 2.8.0+cu128，DiT/Wan BF16，TAEW FP16；单轮，文档明确不要把微小差异视为稳定收益。preview=TAEW2.1 轻量编解码器 + thin；thin-all 与直接跳步是诊断变体。",
+      "source": "benchmarks/rtx3060.json；docs/one_step.md L11-L66；reports/src/history.md L93-L116；README.md L48"
+    },
+    "v9_v10_heldout": {
+      "title": "V8/V9/V10 一步学生同组评测：nuScenes mini 留出 0103、0916，共 234 帧，320×192",
+      "device": "GeForce RTX 3060 12GB",
+      "frames": 234,
+      "frames_per_scene": 117,
+      "windows_per_scene": 6,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 1,
+      "timing_includes": [
+        "编码",
+        "采样",
+        "解码",
+        "写视频"
+      ],
+      "timing_excludes": [
+        "模型加载",
+        "场景读取",
+        "同步",
+        "几何投影",
+        "叠加",
+        "显示"
+      ],
+      "first_seconds_definition": "两个场景首批 17 帧生成时间的平均；heldout.first_s 即该均值。",
+      "metric_reference": "两步教师；LPIPS 用 SqueezeNet；像素 MAE 为 MP4 解码后 0–255 通道平均绝对差；无跟车实拍真值。",
+      "note": "每个场景 117 帧 6 窗；每版使用自身历史连续生成；单次测量有波动。",
+      "source": "benchmarks/v9-v10.json#heldout；docs/versions/V9-V10.md L9-L23；reports/src/history.md L128-L140"
+    },
+    "v11_browser_demo": {
+      "title": "V11 浏览器回放：57 帧四路片段，两段场景与预热不同，不作版本速度排名",
+      "resolution": [
+        320,
+        192
+      ],
+      "frames": 57,
+      "note": "22.03 FPS 为模型生成（含 VAE 与所选增强，不含叠车和 JPEG 传输）；约 16.19 FPS 含叠车、本机 WebSocket 收取与 JPEG 解码。",
+      "source": "docs/versions/V11-V12.md L19；README.md L58"
+    },
+    "v12_long_317": {
+      "title": "V12 预投影六路长段：317 帧，320×192，两步，本地 Wan，首尾源参考，16 窗",
+      "device": "RTX 3060 12 GB",
+      "frames": 317,
+      "resolution": [
+        320,
+        192
+      ],
+      "seconds": 48.28274729999248,
+      "fps": 6.565492183582713,
+      "windows": 16,
+      "seed": 42,
+      "timing_includes": [
+        "每窗源参考",
+        "编解码",
+        "模型前向（含两步去噪）"
+      ],
+      "timing_excludes": [
+        "模型载入",
+        "预处理",
+        "写盘",
+        "显示"
+      ],
+      "note": "future-window 参考使其只能离线；沿用已有路线和投影，不是独立泛化或端到端延迟；空提示。",
+      "source": "benchmarks/v12-next.json#long；docs/versions/V12.md L19"
+    },
+    "v15_offline_222": {
+      "title": "V15 原报告：320×192，六段×37 帧=222 帧，生成路径耗时",
+      "device": "RTX 3060",
+      "frames": 222,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "timing_includes": [
+        "VAE",
+        "DiT",
+        "取回画面",
+        "部分首次调用开销"
+      ],
+      "timing_excludes": [
+        "模型装载",
+        "上游几何",
+        "视频编码"
+      ],
+      "note": "fps_scope: 222 output frames / rendering seconds, projected inputs, warm weights, no video IO；LPIPS 用 SqueezeNet。与 V21 同机三轮中位数的 teacher（单段 37 帧）不是同一口径。",
+      "source": "benchmarks/v15.json#mean.fixed_base_two / fixed_base_refs；docs/versions/V15.md L11-L21, L55"
+    },
+    "v17_v18_live_browser": {
+      "title": "V17/V18 四路浏览器回放：62 s、601 个观测，每次一个本机浏览器连接",
+      "span_s": 62.0,
+      "samples": 601,
+      "generation_hz_definition": "generated 新扩散图数 / elapsed",
+      "display_hz_definition": "shown（浏览器已收到/显示）帧数 / elapsed；preview/filled 含不运行扩散的缓存/投影预览更新",
+      "note": "latest 为 V17 最新观测策略；hybrid 为 V18 双解码+投影融合；preview/filled 为带投影预览的更新。回执时间来自浏览器；timers=0；录像最大间断约 1.19 s。",
+      "source": "benchmarks/v17.json；docs/versions/V17-V18.md L45-L57；reports/src/history.md L172-L178"
+    },
+    "v19_live_browser": {
+      "title": "V19 四路浏览器回放复测：hybrid，62 s、601 个观测",
+      "span_s": 62.0,
+      "samples": 601,
+      "note": "单次对比，证明当次更快，不能证明偶发长停顿已根治。",
+      "source": "benchmarks/live19.json；docs/versions/V19.md L18"
+    },
+    "v20_closed_111": {
+      "title": "V20 完整窗闭环：3 条路线×37 帧=111 帧，320×192，从噪声开始两窗，一步/两步",
+      "frames": 111,
+      "frames_per_route": 37,
+      "window_frames": [
+        17,
+        20
+      ],
+      "routes": [
+        "jp3525-front",
+        "jp18277-front",
+        "jp1341"
+      ],
+      "timing_includes": [
+        "完整窗生成的总耗时（与 V20 报告 12.31 s 同口径）"
+      ],
+      "timing_excludes": [
+        "投影",
+        "加载",
+        "写盘"
+      ],
+      "note": "v20.json#closed 每条路线一次运行；111 帧含一段训练路线 jp1341 的跟车；只用于速度口径上下文，不作留出画质或与 V21 的版本排名。",
+      "source": "benchmarks/v20.json#closed；docs/versions/V20.md L19-L28；reports/src/history.md L200"
+    },
+    "official_native_832x480": {
+      "title": "官方原生 832×480 归档：jp15367-stream，37 帧，两步",
+      "site": "jp15367-stream",
+      "seed": 72367,
+      "frames": 37,
+      "resolution": [
+        832,
+        480
+      ],
+      "steps": 2,
+      "note": "站点、分辨率、种子均与五路公平表的 jp1341 320×192 不同；不计算加速比。",
+      "source": "benchmarks/official18.json#scenes.jp15367-stream.timing.native；benchmarks/base15.json#native.stream"
+    }
+  },
+  "fair_comparison_v21": [
+    {
+      "id": "official_two_step_plain",
+      "variant_key": "plain",
+      "label_zh": "官方两步 · 无额外源图",
+      "label_en": "Official two-step, no extra source references",
+      "role": "official_baseline",
+      "description": "作者 1.3B 两步权重 + 作者采样器；本地 320×192 窗口适配，不是原生 832×480。无额外源图。",
+      "steps_per_window": [
+        2,
+        2
+      ],
+      "denoise_calls_per_37_frames": 4,
+      "extra_source_references": false,
+      "raw_runs": [
+        {
+          "round": 1,
+          "position_in_round": 1,
+          "seconds": 5.075872899964452,
+          "first_seconds": 2.448787499917671,
+          "peak_mib": 3987.60986328125
+        },
+        {
+          "round": 2,
+          "position_in_round": 4,
+          "seconds": 5.067502600024454,
+          "first_seconds": 2.4541176001075655,
+          "peak_mib": 3988.25048828125
+        },
+        {
+          "round": 3,
+          "position_in_round": 2,
+          "seconds": 5.132535699987784,
+          "first_seconds": 2.47257730003912,
+          "peak_mib": 3988.25048828125
+        }
+      ],
+      "median_seconds": 5.075872899964452,
+      "median_first_seconds": 2.4541176001075655,
+      "median_peak_mib": 3988.25048828125,
+      "mean_seconds": 5.09197039999223,
+      "sample_sd_seconds": 0.03537899310421864,
+      "min_seconds": 5.067502600024454,
+      "max_seconds": 5.132535699987784,
+      "mean_first_seconds": 2.4584941333547854,
+      "sample_sd_first_seconds": 0.012484157156277695,
+      "offline_fps": 7.28938661964115,
+      "mae_vs_official": 0.0,
+      "edge_f1_vs_official": 1.0,
+      "mae_vs_teacher_ref": null,
+      "edge_f1_vs_teacher_ref": null,
+      "quality_by_site": null,
+      "quality_note": "官方无参考两步是“对官方”口径的参照本身：按定义 MAE=0、边缘 F1=1。v21.json 未给出它相对加参考教师的分数，不补算。",
+      "time_pct_of_official": 100.0,
+      "time_delta_pct_vs_official": 0.0,
+      "speedup_vs_official": 1.0,
+      "fps_pct_of_official": 100.0,
+      "fps_delta_pct_vs_official": 0.0,
+      "first_frame_delta_s_vs_official": 0.0,
+      "first_frame_pct_of_official": 100.0,
+      "first_frame_delta_pct_vs_official": 0.0,
+      "mae_gap_vs_official": 0.0,
+      "mae_ratio_to_v15_teacher": 0.0,
+      "mae_delta_pct_vs_v15_teacher": -100.0,
+      "edge_f1_deficit_vs_official_pp": 0.0,
+      "edge_f1_delta_pp_vs_v15_teacher": 7.434855340943347,
+      "aliases_zh": [
+        "官方两步无源图",
+        "官方两步 · 无额外源图"
+      ]
+    },
+    {
+      "id": "v15_two_step_refs",
+      "variant_key": "teacher",
+      "label_zh": "V15 两步 · 加源图（教师）",
+      "label_en": "V15 two-step with source references (teacher)",
+      "role": "quality_reference_with_refs",
+      "description": "作者 1.3B 两步权重 + 完整 Wan + 固定提示；每窗两张首尾源图及相机射线；是 V21 拟合用的加参考两步教师。",
+      "steps_per_window": [
+        2,
+        2
+      ],
+      "denoise_calls_per_37_frames": 4,
+      "extra_source_references": true,
+      "raw_runs": [
+        {
+          "round": 1,
+          "position_in_round": 2,
+          "seconds": 5.740154200000688,
+          "first_seconds": 2.8995399000123143,
+          "peak_mib": 3988.37939453125
+        },
+        {
+          "round": 2,
+          "position_in_round": 5,
+          "seconds": 5.712113799992949,
+          "first_seconds": 2.852815299993381,
+          "peak_mib": 3988.37939453125
+        },
+        {
+          "round": 3,
+          "position_in_round": 3,
+          "seconds": 5.829707199940458,
+          "first_seconds": 2.9622928999597207,
+          "peak_mib": 3988.37939453125
+        }
+      ],
+      "median_seconds": 5.740154200000688,
+      "median_first_seconds": 2.8995399000123143,
+      "median_peak_mib": 3988.37939453125,
+      "mean_seconds": 5.760658399978031,
+      "sample_sd_seconds": 0.061419610796038714,
+      "min_seconds": 5.712113799992949,
+      "max_seconds": 5.829707199940458,
+      "mean_first_seconds": 2.904882699988472,
+      "sample_sd_first_seconds": 0.05493400911353914,
+      "offline_fps": 6.445819870134423,
+      "mae_vs_official": 6.703543345133464,
+      "edge_f1_vs_official": 0.9256514465905665,
+      "mae_vs_teacher_ref": 0.0,
+      "edge_f1_vs_teacher_ref": 1.0,
+      "quality_by_site": {
+        "jp1341": {
+          "vs_official": {
+            "mae": 6.867073059082031,
+            "delta": 7.327475547790527,
+            "edge": 0.9245963931252987
+          },
+          "vs_teacher_ref": {
+            "first_mae": 0.0,
+            "second_mae": 0.0,
+            "all_mae": 0.0,
+            "all_edge": 1.0,
+            "right_mae_jp1341_frames_18_25": 0.0
+          }
+        },
+        "jp3525": {
+          "vs_official": {
+            "mae": 8.050067901611328,
+            "delta": 8.457757949829102,
+            "edge": 0.9197854710867736
+          },
+          "vs_teacher_ref": {
+            "first_mae": 0.0,
+            "second_mae": 0.0,
+            "all_mae": 0.0,
+            "all_edge": 1.0,
+            "right_mae_jp1341_frames_18_25": null
+          }
+        },
+        "jp18277": {
+          "vs_official": {
+            "mae": 5.193489074707031,
+            "delta": 5.82542085647583,
+            "edge": 0.9325724755596272
+          },
+          "vs_teacher_ref": {
+            "first_mae": 0.0,
+            "second_mae": 0.0,
+            "all_mae": 0.0,
+            "all_edge": 1.0,
+            "right_mae_jp1341_frames_18_25": null
+          }
+        }
+      },
+      "time_pct_of_official": 113.0870357301675,
+      "time_delta_pct_vs_official": 13.087035730167496,
+      "speedup_vs_official": 0.8842746593748027,
+      "fps_pct_of_official": 88.42746593748028,
+      "fps_delta_pct_vs_official": -11.572534062519724,
+      "first_frame_delta_s_vs_official": 0.4454222999047488,
+      "first_frame_pct_of_official": 118.14999818611894,
+      "first_frame_delta_pct_vs_official": 18.149998186118932,
+      "mae_gap_vs_official": 6.703543345133464,
+      "mae_ratio_to_v15_teacher": 1.0,
+      "mae_delta_pct_vs_v15_teacher": 0.0,
+      "edge_f1_deficit_vs_official_pp": 7.434855340943347,
+      "edge_f1_delta_pp_vs_v15_teacher": 0.0,
+      "aliases_zh": [
+        "V15 两步加参考",
+        "教师"
+      ]
+    },
+    {
+      "id": "v20_one_step",
+      "variant_key": "v20",
+      "label_zh": "V20 一步",
+      "label_en": "V20 one-step, both windows",
+      "role": "adjacent_previous_version",
+      "description": "V20 输出头；两窗各一步；每窗两张源图与射线；续窗历史为首窗生成潜帧。",
+      "steps_per_window": [
+        1,
+        1
+      ],
+      "denoise_calls_per_37_frames": 2,
+      "extra_source_references": true,
+      "raw_runs": [
+        {
+          "round": 1,
+          "position_in_round": 3,
+          "seconds": 4.147696499945596,
+          "first_seconds": 2.07190380000975,
+          "peak_mib": 3988.37939453125
+        },
+        {
+          "round": 2,
+          "position_in_round": 1,
+          "seconds": 4.108778900001198,
+          "first_seconds": 2.0514812000328675,
+          "peak_mib": 3988.37939453125
+        },
+        {
+          "round": 3,
+          "position_in_round": 4,
+          "seconds": 4.2686501001007855,
+          "first_seconds": 2.1876619000686333,
+          "peak_mib": 3988.37939453125
+        }
+      ],
+      "median_seconds": 4.147696499945596,
+      "median_first_seconds": 2.07190380000975,
+      "median_peak_mib": 3988.37939453125,
+      "mean_seconds": 4.175041833349193,
+      "sample_sd_seconds": 0.08336981227960155,
+      "min_seconds": 4.108778900001198,
+      "max_seconds": 4.2686501001007855,
+      "mean_first_seconds": 2.1036823000370837,
+      "sample_sd_first_seconds": 0.07344181753979295,
+      "offline_fps": 8.920614128947314,
+      "mae_vs_official": 16.563836733500164,
+      "edge_f1_vs_official": 0.791525558286299,
+      "mae_vs_teacher_ref": 16.0600430170695,
+      "edge_f1_vs_teacher_ref": 0.8077166884924347,
+      "quality_by_site": {
+        "jp1341": {
+          "vs_official": {
+            "mae": 17.872703552246094,
+            "delta": 17.488882064819336,
+            "edge": 0.7832501285513737
+          },
+          "vs_teacher_ref": {
+            "first_mae": 15.995035171508789,
+            "second_mae": 17.901702880859375,
+            "all_mae": 17.025672912597656,
+            "all_edge": 0.798139612458698,
+            "right_mae_jp1341_frames_18_25": 23.453693389892578
+          }
+        },
+        "jp3525": {
+          "vs_official": {
+            "mae": 17.445837020874023,
+            "delta": 17.057405471801758,
+            "edge": 0.7978127771166276
+          },
+          "vs_teacher_ref": {
+            "first_mae": 16.619117736816406,
+            "second_mae": 18.02388572692871,
+            "all_mae": 17.37846565246582,
+            "all_edge": 0.8201595557823244,
+            "right_mae_jp1341_frames_18_25": null
+          }
+        },
+        "jp18277": {
+          "vs_official": {
+            "mae": 14.372969627380371,
+            "delta": 13.846749305725098,
+            "edge": 0.7935137691908959
+          },
+          "vs_teacher_ref": {
+            "first_mae": 13.237811088562012,
+            "second_mae": 14.23342227935791,
+            "all_mae": 13.77599048614502,
+            "all_edge": 0.8048508972362818,
+            "right_mae_jp1341_frames_18_25": null
+          }
+        }
+      },
+      "time_pct_of_official": 81.71395505144827,
+      "time_delta_pct_vs_official": -18.286044948551726,
+      "speedup_vs_official": 1.223781175896315,
+      "fps_pct_of_official": 122.37811758963153,
+      "fps_delta_pct_vs_official": 22.37811758963153,
+      "first_frame_delta_s_vs_official": -0.3822138000978157,
+      "first_frame_pct_of_official": 84.42561187446506,
+      "first_frame_delta_pct_vs_official": -15.574388125534943,
+      "mae_gap_vs_official": 16.563836733500164,
+      "mae_ratio_to_v15_teacher": 2.4709076798205425,
+      "mae_delta_pct_vs_v15_teacher": 147.09076798205425,
+      "edge_f1_deficit_vs_official_pp": 20.8474441713701,
+      "edge_f1_delta_pp_vs_v15_teacher": -13.412588830426753,
+      "aliases_zh": [
+        "V20 一步 → 一步"
+      ]
+    },
+    {
+      "id": "v21_one_step",
+      "variant_key": "v21",
+      "label_zh": "V21 一步",
+      "label_en": "V21 one-step, both windows",
+      "role": "adjacent_current_version",
+      "description": "V21 分别拟合首窗/教师历史/学生历史三个输出增量；两窗各一步；每窗两张源图与射线。",
+      "steps_per_window": [
+        1,
+        1
+      ],
+      "denoise_calls_per_37_frames": 2,
+      "extra_source_references": true,
+      "raw_runs": [
+        {
+          "round": 1,
+          "position_in_round": 4,
+          "seconds": 4.110623099957593,
+          "first_seconds": 2.0390391999389976,
+          "peak_mib": 3988.37939453125
+        },
+        {
+          "round": 2,
+          "position_in_round": 2,
+          "seconds": 4.198072899947874,
+          "first_seconds": 2.1375051999930292,
+          "peak_mib": 3988.37939453125
+        },
+        {
+          "round": 3,
+          "position_in_round": 5,
+          "seconds": 4.136249699979089,
+          "first_seconds": 2.0771862999536097,
+          "peak_mib": 3988.37939453125
+        }
+      ],
+      "median_seconds": 4.136249699979089,
+      "median_first_seconds": 2.0771862999536097,
+      "median_peak_mib": 3988.37939453125,
+      "mean_seconds": 4.148315233294852,
+      "sample_sd_seconds": 0.044956086353578374,
+      "min_seconds": 4.110623099957593,
+      "max_seconds": 4.198072899947874,
+      "mean_first_seconds": 2.084576899961879,
+      "sample_sd_first_seconds": 0.049647296180374306,
+      "offline_fps": 8.945301343917185,
+      "mae_vs_official": 15.982485135396322,
+      "edge_f1_vs_official": 0.7950284355103171,
+      "mae_vs_teacher_ref": 15.457099596659342,
+      "edge_f1_vs_teacher_ref": 0.8084010841604748,
+      "quality_by_site": {
+        "jp1341": {
+          "vs_official": {
+            "mae": 17.30095100402832,
+            "delta": 17.733274459838867,
+            "edge": 0.7805514438080738
+          },
+          "vs_teacher_ref": {
+            "first_mae": 16.21694564819336,
+            "second_mae": 17.015172958374023,
+            "all_mae": 16.648418426513672,
+            "all_edge": 0.7937999108462089,
+            "right_mae_jp1341_frames_18_25": 21.94467544555664
+          }
+        },
+        "jp3525": {
+          "vs_official": {
+            "mae": 16.936473846435547,
+            "delta": 16.846540451049805,
+            "edge": 0.7999755735291798
+          },
+          "vs_teacher_ref": {
+            "first_mae": 16.231243133544922,
+            "second_mae": 16.912370681762695,
+            "all_mae": 16.599424362182617,
+            "all_edge": 0.818767359438365,
+            "right_mae_jp1341_frames_18_25": null
+          }
+        },
+        "jp18277": {
+          "vs_official": {
+            "mae": 13.710030555725098,
+            "delta": 13.763214111328125,
+            "edge": 0.8045582891936979
+          },
+          "vs_teacher_ref": {
+            "first_mae": 13.064422607421875,
+            "second_mae": 13.173646926879883,
+            "all_mae": 13.123456001281738,
+            "all_edge": 0.8126359821968506,
+            "right_mae_jp1341_frames_18_25": null
+          }
+        }
+      },
+      "time_pct_of_official": 81.48844113114134,
+      "time_delta_pct_vs_official": -18.511558868858657,
+      "speedup_vs_official": 1.2271679100974278,
+      "fps_pct_of_official": 122.71679100974279,
+      "fps_delta_pct_vs_official": 22.7167910097428,
+      "first_frame_delta_s_vs_official": -0.3769313001539558,
+      "first_frame_pct_of_official": 84.64086235568195,
+      "first_frame_delta_pct_vs_official": -15.359137644318055,
+      "mae_gap_vs_official": 15.982485135396322,
+      "mae_ratio_to_v15_teacher": 2.384184648705083,
+      "mae_delta_pct_vs_v15_teacher": 138.41846487050827,
+      "edge_f1_deficit_vs_official_pp": 20.49715644896829,
+      "edge_f1_delta_pp_vs_v15_teacher": -13.062301108024943,
+      "aliases_zh": [
+        "V21 一步 → 一步"
+      ]
+    },
+    {
+      "id": "v21_mixed_one_then_two",
+      "variant_key": "v21_then_teacher",
+      "label_zh": "V21 首窗一步、续窗两步",
+      "label_en": "V21 one-step first window, two-step second window",
+      "role": "mixed_steps",
+      "description": "首窗用 V21 跟车首窗一步头，续窗恢复带源参考的两步教师。",
+      "steps_per_window": [
+        1,
+        2
+      ],
+      "denoise_calls_per_37_frames": 3,
+      "extra_source_references": true,
+      "raw_runs": [
+        {
+          "round": 1,
+          "position_in_round": 5,
+          "seconds": 4.921848200028762,
+          "first_seconds": 2.0632489999989048,
+          "peak_mib": 3988.37939453125
+        },
+        {
+          "round": 2,
+          "position_in_round": 3,
+          "seconds": 5.002062599989586,
+          "first_seconds": 2.134004699997604,
+          "peak_mib": 3988.37939453125
+        },
+        {
+          "round": 3,
+          "position_in_round": 1,
+          "seconds": 4.908737900084816,
+          "first_seconds": 2.0465935000684112,
+          "peak_mib": 3988.37939453125
+        }
+      ],
+      "median_seconds": 4.921848200028762,
+      "median_first_seconds": 2.0632489999989048,
+      "median_peak_mib": 3988.37939453125,
+      "mean_seconds": 4.9442162333677215,
+      "sample_sd_seconds": 0.05052347562933903,
+      "min_seconds": 4.908737900084816,
+      "max_seconds": 5.002062599989586,
+      "mean_first_seconds": 2.08128240002164,
+      "sample_sd_first_seconds": 0.04641209007952898,
+      "offline_fps": 7.5175012508073245,
+      "mae_vs_official": 13.434874534606934,
+      "edge_f1_vs_official": 0.8338206489855784,
+      "mae_vs_teacher_ref": 12.373939832051596,
+      "edge_f1_vs_teacher_ref": 0.8495732497390996,
+      "quality_by_site": {
+        "jp1341": {
+          "vs_official": {
+            "mae": 14.009237289428711,
+            "delta": 14.276823043823242,
+            "edge": 0.828648865015141
+          },
+          "vs_teacher_ref": {
+            "first_mae": 16.21694564819336,
+            "second_mae": 9.880772590637207,
+            "all_mae": 12.791986465454102,
+            "all_edge": 0.8436081699273675,
+            "right_mae_jp1341_frames_18_25": 18.20460319519043
+          }
+        },
+        "jp3525": {
+          "vs_official": {
+            "mae": 14.623827934265137,
+            "delta": 14.136518478393555,
+            "edge": 0.8326697014017433
+          },
+          "vs_teacher_ref": {
+            "first_mae": 16.231243133544922,
+            "second_mae": 11.3464994430542,
+            "all_mae": 13.590849876403809,
+            "all_edge": 0.854307866024993,
+            "right_mae_jp1341_frames_18_25": null
+          }
+        },
+        "jp18277": {
+          "vs_official": {
+            "mae": 11.671558380126953,
+            "delta": 11.697604179382324,
+            "edge": 0.8401433805398506
+          },
+          "vs_teacher_ref": {
+            "first_mae": 13.064422607421875,
+            "second_mae": 8.762370109558105,
+            "all_mae": 10.738983154296875,
+            "all_edge": 0.8508037132649384,
+            "right_mae_jp1341_frames_18_25": null
+          }
+        }
+      },
+      "time_pct_of_official": 96.96555246809335,
+      "time_delta_pct_vs_official": -3.0344475319066477,
+      "speedup_vs_official": 1.031294077687075,
+      "fps_pct_of_official": 103.1294077687075,
+      "fps_delta_pct_vs_official": 3.129407768707493,
+      "first_frame_delta_s_vs_official": -0.39086860010866076,
+      "first_frame_pct_of_official": 84.07294743774591,
+      "first_frame_delta_pct_vs_official": -15.927052562254095,
+      "mae_gap_vs_official": 13.434874534606934,
+      "mae_ratio_to_v15_teacher": 2.0041452472087284,
+      "mae_delta_pct_vs_v15_teacher": 100.41452472087285,
+      "edge_f1_deficit_vs_official_pp": 16.61793510144216,
+      "edge_f1_delta_pp_vs_v15_teacher": -9.183079760498813,
+      "aliases_zh": [
+        "V21 混合",
+        "V21 一步接两步",
+        "V21 首窗一步、续窗两步"
+      ]
+    }
+  ],
+  "adjacent_pairs": [
+    {
+      "id": "v20_one_step__to__v21_one_step",
+      "kind": "adjacent_version_retrained_heads",
+      "from_id": "v20_one_step",
+      "to_id": "v21_one_step",
+      "from_label_zh": "V20 一步",
+      "to_label_zh": "V21 一步",
+      "controlled_change": "同为两窗各一步、同样两张源图/几何/种子/三轮计时；V21 把 V20 的单一续窗头换成按首窗、教师历史、学生历史分别拟合的三个输出增量。",
+      "delta_to_minus_from": {
+        "seconds_delta_to_minus_from": -0.01144679996650666,
+        "seconds_delta_pct_of_from": -0.2759796905742018,
+        "speedup_to_vs_from": 1.0027674344628092,
+        "first_seconds_delta_to_minus_from": 0.005282499943859875,
+        "first_seconds_delta_pct_of_from": 0.25495874585659273,
+        "fps_delta": 0.024687214969871363,
+        "fps_delta_pct_of_from": 0.27674344628092484,
+        "mae_vs_official_delta": -0.5813515981038417,
+        "mae_vs_official_delta_pct_of_from": -3.5097641171991545,
+        "edge_f1_vs_official_delta": 0.003502877224018097,
+        "edge_f1_vs_official_delta_pp": 0.3502877224018097,
+        "mae_vs_teacher_ref_delta": -0.602943420410158,
+        "mae_vs_teacher_ref_delta_pct_of_from": -3.754307630243059,
+        "edge_f1_vs_teacher_ref_delta": 0.0006843956680401275,
+        "edge_f1_vs_teacher_ref_delta_pp": 0.06843956680401275
+      },
+      "verdict": "中位总耗时 −11.45 ms（−0.276%），中位首帧 +5.28 ms（+0.255%）；逐轮总耗时差为 −37.1、+89.3、−132.4 ms，符号翻转，不能称“稳定提速”。可比的是质量的小幅改善：对官方 MAE −0.58（−3.51%），对教师全段 MAE −0.60（−3.75%），边缘 F1 对教师 +0.07 个百分点。",
+      "sources": [
+        "benchmarks/compare21.json",
+        "benchmarks/v21.json"
+      ],
+      "verification_of_12ms_claim": {
+        "claim": "README/V21.md：V21 一步总耗时比 V20 少约 12 ms、首帧多约 5 ms，未观察到可靠提速。",
+        "median_seconds_less_ms": 11.44679996650666,
+        "median_first_more_ms": 5.282499943859875,
+        "numeric_claim_confirmed": true,
+        "stable_speedup_supported": false
+      },
+      "per_round_comparison": [
+        {
+          "round": 1,
+          "v20_position": 3,
+          "v21_position": 4,
+          "v20_seconds": 4.147696499945596,
+          "v21_seconds": 4.110623099957593,
+          "delta_seconds_to_minus_from": -0.037073399988003075,
+          "v20_first_seconds": 2.07190380000975,
+          "v21_first_seconds": 2.0390391999389976,
+          "delta_first_seconds_to_minus_from": -0.0328646000707522
+        },
+        {
+          "round": 2,
+          "v20_position": 1,
+          "v21_position": 2,
+          "v20_seconds": 4.108778900001198,
+          "v21_seconds": 4.198072899947874,
+          "delta_seconds_to_minus_from": 0.0892939999466762,
+          "v20_first_seconds": 2.0514812000328675,
+          "v21_first_seconds": 2.1375051999930292,
+          "delta_first_seconds_to_minus_from": 0.08602399996016175
+        },
+        {
+          "round": 3,
+          "v20_position": 4,
+          "v21_position": 5,
+          "v20_seconds": 4.2686501001007855,
+          "v21_seconds": 4.136249699979089,
+          "delta_seconds_to_minus_from": -0.1324004001216963,
+          "v20_first_seconds": 2.1876619000686333,
+          "v21_first_seconds": 2.0771862999536097,
+          "delta_first_seconds_to_minus_from": -0.11047560011502355
+        }
+      ],
+      "stability_check": {
+        "n_rounds": 3,
+        "design": "预热后五组在品川轮换三轮，每轮五组顺序按 benchmarks/compare21.json#order 轮换；V20 三轮位置为 3→1→4，V21 为 4→2→5。",
+        "per_round_seconds_delta_ms_to_minus_from": [
+          -37.073399988003075,
+          89.2939999466762,
+          -132.4004001216963
+        ],
+        "per_round_first_ms_delta_to_minus_from": [
+          -32.8646000707522,
+          86.02399996016175,
+          -110.47560011502355
+        ],
+        "rounds_where_to_is_faster": 2,
+        "rounds_where_to_first_is_lower": 2,
+        "median_diff_seconds_ms": -11.44679996650666,
+        "median_diff_seconds_pct_of_v20_median": -0.2759796905742018,
+        "median_diff_first_ms": 5.282499943859875,
+        "mean_paired_seconds_delta_ms_to_minus_from": -26.72660005434106,
+        "sd_paired_seconds_delta_ms": 111.20878543113993,
+        "paired_t_exploratory_df2": -0.41626054118139394,
+        "exact_sign_flip_permutation_p_two_sided_exploratory": 0.75,
+        "mean_paired_first_delta_ms_to_minus_from": -19.10540007520467,
+        "sd_paired_first_delta_ms": 98.96974232468754,
+        "statistical_caveat": "n=3、单机轮换；配对差符号不一致。t 与符号翻转置换 p 只作描述，检验功效很低，不能把不显著读成“完全相同”。",
+        "supports_stable_speedup": false
+      }
+    },
+    {
+      "id": "v21_one_step__to__v21_mixed",
+      "kind": "same_site_add_second_step_second_window",
+      "from_id": "v21_one_step",
+      "to_id": "v21_mixed_one_then_two",
+      "from_label_zh": "V21 一步",
+      "to_label_zh": "V21 首窗一步、续窗两步",
+      "controlled_change": "首窗保持 V21 一步；续窗由学生历史一步改为带源参考的两步教师。每 37 帧去噪调用 2→3。",
+      "delta_to_minus_from": {
+        "seconds_delta_to_minus_from": 0.785598500049673,
+        "seconds_delta_pct_of_from": 18.99301437371261,
+        "speedup_to_vs_from": 0.8403854673849791,
+        "first_seconds_delta_to_minus_from": -0.01393729995470494,
+        "first_seconds_delta_pct_of_from": -0.6709701462510265,
+        "fps_delta": -1.4278000931098607,
+        "fps_delta_pct_of_from": -15.9614532615021,
+        "mae_vs_official_delta": -2.5476106007893886,
+        "mae_vs_official_delta_pct_of_from": -15.940015455714141,
+        "edge_f1_vs_official_delta": 0.038792213475261295,
+        "edge_f1_vs_official_delta_pp": 3.8792213475261295,
+        "mae_vs_teacher_ref_delta": -3.083159764607746,
+        "mae_vs_teacher_ref_delta_pct_of_from": -19.94656077181577,
+        "edge_f1_vs_teacher_ref_delta": 0.0411721655786248,
+        "edge_f1_vs_teacher_ref_delta_pp": 4.11721655786248
+      },
+      "verdict": "多花 0.786 s（+18.99%，至 4.922 s），生成 FPS 降 15.96%；对官方 MAE 从 15.98 降到 13.43（−15.94%），对官方边缘 F1 +3.88 个百分点。仍未回到 V15 两步+参考的 6.70 / 0.9257。",
+      "sources": [
+        "benchmarks/compare21.json",
+        "benchmarks/v21.json"
+      ]
+    },
+    {
+      "id": "v15_two_step_refs__to__v21_one_step",
+      "kind": "step_budget_reduction_vs_teacher_config",
+      "from_id": "v15_two_step_refs",
+      "to_id": "v21_one_step",
+      "from_label_zh": "V15 两步 · 加源图（教师）",
+      "to_label_zh": "V21 一步",
+      "controlled_change": "同为两张源图/几何/提示/首窗噪声；两窗均两步（教师）→ 两窗均 V21 一步（首窗跟车头、续窗学生历史头）。",
+      "delta_to_minus_from": {
+        "seconds_delta_to_minus_from": -1.6039045000215992,
+        "seconds_delta_pct_of_from": -27.941836475776327,
+        "speedup_to_vs_from": 1.3877678129610278,
+        "first_seconds_delta_to_minus_from": -0.8223536000587046,
+        "first_seconds_delta_pct_of_from": -28.361520393466975,
+        "fps_delta": 2.4994814737827618,
+        "fps_delta_pct_of_from": 38.77678129610278,
+        "mae_vs_official_delta": 9.27894179026286,
+        "mae_vs_official_delta_pct_of_from": 138.41846487050827,
+        "edge_f1_vs_official_delta": -0.13062301108024943,
+        "edge_f1_vs_official_delta_pp": -13.062301108024943,
+        "mae_vs_teacher_ref_delta": 15.457099596659342,
+        "mae_vs_teacher_ref_delta_pct_of_from": null,
+        "edge_f1_vs_teacher_ref_delta": -0.19159891583952515,
+        "edge_f1_vs_teacher_ref_delta_pp": -19.159891583952515
+      },
+      "verdict": "总耗时 −1.604 s（−27.94%，加速比 1.388×），首帧 −0.822 s（−28.36%），FPS +38.78%；但对官方 MAE 从 6.70 升到 15.98，是 V15 的 2.38 倍，对官方边缘 F1 低 13.06 个百分点。快了很多，效果也差很多。",
+      "sources": [
+        "benchmarks/compare21.json",
+        "benchmarks/v21.json"
+      ]
+    },
+    {
+      "id": "v15_two_step_refs__to__v20_one_step",
+      "kind": "step_budget_reduction_vs_teacher_config",
+      "from_id": "v15_two_step_refs",
+      "to_id": "v20_one_step",
+      "from_label_zh": "V15 两步 · 加源图（教师）",
+      "to_label_zh": "V20 一步",
+      "controlled_change": "同为两张源图/几何/提示/首窗噪声；两窗均两步（教师）→ 两窗均 V20 一步。",
+      "delta_to_minus_from": {
+        "seconds_delta_to_minus_from": -1.5924577000550926,
+        "seconds_delta_pct_of_from": -27.74242023071265,
+        "speedup_to_vs_from": 1.3839378556449298,
+        "first_seconds_delta_to_minus_from": -0.8276361000025645,
+        "first_seconds_delta_pct_of_from": -28.54370446838995,
+        "fps_delta": 2.4747942588128904,
+        "fps_delta_pct_of_from": 38.39378556449298,
+        "mae_vs_official_delta": 9.8602933883667,
+        "mae_vs_official_delta_pct_of_from": 147.09076798205425,
+        "edge_f1_vs_official_delta": -0.13412588830426753,
+        "edge_f1_vs_official_delta_pp": -13.412588830426753,
+        "mae_vs_teacher_ref_delta": 16.0600430170695,
+        "mae_vs_teacher_ref_delta_pct_of_from": null,
+        "edge_f1_vs_teacher_ref_delta": -0.19228331150756528,
+        "edge_f1_vs_teacher_ref_delta_pp": -19.228331150756528
+      },
+      "verdict": "总耗时 −1.592 s（−27.74%），首帧 −0.828 s（−28.54%），FPS +38.39%；对官方 MAE 从 6.70 升到 16.56（2.47 倍），对官方边缘 F1 低 13.41 个百分点。",
+      "sources": [
+        "benchmarks/compare21.json",
+        "benchmarks/v21.json"
+      ]
+    },
+    {
+      "id": "v15_two_step_refs__to__v21_mixed",
+      "kind": "mixed_budget_vs_teacher_config",
+      "from_id": "v15_two_step_refs",
+      "to_id": "v21_mixed_one_then_two",
+      "from_label_zh": "V15 两步 · 加源图（教师）",
+      "to_label_zh": "V21 首窗一步、续窗两步",
+      "controlled_change": "同为两张源图/几何/提示/首窗噪声；两窗均两步（教师）→ 首窗 V21 一步、续窗两步。",
+      "delta_to_minus_from": {
+        "seconds_delta_to_minus_from": -0.8183059999719262,
+        "seconds_delta_pct_of_from": -14.255819120187185,
+        "speedup_to_vs_from": 1.1662599021170836,
+        "first_seconds_delta_to_minus_from": -0.8362909000134096,
+        "first_seconds_delta_pct_of_from": -28.84219320485495,
+        "fps_delta": 1.071681380672901,
+        "fps_delta_pct_of_from": 16.62599021170834,
+        "mae_vs_official_delta": 6.73133118947347,
+        "mae_vs_official_delta_pct_of_from": 100.41452472087285,
+        "edge_f1_vs_official_delta": -0.09183079760498813,
+        "edge_f1_vs_official_delta_pp": -9.183079760498813,
+        "mae_vs_teacher_ref_delta": 12.373939832051596,
+        "mae_vs_teacher_ref_delta_pct_of_from": null,
+        "edge_f1_vs_teacher_ref_delta": -0.15042675026090035,
+        "edge_f1_vs_teacher_ref_delta_pp": -15.042675026090036
+      },
+      "verdict": "总耗时 −0.818 s（−14.26%，加速比 1.166×），首帧 −0.836 s（−28.84%），FPS +16.63%；但全段不是教师级：对官方 MAE 13.43 是 V15 行 6.70 的 2.00 倍，对官方边缘 F1 低 9.18 个百分点。只是比“两窗都一步”更接近官方/教师。",
+      "sources": [
+        "benchmarks/compare21.json",
+        "benchmarks/v21.json"
+      ]
+    },
+    {
+      "id": "v20_one_step__to__v21_mixed",
+      "kind": "add_second_step_second_window",
+      "from_id": "v20_one_step",
+      "to_id": "v21_mixed_one_then_two",
+      "from_label_zh": "V20 一步",
+      "to_label_zh": "V21 首窗一步、续窗两步",
+      "controlled_change": "两窗均 V20 一步 → 首窗 V21 一步、续窗两步。",
+      "delta_to_minus_from": {
+        "seconds_delta_to_minus_from": 0.7741517000831664,
+        "seconds_delta_pct_of_from": 18.664617820839126,
+        "speedup_to_vs_from": 0.8427111790894644,
+        "first_seconds_delta_to_minus_from": -0.008654800010845065,
+        "first_seconds_delta_pct_of_from": -0.41772209746439026,
+        "fps_delta": -1.4031128781399893,
+        "fps_delta_pct_of_from": -15.728882091053576,
+        "mae_vs_official_delta": -3.1289621988932304,
+        "mae_vs_official_delta_pct_of_from": -18.89032263017264,
+        "edge_f1_vs_official_delta": 0.04229509069927939,
+        "edge_f1_vs_official_delta_pp": 4.229509069927939,
+        "mae_vs_teacher_ref_delta": -3.6861031850179042,
+        "mae_vs_teacher_ref_delta_pct_of_from": -22.95201314903148,
+        "edge_f1_vs_teacher_ref_delta": 0.041856561246664925,
+        "edge_f1_vs_teacher_ref_delta_pp": 4.185656124666492
+      },
+      "verdict": "总耗时 +0.774 s（+18.66%），FPS −15.73%；对官方 MAE −3.13（−18.89%），对官方边缘 F1 +4.23 个百分点。",
+      "sources": [
+        "benchmarks/compare21.json",
+        "benchmarks/v21.json"
+      ]
+    },
+    {
+      "id": "official_plain__to__v15_two_step_refs",
+      "kind": "official_to_arm",
+      "from_id": "official_two_step_plain",
+      "to_id": "v15_two_step_refs",
+      "from_label_zh": "官方两步 · 无额外源图",
+      "to_label_zh": "V15 两步 · 加源图（教师）",
+      "controlled_change": "官方无额外源图两步 → V15 加源图两步教师。注意多给每窗两张源图与射线，输入预算不同。",
+      "delta_to_minus_from": {
+        "seconds_delta_to_minus_from": 0.6642813000362366,
+        "seconds_delta_pct_of_from": 13.087035730167496,
+        "speedup_to_vs_from": 0.8842746593748027,
+        "first_seconds_delta_to_minus_from": 0.4454222999047488,
+        "first_seconds_delta_pct_of_from": 18.149998186118932,
+        "fps_delta": -0.8435667495067269,
+        "fps_delta_pct_of_from": -11.572534062519724,
+        "mae_vs_official_delta": 6.703543345133464,
+        "mae_vs_official_delta_pct_of_from": null,
+        "edge_f1_vs_official_delta": -0.07434855340943347,
+        "edge_f1_vs_official_delta_pp": -7.434855340943347,
+        "mae_vs_teacher_ref_delta": null,
+        "mae_vs_teacher_ref_delta_pct_of_from": null,
+        "edge_f1_vs_teacher_ref_delta": null,
+        "edge_f1_vs_teacher_ref_delta_pp": null
+      },
+      "verdict": "耗时 113.09%（慢 13.09%，加速比 0.884×），首帧 +0.445 s（+18.15%），FPS 88.43%；对官方 MAE 6.70、边缘 F1 0.9257（比官方基线低 7.43 个百分点）。它是最像官方的行，但既不是同输入，也比官方慢。",
+      "sources": [
+        "benchmarks/compare21.json",
+        "benchmarks/v21.json"
+      ]
+    },
+    {
+      "id": "official_plain__to__v21_one_step",
+      "kind": "official_to_arm",
+      "from_id": "official_two_step_plain",
+      "to_id": "v21_one_step",
+      "from_label_zh": "官方两步 · 无额外源图",
+      "to_label_zh": "V21 一步",
+      "controlled_change": "官方无额外源图两步 → V21 一步（每窗两张源图）。输入预算不同。",
+      "delta_to_minus_from": {
+        "seconds_delta_to_minus_from": -0.9396231999853626,
+        "seconds_delta_pct_of_from": -18.511558868858657,
+        "speedup_to_vs_from": 1.2271679100974278,
+        "first_seconds_delta_to_minus_from": -0.3769313001539558,
+        "first_seconds_delta_pct_of_from": -15.359137644318055,
+        "fps_delta": 1.6559147242760348,
+        "fps_delta_pct_of_from": 22.7167910097428,
+        "mae_vs_official_delta": 15.982485135396322,
+        "mae_vs_official_delta_pct_of_from": null,
+        "edge_f1_vs_official_delta": -0.2049715644896829,
+        "edge_f1_vs_official_delta_pp": -20.49715644896829,
+        "mae_vs_teacher_ref_delta": null,
+        "mae_vs_teacher_ref_delta_pct_of_from": null,
+        "edge_f1_vs_teacher_ref_delta": null,
+        "edge_f1_vs_teacher_ref_delta_pp": null
+      },
+      "verdict": "耗时 81.49%（−18.51%，加速比 1.227×），首帧 −0.377 s（−15.36%），FPS 122.72%；但对官方 MAE 15.98（绝对差 15.98）、边缘 F1 0.7950（低 20.50 个百分点），MAE 差距是 V15 行的 2.38 倍。只能称“更快”，不能称“既快又好”。",
+      "sources": [
+        "benchmarks/compare21.json",
+        "benchmarks/v21.json"
+      ]
+    }
+  ],
+  "v21_ablations_quality_only": [
+    {
+      "arm": "teacher",
+      "label_zh": "V15 两步加参考（教师）· 两步→两步",
+      "steps_per_window": [
+        2,
+        2
+      ],
+      "first_mae_vs_teacher": 0.0,
+      "second_mae_vs_teacher": 0.0,
+      "all_mae_vs_teacher": 0.0,
+      "all_edge_f1_vs_teacher": 1.0,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 0.0,
+      "note": "同一源图、投影与随机数下的两步教师；参照本身，全段 MAE=0、边缘 F1=1。"
+    },
+    {
+      "arm": "v20",
+      "label_zh": "V20 · 一步→一步",
+      "steps_per_window": [
+        1,
+        1
+      ],
+      "first_mae_vs_teacher": 15.283987998962402,
+      "second_mae_vs_teacher": 16.719670295715332,
+      "all_mae_vs_teacher": 16.0600430170695,
+      "all_edge_f1_vs_teacher": 0.8077166884924347,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 23.453693389892578,
+      "note": "两窗都一步的 V20。首窗用与当前噪声同一轮抽样的历史噪声；续窗用首窗末三格生成潜帧。"
+    },
+    {
+      "arm": "v21",
+      "label_zh": "V21 · 一步→一步（学生历史头）",
+      "steps_per_window": [
+        1,
+        1
+      ],
+      "first_mae_vs_teacher": 15.170870463053385,
+      "second_mae_vs_teacher": 15.700396855672201,
+      "all_mae_vs_teacher": 15.457099596659342,
+      "all_edge_f1_vs_teacher": 0.8084010841604748,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 21.94467544555664,
+      "note": "两窗都一步的 V21；首窗跟车头，续窗学生历史头。"
+    },
+    {
+      "arm": "v21_teacher_fit",
+      "label_zh": "V21 教师历史头 · 一步→一步",
+      "steps_per_window": [
+        1,
+        1
+      ],
+      "first_mae_vs_teacher": 15.170870463053385,
+      "second_mae_vs_teacher": 15.67391586303711,
+      "all_mae_vs_teacher": 15.442789395650228,
+      "all_edge_f1_vs_teacher": 0.8066661393043598,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 22.019954681396484,
+      "note": "首窗与 V21 相同；续窗头用教师历史训练。与 V21 相差很小，且边缘 F1 更低，不是一致改善。"
+    },
+    {
+      "arm": "v20_history_only",
+      "label_zh": "V20 仅把续窗去噪历史换成教师潜帧（诊断）",
+      "steps_per_window": [
+        1,
+        1
+      ],
+      "first_mae_vs_teacher": 15.283987998962402,
+      "second_mae_vs_teacher": 13.993249893188477,
+      "all_mae_vs_teacher": 14.586293856302897,
+      "all_edge_f1_vs_teacher": 0.825529981418605,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 18.969270706176758,
+      "note": "固定 V20 首窗显示结果与解码缓存，只换续窗去噪器的三格历史为教师潜帧；测的是历史影响，不是可部署的省算力路径。"
+    },
+    {
+      "arm": "no_ref",
+      "label_zh": "V20 两窗均去掉源图",
+      "steps_per_window": [
+        1,
+        1
+      ],
+      "first_mae_vs_teacher": 16.173404375712078,
+      "second_mae_vs_teacher": 17.393264134724934,
+      "all_mae_vs_teacher": 16.832789103190105,
+      "all_edge_f1_vs_teacher": 0.8038910780680011,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 25.6022891998291,
+      "note": "改变了输入（两窗都去掉源图），不能把差值全部算作历史的贡献。"
+    },
+    {
+      "arm": "v20_then_teacher",
+      "label_zh": "V20 一步→两步",
+      "steps_per_window": [
+        1,
+        2
+      ],
+      "first_mae_vs_teacher": 15.283987998962402,
+      "second_mae_vs_teacher": 10.916149139404297,
+      "all_mae_vs_teacher": 12.922995249430338,
+      "all_edge_f1_vs_teacher": 0.846629567885422,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 18.021265029907227,
+      "note": "首窗 V20 一步，续窗两步教师。"
+    },
+    {
+      "arm": "teacher_then_v20",
+      "label_zh": "两步→V20 一步",
+      "steps_per_window": [
+        2,
+        1
+      ],
+      "first_mae_vs_teacher": 0.0,
+      "second_mae_vs_teacher": 13.678936958312988,
+      "all_mae_vs_teacher": 7.3940229415893555,
+      "all_edge_f1_vs_teacher": 0.9120433710995384,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 18.08684730529785,
+      "note": "首窗两步教师，续窗 V20 一步。"
+    },
+    {
+      "arm": "teacher_then_v21",
+      "label_zh": "两步→V21 一步",
+      "steps_per_window": [
+        2,
+        1
+      ],
+      "first_mae_vs_teacher": 0.0,
+      "second_mae_vs_teacher": 13.610756874084473,
+      "all_mae_vs_teacher": 7.357166926066081,
+      "all_edge_f1_vs_teacher": 0.9118983006811536,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 16.87710952758789,
+      "note": "首窗两步教师，续窗 V21 一步。"
+    },
+    {
+      "arm": "v21_then_teacher",
+      "label_zh": "V21 一步→两步",
+      "steps_per_window": [
+        1,
+        2
+      ],
+      "first_mae_vs_teacher": 15.170870463053385,
+      "second_mae_vs_teacher": 9.99654738108317,
+      "all_mae_vs_teacher": 12.373939832051596,
+      "all_edge_f1_vs_teacher": 0.8495732497390996,
+      "jp1341_right_mae_vs_teacher_frames_18_25": 18.20460319519043,
+      "note": "与主表 V21 混合同一配置；此处全对教师口径。"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "v1_two_step_denoise_only",
+      "version": "V1",
+      "title": "初始功能检查：单图旋转 5°，832×480，17 帧，两步（仅去噪）",
+      "protocol_id": "v1_initial_function_check",
+      "fps_kind": "offline_generation_derived",
+      "fps": 0.7881316643486324,
+      "fps_source": "derived: 17 frames / 21.57 s (document numbers)",
+      "frames": 17,
+      "resolution": [
+        832,
+        480
+      ],
+      "steps": 2,
+      "seconds": 21.57,
+      "seconds_with_weight_load_and_codec": 34.5,
+      "derived_fps_with_weight_load_and_codec": 0.4927536231884058,
+      "first_ready_seconds": null,
+      "metrics": {},
+      "comparable_group": "none_initial_function_check",
+      "comparability": "仅作功能检查；含加载/编解码的另一口径 34.50 s；不能与 V6 常驻吞吐或 V21 排名。",
+      "notes": "两步仅去噪 21.57 s，含权重加载和编解码 34.50 s；峰值分配 4,632 MiB。17/21.57=0.788→约0.79 FPS；17/34.50=0.493 FPS（派生，不是原报告 FPS）。",
+      "sources": [
+        "docs/legacy.md#L93-L105",
+        "reports/src/history.md#L11-L22"
+      ]
+    },
+    {
+      "id": "v6_320x192_two_step_original",
+      "version": "V6",
+      "title": "320×192 原始两步（Wan + 全量条件）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 5.7329,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "seconds": 9.9427,
+      "first_ready_seconds": 3.426,
+      "peak_mib": 4016,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 0.0
+      },
+      "comparable_group": "v6_aligned_single_run",
+      "comparability": "V6 同组 (aligned, seed 42, 单轮) 内可比；不可与 V9/V15/V17/V20/V21 跨口径排名。",
+      "notes": "aligned 组首个 320×192 基线；MAE 0 为同组同尺寸参照。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[12]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_320x192_codec_swap_only",
+      "version": "V6",
+      "title": "320×192 只换轻量编解码器 TAEW2.1（仍两步）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 9.939,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "seconds": 5.735,
+      "first_ready_seconds": 2.042,
+      "peak_mib": 3327,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 6.7563
+      },
+      "comparable_group": "v6_aligned_single_run",
+      "comparability": "V6 同组 (aligned, seed 42, 单轮) 内可比；不可与 V9/V15/V17/V20/V21 跨口径排名。",
+      "notes": "对同组 320×192 原始两步 MAE 6.7563；说明只换 codec 的提速与画质代价。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[13]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_320x192_two_step_preview",
+      "version": "V6",
+      "title": "320×192 两步预览（TAEW2.1 + thin）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 12.369,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "seconds": 4.6083,
+      "first_ready_seconds": 1.526,
+      "peak_mib": 3321,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 8.7749
+      },
+      "comparable_group": "v6_aligned_single_run",
+      "comparability": "V6 同组 (aligned, seed 42, 单轮) 内可比；不可与 V9/V15/V17/V20/V21 跨口径排名。",
+      "notes": "report/README 的 12.37 FPS 来源；两步保留全部几何，末层只算目标查询，历史和参考棋盘格隔点采样。MAE 8.7749 vs 同组原始两步。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[14]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_320x192_preview_direct_skip",
+      "version": "V6",
+      "title": "320×192 两步预览权重直接跳步（thin, 1 NFE）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 23.3437,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin",
+      "seconds": 2.4418,
+      "first_ready_seconds": 0.801,
+      "peak_mib": 3321,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 15.4483
+      },
+      "comparable_group": "v6_aligned_single_run",
+      "comparability": "V6 同组 (aligned, seed 42, 单轮) 内可比；不可与 V9/V15/V17/V20/V21 跨口径排名。",
+      "notes": "诊断性质：用两步权重直接少算一次去噪，离开训练分布（细节/近车会变），仅作对照；MAE 15.4483。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[15]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_320x192_thin_all_direct_skip",
+      "version": "V6",
+      "title": "320×192 再稀疏几何 thin-all + 跳步（1 NFE）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 28.0727,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "nfe": 1,
+      "variant": "thin-all",
+      "seconds": 2.0304,
+      "first_ready_seconds": 0.711,
+      "peak_mib": 3321,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 18.2392
+      },
+      "comparable_group": "v6_aligned_single_run",
+      "comparability": "V6 同组 (aligned, seed 42, 单轮) 内可比；不可与 V9/V15/V17/V20/V21 跨口径排名。",
+      "notes": "最快的失败对照：28.07 FPS、MAE 18.2392；右侧近车在 4.8 秒几乎消失/重影碎裂，不能当性能成果。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[16]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_640x368_two_step_original",
+      "version": "V6",
+      "title": "640×368 原始两步",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 1.2612,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        640,
+        368
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "seconds": 45.1945,
+      "first_ready_seconds": 14.708,
+      "peak_mib": 6375,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 0.0
+      },
+      "comparable_group": "v6_aligned_single_run_640x368",
+      "comparability": "V6 短窗崩溃诊断；不可当部署性能。",
+      "notes": "640×368 aligned 组基线（1.26 FPS 级）。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[17]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_640x368_two_step_preview",
+      "version": "V6",
+      "title": "640×368 两步预览（TAEW2.1 + thin）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 2.4276,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        640,
+        368
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "seconds": 23.4796,
+      "first_ready_seconds": 7.817,
+      "peak_mib": 3763,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 6.9776
+      },
+      "comparable_group": "v6_aligned_single_run_640x368",
+      "comparability": "V6 短窗崩溃诊断；不可当部署性能。",
+      "notes": "对 640×368 原始两步 MAE 6.9776；README 表中 640×368 预览 2.43 FPS 的来源。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[19]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_448x256_two_step_original",
+      "version": "V6",
+      "title": "448×256 原始两步",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 3.0551,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        448,
+        256
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "seconds": 18.6571,
+      "first_ready_seconds": 6.074,
+      "peak_mib": 4732,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 0.0
+      },
+      "comparable_group": "v6_aligned_single_run_448x256",
+      "comparability": "V6 短窗崩溃诊断；不可当部署性能。",
+      "notes": "448×256 aligned 组基线（3.06 FPS 级）。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[22]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_448x256_two_step_preview",
+      "version": "V6",
+      "title": "448×256 两步预览（TAEW2.1 + thin）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 6.3528,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        448,
+        256
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "seconds": 8.9724,
+      "first_ready_seconds": 2.94,
+      "peak_mib": 3455,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 7.2073
+      },
+      "comparable_group": "v6_aligned_single_run_448x256",
+      "comparability": "V6 短窗崩溃诊断；不可当部署性能。",
+      "notes": "对 448×256 原始两步 MAE 7.2073；README 表中 448×256 预览 6.35 FPS 的来源。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[24]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_320x192_short_1latent_light",
+      "version": "V6",
+      "title": "320×192 短窗 1 latent，轻量编解码 + thin，2 步（诊断）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 7.5795,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "thin",
+      "seconds": 7.5203,
+      "first_ready_seconds": 0.484,
+      "peak_mib": 3325,
+      "metrics": {},
+      "comparable_group": "v6_short_window_collapse_diagnostic",
+      "comparability": "V6 短窗崩溃诊断；不可当部署性能。",
+      "notes": "每窗 1 个 latent，首窗 1 帧/之后 4 帧，15 窗；7.58 FPS 看似快，后段出现大块色斑，画面崩坏/输入积压；不能当可用配置。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[30]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v6_320x192_short_1latent_full_wan_control",
+      "version": "V6",
+      "title": "320×192 短窗 1 latent，原始 Wan + 全几何，2 步（失败对照）",
+      "protocol_id": "v6_rtx3060_aligned_single_run",
+      "fps_kind": "offline_generation",
+      "fps": 3.4853,
+      "fps_source": "reported generated_fps (equals 57/seconds)",
+      "frames": 57,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "nfe": 2,
+      "variant": "baseline",
+      "seconds": 16.3545,
+      "first_ready_seconds": 1.383,
+      "peak_mib": 3980,
+      "metrics": {
+        "mae_vs_same_size_group_first_baseline_0_255": 0.0
+      },
+      "comparable_group": "v6_short_window_collapse_diagnostic",
+      "comparability": "V6 短窗崩溃诊断；不可当部署性能。",
+      "notes": "3.49 FPS、16.35 s；第 48 帧同样退化为大片彩色碎块。证明缩窗本身就触发崩坏，不只是轻量 codec；用于诊断，不能当可用配置。",
+      "sources": [
+        "benchmarks/rtx3060.json#rows[35]",
+        "docs/one_step.md#L11-L66",
+        "reports/src/history.md#L93-L116"
+      ]
+    },
+    {
+      "id": "v8_heldout_one_step",
+      "version": "V8",
+      "title": "nuScenes mini 两留出场景，320×192，一步（V8）",
+      "protocol_id": "v9_v10_heldout",
+      "fps_kind": "offline_generation",
+      "fps": 8.254026483431982,
+      "fps_source": "reported heldout.fps",
+      "frames": 234,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 1,
+      "seconds": null,
+      "first_ready_seconds": 2.377,
+      "peak_mib": 3998,
+      "metrics": {
+        "lpips_squeeze_vs_two_step_teacher": 0.1868399828672409,
+        "pixel_mae_vs_two_step_teacher_0_255": 15.870819091796875,
+        "latent_mse_vs_two_step_teacher": 0.06810768942038219,
+        "upper_corner_mae": 23.042128562927246,
+        "temporal_delta_mae": 14.348474025726318,
+        "boundary_delta_mae": 16.429187774658203,
+        "codec_stage_seconds_sum_warp_ref_decode": 17.90454,
+        "dit_seconds": 10.3147
+      },
+      "comparable_group": "v9_v10_heldout_234_320x192",
+      "comparability": "仅 V8/V9/V10 held-out 同组内可比；不与 V6/V15/V17/V20/V21 排名。",
+      "notes": "一步学生模型；单次测量有波动。first_s 为两场景首批 17 帧平均。",
+      "sources": [
+        "benchmarks/v9-v10.json#heldout.v8",
+        "docs/versions/V9-V10.md#L9-L23",
+        "reports/src/history.md#L128-L140"
+      ]
+    },
+    {
+      "id": "v9_heldout_one_step",
+      "version": "V9",
+      "title": "nuScenes mini 两留出场景，320×192，一步（V9）",
+      "protocol_id": "v9_v10_heldout",
+      "fps_kind": "offline_generation",
+      "fps": 8.56070417279452,
+      "fps_source": "reported heldout.fps",
+      "frames": 234,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 1,
+      "seconds": null,
+      "first_ready_seconds": 2.151,
+      "peak_mib": 3997,
+      "metrics": {
+        "lpips_squeeze_vs_two_step_teacher": 0.15080099552869797,
+        "pixel_mae_vs_two_step_teacher_0_255": 14.226443767547607,
+        "latent_mse_vs_two_step_teacher": 0.05343051192661127,
+        "upper_corner_mae": 20.341842651367188,
+        "temporal_delta_mae": 13.578179836273193,
+        "boundary_delta_mae": 15.55403995513916,
+        "codec_stage_seconds_sum_warp_ref_decode": 17.26567,
+        "dit_seconds": 9.93977
+      },
+      "comparable_group": "v9_v10_heldout_234_320x192",
+      "comparability": "仅 V8/V9/V10 held-out 同组内可比；不与 V6/V15/V17/V20/V21 排名。",
+      "notes": "一步学生模型；单次测量有波动。first_s 为两场景首批 17 帧平均。",
+      "sources": [
+        "benchmarks/v9-v10.json#heldout.v9",
+        "docs/versions/V9-V10.md#L9-L23",
+        "reports/src/history.md#L128-L140"
+      ]
+    },
+    {
+      "id": "v10_heldout_one_step",
+      "version": "V10",
+      "title": "nuScenes mini 两留出场景，320×192，一步（V10）",
+      "protocol_id": "v9_v10_heldout",
+      "fps_kind": "offline_generation",
+      "fps": 24.157831163602204,
+      "fps_source": "reported heldout.fps",
+      "frames": 234,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 1,
+      "seconds": null,
+      "first_ready_seconds": 0.9355,
+      "peak_mib": 2597,
+      "metrics": {
+        "lpips_squeeze_vs_two_step_teacher": 0.18680565059185028,
+        "pixel_mae_vs_two_step_teacher_0_255": 16.601656913757324,
+        "latent_mse_vs_two_step_teacher": 0.06657084356993437,
+        "upper_corner_mae": 23.668960571289062,
+        "temporal_delta_mae": 15.286860466003418,
+        "boundary_delta_mae": 18.064400672912598,
+        "codec_stage_seconds_sum_warp_ref_decode": 1.50514,
+        "dit_seconds": 8.048010000000001
+      },
+      "comparable_group": "v9_v10_heldout_234_320x192",
+      "comparability": "仅 V8/V9/V10 held-out 同组内可比；不与 V6/V15/V17/V20/V21 排名。",
+      "notes": "一步学生模型；单次测量有波动。first_s 为两场景首批 17 帧平均。",
+      "sources": [
+        "benchmarks/v9-v10.json#heldout.v10",
+        "docs/versions/V9-V10.md#L9-L23",
+        "reports/src/history.md#L128-L140"
+      ]
+    },
+    {
+      "id": "v11_browser_demo_generation",
+      "version": "V11",
+      "title": "四路短片，320×192，57 帧：模型生成 22.03 FPS；含叠车与本机 WebSocket/JPEG 接收解码约 16.19 FPS",
+      "protocol_id": "v11_browser_demo",
+      "fps_kind": "browser_demo_generation",
+      "fps": 22.03,
+      "fps_source": "reported docs V11-V12.md L19 / README",
+      "frames": 57,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 1,
+      "seconds": null,
+      "first_ready_seconds": null,
+      "peak_mib": null,
+      "metrics": {},
+      "comparable_group": "v11_browser_demo_only",
+      "comparability": "不同场景与预热，不作版本速度排名；两数含叠车/JPEG 边界不同。",
+      "notes": "22.03 为生成 FPS（含 VAE 与所选增强，不含叠车和 JPEG 传输）；16.19 为含叠车和本机 WebSocket 收取、JPEG 解码的值。10 Hz 原片按 22 FPS 显示会加快约 2.2 倍；每窗仍需等未来输入。",
+      "sources": [
+        "docs/versions/V11-V12.md#L19",
+        "README.md#L58"
+      ]
+    },
+    {
+      "id": "v12_preprojected_long",
+      "version": "V12",
+      "title": "预投影六路长段：317 帧，320×192，两步，首尾源参考，16 窗",
+      "protocol_id": "v12_long_317",
+      "fps_kind": "offline_generation",
+      "fps": 6.565492183582713,
+      "fps_source": "reported v12-next.json#long.fps",
+      "frames": 317,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "seconds": 48.28274729999248,
+      "first_ready_seconds": null,
+      "peak_mib": 4043,
+      "metrics": {},
+      "comparable_group": "v12_long_protocol_only",
+      "comparability": "作者对齐路径的离线长段；与 V21 小图公平表不是同输入/版本，不作排名。",
+      "notes": "16 窗，每窗 17/20 帧，预投影、本地 Wan、两步 Euler、首尾源参考（front_references=true）；48.28 s → 6.57 FPS。",
+      "sources": [
+        "benchmarks/v12-next.json#long",
+        "docs/versions/V12.md#L19"
+      ]
+    },
+    {
+      "id": "v15_offline_two_step_original",
+      "version": "V15",
+      "title": "V15 固定提示两步：六段 222 帧，320×192，原报告 6.72 FPS",
+      "protocol_id": "v15_offline_222",
+      "fps_kind": "offline_generation",
+      "fps": 6.724084920132718,
+      "fps_source": "reported v15.json#mean.fixed_base_two.fps",
+      "frames": 222,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "seconds": null,
+      "first_ready_seconds": null,
+      "peak_mib": null,
+      "metrics": {},
+      "comparable_group": "v15_original_six_clip_aggregate",
+      "comparability": "仅 V15 原报告六段聚合；与 V21 的 teacher 单段三轮中位数（6.45 FPS）不是同一口径。",
+      "notes": "六段=3 前摄+3 跟车，各 37 帧；不含装载/上游几何/视频编码；含 VAE、DiT、取回画面与部分首次调用开销。",
+      "sources": [
+        "benchmarks/v15.json#mean.fixed_base_two",
+        "docs/versions/V15.md#L11-L21,L55"
+      ]
+    },
+    {
+      "id": "v15_offline_two_step_refs_original",
+      "version": "V15",
+      "title": "V15 固定提示两步+源参考：六段 222 帧，320×192，原报告 6.40 FPS",
+      "protocol_id": "v15_offline_222",
+      "fps_kind": "offline_generation",
+      "fps": 6.39915683325003,
+      "fps_source": "reported v15.json#mean.fixed_base_refs.fps",
+      "frames": 222,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "seconds": null,
+      "first_ready_seconds": null,
+      "peak_mib": null,
+      "metrics": {},
+      "comparable_group": "v15_original_six_clip_aggregate",
+      "comparability": "仅 V15 原报告六段聚合；V21 公平表 V15 教师行是单段品川三轮中位数 5.740 s / 6.45 FPS，不互证。",
+      "notes": "每窗加首尾源图后 6.40 FPS；V15.md 表中加参考 LPIPS 0.2129、MAE 21.80（前摄实拍留出口径，不是对官方）。",
+      "sources": [
+        "benchmarks/v15.json#mean.fixed_base_refs",
+        "docs/versions/V15.md#L11-L21,L55"
+      ]
+    },
+    {
+      "id": "v17_latest_new_images",
+      "version": "V17",
+      "title": "四路最新观测 latest：约 2.66 张新图/秒（170 张 / 63.88 s；601 观测中 431 被替换）",
+      "protocol_id": "v17_v18_live_browser",
+      "fps_kind": "online_new_images",
+      "fps": 2.661297170878347,
+      "fps_generation_hz": 2.661297170878347,
+      "fps_display_hz": 2.661297170878347,
+      "fps_source": "reported generation_hz / display_hz = count / elapsed",
+      "frames": null,
+      "resolution": null,
+      "steps": 1,
+      "seconds": 63.87862349994248,
+      "first_ready_seconds": 0.444567599974107,
+      "peak_mib": null,
+      "metrics": {
+        "samples": 601,
+        "generated": 170,
+        "shown": 170,
+        "superseded": 431,
+        "display_p95_ms": 1372.8342149726827,
+        "display_p50_ms": 368.5264333228906,
+        "first_ms": 444.567599974107
+      },
+      "comparable_group": "v17_v18_live_62s_601_observations",
+      "comparability": "在线“浏览器收到的新图/秒”口径；不能与离线生成 FPS 排名，display_hz 在预览模式含不计入扩散的预览帧。",
+      "notes": "V17 最新输入策略；generated=shown=170，display_hz=generation_hz=2.66；P95 显示回执 1372.8 ms；first_ms 444.6。",
+      "sources": [
+        "benchmarks/v17.json#latest",
+        "docs/versions/V17-V18.md#L45-L57",
+        "reports/src/history.md#L172-L178"
+      ]
+    },
+    {
+      "id": "v17_preview_refresh",
+      "version": "V17",
+      "title": "四路预览 preview：显示刷新 9.65 Hz，新扩散图仅 2.04 张/秒（127 张生成、601 次显示）",
+      "protocol_id": "v17_v18_live_browser",
+      "fps_kind": "display_refresh_incl_preview",
+      "fps": 9.647789636654448,
+      "fps_generation_hz": 2.0387176104078453,
+      "fps_display_hz": 9.647789636654448,
+      "fps_source": "reported generation_hz / display_hz = count / elapsed",
+      "frames": null,
+      "resolution": null,
+      "steps": 1,
+      "seconds": 62.29406139999628,
+      "first_ready_seconds": 0.1789772999472916,
+      "peak_mib": null,
+      "metrics": {
+        "samples": 601,
+        "generated": 127,
+        "shown": 601,
+        "superseded": 24,
+        "display_p95_ms": 78.73636662649552,
+        "display_p50_ms": 66.89052217148372,
+        "first_ms": 178.9772999472916
+      },
+      "comparable_group": "v17_v18_live_62s_601_observations",
+      "comparability": "在线“浏览器收到的新图/秒”口径；不能与离线生成 FPS 排名，display_hz 在预览模式含不计入扩散的预览帧。",
+      "notes": "高刷新主要来自不运行扩散的投影/缓存预览；不能把 9.65 Hz 当生成 FPS。P95 显示回执 78.7 ms（预览帧）。",
+      "sources": [
+        "benchmarks/v17.json#preview",
+        "docs/versions/V17-V18.md#L45-L57",
+        "reports/src/history.md#L172-L178"
+      ]
+    },
+    {
+      "id": "v18_hybrid_new_images",
+      "version": "V18",
+      "title": "四路双解码融合 hybrid：约 2.61 张新图/秒（163 张 / 62.41 s；601 观测中 438 被替换）",
+      "protocol_id": "v17_v18_live_browser",
+      "fps_kind": "online_new_images",
+      "fps": 2.611865866547048,
+      "fps_generation_hz": 2.611865866547048,
+      "fps_display_hz": 2.611865866547048,
+      "fps_source": "reported generation_hz / display_hz = count / elapsed",
+      "frames": null,
+      "resolution": null,
+      "steps": 1,
+      "seconds": 62.40749270003289,
+      "first_ready_seconds": 0.45815479999873787,
+      "peak_mib": null,
+      "metrics": {
+        "samples": 601,
+        "generated": 163,
+        "shown": 163,
+        "superseded": 438,
+        "display_p95_ms": 1318.4538522534783,
+        "display_p50_ms": 388.75139999436215,
+        "first_ms": 458.1547999987379
+      },
+      "comparable_group": "v17_v18_live_62s_601_observations",
+      "comparability": "在线“浏览器收到的新图/秒”口径；不能与离线生成 FPS 排名，display_hz 在预览模式含不计入扩散的预览帧。",
+      "notes": "V18 流式+独立双解码与投影融合；generated=shown=163，2.61 新图/秒；P95 显示回执 1318.5 ms。这是浏览器交付口径，不是离线 FPS。",
+      "sources": [
+        "benchmarks/v17.json#hybrid",
+        "docs/versions/V17-V18.md#L45-L57",
+        "reports/src/history.md#L172-L178"
+      ]
+    },
+    {
+      "id": "v17_filled_refresh",
+      "version": "V17",
+      "title": "四路补洞预览 filled：显示刷新 9.59 Hz，新扩散图仅 2.38 张/秒（149 张生成、601 次显示）",
+      "protocol_id": "v17_v18_live_browser",
+      "fps_kind": "display_refresh_incl_preview",
+      "fps": 9.587294703938747,
+      "fps_generation_hz": 2.37688337917949,
+      "fps_display_hz": 9.587294703938747,
+      "fps_source": "reported generation_hz / display_hz = count / elapsed",
+      "frames": null,
+      "resolution": null,
+      "steps": 1,
+      "seconds": 62.68713109998498,
+      "first_ready_seconds": 0.2919052999932319,
+      "peak_mib": null,
+      "metrics": {
+        "samples": 601,
+        "generated": 149,
+        "shown": 601,
+        "superseded": 2,
+        "display_p95_ms": 85.76321111629781,
+        "display_p50_ms": 73.22409999324009,
+        "first_ms": 291.9052999932319
+      },
+      "comparable_group": "v17_v18_live_62s_601_observations",
+      "comparability": "在线“浏览器收到的新图/秒”口径；不能与离线生成 FPS 排名，display_hz 在预览模式含不计入扩散的预览帧。",
+      "notes": "另一次几何预览刷新 9.59 Hz，模型只完成 2.38 次生成/秒；高刷新率不代表实时扩散。",
+      "sources": [
+        "benchmarks/v17.json#filled",
+        "docs/versions/V17-V18.md#L45-L57",
+        "reports/src/history.md#L172-L178"
+      ]
+    },
+    {
+      "id": "v19_live_new_images",
+      "version": "V19",
+      "title": "四路浏览器回放复测 hybrid：3.37 张新图/秒（211 张 / 62.63 s；601 观测，390 被替换）",
+      "protocol_id": "v19_live_browser",
+      "fps_kind": "online_new_images",
+      "fps": 3.369019779129569,
+      "fps_generation_hz": 3.369019779129569,
+      "fps_display_hz": 3.369019779129569,
+      "fps_source": "reported live19.json generation_hz/display_hz",
+      "frames": null,
+      "resolution": null,
+      "steps": 1,
+      "seconds": 62.62949279998429,
+      "first_ready_seconds": 0.4274201999651268,
+      "peak_mib": 2599.64453125,
+      "metrics": {
+        "samples": 601,
+        "generated": 211,
+        "shown": 211,
+        "superseded": 390,
+        "display_p95_ms": 423.1665888930554,
+        "display_p50_ms": 370.7339111586201,
+        "first_ms": 427.4201999651268,
+        "denoise_max_ms": 245.27
+      },
+      "comparable_group": "v19_live_62s_601_observations",
+      "comparability": "在线新图率；单次复测，不能证明长尾停顿消除；与离线 FPS 不可比。",
+      "notes": "比上次 2.61 张/秒高；回执 P95 1318→423 ms；去噪最大 245.27 ms；390/601 观测被更新请求替换。",
+      "sources": [
+        "benchmarks/live19.json",
+        "docs/versions/V19.md#L18"
+      ]
+    },
+    {
+      "id": "v20_closed_new_one_step",
+      "version": "V20",
+      "title": "三段闭环完整窗一步（PSR 12 组新头）：111 帧 / 12.306 s → 9.02 FPS，均值首帧约 2.06 s",
+      "protocol_id": "v20_closed_111",
+      "fps_kind": "offline_generation",
+      "fps": 9.020101075843202,
+      "fps_source": "derived: 111 / sum(raw route seconds)",
+      "frames": 111,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 1,
+      "seconds": 12.305848799995147,
+      "mean_seconds_per_route": 4.101949599998382,
+      "first_ready_seconds": 2.055237599997781,
+      "peak_mib": null,
+      "metrics": {},
+      "raw_route_seconds": {
+        "jp3525-front": 4.104546800022945,
+        "jp18277-front": 4.0922157999593765,
+        "jp1341": 4.109086200012825
+      },
+      "raw_route_first_seconds": {
+        "jp3525-front": 2.0530084000201896,
+        "jp18277-front": 2.0361193999415264,
+        "jp1341": 2.0765850000316277
+      },
+      "comparable_group": "v20_closed_111_three_routes_single_run",
+      "comparability": "仅 V20 闭环三路线同组（new/raw/teacher）内参考；不能与 V21 单段三轮中位数排名（V20 9.02 vs V21 8.95 看似 V20 快，是样本/设计不同）。",
+      "notes": "V20 一步正式结果（new）。3 条路线各 37 帧（17+20），两窗均一步，2 次调用/路线；每条路线单次运行；含训练路线 jp1341。",
+      "sources": [
+        "benchmarks/v20.json#closed",
+        "docs/versions/V20.md#L19-L28",
+        "reports/src/history.md#L200"
+      ]
+    },
+    {
+      "id": "v20_closed_raw_direct_one_step",
+      "version": "V20",
+      "title": "三段闭环完整窗直接一步旧头（对照）：111 帧 / 12.409 s → 8.95 FPS，均值首帧约 2.06 s",
+      "protocol_id": "v20_closed_111",
+      "fps_kind": "offline_generation",
+      "fps": 8.94516329621352,
+      "fps_source": "derived: 111 / sum(raw route seconds)",
+      "frames": 111,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 1,
+      "seconds": 12.40894059999846,
+      "mean_seconds_per_route": 4.13631353333282,
+      "first_ready_seconds": 2.0637504666810855,
+      "peak_mib": null,
+      "metrics": {},
+      "raw_route_seconds": {
+        "jp3525-front": 4.079318400006741,
+        "jp18277-front": 4.104775100015104,
+        "jp1341": 4.224847099976614
+      },
+      "raw_route_first_seconds": {
+        "jp3525-front": 2.0461915000341833,
+        "jp18277-front": 2.046977399964817,
+        "jp1341": 2.0980825000442564
+      },
+      "comparable_group": "v20_closed_111_three_routes_single_run",
+      "comparability": "仅 V20 闭环三路线同组（new/raw/teacher）内参考；不能与 V21 单段三轮中位数排名（V20 9.02 vs V21 8.95 看似 V20 快，是样本/设计不同）。",
+      "notes": "V20 报告里的对照 raw（旧一步头）；仅同表上下文，不是最终 V20。",
+      "sources": [
+        "benchmarks/v20.json#closed",
+        "docs/versions/V20.md#L19-L28",
+        "reports/src/history.md#L200"
+      ]
+    },
+    {
+      "id": "v20_closed_teacher_two_step",
+      "version": "V20",
+      "title": "三段闭环完整窗两步加参考教师：111 帧 / 17.489 s → 6.35 FPS，均值首帧约 2.98 s",
+      "protocol_id": "v20_closed_111",
+      "fps_kind": "offline_generation",
+      "fps": 6.346952196436312,
+      "fps_source": "derived: 111 / sum(raw route seconds)",
+      "frames": 111,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 2,
+      "seconds": 17.488708999939263,
+      "mean_seconds_per_route": 5.829569666646421,
+      "first_ready_seconds": 2.9772829666811353,
+      "peak_mib": null,
+      "metrics": {},
+      "raw_route_seconds": {
+        "jp3525-front": 6.012875900021754,
+        "jp18277-front": 5.812042200006545,
+        "jp1341": 5.663790899910964
+      },
+      "raw_route_first_seconds": {
+        "jp3525-front": 3.1854705000296235,
+        "jp18277-front": 2.9259786000475287,
+        "jp1341": 2.8203997999662533
+      },
+      "comparable_group": "v20_closed_111_three_routes_single_run",
+      "comparability": "仅 V20 闭环三路线同组（new/raw/teacher）内参考；不能与 V21 单段三轮中位数排名（V20 9.02 vs V21 8.95 看似 V20 快，是样本/设计不同）。",
+      "notes": "同组教师对照；2 窗各两步，4 次调用/路线。",
+      "sources": [
+        "benchmarks/v20.json#closed",
+        "docs/versions/V20.md#L19-L28",
+        "reports/src/history.md#L200"
+      ]
+    },
+    {
+      "id": "v21_one_step_fair",
+      "version": "V21",
+      "title": "V21 一步：品川 37 帧三轮中位数 4.136 s，8.95 FPS，首帧 2.077 s",
+      "protocol_id": "v21_fair_3round_median",
+      "fps_kind": "offline_generation",
+      "fps": 8.945301343917185,
+      "fps_source": "derived: 37 / median_seconds",
+      "frames": 37,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": 1,
+      "seconds": 4.136249699979089,
+      "first_ready_seconds": 2.0771862999536097,
+      "peak_mib": 3988.37939453125,
+      "metrics": {},
+      "comparable_group": "v21_fair_five_arms",
+      "fair_row_ref": "v21_one_step",
+      "comparability": "五路同口径公平表内可比；仅此表内排名。",
+      "notes": "对官方 MAE 15.98、边缘 F1 0.7950；对加参考教师 MAE 15.46、边缘 0.8084。相对官方耗时 81.49%，加速比 1.227×，但质量差很多。",
+      "sources": [
+        "benchmarks/compare21.json#times.v21",
+        "benchmarks/v21.json#cases",
+        "README.md#L11-L21",
+        "docs/versions/V21.md#L9-L19"
+      ]
+    },
+    {
+      "id": "v21_mixed_fair",
+      "version": "V21",
+      "title": "V21 首窗一步、续窗两步：品川 37 帧三轮中位数 4.922 s，7.52 FPS，首帧 2.063 s",
+      "protocol_id": "v21_fair_3round_median",
+      "fps_kind": "offline_generation",
+      "fps": 7.5175012508073245,
+      "fps_source": "derived: 37 / median_seconds",
+      "frames": 37,
+      "resolution": [
+        320,
+        192
+      ],
+      "steps": "1 then 2",
+      "seconds": 4.921848200028762,
+      "first_ready_seconds": 2.0632489999989048,
+      "peak_mib": 3988.37939453125,
+      "metrics": {},
+      "comparable_group": "v21_fair_five_arms",
+      "fair_row_ref": "v21_mixed_one_then_two",
+      "comparability": "五路同口径公平表内可比；仅此表内排名。",
+      "notes": "对官方 MAE 13.43、边缘 F1 0.8338；对加参考教师 MAE 12.37、边缘 0.8496。比 V21 一步慢 0.786 s 但更接近两步教师。",
+      "sources": [
+        "benchmarks/compare21.json#times.v21_then_teacher",
+        "benchmarks/v21.json#cases",
+        "README.md#L11-L21",
+        "docs/versions/V21.md#L9-L19"
+      ]
+    }
+  ],
+  "comparability_rules": [
+    {
+      "id": "R1",
+      "title": "跨口径不排名",
+      "rule": "只有同一协议（同场景、分辨率、种子、步数、返回方式、计时边界和预热/轮次）的数值才能相互做速度排名。V21 五行表是唯一五路同口径对照；V1、V6、V8–V15、V17–V20 的数字只能在其本组内解读，不能拼成 V1–V21 速度榜。",
+      "evidence": [
+        "fair_comparison_v21",
+        "milestones[].protocol_id/comparable_group",
+        "reports/README.md L21-L23"
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "离线吞吐与在线交付分开",
+      "rule": "offline FPS = 整段返回帧数 / 生成秒数，是按窗口批量吞吐，不是每一次新观测的响应速度。V17–V19 的“张新图/秒”是浏览器收到新生成图的交付率；preview/filled 的 display_hz 含不运行扩散的缓存/投影预览更新，不能算生成 FPS。",
+      "evidence": [
+        "benchmarks/v17.json",
+        "benchmarks/live19.json",
+        "docs/versions/V17-V18.md L45-L57"
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "计时边界逐版本不同",
+      "rule": "V1 21.57 s 仅去噪（34.50 s 含加载+编解码）；V6 含投影视频/参考编码、DiT、解码到 MP4 写入，不含加载/投影/显示；V9–V15 含编码、采样、解码、写视频或帧取回，排除加载/投影/显示；V21 含条件处理/编解码/去噪/回传内存，排除加载、采集、投影、写盘、浏览器。未对齐边界不得直接比较秒数或算加速比。",
+      "evidence": [
+        "docs/legacy.md L97-L105",
+        "docs/one_step.md L13",
+        "docs/versions/V9-V10.md L23",
+        "docs/versions/V15.md L55",
+        "docs/versions/V21.md L19"
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "对官方与对教师是两条参照系",
+      "rule": "“对官方 MAE/边缘 F1”比较的是与官方无额外源图两步输出的相似度（官方为 0 / 1.0 基准）；“对加参考教师 MAE/边缘 F1”比较的是与同样的源图、投影、提示、随机数下的 V15 两步输出（教师自身为 0 / 1.0）。15.98/0.7950 与 15.46/0.8084 不同轴，不能互称或拼接；官方 plain 没有对教师口径的数值。",
+      "evidence": [
+        "benchmarks/v21.json#reference",
+        "docs/versions/V21.md L79-L87",
+        "rvr/evaluation/v21_score.py L15-L22,L57-L60"
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "两类质量指标都是“相似度”，不是真实质量",
+      "rule": "MAE 是 0–255 RGB 平均绝对差，越低只表示越像参照的那组输出；边缘 F1 是 Canny 边缘在容许 1 像素偏移下的 F1，越高只表示轮廓越接近参照。跟车视角没有同机位实拍真值，不能写成“更接近真实/画质更好”。官方行为基准是因为它就是基准本身。",
+      "evidence": [
+        "docs/versions/V21.md L7,L79-L85",
+        "rvr/evaluation/edge_check.py L14-L32",
+        "README.md L19"
+      ]
+    },
+    {
+      "id": "R6",
+      "title": "官方行是 320×192 适配，不是原生性能",
+      "rule": "五路表的官方行用作者组件/模型/采样器并按同一小尺寸窗口适配；不是原生 832×480。official18.json 的原生归档为 jp15367-stream、832×480、37 帧 62.241 s、首帧 30.362 s（0.594 FPS），场景与尺寸不同，不计算加速比。",
+      "evidence": [
+        "README.md L19",
+        "docs/versions/V21.md L9",
+        "benchmarks/official18.json#scenes.jp15367-stream.timing.native",
+        "official_native_context"
+      ]
+    },
+    {
+      "id": "R7",
+      "title": "V20→V21 一步：12 ms 不能称稳定提速",
+      "rule": "三轮各做中位数差为 11.45 ms（−0.276%），但逐轮 V21−V20 为 −37.1、+89.3、−132.4 ms，符号翻转；首帧中位数多 5.28 ms；符号翻转置换 p=0.75、配对 t=−0.42（V21−V20，n=3，仅描述）。没有稳定提速的证据；不能据此称 V21 比 V20 快。",
+      "evidence": [
+        "benchmarks/compare21.json#times.v20/times.v21",
+        "README.md L20",
+        "docs/versions/V21.md L19",
+        "adjacent_pairs[v20_one_step__to__v21_one_step]"
+      ]
+    },
+    {
+      "id": "R8",
+      "title": "不得宣称“既更快又好”",
+      "rule": "相对官方无参考两步，V21 一步省 18.51% 耗时（1.227×）但 MAE 15.98、边缘 F1 0.7950，MAE 差距是 V15 两步的 2.38 倍；V21 混合比官方省 3.03%、比 V15 教师配置省 14.26%，但 MAE 13.43（2.00× V15）且边缘低 9.18 个百分点。V21 比 V20 只在小幅画质上改善，速度不可分辨。",
+      "evidence": [
+        "fair_comparison_v21",
+        "adjacent_pairs"
+      ]
+    },
+    {
+      "id": "R9",
+      "title": "V6 的高吞吐多为诊断变体；短窗崩坏",
+      "rule": "V6 的 12.37 FPS 是 320×192、轻量编解码+thin 的两步预览；同组原始两步只有 5.73 FPS。预览直接跳步 23.34、thin-all+跳步 28.07 是离分布诊断且存在近车消失/重影；短窗 1 latent 即使换回原 Wan+全几何仍在大片色块（3.49 FPS、第 48 帧崩坏）。“快”的数值不能当可部署成效。",
+      "evidence": [
+        "benchmarks/rtx3060.json#rows[12..35]",
+        "docs/one_step.md L26-L66",
+        "reports/src/history.md L93-L116"
+      ]
+    },
+    {
+      "id": "R10",
+      "title": "V8/V9/V10 只能同组比",
+      "rule": "8.25→8.56→24.16 FPS 与 LPIPS 0.1868→0.1508→0.1868 是 nuScenes mini 两留出场景、234 帧、320×192 同组数据；V10 的提速主要来自轻量编解码器（234 帧编解码阶段 17.27→1.51 s，DiT 9.94→8.05 s），但感知指标回到 V8 水平，只是速度候选，不是画质升级；不能与 V15/V21 或 V17–V19 比。",
+      "evidence": [
+        "benchmarks/v9-v10.json#heldout",
+        "docs/versions/V9-V10.md L9-L23"
+      ]
+    },
+    {
+      "id": "R11",
+      "title": "V17/V18/V19 是新图率，不是离线 FPS",
+      "rule": "四路 62 s、601 个观测下：latest 2.66 新图/秒、hybrid(V18) 2.61、V19 3.37；preview/filled 的显示刷新 9.65/9.59 Hz 对应的新扩散仅 2.04/2.38 张/秒（601 次显示里只有 127/149 张新生成）。这组数字反映调度/浏览器交付，不能填补 V21 的 FPS 栏。",
+      "evidence": [
+        "benchmarks/v17.json#latest/preview/hybrid/filled",
+        "benchmarks/live19.json",
+        "reports/src/history.md L172-L178"
+      ]
+    },
+    {
+      "id": "R12",
+      "title": "V20 的 9.02 FPS 与 V21 的 8.95 FPS 不在同一实验设计",
+      "rule": "V20 9.02 = 三路线 111 帧（含训练路线 jp1341）、每路线单次、闭环两窗的平均；V21 8.95 = 单站 jp1341、37 帧、三轮中位数。0.8% 的表面差不能推出 V20 更快；同站同三轮时 V21 只快 11 ms 且不稳定。",
+      "evidence": [
+        "benchmarks/v20.json#closed",
+        "benchmarks/compare21.json",
+        "docs/versions/V20.md L19-L28",
+        "reports/src/history.md L200"
+      ]
+    },
+    {
+      "id": "R13",
+      "title": "数据集重叠与真值边界",
+      "rule": "V21 的三条评测路线不参与拟合，但 jp1341 的前摄参与过 V20 拟合，另外两条前摄也曾用于 v21 之前的比较；因此是现有数据上的再评测，不是盲测。跟车视角没有实拍真值，差异不能证明物理位置正确。",
+      "evidence": [
+        "docs/versions/V21.md L81-L82",
+        "README.md L19"
+      ]
+    },
+    {
+      "id": "R14",
+      "title": "V21 单次消融计时不要与三轮中位数混用",
+      "rule": "V21.md 的首窗/续窗表和单次计时（如 V20 4.24、V21 4.14、混合 4.85 s）来自 v21.json#speed_jp1341 的单次热模型运行；README/主表与所有相对百分比只用 compare21.json 三轮中位数。",
+      "evidence": [
+        "benchmarks/v21.json#speed_jp1341",
+        "docs/versions/V21.md L23-L33",
+        "benchmarks/compare21.json"
+      ]
+    },
+    {
+      "id": "R15",
+      "title": "旧 V15 表的官方口径不同",
+      "rule": "v15.json 的 official2/空提示与旧四步权重等历史行不是 V21 的官方无参考两步（作者固定提示、本地适配）；不要混用 v15.json 的 to_official_* 数值与 V21 的 vs_plain 数值。仅把 v15.json 用于它自身的 V15 行/速度与 LPIPS 历史。",
+      "evidence": [
+        "benchmarks/v15.json#rows",
+        "docs/versions/V15.md L3-L21",
+        "docs/versions/V21.md L37-L43"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "path": "benchmarks/compare21.json",
+      "role": "V21 五路三轮原始计时与轮换顺序（times/order/device/seed/frames/resolution）",
+      "keys": [
+        "times",
+        "order",
+        "device",
+        "seed",
+        "frames",
+        "resolution"
+      ]
+    },
+    {
+      "path": "benchmarks/v21.json",
+      "role": "V21 质量原始分数（三站 first/second/all/vs_plain/right），以及单次 speed_jp1341",
+      "keys": [
+        "cases",
+        "speed_jp1341",
+        "reference",
+        "train"
+      ]
+    },
+    {
+      "path": "benchmarks/v20.json",
+      "role": "V20 完整窗闭环三路线单次计时（closed.*.new/raw/teacher）与逐窗毫秒消融 timing",
+      "keys": [
+        "closed",
+        "timing"
+      ]
+    },
+    {
+      "path": "benchmarks/official18.json",
+      "role": "官方 832×480 原生归档计时（jp15367-stream.timing.native），及 V18 分段计时",
+      "keys": [
+        "scenes.jp15367-stream.timing.native",
+        "scenes.jp1341-stream.timing.base",
+        "v18_ms"
+      ]
+    },
+    {
+      "path": "benchmarks/base15.json",
+      "role": "官方原生 832×480 归档同值（native.stream）；V15 阶段官方/参考/各臂汇总",
+      "keys": [
+        "native.stream",
+        "arms",
+        "protocol"
+      ]
+    },
+    {
+      "path": "benchmarks/rtx3060.json",
+      "role": "V6 同组 36 行原始计时/画质（57 帧，seed 42，RTX 3060）",
+      "keys": [
+        "rows[12..35]",
+        "rows[12..16]",
+        "rows[17..25]",
+        "rows[30..35]"
+      ]
+    },
+    {
+      "path": "benchmarks/v9-v10.json",
+      "role": "V8/V9/V10 nuScenes heldout 汇总（fps/first_s/lpips/mae/latent_mse/stages_s）与公开回归",
+      "keys": [
+        "heldout",
+        "metrics",
+        "public640",
+        "stress_public_train_overlap"
+      ]
+    },
+    {
+      "path": "benchmarks/v15.json",
+      "role": "V15 六段 222 帧生成 FPS 与 LPIPS/MAE（mean.fixed_base_two / fixed_base_refs）",
+      "keys": [
+        "mean.fixed_base_two",
+        "mean.fixed_base_refs",
+        "fps_scope",
+        "resolution",
+        "frames_per_clip"
+      ]
+    },
+    {
+      "path": "benchmarks/v17.json",
+      "role": "V17/V18 四路 62 s 回放 latest/preview/hybrid/filled 的生成数、显示数、新图率、刷新率、首帧和 P95",
+      "keys": [
+        "latest",
+        "preview",
+        "hybrid",
+        "filled"
+      ]
+    },
+    {
+      "path": "benchmarks/live19.json",
+      "role": "V19 四路回放复测：211 张 / 62.629 s、3.369 新图/秒、回执 P95 423 ms",
+      "keys": [
+        "generation_hz",
+        "display_hz",
+        "display_ms",
+        "model_ms",
+        "samples",
+        "generated",
+        "superseded"
+      ]
+    },
+    {
+      "path": "benchmarks/v12-next.json",
+      "role": "V12 预投影长段 317 帧 / 48.283 s / 6.565 FPS",
+      "keys": [
+        "long"
+      ]
+    },
+    {
+      "path": "benchmarks/v8-head.json",
+      "role": "V8 早先一步输出层试验（与 V9/V10 heldout 不是同一组，只作背景）",
+      "keys": [
+        "public320",
+        "public640",
+        "one_step_fitted"
+      ]
+    },
+    {
+      "path": "benchmarks/v11.json",
+      "role": "V11 逐场景增强误差/耗时；不在本报告核心速度表",
+      "keys": [
+        "scenes"
+      ]
+    },
+    {
+      "path": "README.md",
+      "role": "当前结论五路表、计时边界、V20→V21 12 ms 说明、V1–V21 大事记",
+      "lines": [
+        "11-21",
+        "35-74"
+      ]
+    },
+    {
+      "path": "docs/versions/V21.md",
+      "role": "V21 主表、首窗/续窗、单次计时与质量口径、无真值和拟合重叠说明",
+      "lines": [
+        "5-35",
+        "77-87"
+      ]
+    },
+    {
+      "path": "docs/versions/V20.md",
+      "role": "V20 完整窗闭环、111 帧 12.31 s、9.02 FPS 与训练/验证说明",
+      "lines": [
+        "11-33"
+      ]
+    },
+    {
+      "path": "docs/versions/V15.md",
+      "role": "V15 原报告 6.72/6.40 FPS、222 帧口径、原生 832×480 0.53 FPS 记录",
+      "lines": [
+        "9-21",
+        "31-33",
+        "53-55"
+      ]
+    },
+    {
+      "path": "docs/versions/V9-V10.md",
+      "role": "V8/V9/V10 同组 8.25/8.56/24.16 FPS、LPIPS 0.1868/0.1508/0.1868、计时边界、V10 提速来源",
+      "lines": [
+        "9-23"
+      ]
+    },
+    {
+      "path": "docs/versions/V8.md",
+      "role": "V8 输出层一步早先公开检查 7.89 FPS（与 heldout 表不同组，勿混用）",
+      "lines": [
+        "26-33"
+      ]
+    },
+    {
+      "path": "docs/versions/V11-V12.md",
+      "role": "V11 22.03/16.19 FPS 的原始口径与不可排名说明；V12 接入",
+      "lines": [
+        "16-19"
+      ]
+    },
+    {
+      "path": "docs/versions/V12.md",
+      "role": "V12 317 帧 48.28 s、6.57 FPS 与边界",
+      "lines": [
+        "19"
+      ]
+    },
+    {
+      "path": "docs/versions/V17-V18.md",
+      "role": "V17/V18 策略、latest/hybrid/preview/filled 定义与计时边界",
+      "lines": [
+        "7-11",
+        "45-57"
+      ]
+    },
+    {
+      "path": "docs/versions/V19.md",
+      "role": "V19 在线 3.37 新图/秒、P95 423 ms、单次复测说明",
+      "lines": [
+        "15-18"
+      ]
+    },
+    {
+      "path": "docs/legacy.md",
+      "role": "V1 832×480 17 帧两步仅去噪 21.57 s、含加载编解码 34.50 s、4 步与边界",
+      "lines": [
+        "93-105"
+      ]
+    },
+    {
+      "path": "docs/one_step.md",
+      "role": "V6 同组配置表（320/448/640、预览、跳步、短窗崩坏）、计时包含项、诊断说明",
+      "lines": [
+        "11-66"
+      ]
+    },
+    {
+      "path": "reports/src/history.md",
+      "role": "02-progress.html 的文字源：V1/V6/V9-V10/V15/V17-V21 汇总数字与口径",
+      "lines": [
+        "17-22",
+        "93-116",
+        "128-140",
+        "172-178",
+        "200"
+      ]
+    },
+    {
+      "path": "reports/src/comparison21.py",
+      "role": "README 五路表生成代码：median(seconds/first/peak)、mean(vs_plain.mae/.edge)、原生 832×480 说明",
+      "lines": [
+        "6-22",
+        "77-115"
+      ]
+    },
+    {
+      "path": "reports/src/progress21.py",
+      "role": "五路去噪调用次数 4/4/2/2/3 与中位数/37÷median 的生成代码",
+      "lines": [
+        "32-46"
+      ]
+    },
+    {
+      "path": "rvr/evaluation/v21_score.py",
+      "role": "v21.json 的度量定义：measure(abs err mean)、vs_plain、right ROI",
+      "lines": [
+        "15-22",
+        "57-60"
+      ]
+    },
+    {
+      "path": "rvr/evaluation/edge_check.py",
+      "role": "edge F1 定义：Canny(60,150,L2gradient)+3×3膨胀（1 像素容差）",
+      "lines": [
+        "14-32"
+      ]
+    },
+    {
+      "path": "reports/02-progress.html",
+      "role": "已发布的进度报告（内嵌 V21 等汇总；由 reports/src 与 benchmarks 生成）",
+      "lines": [
+        "#v21",
+        "#v6",
+        "#v17"
+      ]
+    }
+  ]
+}

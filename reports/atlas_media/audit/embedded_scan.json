@@ -1,0 +1,290 @@
+{
+  "generated_at": "2026-12-20T12:59:58+00:00",
+  "reports_scanned": [
+    "reports/02-progress.html",
+    "reports/09-base.html",
+    "reports/11-official.html",
+    "reports/12-atlas.html",
+    "reports/archive/01-realtime.html",
+    "reports/archive/03-students.html",
+    "reports/archive/04-official.html",
+    "reports/archive/05-v12.html",
+    "reports/archive/06-dmd.html",
+    "reports/archive/07-causal.html",
+    "reports/archive/08-japan.html",
+    "reports/archive/10-v16.html",
+    "reports/archive/12-v18.html",
+    "reports/archive/13-chain.html"
+  ],
+  "totals": {
+    "embedded_videos": 14,
+    "embedded_image_payloads": 16,
+    "embedded_video_payload_bytes": 38661839
+  },
+  "embedded_videos_by_caption_version": {
+    "V5": 6,
+    "V3": 1,
+    "V4": 1,
+    "V6": 4,
+    "V7": 1,
+    "V8": 1
+  },
+  "examples_mp4_count": 12,
+  "examples_mp4": [
+    "examples/v3-scale.mp4",
+    "examples/v4-rolling.mp4",
+    "examples/v5-corners.mp4",
+    "examples/v5-da3.mp4",
+    "examples/v5-depth.mp4",
+    "examples/v5-hybrid-compare.mp4",
+    "examples/v5-models.mp4",
+    "examples/v5-moge.mp4",
+    "examples/v6-speed.mp4",
+    "examples/v6-window.mp4",
+    "examples/v7-handoff.mp4",
+    "examples/v8-compare.mp4"
+  ],
+  "videos": [
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2459696,
+      "payload_bytes": 1844772,
+      "payload_is_mp4": true,
+      "payload_sha256": "4c77135f710ad3448bbae4694d12257e233eff841aa1abe118402344a9516dd6",
+      "caption": "V5 · DA3 跟车成片。白色自车为程序绘制，评估时看旁车和车道。",
+      "caption_version": "V5"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2298152,
+      "payload_bytes": 1723614,
+      "payload_is_mp4": true,
+      "payload_sha256": "83759d6fe427c0c9f3f9786b122528213a53e61351dc20e08ba43c0fcae234d5",
+      "caption": "V3 · 对比车速校正前后的黄线和银车轮廓。",
+      "caption_version": "V3"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 12875620,
+      "payload_bytes": 9656713,
+      "payload_is_mp4": true,
+      "payload_sha256": "e2b7e9e7469e566125e8048180d52188c4f540cdca42c44615d6f0be9276e017",
+      "caption": "V4 · 左边固定尺度，右边逐段更新。观察交界处和左侧白车。",
+      "caption_version": "V4"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2803980,
+      "payload_bytes": 2102984,
+      "payload_is_mp4": true,
+      "payload_sha256": "263917a19302756eff88d51422246b6a3a6e0b68772c30844c692e8eb0aeeb25",
+      "caption": "V5 · 左侧旧版，右侧修复版。下排放大画面上方两个角。",
+      "caption_version": "V5"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 1418732,
+      "payload_bytes": 1064049,
+      "payload_is_mp4": true,
+      "payload_sha256": "21995b9794e5b3bf4f1bc2aba934ec3a78f5f69cc500678b4efae82b95cfa494",
+      "caption": "V5 · 前摄观测、MoGe-3 覆盖范围和两种深度。橙色为 VDA 补充区域。",
+      "caption_version": "V5"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2721984,
+      "payload_bytes": 2041486,
+      "payload_is_mp4": true,
+      "payload_sha256": "a721dfecc5a49096eb499436b4cdfc068aa8236bef0c77c7b8454eedb17f7ca1",
+      "caption": "V5 · 固定运镜和随机种子，左边 DA3，右边 MoGe-3。",
+      "caption_version": "V5"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2758292,
+      "payload_bytes": 2068717,
+      "payload_is_mp4": true,
+      "payload_sha256": "885709789fc1894aec1cb46b5fa339a9a7fb538fdf9f8ab105c812bf6802182d",
+      "caption": "V5.1 · 对比原始 DA3 与只在静态边缘融合 MoGe-3 的版本。",
+      "caption_version": "V5"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2406392,
+      "payload_bytes": 1804794,
+      "payload_is_mp4": true,
+      "payload_sha256": "e09c24d895ad0f51c3077a7ec0832d2ad91e08baea2cac2772ff67b863792bbb",
+      "caption": "V5 · MoGe-3 跟车成片。留意路牌和车辆边缘。",
+      "caption_version": "V5"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 3888700,
+      "payload_bytes": 2916523,
+      "payload_is_mp4": true,
+      "payload_sha256": "2445c7da691c5348f475991ff21e893970cefadf5e953c3b5bd8cf0dfa81ccf6",
+      "caption": "V6 · 640 × 368。右上是两步优化版，左下是几何减半的失败案例，右下直接跳步。",
+      "caption_version": "V6"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2930956,
+      "payload_bytes": 2198216,
+      "payload_is_mp4": true,
+      "payload_sha256": "fe6dba3452e75187c8727901e89ba26fb3ccbe11ed7e0288b662f5fedcef2a71",
+      "caption": "V6 · 320 × 192。左下达到 28.07 FPS，却丢失近车。右下缩窗后出现彩色碎块。",
+      "caption_version": "V6"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2267200,
+      "payload_bytes": 1700399,
+      "payload_is_mp4": true,
+      "payload_sha256": "2dc481805fe9727e341efea7758a8c3d74a01581d1d08ed217cef7820d2678ff",
+      "caption": "V7 · 上排是生成画面，下排是几何投影。看旁车在前摄与 B 柱镜头之间的交接。",
+      "caption_version": "V7"
+    },
+    {
+      "report": "reports/02-progress.html",
+      "selector": "reports/02-progress.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 5899780,
+      "payload_bytes": 4424833,
+      "payload_is_mp4": true,
+      "payload_sha256": "4ba2351956b9eeb882581503ef52013c2a2df59652931c41874d452d4dff729f",
+      "caption": "V8 · 前半段比较近车和路边，后半段看两步、跳步与输出层拟合。",
+      "caption_version": "V8"
+    },
+    {
+      "report": "reports/archive/01-realtime.html",
+      "selector": "reports/archive/01-realtime.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 3888700,
+      "payload_bytes": 2916523,
+      "payload_is_mp4": true,
+      "payload_sha256": "2445c7da691c5348f475991ff21e893970cefadf5e953c3b5bd8cf0dfa81ccf6",
+      "caption": "V6 · 640 × 368。右上是两步优化版，左下是几何减半的失败案例，右下直接跳步。",
+      "caption_version": "V6"
+    },
+    {
+      "report": "reports/archive/01-realtime.html",
+      "selector": "reports/archive/01-realtime.html\\u003cvideo src=\"data:video/mp4;base64,...\"\\u003e",
+      "base64_chars": 2930956,
+      "payload_bytes": 2198216,
+      "payload_is_mp4": true,
+      "payload_sha256": "fe6dba3452e75187c8727901e89ba26fb3ccbe11ed7e0288b662f5fedcef2a71",
+      "caption": "V6 · 320 × 192。左下达到 28.07 FPS，却丢失近车。右下缩窗后出现彩色碎块。",
+      "caption_version": "V6"
+    }
+  ],
+  "per_report": [
+    {
+      "report": "reports/02-progress.html",
+      "bytes": 46886612,
+      "embedded_videos": 12,
+      "embedded_image_payloads": 13,
+      "video_payload_bytes": 33547100
+    },
+    {
+      "report": "reports/09-base.html",
+      "bytes": 247607,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/11-official.html",
+      "bytes": 152073,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/12-atlas.html",
+      "bytes": 307364,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/01-realtime.html",
+      "bytes": 7430230,
+      "embedded_videos": 2,
+      "embedded_image_payloads": 3,
+      "video_payload_bytes": 5114739
+    },
+    {
+      "report": "reports/archive/03-students.html",
+      "bytes": 12677,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/04-official.html",
+      "bytes": 32717,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/05-v12.html",
+      "bytes": 14377,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/06-dmd.html",
+      "bytes": 34607,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/07-causal.html",
+      "bytes": 6974,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/08-japan.html",
+      "bytes": 60991,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/10-v16.html",
+      "bytes": 26364,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/12-v18.html",
+      "bytes": 25375,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    },
+    {
+      "report": "reports/archive/13-chain.html",
+      "bytes": 96437,
+      "embedded_videos": 0,
+      "embedded_image_payloads": 0,
+      "video_payload_bytes": 0
+    }
+  ],
+  "interpretation": "Only reports/02-progress.html (12 clips) and reports/archive/01-realtime.html (2 V6 clips) contain actual embedded video payloads; the 12 in 02-progress match the 12 examples/*.mp4 public V3-V8 samples by caption. No embedded video for V1, V2 or V9-V21 was found in reports/."
+}

@@ -1,0 +1,15 @@
+Source: https://patents.google.com/patent/WO2024073741A1/en (Google Patents)
+Accessed: 2026-12-20
+Title: Simulation of viewpoint capture from environment rendered with ground truth heuristics
+Publication: WO2024073741A1, published 2024-04-04
+Filing date: 2023-09-29
+Priority date: 2022-09-30
+Assignee (DC.contributor scheme=assignee): Tesla Inc
+Named inventors (Google Patents metadata): Charles Henden, Matthew Wilson, Uday Chadha, Artem Brizitskiy, Michael Eizenberg, Prateek Vishal, David Abfall, Michael Hosticka.
+Also cited in the family table: CN120167069A; PCT/US2023/075631.
+
+Why it is only background here:
+The abstract describes a technique for generating simulated sensor data by rendering a virtual environment from selected viewpoints and
+using ground-truth heuristics. It is not a description of a 1B in-car conditional mean-flow generator or of the FSD v15
+Reality View pipeline. Patent filing (2022-09-30 priority) predates the 2026 product announcement. It shows Tesla has
+worked on synthetic-viewpoint simulation, but it cannot be used as evidence that any specific 2026 architecture is shipped.

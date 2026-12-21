@@ -1,0 +1,1084 @@
+{
+  "meta": {
+    "title": "DriveRender: Geometry-Grounded Autoregressive Generative Rendering for Driving Scenes",
+    "short_name": "DriveRender",
+    "version": "arXiv:2611.40556v3 [cs.CV], 2 Dec 2026 (paper.txt:L81)",
+    "source_text": "F:\\AgenticRobot\\DriveRender\\paper.txt",
+    "source_lines": 1642,
+    "source_pages": 20,
+    "citation_convention": "paper.txt:Lx-Ly / p.n Table N；p.n 指 PDF 物理页码；附录 p.12-p.20 对应 Supplementary 印刷页 p.1-p.9（相差 11）。",
+    "scope": "直接阅读 paper.txt 全文 1642 行：正文、参考文献与 Supplementary A-F；仅据论文文本，不访问外网、不调用外部模型 API、不运行论文代码、不把论文描述当作代码实现证据。",
+    "task": "task-5 论文 v3 逐章精读证据档",
+    "language": "zh-CN",
+    "evidence_labels": {
+      "paper_claim": "作者在正文或附录明确写出的主张或报告值",
+      "table_value": "从论文表格转录的数值（paper.txt 个别数字粘连处用同一论文 PDF 的文本层核对分列）",
+      "derived": "本档据论文数值或公式做的算术/逻辑核对，不是论文额外实验",
+      "inference": "据上下文可提出但论文未明确证实，网页或复现时应标为推断"
+    },
+    "page_map": [
+      {"page": 1, "lines": "L1-L81", "note": "标题、作者、Figure 1、摘要开头"},
+      {"page": 2, "lines": "L82-L187", "note": "摘要结尾、Sec 1、Sec 2 开头"},
+      {"page": 3, "lines": "L188-L288", "note": "Sec 2、Sec 3.1、Eq 1、Sec 3.2 开头"},
+      {"page": 4, "lines": "L289-L398", "note": "Figure 2、Eq 2、参考帧与 Plücker rays"},
+      {"page": 5, "lines": "L399-L500", "note": "Sec 3.3、Eq 3、Sec 3.4、Sec 4.1"},
+      {"page": 6, "lines": "L501-L558", "note": "Table 1、Figure 4、Sec 4.2"},
+      {"page": 7, "lines": "L559-L659", "note": "Table 2、Table 3、Figure 5、Sec 4.3、Sec 4.4 开头"},
+      {"page": 8, "lines": "L660-L754", "note": "Figure 6/7、Table 4、Table 5、结论开头"},
+      {"page": 9, "lines": "L755-L865", "note": "结论结尾、LLM 使用声明、参考文献开头"},
+      {"page": 10, "lines": "L866-L983", "note": "参考文献"},
+      {"page": 11, "lines": "L984-L1099", "note": "参考文献结尾"},
+      {"page": 12, "lines": "L1100-L1202", "note": "Supplementary p.1：A Overview、B.1 Model Architecture、Eq 4-8"},
+      {"page": 13, "lines": "L1203-L1312", "note": "Supplementary p.2：B.2 Distillation Details、Eq 9-10、C 开头"},
+      {"page": 14, "lines": "L1313-L1418", "note": "Supplementary p.3：C 结尾、Table S1、D.1、D.2"},
+      {"page": 15, "lines": "L1419-L1509", "note": "Supplementary p.4：Table S2-S4、D.3、E 开头"},
+      {"page": 16, "lines": "L1510-L1573", "note": "Supplementary p.5：E 结尾、Table S5、F.1-F.3"},
+      {"page": 17, "lines": "L1574-L1595", "note": "Supplementary p.6：Figure S1"},
+      {"page": 18, "lines": "L1596-L1616", "note": "Supplementary p.7：Figure S2"},
+      {"page": 19, "lines": "L1617-L1624", "note": "Supplementary p.8：Figure S3"},
+      {"page": 20, "lines": "L1625-L1642", "note": "Supplementary p.9：Figure S4"}
+    ]
+  },
+  "sections": [
+    {
+      "id": "abstract",
+      "title": "Abstract（摘要）",
+      "paper_lines": "L66-L92",
+      "page": "pp.1-2",
+      "summary": "针对自动驾驶 NVS：3DGS 类方法受逐场景参数估计与大视角可见性限制；视频扩散先验虽可生成未见区域，却受迭代去噪开销和自回归外观漂移困扰。作者提出几何接地的生成渲染框架 DriveRender，核心论点是来自点云投影的显式几何条件约束场景结构，从而允许激进减少去噪步数。方法由 coverage-aware warping 与 staged distillation 支撑，声称在 1-4 步去噪实现高保真、时间一致的新轨迹合成。",
+      "key_points": [
+        "提出动机：3DGS 参数估计/可见性；扩散迭代去噪成本；自回归外观漂移（L69-L79）。",
+        "核心假设：显式点云投影几何约束可支撑更激进的步数压缩（L75-L83）。",
+        "头号结果口径：1-4 denoising steps、long-horizon temporal coherence；项目页仅作线索，本档未访问（L84-L92）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "sec1",
+      "title": "Sec 1 Introduction（引言）",
+      "paper_lines": "L93-L191",
+      "page": "pp.2-3",
+      "summary": "先说明记录驾驶数据可沿新相机轨迹重用于仿真，再回顾 NeRF/3DGS 在大视角外推时多视观测不足、生成先验修复欠观测区域、以及直接几何条件视频扩散三条路线。作者指出短时、有限场景已有进展，但长时动态驾驶生成仍未解决，并归纳三项挑战。随后给出 DriveRender 的总体思路：几何条件 + 参考视频锚定外观，自回归分块延续；条件级用覆盖感知 warping 与 Plücker ray 几何感知参考，训练级用联合引导蒸馏、渐进减步与几何锚定 rollout 蒸馏。",
+      "key_points": [
+        "挑战 (1) scene fidelity：模型幻觉、几何不一致，不能忠实保存记录场景（L120-L125）。",
+        "挑战 (2) long-horizon consistency：短窗方法自回归外推会累积误差，出现外观与结构漂移（L125-L129）。",
+        "挑战 (3) rendering efficiency：高质量扩散需多步迭代，长序列成本更不可接受（L129-L133）。",
+        "互补条件：点云投影给像素级对应但多帧聚合可能冲突、单帧覆盖不足，因此 selective coverage-aware warping；投影又可能因遮挡/重建误差缺失细节，故加参考帧和共享坐标系的 Plücker rays（L145-L162）。",
+        "长时策略：利用每窗仍可从记录场景取得的几何/外观锚点，从扩展 rollout 采短连续段，以双向教师和 DMD 蒸馏学生，而无需教师处理整个历史（L163-L179）。",
+        "贡献概括为：coverage-aware geometric warping + viewpoint-aware reference conditioning；joint text-geometry guidance distillation + PSR；geometry-anchored rollout DMD；广泛实验证明 1-4 步的保真、时序一致与效率（L145-L191）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "sec2",
+      "title": "Sec 2 Related Work（相关工作）",
+      "paper_lines": "L192-L235",
+      "page": "pp.2-3",
+      "summary": "2.1 将驾驶 NVS 分为神经场/高斯重建、向重建加入生成先验、以及直接几何条件视频生成。代表工作 FreeVS/StreetCrafter 用投影 LiDAR，ReCamDriving 用 3DGS 渲染与跨轨迹监督，GEN3C 用 point-cloud cache，GeoV2V 联合 LiDAR/深度几何与源视频；作者认为这些方法尚未兼顾长时一致与高效。2.2 回顾扩散加速与自回归视频蒸馏（渐进蒸馏、引导蒸馏、一致性、DMD、teacher-student、on-policy/few-step、记忆机制与 improved AR training），指出 Helios 等通用视频生成不同：渲染具有强空间约束，但直接迁移仍会细节模糊和长 rollout 漂移，所以提出分阶段策略。",
+      "key_points": [
+        "驾驶 NVS 三类代表：重建/生成增强、LiDAR 条件 FreeVS/StreetCrafter、3DGS/点云缓存 ReCamDriving/GEN3C 等（L193-L211）。",
+        "扩散蒸馏谱系与自回归扩展（L212-L235）。",
+        "研究缺口：通用视频蒸馏不等于几何条件渲染的最优适配；本文用先保细节再适应自生成历史的 staged distillation（L224-L235）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "sec3.1",
+      "title": "Sec 3.1 Overview / Task Formulation（任务定义与框架，Eq 1）",
+      "paper_lines": "L236-L272",
+      "page": "p.3",
+      "summary": "给定记录驾驶视频 I={I_i}_{i=1}^N 和用户指定目标相机轨迹 P^tar={P_t^tar}_{t=1}^T，学生成渲染器 R_theta，使输出视频沿目标轨迹同时保留源视频几何、外观、动态；c_text 为全局文本条件。论文先以 Pi3X 从源视频估计彩色 3D 点云作为初始几何脚手架。每窗综合三类信息：与记录场景建立像素级对应的几何投影、提供外观/语义上下文的参考帧、提供时间连续性的已生成历史；窗输出写回历史供下一窗自回归使用。",
+      "key_points": [
+        "输入 I、目标轨迹 P^tar、全局文本 c_text；输出合成新视角视频 V_hat（Eq 1，L238-L249）。",
+        "目标不是纯自由场景生成，而是保持原场景 geometry / appearance / dynamics 的受控 NVR（L244-L248）。",
+        "Pi3X 初始彩色点云只在任务概览提出；附录 C 的训练数据管线另说 LiDAR 对齐深度重建，见 ambiguities[7]（L250-L252, L1290-L1294）。",
+        "每窗条件三元组：pixel-aligned projected geometry；reference video frames；previously generated frames（L257-L265）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "sec3.2",
+      "title": "Sec 3.2 Geometric Condition Construction（几何条件构造，Eq 2）",
+      "paper_lines": "L273-L398",
+      "page": "pp.3-4",
+      "summary": "问题：直接聚合多源帧点云会因几何重建误差与跨帧对齐误差产生冲突观测、鬼影；只投影时间最近一帧无冲突但大轨迹偏移下未覆盖区域过大。Coverage-aware warping 先投影时间最近源帧得初始 G_t 和有效性 M_t，再逐个加入额外源帧，仅把尚未覆盖的像素替换成新投影，并在每次投影后更新 M_t。运动物体只保留时间对应帧的动态点，其他帧仅静态点。几何投影虽给像素对应，但遮挡和重建误差使它不完整/碎片化并丢失外观与语义，于是再加记录视频参考帧；不同视角的参考不直接对齐，故给每个 reference token 添加由相机内参和位姿算出的 Plücker ray embedding，与目标视角射线同一坐标系，投影至隐藏空间后在每个 transformer block 的 self-attention 前加到 token 特征。",
+      "key_points": [
+        "Eq 2 的初始帧是 temporally closest source frame；M 覆盖为 1 的旧像素被保留，只填补 (1-M) 的未覆盖区域，之后更新 M（L356-L366）。",
+        "初始最近源帧投影得到 G_t 与 M_t；多帧的作用是逐步补洞而非平均/叠加融合（L357-L366）。",
+        "动态点只来自 temporally corresponding frame；其他帧只用静态点，避免运动拖影（L368-L371；训练数据配置 L1294-L1297）。",
+        "参考条件动机：投影可因 occlusion/reconstruction errors 不完整、碎片化，参考帧给完整外观/语义证据（L372-L386）。",
+        "Plücker ray 由 camera intrinsics + pose 计算，与 target-view rays 同坐标系，经投影映到 hidden feature space，并在每个 transformer block 的自注意力前加到 token 上（L387-L397）。正文未展开 Plücker 的分量公式。",
+        "RoPE 参考位置是结构化的占位坐标，不是捕获时刻；参考自己的视点由 camera embeddings 表示（B.1，L1191-L1201）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "sec3.3",
+      "title": "Sec 3.3 Few-Step Distillation（联合文本/几何引导蒸馏与 PSR，Eq 3、Eq 9）",
+      "paper_lines": "L400-L433；补充 L1208-L1248、L1350-L1361",
+      "page": "p.5、pp.12-14",
+      "summary": "先做联合文本与几何引导蒸馏：冻结教师 ψ 在同一噪声目标与时间步评估 full、去文本、去几何三种条件，历史上下文都保留；去几何指移除 projected geometry、camera information、reference images 的几何相关条件。按 Eq 3 将文本 CFG 方向与几何 CFG 方向分别加权，并蒸馏到只接收 full 条件的学生，学生用预测速度与 guided teacher 的 MSE，教师不更新。再做 PSR：逐步把采样预算减半，从前一阶段权重初始化、前模型冻结为教师；学生在相同条件与 GT 历史下用一次更新匹配教师两次更新，Eq 9 给目标速度，嵌套采样表保证区间端点重合。附录 B.2 列出完整 32→16→8→4→2→1；附录 C 只明确给 32/16/8/4 每阶段 1000 步、联合训练 800 步、lr 5e-6。",
+      "key_points": [
+        "Eq 3 两个方向：文本引导 = full - geometry-only；几何引导 = full - text-only；不是同一个 residual（L414-L421）。",
+        "v_base 是 geometry-only 与 text-only 的 α 加权凸组合，α=w_text/(w_text+w_g)；文本权越大，赋予 geometry-only 的基准权重越大（L418-L420）。",
+        "联合引导权重为 w_text=2.0、w_g=1.5，故 α=2/3.5=4/7（L1351-L1353；算术核对）。",
+        "三评估→学生单次评估；教师同一 noisy target/timestep/历史（L1208-L1222）。",
+        "PSR 每阶段：前一模型成 frozen teacher；学生由其权重初始化；相同场景条件和 GT histories；M-step student 模拟 2M-step teacher 的两步净位移（L423-L433, L1223-L1248）。",
+        "Eq 9：v*_j=(z^{τ_j}-z^T_{j,2})/(σ_{τ_j}-σ_{τ_{j+1}})，MSE 回归；嵌套 schedules 的 interval endpoints 重合（L1229-L1248）。",
+        "附录 C：joint guidance 800 步，PSR 32/16/8/4 各阶段 1000 步，lr 5×10^-6；2→1 的额外训练量未写明，见 ambiguities[0]（L1350-L1361；L1223-L1225）。"
+      ],
+      "evidence_level": "paper_claim + derived"
+    },
+    {
+      "id": "sec3.4",
+      "title": "Sec 3.4 Autoregressive Rollout Distillation（几何锚定 rollout DMD，Eq 10）",
+      "paper_lines": "L434-L468；补充 L1249-L1285、L1362-L1385",
+      "page": "p.5、pp.12-14",
+      "summary": "自回归误差累积源于当前窗依赖先前生成帧。与开放视频不同，驾驶 NVS 每窗持续收到由记录场景独立派生的 geometry/reference 条件，可作为锚点，不必让教师处理完整 rollout。做法：学生先生成扩展 rollout，每窗把生成 latent 回填历史；从中随机取 S=3 个连续窗（每窗 5 latent，共 15 latent）拼为一段。学生顺序生成，冻结双向教师看整段及相应几何、参考、前置生成历史做联合监督。按 DMD，以学生输出训练的辅助去噪器 φ 与教师 ψ 的预测之差形成更新方向 g_DMD（Eq 10，按样本内 latent 元素均值归一化），学生朝停止梯度的目标 z~-g_DMD 做 MSE；辅助去噪器用 detached student outputs 单独 flow-matching 训练，教师冻结。生成历史窗间 detach；每次 rollout 采一个 exit step并在各窗共享，用其 clean-latent 估计作窗输出；仅被监督窗的 exit-step evaluations 保梯度。",
+      "key_points": [
+        "S=3 consecutive windows；3×5=15 latent；随机采自 extended autoregressive rollout，暴露自身累积误差（L448-L468, L1249-L1253）。",
+        "教师 ψ：冻结、bidirectional、联合处理整段；辅助去噪器 φ：单独训练于 detached student outputs，使用 flow-matching objective；两者不是同一角色（L1254-L1278）。",
+        "Eq 10 分子 ẑ_φ-ẑ_ψ，分母为样本内 latent 元素 mean(|z~-ẑ_ψ|) 的标量；g_DMD 是更新方向，学生目标为 detached z~-g_DMD（L1266-L1277）。",
+        "生成 histories 窗间 detach；只保留 supervised windows 的 exit-step evaluation 梯度，不回传整条 AR 历史（L1279-L1285）。",
+        "rollout 蒸馏 400 步，generator 与辅助去噪器 AdamW lr 2×10^-6；辅助去噪器先 warm-up 200 步，之后每个 generator update 配 5 次辅助更新（L1362-L1385）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "sec4.1",
+      "title": "Sec 4.1 Experiment Settings（实现与比较对象）",
+      "paper_lines": "L469-L500",
+      "page": "p.5",
+      "summary": "基于 Wan2.1-T2V-1.3B 与 Wan2.1-T2V-14B。训练窗/历史/参考配置在正文概述，细节见附录 C。基线七种：优化类 EmerNeRF、Street Gaussians；扩散类 Difix3D+、FreeVS、StreetCrafter、GEN3C、ReCamDriving。WOD test split 取20个场景，横移1m/3m，短期约5s、长期约15s；指标分视觉质量 FID/FVD/IQ 与一致性 NTA-IoU/NTL-IoU/CLIP-V。",
+      "key_points": [
+        "两尺度 Wan2.1-T2V 基座；384p 20k步后480p 10k步（L471-L479, L1322-L1335）。",
+        "基线与各自代表机制（L481-L494）。",
+        "WOD 20 scenes，test split；short50 frames≈5s，long152 frames≈15s；±1m/±3m（L495-L500, Table 1 p.6）。",
+        "指标定义与来源：FID/FVD/IQ；NTA-IoU/NTL-IoU 按 DriveDreamer4D；CLIP-V 按 ReCamDriving（L536-L544）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "sec4.2",
+      "title": "Sec 4.2 Novel View Synthesis Quality（WOD 质量与效率，Table 1、Table 2、Fig 4）",
+      "paper_lines": "L480-L605",
+      "page": "pp.5-7",
+      "summary": "Table 1 报告 WOD 20场景 short50/long152帧、±1/±3m下七基线与 Ours 的6项指标。作者总评 most metrics，明确承认 ReCamDriving 在 short±3m FVD更低但计算重且长时不可扩展，Difix3D+ 经逐帧精修在某处 NTL-IoU 略高；正文另说明 ReCamDriving 因固定时间位置嵌入无法超出原支持窗而省略 long 行。Table 2 在121帧(12s)、单 NVIDIA H20、排除VAE enc/dec下比参数、每窗NFE、时间、FID/FVD：1.3B两NFE优于FreeVS两指标且FID优于/ FVD接近StreetCrafter，约33×快；1.3B四NFE两指标胜全部基线；1.3B一步也优于GEN3C两指标；14B四NFE获得表内最佳FID/FVD。Fig 4 定性称±3m下道路标线更清晰、车道边界更连贯。",
+      "key_points": [
+        "Table 1 Ours 的 FID/FVD/IQ/NTA/NTL/CLIP 与 Table S2 '14B, Distilled 4 NFE' 全部相同，支持把 Table 1 Ours 读作14B四步；Table 1 本身只写 Ours（L520, L531；L1420-L1436）。",
+        "Table 1 中 Ours 并非每格最佳：short±1 NTL=52.88 < Difix3D+ 52.92；short±3 FVD=466.40 > ReCamDriving 374.28；long±3 NTA=0.563 < Difix3D+ 0.571 且 NTL=51.32 < 51.40。最后一项 NTA 正文未单独承认。",
+        "Table 2 的121帧/12s与 WOD Table 1 的50/152帧不同；时间不含 VAE；NFE 把 CFG 分支分别计数（L560-L565）。",
+        "Table 2 核心数：Ours-1.3B 2 NFE 25.00s/FID16.84/FVD159.86；4 NFE 46.74s/15.78/147.46；Ours-14B 4 NFE 269.94s/14.88/135.89（L567-L576）。",
+        "33×核对：824.61/25.00=32.98；但FVD159.86略差于StreetCrafter153.34，原文措辞是 comparable FVD（L579-L583）。",
+        "定性 Fig 4 为作者视觉主张，非用户研究或可复算数值（L588-L605）。"
+      ],
+      "evidence_level": "paper_claim + table_value + derived"
+    },
+    {
+      "id": "sec4.3",
+      "title": "Sec 4.3 Long-Horizon Comparison（内部55s，Table 3、Fig 5）",
+      "paper_lines": "L606-L654；补充 D.3 L1463-L1501",
+      "page": "pp.7,14-15",
+      "summary": "现有扩散 NVS 多不针对长时，作者选长时驾驶视频方法 HorizonDrive（scheduled rollout recovery + teacher rollout DMD）与 Epona（解耦时间动态建模与视觉生成、预测轨迹并合成）为基线。内部数据集15条独立前视序列，左/右横移2m再回原轨迹，生成55s；所有生成模型均用预训练 checkpoint，未在内部数据训练或微调；FID/FVD排除起始10帧。Table 3 Ours(14B)在左/右两轨迹都大幅低于两基线。Fig 5定性看5/20/41/55s结构和细节保持。D.3 另报告公开 nuScenes 18s定量，见实验节。",
+      "key_points": [
+        "内部55s、15前视序列、Left/Right 2m shift-return、排除最初10帧；所有生成模型未用内部数据训练/微调（L635-L642）。",
+        "Table 3 Ours(14B)：左 FID23.08/FVD112.74，右 FID24.67/FVD125.97；两轨迹均优于 Epona、HorizonDrive（L612-L617）。",
+        "长时主要定量证据55s为private internal；不要与附录F的60s纯定性或nuScenes18s混写（L1543-L1572；L1463-L1501）。"
+      ],
+      "evidence_level": "paper_claim + table_value"
+    },
+    {
+      "id": "sec4.4",
+      "title": "Sec 4.4 Ablation Study（参考条件 Table 4；蒸馏策略 Table 5；Fig 6/7）",
+      "paper_lines": "L655-L750",
+      "page": "pp.7-8",
+      "summary": "Table 4：去参考帧 Disabled 比 Enabled 的 FID/FVD显著差、CLIP-V与NTL低，作者归因于参考帧补外观和场景信息。Table 5：在17个更难的 WOD场景、随机3-4m横移、评前114和190帧，比较初始化（CD Init vs After PSR）、rollout采样（Extended vs Prefix）、DMD监督（Joint vs Window-wise/无）。完整方法 PSR+Extended+Joint 六项指标最好。文中明确：以CD Init替换初始化而保留 extended+joint 会使FVD/CLIP/NTA变差；只在初始三窗 prefix 训练虽改善 After PSR，但不如完整；Window-wise DMD虽提高FVD/CLIP却降低NTA；联合三窗监督相对window-wise三项全升；完整方法CLIP随时间下降更小。Fig 6称PSR低步比CD Init清晰且FID低，Fig 7为WOD策略定性。",
+      "key_points": [
+        "Table 4 Enabled vs Disabled：FID32.23 vs68.32；FVD377.57 vs669.03；CLIP-V91.23 vs83.59；NTL73.75 vs63.72（L699-L702）。",
+        "Table 5 evaluation：17 challenging WOD scenes，random shifts3-4m，114/190 frames；prefix=仅初始三窗 rollout，extended=包含prefix之后的段；joint=DMD联合监督连续三窗（L718-L734）。",
+        "非单调证据：Window-wise 的 NTA 在114帧=0.415 < Prefix-only0.422；190帧=0.473 < Prefix-only0.477，同时其FVD更低、CLIP更高（L730-L737）。",
+        "最终 Ours PSR+Extended+Joint：114帧 FVD595.76/CLIP88.09/NTA0.430；190帧 FVD420.15/CLIP87.16/NTA0.478，为表内最佳（L734-L745）。",
+        "Table 5没有写明模型尺度/checkpoint；Fig 6/7只给曲线或样例，无可复算原始数据（L689-L696, L718-L723）。"
+      ],
+      "evidence_level": "paper_claim + table_value + derived"
+    },
+    {
+      "id": "sec5",
+      "title": "Sec 5 Conclusion、Sec 6 LLM Usage Statement",
+      "paper_lines": "L751-L774",
+      "page": "pp.8-9",
+      "summary": "结论概括：coverage-aware point-cloud warping + viewpoint-aware reference conditioning 将生成锚定在记录环境，抑制几何幻觉并保留大视角位移细节；joint guidance distillation + geometry-anchored rollout supervision 支持1-4步低漂移连续自回归；作者声称在保真、时序一致、推理效率上优于重建和生成基线，是面向驾驶仿真的可扩展方案。Sec 6 声明作者仅用 ChatGPT 帮助英文语言编辑/语法修正，修订被作者检查并负责。",
+      "key_points": [
+        "结论属于作者自述；正文 Table 1/Table 2 的例外、Table S2 的保真-效率取舍见 critical_takeaways（L751-L769）。",
+        "LLM仅用于稿件语言润色声明，不提供方法或实验证据（L770-L774）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "suppA",
+      "title": "Supplementary A Overview",
+      "paper_lines": "L1104-L1119",
+      "page": "p.12 / Supp p.1",
+      "summary": "补充材料组织说明：B 模型结构与蒸馏；C 数据整理与训练配置；D 额外定量基线比较；E 额外消融；F 定性可视化。",
+      "key_points": ["确认 B-F 各附录的角色（L1109-L1119）。"],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "suppB1",
+      "title": "Supplementary B.1 Model Architecture（Eq 4-8）",
+      "paper_lines": "L1121-L1201",
+      "page": "p.12 / Supp p.1",
+      "summary": "模型=frozen causal video VAE + text encoder + pretrained video DiT。窗k接收 h_k(history)、z_k^τ(noisy target)、g_k(projected geometry)、r_k(posed reference images) 四流，patchify 后 Eq4 拼接 token；history/target/geometry 用不同 patch embeddings，reference 共用 history embedding，每张参考独立VAE编码成1个latent frame。render-validity mask 与 motion mask 嵌入后加到 geometry tokens；joint self-attn跨四流、cross-attn注入文本；只对 z_k^τ预测速度并更新，条件 latent 去噪中固定。窗后 Eq5 只保留最近 L_h 个生成/历史 latent，直接作下一窗context不解码重编码。streaming 用两个独立 causal VAE caches（几何编码、生成解码）；首帧→1 latent，其后每4帧→1；空解码cache首块 L_z latent→4L_z-3帧，以后每满块→4L_z帧。式6-8为三维RoPE坐标，目标与几何同坐标；参考位置为合成 temporal coordinate，Δ_b=8,Δ_r=4。",
+      "key_points": [
+        "四流及patch embedding共享规则：history,target,geometry各自独立；reference共享history；参考逐张独立VAE编码为一帧（L1122-L1137）。",
+        "mask只加到 geometry tokens；joint self-attn与text cross-attn；只更新 noisy target latent（L1136-L1143）。",
+        "Eq5 history tail；生成 latent 直接回用，不 decode→re-encode（L1144-L1157）。",
+        "causal VAE 两个 cache；首块4L_z-3，后续4L_z视频帧（L1158-L1169）；L_z=5时17/20帧为算术推论。",
+        "RoPE：history (i,u,v)；target/geometry同为(H_k+j,u,v)故相对偏移0；ref=(H_k+L_z+Δ_b+mΔ_r,u,v)，Δ_b=8,Δ_r=4；参考时间坐标不是实际capture timestamp（L1170-L1201）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "suppB2",
+      "title": "Supplementary B.2 Distillation Details（Eq 9-10）",
+      "paper_lines": "L1204-L1285",
+      "page": "p.13 / Supp p.2",
+      "summary": "给出联合引导的三种 frozen teacher评估和 MSE学生目标；PSR完整链、样本区间、两次教师去噪到z^T_{j,2}、Eq9速度目标与嵌套schedule；rollout DMD的15-latent segment、教师/辅助去噪器角色、Eq10归一化方向、detached学生目标、辅助flow-matching与history detach、共享exit step梯度。",
+      "key_points": [
+        "联合引导三配置共同 noisy target/timestep且保留历史；几何相关=cg包括projected geometry、camera info、reference images；学生只学full条件（L1208-L1222）。",
+        "PSR链32→16→8→4→2→1，非只到32→1的笼统描述；每级前模型冻结，学生由其实例化；同条件/GT histories（L1223-L1228）。",
+        "Eq9 v*=(z^{τ_j}-z^T_{j,2})/(σ_{τ_j}-σ_{τ_{j+1}})；目标复现两次教师净位移，端点重合由nested schedules保证（L1229-L1248）。",
+        "DMD：S=3连续窗→15 latent；teacher ψ与aux φ都接收同条件；Eq10方向用样本内latent元素均值归一化；student target detached；φ训练于detached student outputs；ψ冻结（L1249-L1278）。",
+        "窗间history detach；一rollout一exit step共享；clean-latent estimate输出；仅exit-step evalu保留梯度（L1279-L1285）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "suppC",
+      "title": "Supplementary C Implementation Details（数据、增强、监督与三阶段训练）",
+      "paper_lines": "L1286-L1385",
+      "page": "pp.13-14 / Supp pp.2-3",
+      "summary": "798 Waymo + 700 nuScenes + 97 PandaSet训练序列，用Waymo全5相机、另两数据全6相机。由对齐LiDAR预测深度重建稠密点云并用标定/位姿转到共享世界坐标；静态聚合current+至多5 preceding，动态只current。训练对来源二：随机采样8个camera-local水平平移候选±1..±4m，对位移视点render→有效像素反投影3D→再投影回原相机（double reprojection），原RGB为监督；跨相机则在前向三相机间重投影重建点云，以对应目标相机RGB监督。所有视频480×832并配内参/位姿/validity mask/dynamic mask。Qwen3-VL-8B-Instruct为每源相机序列生成短/详两描述，训练随机选一，共78,876 augmented video sequences。监督训练 teacher forcing三窗，每窗5 latent、3历史latent、2参考；平均三窗 flow-matching；冻结text encoder/VAE只优化DiT，AdamW lr1e-5/wd0.01；384×672 20k步→480×832 10k步。详列 dropouts/noise。蒸馏800步 w=2.0/1.5；PSR 32/16/8/4各1000步、lr5e-6；rollout400步 lr2e-6、aux warmup200后每generator update五次aux。",
+      "key_points": [
+        "数据规模与全相机；总augmented78,876；短/详描述随机采样；Qwen3-VL-8B-Instruct（L1287-L1321）。",
+        "静态current+最多5 preceding、动态current；double reprojection与前三前向相机cross-camera；480×832 masks（L1290-L1317）。",
+        "监督配置全部精确值见 training_config；主文384p/480p在此具体化为384×672/480×832（L1322-L1349, L473-L479）。",
+        "蒸馏三个预算/优化器/步数/权重见 training_config；PSR 2→1预算缺口单独列 ambiguities[0]（L1350-L1385）。"
+      ],
+      "evidence_level": "paper_claim"
+    },
+    {
+      "id": "suppD1",
+      "title": "Supplementary D.1 Camera Trajectory Accuracy（Table S1）",
+      "paper_lines": "L1392-L1410",
+      "page": "p.14 / Supp p.3",
+      "summary": "在WOD生成视频上用 MegaSaM + 已知内参估相机位姿；50与152帧分别处理；各视频估计/目标轨迹相对各自首帧表达并评余帧。RErr为对应旋转平均测地距离（度），TErr为对应相机中心平均欧氏距离（米、不做scale fitting）。Ours在所有比较的长度×横移下RErr/TErr最低；152帧±1m相对每指标最佳基线降RErr38.9%、TErr12.0%，±3m降33.3%、16.1%。ReCamDriving只评50帧，因不支持152。",
+      "key_points": [
+        "评估不是直接读设定轨迹，而是从生成视频用MegaSaM估计位姿；指标定义L1393-L1402。",
+        "Ours short±1 RErr0.323°/TErr7.601m；short±3 0.460°/7.886m；long±1 0.491°/25.109m；long±3 0.592°/22.764m（L1371-L1383）。",
+        "四个相对下降与表内算术一致（见 arithmetic_checks）；只说明相对被列基线与该估计器，不是绝对传感器级校正保证（L1403-L1410）。"
+      ],
+      "evidence_level": "paper_claim + table_value + derived"
+    },
+    {
+      "id": "suppD2",
+      "title": "Supplementary D.2 Novel-View Synthesis on synthetic dataset（XLD，Table S3）",
+      "paper_lines": "L1411-L1462",
+      "page": "pp.14-15 / Supp pp.3-4",
+      "summary": "不做fine-tuning在合成XLD数据上测试；与Instant-NGP、NeRFacto、3DGS、GaussianPro等优化重建类比GT目标视图PSNR/LPIPS。Ours在1/2/4m三偏移都最高PSNR/最低LPIPS：PSNR25.56/23.74/21.86；LPIPS0.211/0.223/0.265。相对各偏移最强基线，PSNR增2.07/1.37/0.91dB；LPIPS相对降32.8%/41.2%/35.7%。作者称偏移越大性能下降但优势保持。",
+      "key_points": [
+        "合成XLD，不做dataset-specific fine-tuning；PSNR/LPIPS对GT target-view images（L1411-L1416, L1448-L1454）。",
+        "完整Table S3见experiments；四基线+Ours三偏移（L1454-L1462）。",
+        "PSNR差值与LPIPS相对降幅经核对与原文一致（L1439-L1445）；未报告本表Ours模型尺度/步数。"
+      ],
+      "evidence_level": "paper_claim + table_value + derived"
+    },
+    {
+      "id": "suppD3",
+      "title": "Supplementary D.3 Long-Horizon Comparison（nuScenes 18s，Table S4、Fig S1）",
+      "paper_lines": "L1463-L1501；图注 L1591-L1594",
+      "page": "pp.15,17 / Supp pp.4,6",
+      "summary": "为在公开数据、不同横移下检验相对Epona/HorizonDrive的长期优势，用nuScenes validation中20个held-out场景的前视视频，46个scene–trajectory pairs，四种操作：左/右横移1m或3m后回原轨迹；三者同对生成18s。Epona/Horizon用release的nuScenes-trained checkpoints与native conditioning interfaces。以记录源视角视频作reference distribution，对单帧算FID、对18s rollout非重叠clips算FVD。Ours四类FID/FVD最低；偏移从1到3m时相对Horizon的FVD优势缩小，FID优势仍显著。Fig S1末帧仍可辨前车与路旁建筑。",
+      "key_points": [
+        "20 held-out nuScenes val scenes，46 pairs；left组7/right组16 scenes，覆盖20 distinct；18s（L1464-L1479, L1493-L1497）。",
+        "Table S4 Ours四类FID/FVD：L1 23.48/320.26；L3 33.68/574.95；R1 18.13/292.67；R3 24.82/430.70（L1497-L1501）。",
+        "论文明确Epona/Horizon使用nuScenes-trained released checkpoints；对DriveRender本表checkpoint及是否额外nuScenes微调未重述（L1475-L1477；C称训练含700 nuScenes序列L1287-L1290）。",
+        "Fig S1为定性，nuScenes定量只到18s（L1591-L1594）。"
+      ],
+      "evidence_level": "paper_claim + table_value"
+    },
+    {
+      "id": "suppE",
+      "title": "Supplementary E Additional Ablations（Table S2采样预算、Table S5引导权）",
+      "paper_lines": "L1502-L1542",
+      "page": "pp.15-16 / Supp pp.4-5",
+      "summary": "S2比较14B未蒸馏150 NFE与蒸馏4/2/1 NFE。150→4为37.5×降NFE；±3m下4 NFE在50帧FID接近未蒸馏(35.84 vs35.42)，152帧FID更好(20.17 vs21.23)；4 NFE在全部四个设置是蒸馏变体中FID/FVD最低；2/1 NFE两指标恶化。作者称两者IQ与NTL-IoU都高于150NFE参考，1 NFE最高；表值核对：1NFE两项在四设置均高于参考且最高，2NFE的IQ全高但long±3m NTL=51.34<51.40是作者总括的一处轻微例外。S5比较Stage1引导公式：Text CFG(3.0,-)只放大文本残差但保留几何输入；Joint权重(1,2),(2,1),(2,1.5)。Ours(2.0,1.5)Waymo/nuScenes FVD368.83/187.69最低，CLIP-V91.26/90.31改善。正文声称相对Text CFG降FVD39.8%/33.5%/34.9%(Waymo/nuScenes/ArgoVerse2)，但Table S5只列Waymo与nuScenes。",
+      "key_points": [
+        "S2 14B, WOD, NFE/normalized；蒸馏4、2、1相对undistilled fidelity存在取舍，原文自己报告FVD/FID多数设置变差、但IQ/NTL多数改善（L1420-L1438, L1504-L1519）。",
+        "37.5×=150/4；1 NFE在四设置均IQ/NTL最高；作者称2/1均高过参考，但2NFE long±3m NTL=51.34<51.40，只有1NFE的无例外版本成立（L1506-L1519；表值核对）。",
+        "S5 Waymo TextCFG FVD612.38/CLIP88.02 → Ours368.83/91.26；nuScenes282.33/87.62 →187.69/90.31（L1537-L1542）。",
+        "ArgoVerse2的34.9%只出现在正文L1527-L1528，表中无对应数字，不能独立核验（L1534-L1542）。"
+      ],
+      "evidence_level": "paper_claim + table_value + derived"
+    },
+    {
+      "id": "suppF",
+      "title": "Supplementary F Additional Visualizations（S1-S4）",
+      "paper_lines": "L1543-L1572；图注 L1591-L1594、L1612-L1615、L1622-L1623、L1640-L1641",
+      "page": "pp.16-20 / Supp pp.5-9",
+      "summary": "F.1 与所有基线在两条最多20s轨迹的start/mid/end比较：SCENE013作者称本方法车道线连续、前车轮廓清楚；SCENE047称树影保持，部分基线路面亮斑/条纹；Fig S2标部分基线Unsupported。F.2 Fig S3四个驾驶场景同3m横移，称1步在车道线、车轮廓、路旁树方面与4步视觉相近；未说明数据集/量化。F.3 仅用内部驾驶数据60s序列，Fig S4四个场景（接近信号交叉口、弯路、分隔高速、临停车辆城市街），作者称抽样帧仍遵循改变的道路布局并保留护栏/停车队列等特征，得出可保持60s空间结构的定性倾向。无60s公开定量表或用户评测。",
+      "key_points": [
+        "F.1/F.2是定性样例与作者观察，非统计结果（L1544-L1560）。",
+        "F.3 60s只来自 internal driving dataset 四场景定性（L1561-L1572, L1640-L1641）。",
+        "定量长时证据边界：WOD到152帧≈15s；内部到55s；nuScenes到18s；60s仅定性内部（L495-L500,L635-L642,L1493-L1501,L1561-L1572）。"
+      ],
+      "evidence_level": "paper_claim + qualitative_only"
+    }
+  ],
+  "contributions": [
+    {
+      "id": "C1",
+      "title": "互补的场景锚定：coverage-aware point-cloud warping + 几何感知参考条件",
+      "paper_lines": "L145-L162, L273-L398",
+      "detail": "只填补未覆盖像素的投影条件缓解多帧冲突与单帧空洞；参考帧经 Plücker rays/相机嵌入对齐条件生成，以补投影缺失的纹理和语义。"
+    },
+    {
+      "id": "C2",
+      "title": "联合文本-几何引导蒸馏与渐进减步",
+      "paper_lines": "L163-L168, L400-L433, L1208-L1248",
+      "detail": "把分开的文本与几何 guidance directions 组合后蒸馏进单次评估的全条件学生，再以两教师步匹配一学生步逐级降预算，最终用于1-4步推理。"
+    },
+    {
+      "id": "C3",
+      "title": "Geometry-anchored autoregressive rollout DMD",
+      "paper_lines": "L168-L179, L434-L468, L1249-L1285",
+      "detail": "用记录场景派生的持续几何/参考锚点，允许只监督自生成扩展rollout的S=3连续窗片段，以双向教师 vs 辅助去噪器差训练AR学生并截断历史梯度。"
+    },
+    {
+      "id": "C4",
+      "title": "多数据集经验验证：保真、时序、效率",
+      "paper_lines": "L180-L191, L480-L750, L1386-L1572",
+      "detail": "主结果WOD、内部55s，附nuScenes18s、WOD相机轨迹、合成XLD及一系列消融；结论是总体优势而非每格SOTA，详见 critical_takeaways。"
+    }
+  ],
+  "equations": [
+    {
+      "id": "Eq1",
+      "paper_lines": "L238-L249 / p.3 Sec 3.1",
+      "latex": "\\widehat{V}=\\mathcal{R}_{\\theta}\\left(I,P^{\\mathrm{tar}},c_{\\mathrm{text}}\\right)",
+      "meaning": "任务：给定记录视频、目标相机轨迹和全局文本，生成沿新轨迹且保留原场景几何/外观/动态的视角视频。",
+      "variables": {
+        "I": "记录驾驶视频 {I_i}_{i=1}^N，提供场景内容与几何/外观/动态依据",
+        "P^tar": "用户指定的目标相机轨迹 {P_t^tar}_{t=1}^T",
+        "c_text": "全局文本条件",
+        "\\mathcal{R}_\\theta": "待学习的生成渲染器，参数 θ",
+        "\\widehat{V}": "合成的目标轨迹新视角视频",
+        "N, T": "源视频帧数与目标轨迹时序长度；正文用它们作集合指标，不表示两者相等"
+      },
+      "notes": "公式本身不显式写点云变量；点云由 I 先经 Pi3X 估计得到（L250-L252）。"
+    },
+    {
+      "id": "Eq2",
+      "paper_lines": "L356-L366 / p.4 Sec 3.2",
+      "latex": "G_t\\leftarrow M_t\\odot G_t+(1-M_t)\\odot W_{i\\to t}",
+      "meaning": "Coverage-aware warping：在当前 G_t 已覆盖处保留原值，仅在尚未覆盖处填入新源帧 i 到目标 t 的投影；每次后更新 M_t。",
+      "variables": {
+        "G_t": "目标视角 t 的 warp 图像/几何条件缓冲",
+        "M_t": "当前有效性/覆盖 mask；论文称 validity mask，未说明二值或软值",
+        "W_{i\\to t}": "源帧 i 的点云投到目标视角产生的候选 warped 图像",
+        "\\odot": "逐像素乘；1-M_t 为未覆盖处",
+        "i,t": "源帧索引、目标视角/帧索引",
+        "\\leftarrow": "逐步原位更新；初始 G_t,M_t 由 temporally closest source frame 的一次投影给出"
+      },
+      "notes": "新增帧只填补未覆盖像素；mask 每轮更新（L357-L366）。动态点仅时间对应帧，其他帧只静态点（L368-L371）。"
+    },
+    {
+      "id": "Eq3",
+      "paper_lines": "L414-L422 / p.5 Sec 3.3；补充 L1208-L1222",
+      "latex": "\\widehat{v}_{\\psi}=v_{\\mathrm{base}}+w_{\\mathrm{text}}\\big[v_{\\psi}(c_{\\mathrm{text}},c_g)-v_{\\psi}(\\varnothing,c_g)\\big]+w_g\\big[v_{\\psi}(c_{\\mathrm{text}},c_g)-v_{\\psi}(c_{\\mathrm{text}},\\varnothing)\\big]",
+      "latex_aux": [
+        "v_{\\mathrm{base}}=\\alpha v_{\\psi}(\\varnothing,c_g)+(1-\\alpha)v_{\\psi}(c_{\\mathrm{text}},\\varnothing)",
+        "\\alpha=\\frac{w_{\\mathrm{text}}}{w_{\\mathrm{text}}+w_g}"
+      ],
+      "meaning": "冻结教师的联合 text+geometry guided velocity：full 对 geometry-only 的差形成文本引导、对 text-only 的差形成几何引导；基准是两者去一条件预测按 α 的混合。学生只接 full 条件，回归该速度。",
+      "variables": {
+        "\\widehat{v}_{\\psi}": "冻结教师合成后的 guided velocity 预测",
+        "v_{\\psi}": "冻结视频扩散教师的速度预测（flow velocity）",
+        "c_text": "文本条件",
+        "c_g": "geometry-related conditions：projected geometry、camera information、reference images（L1213-L1215）",
+        "\\varnothing": "该槽位条件移除；去文本=∅,c_g；去几何=c_text,∅（不是数值零）",
+        "w_text": "文本引导权；Stage 1训练=2.0",
+        "w_g": "几何引导权；Stage 1训练=1.5",
+        "\\alpha": "w_text/(w_text+w_g)；实验权下=4/7",
+        "v_base": "α·geometry-only预测 +(1−α)·text-only预测"
+      },
+      "notes": "文本 residual 符号是 [full − vψ(∅,c_g)]；几何 residual 是 [full − vψ(c_text,∅)]。三评估共享 noisy target/timestep 且保留 history。学生为全条件，MSE(pred velocity, guided teacher)（L1216-L1222）。"
+    },
+    {
+      "id": "Eq4",
+      "paper_lines": "L1122-L1143 / p.12 Supp p.1 B.1",
+      "latex": "X_k^{\\tau}=[H_k;Z_k^{\\tau};G_k;R_k]",
+      "meaning": "窗 k 的四路 token 拼接输入：近期历史、噪声目标块、几何投影、带位姿参考。",
+      "variables": {
+        "h_k": "输入 latent 历史的近期流（正文小写）",
+        "H_k": "history token 流（Eq4大写，勿与 B.1 RoPE 的 H_k 历史帧数混淆）",
+        "z_k^{\\tau}": "扩散时间步 τ 的噪声目标块 latent（token流记 Z_k^τ）",
+        "g_k / G_k": "投影几何 latent 流",
+        "r_k / R_k": "posed reference images token流；每张参考独立VAE为1 latent frame",
+        "X_k^{\\tau}": "patchify 后拼接的 DiT 输入 token 序列",
+        "k, \\tau": "自回归窗索引、扩散时间步"
+      },
+      "notes": "history/target/geometry 各用独立patch embedding，references共享history embedding；validity与motion mask嵌入并加到geometry tokens；joint self-attention跨四流、cross-attention注入文本；只更新z_k^τ（L1133-L1143）。"
+    },
+    {
+      "id": "Eq5",
+      "paper_lines": "L1144-L1157 / p.12 Supp p.1 B.1",
+      "latex": "h_{k+1}=\\operatorname{Tail}_{L_h}\\left([h_k;\\widehat{z}_k]\\right)",
+      "meaning": "一窗生成后把 clean latent chunk 接到历史末尾，只保留最新 L_h 帧（不足则全留）作为下一窗历史。",
+      "variables": {
+        "h_k, h_{k+1}": "窗 k 输入历史、窗 k 输出后的下一窗历史",
+        "\\widehat{z}_k": "窗 k 去噪得到的 clean generated latent chunk",
+        "L_h": "保留的历史 latent 帧数；训练配置使用3",
+        "Tail_{L_h}": "取末尾最多 L_h 个 latent frames 的算子"
+      },
+      "notes": "生成 latents 直接作为后续 context，不经过解码再编码（L1153-L1157）。"
+    },
+    {
+      "id": "Eq6",
+      "paper_lines": "L1170-L1178 / p.12 Supp p.1 B.1",
+      "latex": "p_k^{\\mathrm{hist}}(i,u,v)=(i,u,v)",
+      "meaning": "历史 token 的三维RoPE坐标：latent帧零基索引 i 与空间patch(u,v)。",
+      "variables": {"p_k^{hist}": "历史流位置坐标", "i": "零基历史 latent frame 索引", "u,v": "空间 patch 二维坐标", "H_k": "窗k可用历史latent帧数量，出现在Eq7-8"}
+    },
+    {
+      "id": "Eq7",
+      "paper_lines": "L1179-L1190 / p.12 Supp p.1 B.1",
+      "latex": "p_k^{\\mathrm{tgt}}(j,u,v)=p_k^{\\mathrm{geo}}(j,u,v)=(H_k+j,u,v)",
+      "meaning": "目标和几何 token 共享坐标、时间起点紧接已存在历史；同帧同patch的相对RoPE偏移为0，提供对齐先验。",
+      "variables": {"H_k": "窗k历史latent帧数（非大写token流）", "j": "窗内 latent frame 零基索引", "p_k^{tgt},p_k^{geo}": "目标/几何流位置坐标"},
+      "notes": "两流仍靠不同输入特征与独立patch embedding区分（L1188-L1190）。"
+    },
+    {
+      "id": "Eq8",
+      "paper_lines": "L1191-L1201 / p.12 Supp p.1 B.1",
+      "latex": "p_k^{\\mathrm{ref}}(m,u,v)=(H_k+L_z+\\Delta_b+m\\Delta_r,u,v)",
+      "meaning": "参考m的合成时间位置：位于视频上下文之后，基础间隔 Δ_b、逐参考间隔 Δ_r；是索引位置不是参考帧实际捕获时间。",
+      "variables": {"m": "参考图像索引；原文未另行说明是否从0起，零基仅总述于L1175", "L_z": "每窗 latent frames 数；配置=5", "\\Delta_b": "参考与视频上下文的间隔，设为8", "\\Delta_r": "相邻参考位置间隔，设为4", "H_k": "历史latent帧数"},
+      "notes": "参考视点由各自 camera embeddings 表达（L1199-L1201）。按m零基则两参考时间坐标为H_k+L_z+8、H_k+L_z+12；m起点是推断。"
+    },
+    {
+      "id": "Eq9",
+      "paper_lines": "L1229-L1248 / p.13 Supp p.2 B.2",
+      "latex": "v_j^{*}=\\frac{z^{\\tau_j}-z^{T}_{j,2}}{\\sigma_{\\tau_j}-\\sigma_{\\tau_{j+1}}}",
+      "meaning": "PSR目标速度：一次学生更新应当产生教师两次去噪更新的净位移；用首尾latent差除对应噪声水平差当回归目标。",
+      "variables": {
+        "v_j^{*}": "学生单步的目标速度",
+        "[\\tau_j,\\tau_{j+1}]": "从学生采样schedule取的区间",
+        "z^{\\tau_j}": "GT target latent 在该区间起点噪声水平下加噪得到的latent",
+        "z^{T}_{j,2}": "教师从z^{τ_j}起在该区间执行两次去噪更新后的latent（T表teacher，j,2表样本j两步）",
+        "\\sigma_{\\tau}": "噪声水平noise level；分母为该区间首尾σ之差",
+        "j": "训练样本索引，不是自回归窗号"
+      },
+      "notes": "最小化MSE(v_student,v*_j)；teacher/student用嵌套schedule，区间端点重合（L1233-L1248）。"
+    },
+    {
+      "id": "Eq10",
+      "paper_lines": "L1266-L1278 / p.13 Supp p.2 B.2",
+      "latex": "g_{\\mathrm{DMD}}=\\frac{\\widehat{z}_{\\phi}-\\widehat{z}_{\\psi}}{\\operatorname{mean}\\left(\\left|\\widetilde{z}-\\widehat{z}_{\\psi}\\right|\\right)}",
+      "meaning": "归一化 DMD 更新方向：辅助去噪器φ预测减冻结双向教师ψ预测，以样本内 latent 元素的 teacher residual 绝对值均值缩放；学生朝 detached z~-g_DMD 做MSE。",
+      "variables": {
+        "g_DMD": "归一化分布匹配蒸馏更新方向（差向量）",
+        "\\psi": "冻结的 bidirectional teacher，纯去噪器角色，教师预测clean latent ẑ_ψ",
+        "\\phi": "auxiliary denoiser，学生输出上单独用flow-matching训练，预测clean latent ẑ_φ",
+        "\\widetilde{z}": "S个连续窗拼接成的latent段（15 latent frames）之记号；B.2称对其加噪后两网络联合处理",
+        "\\widehat{z}_{\\psi},\\widehat{z}_{\\phi}": "教师、辅助去噪器对同一噪声段的 clean-latent 预测",
+        "mean": "在每个sample内部的latent elements上取均值，得标量归一化因子"
+      },
+      "notes": "学生回归目标为detached(\\widetilde z−g_DMD)，非直接回归教师输出；辅助φ用detached student outputs与flow-matching独立更新（L1274-L1278）。"
+    }
+  ],
+  "architecture": {
+    "summary": "冻结的 causal video VAE + text encoder + 可训练 pretrained video diffusion transformer（Wan2.1-T2V-1.3B/14B）。每窗并行四流 token 化后做联合自注意力，文本经交叉注意力；模型只预测目标 latent 的速度，历史/几何/参考/文本条件固定。",
+    "paper_lines": "L1121-L1201, L1322-L1349",
+    "backbone": [
+      {"name": "Wan2.1-T2V-1.3B", "paper_lines": "L471-L473"},
+      {"name": "Wan2.1-T2V-14B", "paper_lines": "L471-L473"},
+      {"name": "DiT [25,37]", "paper_lines": "L1123-L1124"}
+    ],
+    "components": [
+      {"name": "causal video VAE", "trainable": false, "role": "编码目标/历史/参考与几何视频；流式有独立几何编码cache与生成解码cache", "paper_lines": "L1122-L1124, L1158-L1169"},
+      {"name": "text encoder", "trainable": false, "role": "文本条件经cross-attention入DiT", "paper_lines": "L1139, L1330-L1332"},
+      {"name": "video diffusion transformer", "trainable": true, "role": "输入四流联合self-attention，预测目标latent的速度场", "paper_lines": "L1122-L1143, L1331-L1332"}
+    ],
+    "token_streams": [
+      {"symbol": "H_k", "name": "recent history", "input_latent": "h_k", "patch_embedding": "independent history embedding", "conditioning": "clean GT during supervised teacher forcing; generated latents in rollout/inference", "paper_lines": "L1124-L1135, L1324-L1329"},
+      {"symbol": "Z_k^tau", "name": "noisy target chunk", "input_latent": "z_k^tau", "patch_embedding": "independent target embedding", "conditioning": "only updated by sampler", "paper_lines": "L1124-L1143"},
+      {"symbol": "G_k", "name": "projected geometry", "input_latent": "g_k", "patch_embedding": "independent geometry embedding", "conditioning": "render-validity and motion masks embedded and added to geometry tokens", "paper_lines": "L1126-L1138"},
+      {"symbol": "R_k", "name": "posed reference images", "input_latent": "r_k", "patch_embedding": "shares history embedding", "conditioning": "each reference independently VAE-encoded to one latent frame; Plucker rays added before self-attention in each block; camera embeddings encode viewpoints", "paper_lines": "L390-L397, L1133-L1137, L1191-L1201"}
+    ],
+    "conditioning_injection": {
+      "joint_self_attention": "integrates four streams",
+      "cross_attention": "text conditioning",
+      "geometry_masks": "rendering-validity and motion masks embedded, added to geometry tokens",
+      "reference_rays": "Plucker ray embedding from intrinsics/pose in shared target coordinate system, projected to hidden space, added to token features before self-attention in each transformer block",
+      "reference_pose": "camera embeddings encode each reference viewpoint; RoPE ref positions only synthetic temporal slots",
+      "paper_lines": "L389-L397, L1136-L1140, L1191-L1201"
+    },
+    "autoregressive_state": {
+      "chunk_latent_frames": 5,
+      "history_latent_frames": 3,
+      "reference_images": 2,
+      "update": "h_(k+1)=Tail_3([h_k; zhat_k]); latents directly fed as context without decoding/re-encoding",
+      "paper_lines": "L1144-L1157, L1324-L1327"
+    },
+    "vae_frame_accounting": {
+      "encoder_rule": "first video frame -> 1 latent frame; every following group of 4 video frames -> 1 more latent frame",
+      "decoder_empty_cache_first_chunk_latents": "L_z",
+      "decoder_empty_cache_first_chunk_video_frames": "4L_z-3",
+      "decoder_retained_cache_later_full_chunk_video_frames": "4L_z",
+      "with_Lz_5_example": {"first_chunk_video_frames": 17, "later_full_chunk_video_frames": 20},
+      "paper_lines": "L1158-L1169",
+      "caveat": "17/20为将L_z=5代入的算术推论；论文未用该式推导50/121/152等评测帧数如何切窗、补尾或丢弃。"
+    },
+    "positional_encoding": {
+      "type": "structured 3D RoPE (rotary positional embedding)",
+      "coordinate_order": "(temporal, spatial patch u, spatial patch v)",
+      "history": "(i,u,v)",
+      "target_and_geometry": "(H_k+j,u,v)",
+      "reference": "(H_k+L_z+Delta_b+m*Delta_r,u,v)",
+      "Delta_b": 8,
+      "Delta_r": 4,
+      "meaning_of_H_k": "number of historical latent frames available in window k (do not confuse with token stream H_k)",
+      "paper_lines": "L1170-L1201"
+    },
+    "diagram": {
+      "nodes": [
+        {"id": "input_video", "label": "记录视频 I", "kind": "input"},
+        {"id": "target_traj", "label": "目标轨迹 P^tar", "kind": "input"},
+        {"id": "text", "label": "全局文本 c_text", "kind": "input"},
+        {"id": "geometry_build", "label": "几何重建/多源覆盖感知投影", "kind": "process"},
+        {"id": "refs", "label": "参考帧 r_k + Plücker rays + camera embeddings", "kind": "condition"},
+        {"id": "history", "label": "近期历史 h_k（至多3 latent frames）", "kind": "state"},
+        {"id": "target", "label": "噪声目标 z_k^τ（5 latent frames/窗）", "kind": "latent"},
+        {"id": "concat", "label": "Patchify + 拼接 X_k^τ=[H_k;Z_k^τ;G_k;R_k]", "kind": "process"},
+        {"id": "dit", "label": "DiT：四流joint self-attn + 文本cross-attn + 3D RoPE", "kind": "model"},
+        {"id": "velocity", "label": "目标latent速度场 v", "kind": "output"},
+        {"id": "sampler", "label": "少量步数采样，只更新z_k^τ", "kind": "process"},
+        {"id": "clean", "label": "clean latent chunk ẑ_k", "kind": "latent"},
+        {"id": "tail", "label": "h_(k+1)=Tail_3([h_k;ẑ_k])", "kind": "state"}
+      ],
+      "edges": [
+        {"from": "input_video", "to": "geometry_build", "label": "Pi3X / 重建与位姿"},
+        {"from": "target_traj", "to": "geometry_build", "label": "目标视角"},
+        {"from": "geometry_build", "to": "concat", "label": "G_k + validity/motion masks"},
+        {"from": "input_video", "to": "refs", "label": "选2参考帧"},
+        {"from": "refs", "to": "concat", "label": "R_k (reference patch embedding=history)"},
+        {"from": "history", "to": "concat", "label": "H_k"},
+        {"from": "target", "to": "concat", "label": "Z_k^τ"},
+        {"from": "text", "to": "dit", "label": "cross-attention"},
+        {"from": "concat", "to": "dit", "label": "joint self-attention"},
+        {"from": "dit", "to": "velocity", "label": "predict target velocity"},
+        {"from": "velocity", "to": "sampler", "label": "integrate"},
+        {"from": "sampler", "to": "clean", "label": "denoise target"},
+        {"from": "clean", "to": "tail", "label": "append chunk"},
+        {"from": "tail", "to": "history", "label": "next window; latents not re-encoded"}
+      ]
+    },
+    "training_pipeline_diagram": [
+      {"stage": 0, "id": "supervised", "label": "监督 flow-matching warm-start", "model": "Wan2.1-T2V-1.3B / 14B DiT", "key": "3窗×5 latent；clean GT history teacher forcing；384×672 20k→480×832 10k", "paper_lines": "L1322-L1349"},
+      {"stage": 1, "id": "joint_guidance_kd", "label": "联合文本+几何引导蒸馏", "key": "frozen teacher 3 evals → fully-conditioned single-eval student；w=(2.0,1.5)，800步，lr5e-6", "paper_lines": "L414-L422, L1208-L1222, L1350-L1360"},
+      {"stage": 2, "id": "psr", "label": "渐进步数压缩 PSR", "key": "32→16→8→4→2→1；two teacher updates→one student update velocity MSE；C列32/16/8/4各1000步；2→1量未明", "paper_lines": "L1223-L1248, L1353-L1361"},
+      {"stage": 3, "id": "rollout_dmd", "label": "几何锚定 rollout DMD", "key": "student AR rollout→sample S=3 consecutive windows=15 latents；frozen bidirectional teacher ψ + auxiliary φ；Eq10；detach histories/exit-step gradient；400步，lr2e-6，aux warmup200后5:1更新", "paper_lines": "L448-L468, L1249-L1285, L1362-L1385"}
+    ]
+  },
+  "training_config": {
+    "paper_lines": "L1286-L1385（C）；辅以 L473-L479, L1208-L1285",
+    "data": {
+      "training_sequences": {"Waymo": 798, "nuScenes": 700, "PandaSet": 97, "sum": 1595},
+      "cameras": {"Waymo": "all five cameras", "nuScenes": "all six cameras", "PandaSet": "all six cameras"},
+      "source_camera_sequence_slots_derived": 8772,
+      "augmented_video_sequences_reported": 78876,
+      "count_check": "798×5+700×6+97×6=8772；78876÷8772=8.9918，并非整数倍，差72；论文只给总数，未解释哪些序列/相机/增广产生此总数。",
+      "point_cloud_construction": "reconstructed dense point clouds from predicted depth aligned to LiDAR measurements; transformed into shared world coordinate system using camera calibration and poses",
+      "static_history": "current frame + up to five preceding frames",
+      "dynamic_policy": "only current frame; avoids motion trails",
+      "paper_lines": "L1287-L1297"
+    },
+    "text_descriptions": {
+      "generator": "Qwen3-VL-8B-Instruct",
+      "content": "a short description and a detailed description for each source camera sequence",
+      "training_sampling": "randomly choose one of the two during training",
+      "paper_lines": "L1317-L1321"
+    },
+    "training_pairs": [
+      {
+        "name": "horizontal trajectory perturbation + double reprojection",
+        "offsets_m": [-4, -3, -2, -1, 1, 2, 3, 4],
+        "description": "randomly sample camera-local horizontal translations from eight candidates {±1,±2,±3,±4}m and apply to recorded camera trajectories; render reconstructed geometry from shifted viewpoints; back-project valid rendered pixels to 3D; reproject into original camera views",
+        "output": "geometric conditioning videos with viewpoint-dependent missing regions and rendering artifacts; original RGB videos aligned supervision",
+        "paper_lines": "L1298-L1308"
+      },
+      {
+        "name": "cross-camera training pairs",
+        "description": "reproject reconstructed point clouds between the three front-facing cameras; RGB videos of corresponding target cameras as supervision",
+        "detail_limit": "未列出三个前向相机在各数据集的具体编号/内参选择规则",
+        "paper_lines": "L1308-L1312"
+      }
+    ],
+    "video_processing": {
+      "all_videos_resolution_as_printed": "480×832",
+      "paired_metadata": ["camera intrinsics", "camera-to-world poses", "rendering-validity masks", "dynamic-region masks"],
+      "paper_lines": "L1313-L1317"
+    },
+    "supervised_training": {
+      "model_scale": ["1.3B", "14B"],
+      "windows_sampled": 3,
+      "consecutive": true,
+      "video_latent_frames_per_window": 5,
+      "history_latent_frames": 3,
+      "reference_images": 2,
+      "history_scheme": "teacher forcing with clean ground-truth history for subsequent windows",
+      "loss": "average flow-matching loss across all three windows",
+      "frozen_modules": ["text encoder", "VAE"],
+      "optimizer": "AdamW",
+      "learning_rate": 0.00001,
+      "weight_decay": 0.01,
+      "schedule": [
+        {"resolution_as_printed": "384×672", "steps": 20000, "gpu_or_epoch": "先训；未给epoch/batch"},
+        {"resolution_as_printed": "480×832", "steps": 10000, "gpu_or_epoch": "再微调；未给epoch/batch"}
+      ],
+      "paper_lines": "L1322-L1335"
+    },
+    "condition_dropout_and_noising": {
+      "text_prompt": {"probability": 0.2, "mode": "replace dropped prompt with empty string", "independent": true},
+      "rendered_pointcloud_condition": {"probability": 0.2, "mode": "substitute dropped point-cloud latents with Gaussian noise alongside cleared masks", "independent": true},
+      "camera_conditioning": {"probability": 0.2, "mode": "zero out dropped camera embeddings", "independent": true},
+      "references": {"probability": 0.15, "scope": "two reference images jointly omitted per window"},
+      "first_window_history": {"init": "construct history by replicating initial frame", "noise_probability": 0.8, "mode": "replace it with Gaussian noise", "paper_lines": "L1344-L1347", "ambiguity": "'it'在提取文本中指代略含混；按上下文是将复制的初始帧历史替换为高斯噪声，具体噪声分布/幅度未报。"},
+      "pointcloud_latent_perturbation": {"probability": 0.5, "noise_interpolation_coefficient": 0.1, "paper_lines": "L1347-L1349", "ambiguity": "论文只写using a noise interpolation coefficient of0.1，未写插值公式及是全部几何latent还是部分。"},
+      "paper_lines": "L1335-L1349"
+    },
+    "distillation": [
+      {
+        "stage": "joint_text_geometry_guidance_distillation",
+        "teacher": "frozen pretrained/conditioned teacher",
+        "student_inputs": "fully conditioned; single network evaluation per step",
+        "loss": "MSE between student predicted velocity and guided teacher prediction Eq3",
+        "w_text": 2.0,
+        "w_g": 1.5,
+        "alpha_derived": "2/(2+1.5)=4/7≈0.5714286",
+        "steps": 800,
+        "learning_rate": 0.000005,
+        "learning_rate_note": "joint guidance distillation and progressive distillation adopt lr5×10^-6; optimizer named AdamW explicitly for supervised and rollout, not separately re-specified for this paragraph",
+        "history": "ground-truth history conditioning retained",
+        "dropout": "same first-window history and reference dropout probabilities as supervised training explicitly stated; whether text/geometry/camera0.2 also applied at these stages not separately listed in this sentence",
+        "paper_lines": "L1208-L1222, L1350-L1361"
+      },
+      {
+        "stage": "progressive_step_reduction_PSR",
+        "chain_full": [32, 16, 8, 4, 2, 1],
+        "teacher_student_rule": "preceding model frozen as teacher; student initialized from its weights; student single update reproduces net displacement of two teacher updates",
+        "conditions": "same scene conditions and ground-truth histories",
+        "objective": "MSE(predicted velocity, v*_j Eq9); nested schedules endpoints coincide",
+        "learning_rate": 0.000005,
+        "explicit_1000_step_budgets": [
+          {"listed_budget": 32, "steps": 1000},
+          {"listed_budget": 16, "steps": 1000},
+          {"listed_budget": 8, "steps": 1000},
+          {"listed_budget": 4, "steps": 1000}
+        ],
+        "reported_chain_vs_budgets": "B.2列32→16→8→4→2→1；C写across32,16,8,4 steps for1,000 steps per stage且学生由preceding checkpoint初始化、匹配frozen teacher两步。2→1阶段的训练量未明确；1-step最终学生是否沿用1000步不能从文本确认。",
+        "history": "ground-truth history conditioning retained",
+        "dropout": "same first-window history and reference dropout probabilities as supervised explicitly; other drop rates at PSR not separately restated",
+        "paper_lines": "L423-L433, L1223-L1248, L1353-L1361"
+      },
+      {
+        "stage": "geometry_anchored_rollout_DMD",
+        "steps": 400,
+        "learning_rate": 0.000002,
+        "optimizer": "AdamW",
+        "optimized_modules": ["autoregressive student generator", "auxiliary denoiser φ"],
+        "auxiliary_warmup_steps": 200,
+        "auxiliary_updates_per_generator_update": 5,
+        "teacher": "frozen bidirectional teacher ψ; jointly processes entire selected segment",
+        "history": "student-generated autoregressive histories",
+        "sampled_windows_S": 3,
+        "sampled_windows_consecutive": true,
+        "concatenated_segment_latents": 15,
+        "teacher_aux_conditions": "geometry projections aligned to target views, posed reference images, preceding generated history; same conditioning inputs for both networks",
+        "auxiliary_training": "separately on detached student outputs using flow-matching objective",
+        "dmd_direction": "Eq10",
+        "student_loss": "MSE surrogate toward detached target z~ - g_DMD",
+        "gradient_control": "generated histories detached between windows; one denoising exit step per rollout shared across windows; clean-latent estimate is window output; only exit-step evaluations of supervised windows retain gradients",
+        "paper_lines": "L1249-L1285, L1362-L1385"
+      }
+    ],
+    "not_reported_in_training": [
+      "完整flow-matching噪声表/时间采样分布、损失加权或范数细节",
+      "监督训练batch size、每步/总GPU数、总GPU小时、精度、随机种子与重复次数",
+      "优化器betas/eps、梯度裁剪、EMA/权重平均、学习率scheduler",
+      "geometry latent的patchify核/stride/channel、VAE下采样空间比例、DiT hidden dim/layer/head数",
+      "点云latent noise interpolation的具体公式",
+      "rollout扩展总窗数、从哪些rollout位置抽S=3窗的分布、exit-step采样分布",
+      "joint guidance/PSR是否保留0.2文本/点云/相机dropout及0.5点云扰动或仅保留0.15参考与首窗history",
+      "辅助去噪器的网络结构/初始化（是否复制教师）及是否需要单独推理预算"
+    ]
+  },
+  "experiments": [
+    {
+      "id": "Table1",
+      "title": "WOD 短期/长期、±1m/±3m 的 NVS 质量与一致性",
+      "paper_lines": "L502-L531 / p.6 Table 1",
+      "caption_summary": "WOD；short50 frames / long152 frames；all compared methods within each setting best & second-best highlighted；ReCamDriving long results omitted。",
+      "columns": [
+        {"key": "FID", "direction": "lower"},
+        {"key": "FVD", "direction": "lower"},
+        {"key": "IQ", "direction": "higher"},
+        {"key": "NTA", "direction": "higher", "metric": "NTA-IoU"},
+        {"key": "NTL", "direction": "higher", "metric": "NTL-IoU"},
+        {"key": "CLIP_V", "direction": "higher"}
+      ],
+      "blocks": [
+        {
+          "sequence": "Short (50 frames)", "frames": 50, "shift": "±1m",
+          "rows": [
+            {"method": "EmerNeRF", "family": "optimization", "FID": 33.19, "FVD": 283.63, "IQ": 52.94, "NTA": 0.442, "NTL": 51.09, "CLIP_V": 94.07},
+            {"method": "Street Gaussians", "family": "optimization", "FID": 42.48, "FVD": 561.24, "IQ": 63.03, "NTA": 0.537, "NTL": 49.86, "CLIP_V": 91.23},
+            {"method": "FreeVS", "family": "diffusion", "FID": 31.72, "FVD": 321.50, "IQ": 61.58, "NTA": 0.537, "NTL": 52.62, "CLIP_V": 89.22},
+            {"method": "StreetCrafter", "family": "diffusion", "FID": 30.00, "FVD": 273.87, "IQ": 59.90, "NTA": 0.557, "NTL": 52.26, "CLIP_V": 92.31},
+            {"method": "Difix3D+", "family": "diffusion", "FID": 29.63, "FVD": 314.67, "IQ": 70.10, "NTA": 0.560, "NTL": 52.92, "CLIP_V": 91.31},
+            {"method": "GEN3C", "family": "diffusion", "FID": 46.55, "FVD": 488.37, "IQ": 55.39, "NTA": 0.380, "NTL": 50.71, "CLIP_V": 90.93},
+            {"method": "ReCamDriving", "family": "diffusion", "FID": 26.62, "FVD": 245.95, "IQ": 65.94, "NTA": 0.548, "NTL": 52.54, "CLIP_V": 94.34},
+            {"method": "Ours", "family": "diffusion", "FID": 23.85, "FVD": 230.74, "IQ": 70.25, "NTA": 0.562, "NTL": 52.88, "CLIP_V": 94.73}
+          ]
+        },
+        {
+          "sequence": "Short (50 frames)", "frames": 50, "shift": "±3m",
+          "rows": [
+            {"method": "EmerNeRF", "family": "optimization", "FID": 48.64, "FVD": 598.81, "IQ": 49.78, "NTA": 0.348, "NTL": 50.43, "CLIP_V": 91.33},
+            {"method": "Street Gaussians", "family": "optimization", "FID": 92.38, "FVD": 1115.65, "IQ": 60.95, "NTA": 0.483, "NTL": 48.35, "CLIP_V": 85.13},
+            {"method": "FreeVS", "family": "diffusion", "FID": 41.29, "FVD": 556.97, "IQ": 61.97, "NTA": 0.522, "NTL": 52.62, "CLIP_V": 86.96},
+            {"method": "StreetCrafter", "family": "diffusion", "FID": 41.64, "FVD": 522.34, "IQ": 60.24, "NTA": 0.501, "NTL": 52.39, "CLIP_V": 90.02},
+            {"method": "Difix3D+", "family": "diffusion", "FID": 41.05, "FVD": 542.90, "IQ": 69.70, "NTA": 0.525, "NTL": 52.71, "CLIP_V": 89.39},
+            {"method": "GEN3C", "family": "diffusion", "FID": 59.47, "FVD": 683.10, "IQ": 54.93, "NTA": 0.276, "NTL": 49.46, "CLIP_V": 89.21},
+            {"method": "ReCamDriving", "family": "diffusion", "FID": 37.01, "FVD": 374.28, "IQ": 66.04, "NTA": 0.524, "NTL": 51.30, "CLIP_V": 92.01},
+            {"method": "Ours", "family": "diffusion", "FID": 35.84, "FVD": 466.40, "IQ": 70.27, "NTA": 0.526, "NTL": 52.84, "CLIP_V": 92.58}
+          ]
+        },
+        {
+          "sequence": "Long (152 frames)", "frames": 152, "shift": "±1m",
+          "missing_methods": [{"method": "ReCamDriving", "reason": "fixed temporal positional embeddings prevent beyond supported temporal window; Table1 omits long rows (L547-L550; Table S1 caption L1369-L1370)"}],
+          "rows": [
+            {"method": "EmerNeRF", "family": "optimization", "FID": 20.38, "FVD": 178.23, "IQ": 52.92, "NTA": 0.499, "NTL": 49.82, "CLIP_V": 94.41},
+            {"method": "Street Gaussians", "family": "optimization", "FID": 23.87, "FVD": 351.25, "IQ": 62.27, "NTA": 0.557, "NTL": 49.06, "CLIP_V": 92.19},
+            {"method": "FreeVS", "family": "diffusion", "FID": 19.23, "FVD": 161.55, "IQ": 60.60, "NTA": 0.577, "NTL": 51.07, "CLIP_V": 89.05},
+            {"method": "StreetCrafter", "family": "diffusion", "FID": 18.25, "FVD": 143.09, "IQ": 59.54, "NTA": 0.593, "NTL": 50.86, "CLIP_V": 92.43},
+            {"method": "Difix3D+", "family": "diffusion", "FID": 17.84, "FVD": 156.29, "IQ": 69.08, "NTA": 0.592, "NTL": 51.23, "CLIP_V": 91.66},
+            {"method": "GEN3C", "family": "diffusion", "FID": 34.96, "FVD": 409.12, "IQ": 56.41, "NTA": 0.438, "NTL": 49.81, "CLIP_V": 90.73},
+            {"method": "Ours", "family": "diffusion", "FID": 13.56, "FVD": 129.08, "IQ": 69.69, "NTA": 0.594, "NTL": 51.25, "CLIP_V": 94.76}
+          ]
+        },
+        {
+          "sequence": "Long (152 frames)", "frames": 152, "shift": "±3m",
+          "missing_methods": [{"method": "ReCamDriving", "reason": "long unsupported/omitted"}],
+          "rows": [
+            {"method": "EmerNeRF", "family": "optimization", "FID": 30.07, "FVD": 412.38, "IQ": 50.11, "NTA": 0.424, "NTL": 49.42, "CLIP_V": 91.97},
+            {"method": "Street Gaussians", "family": "optimization", "FID": 61.73, "FVD": 827.07, "IQ": 60.33, "NTA": 0.503, "NTL": 47.93, "CLIP_V": 87.15},
+            {"method": "FreeVS", "family": "diffusion", "FID": 24.85, "FVD": 274.22, "IQ": 61.25, "NTA": 0.561, "NTL": 51.16, "CLIP_V": 86.81},
+            {"method": "StreetCrafter", "family": "diffusion", "FID": 24.85, "FVD": 264.11, "IQ": 59.80, "NTA": 0.561, "NTL": 50.95, "CLIP_V": 90.20},
+            {"method": "Difix3D+", "family": "diffusion", "FID": 24.22, "FVD": 259.13, "IQ": 69.62, "NTA": 0.571, "NTL": 51.40, "CLIP_V": 89.79},
+            {"method": "GEN3C", "family": "diffusion", "FID": 44.90, "FVD": 537.61, "IQ": 55.74, "NTA": 0.307, "NTL": 49.00, "CLIP_V": 88.86},
+            {"method": "Ours", "family": "diffusion", "FID": 20.17, "FVD": 227.25, "IQ": 69.70, "NTA": 0.563, "NTL": 51.32, "CLIP_V": 92.78}
+          ]
+        }
+      ],
+      "ours_variant_note": "Table1标Ours；四块FID/FVD/IQ/NTA/NTL/CLIP与TableS2的14B Distilled4 NFE逐项相同（L520,L531,L1430,L1436），故可交叉识别为14B四步，但Table1自身未标参数量/NFE。",
+      "acknowledged_exceptions": [
+        {"text": "ReCamDriving short±3m FVD374.28 < Ours466.40；作者称其计算开销大、难扩展长时", "paper_lines": "L550-L554"},
+        {"text": "Difix3D+ frame-wise refinement yields slightly higher NTL-IoU", "paper_lines": "L554-L557"},
+        {"text": "实际表内Difix NTL>Ours处：short±1m 52.92>52.88；long±3m 51.40>51.32；short±3m/long±1m则Ours更高", "analysis": "table_number_check"},
+        {"text": "表内另有long±3m NTA：Difix3D+0.571>Ours0.563，正文未单独指出；Ours不是该格最佳", "analysis": "table_number_check"}
+      ]
+    },
+    {
+      "id": "Table2",
+      "title": "WOD 效率比较：参数、NFE、时间、FID/FVD",
+      "paper_lines": "L560-L576 / p.7 Table 2；说明 L577-L587",
+      "protocol": {
+        "generation_frames": 121,
+        "generation_seconds": 12,
+        "gpu": "NVIDIA H20 GPU",
+        "excluded": "VAE encoding and decoding",
+        "NFE_definition": "number of denoising network evaluations per generation window, counting classifier-free guidance branches",
+        "params_definition": "backbone sizes reported in billions of parameters (B)"
+      },
+      "rows": [
+        {"method": "FreeVS", "params_b": 1.5, "nfe": 50, "time_s": 188.42, "FID": 56.12, "FVD": 168.74},
+        {"method": "StreetCrafter", "params_b": 1.5, "nfe": 100, "time_s": 824.61, "FID": 24.57, "FVD": 153.34},
+        {"method": "GEN3C", "params_b": 7.0, "nfe": 70, "time_s": 1122.0, "FID": 36.72, "FVD": 434.47},
+        {"method": "ReCamDriving", "params_b": 1.3, "nfe": 50, "time_s": 1576.58, "FID": 18.64, "FVD": 164.39},
+        {"method": "Ours-1.3B", "scale": "1.3B", "params_b": 1.3, "nfe": 1, "time_s": 14.35, "FID": 25.16, "FVD": 222.01},
+        {"method": "Ours-1.3B", "scale": "1.3B", "params_b": 1.3, "nfe": 2, "time_s": 25.00, "FID": 16.84, "FVD": 159.86},
+        {"method": "Ours-1.3B", "scale": "1.3B", "params_b": 1.3, "nfe": 4, "time_s": 46.74, "FID": 15.78, "FVD": 147.46},
+        {"method": "Ours-14B", "scale": "14B", "params_b": 14.0, "nfe": 1, "time_s": 70.71, "FID": 23.72, "FVD": 219.28},
+        {"method": "Ours-14B", "scale": "14B", "params_b": 14.0, "nfe": 2, "time_s": 137.37, "FID": 18.61, "FVD": 183.70},
+        {"method": "Ours-14B", "scale": "14B", "params_b": 14.0, "nfe": 4, "time_s": 269.94, "FID": 14.88, "FVD": 135.89}
+      ],
+      "paper_key_claims": [
+        "Ours-1.3B 2NFE优于FreeVS两指标；比StreetCrafter FID更好、FVD相近，约33×更快（L579-L582）。",
+        "Ours-1.3B 4NFE FID/FVD优于表内全部基线且仍显著更快（L582-L584）。",
+        "Ours-1.3B 1NFE两指标超过GEN3C且时间14.35s vs1122s（L584-L586）。",
+        "Ours-14B 4NFE表内最佳FID14.88、FVD135.89（L586-L587）。"
+      ]
+    },
+    {
+      "id": "Table3",
+      "title": "内部数据完整55秒左/右2m shift-and-return",
+      "paper_lines": "L612-L654 / p.7 Table 3；设置 L635-L642",
+      "protocol": {"duration_s": 55, "sequences": 15, "dataset": "internal dataset, independent front-view sequences", "trajectory": "valid trajectories shift laterally2m then return; leftward and rightward", "training_on_internal": "All generative models use pretrained checkpoints, no training/fine-tuning on this internal dataset", "metrics_exclude": "initial10 frames", "paper_lines": "L635-L642"},
+      "rows": [
+        {"method": "Epona", "left_2m_return": {"FID": 214.97, "FVD": 2267.75}, "right_2m_return": {"FID": 170.93, "FVD": 1392.92}},
+        {"method": "HorizonDrive", "left_2m_return": {"FID": 92.29, "FVD": 616.03}, "right_2m_return": {"FID": 100.33, "FVD": 545.58}},
+        {"method": "Ours (14B)", "left_2m_return": {"FID": 23.08, "FVD": 112.74}, "right_2m_return": {"FID": 24.67, "FVD": 125.97}}
+      ],
+      "qualitative_figure": "Fig5 at5,20,41,55 seconds; author claims better structure/detail preservation; no additional numeric data in text."
+    },
+    {
+      "id": "Table4",
+      "title": "参考图像条件消融",
+      "paper_lines": "L699-L702, discussion L655-L698 / p.8 Table 4",
+      "columns": ["FID↓", "FVD↓", "CLIP-V↑", "NTL↑"],
+      "rows": [
+        {"setting": "Disabled", "FID": 68.32, "FVD": 669.03, "CLIP_V": 83.59, "NTL": 63.72},
+        {"setting": "Enabled (Ours)", "FID": 32.23, "FVD": 377.57, "CLIP_V": 91.23, "NTL": 73.75}
+      ],
+      "paper_claim": "reference image conditioning consistently improves visual quality and temporal consistency, providing complementary appearance/scene information.",
+      "missing_protocol": "表/正文未给该消融所用数据子集、frame horizon、shift、模型尺度、步数与NFE；数值不能直接与Table1 Ours列视作同一设置。"
+    },
+    {
+      "id": "Table5",
+      "title": "蒸馏策略消融：初始化、rollout采样、DMD监督",
+      "paper_lines": "L718-L750 / p.8 Table 5",
+      "protocol": {"dataset": "WOD", "scenes": 17, "scene_description": "challenging", "lateral_shifts": "randomly sampled3-4m", "evaluated_frames": [114, 190], "prefix_sampling": "uses only initial three-window rollout", "extended_sampling": "includes segments beyond this prefix", "joint_supervision": "evaluates three consecutive windows together"},
+      "rows": [
+        {"setting": "CD Init + DMD", "init": "CD Init", "rollout_sampling": "Extended", "dmd_supervision": "Joint", "frames_114": {"FVD": 684.49, "CLIP_V": 83.92, "NTA": 0.423}, "frames_190": {"FVD": 523.42, "CLIP_V": 83.80, "NTA": 0.471}},
+        {"setting": "After PSR", "init": "PSR", "rollout_sampling": null, "dmd_supervision": null, "frames_114": {"FVD": 656.08, "CLIP_V": 85.21, "NTA": 0.418}, "frames_190": {"FVD": 528.63, "CLIP_V": 81.45, "NTA": 0.470}},
+        {"setting": "Prefix-only DMD", "init": "PSR", "rollout_sampling": "Prefix", "dmd_supervision": "Joint", "frames_114": {"FVD": 619.80, "CLIP_V": 87.66, "NTA": 0.422}, "frames_190": {"FVD": 489.12, "CLIP_V": 86.89, "NTA": 0.477}},
+        {"setting": "Window-wise DMD", "init": "PSR", "rollout_sampling": "Extended", "dmd_supervision": "Window-wise", "frames_114": {"FVD": 601.44, "CLIP_V": 87.93, "NTA": 0.415}, "frames_190": {"FVD": 461.13, "CLIP_V": 87.01, "NTA": 0.473}},
+        {"setting": "Ours", "init": "PSR", "rollout_sampling": "Extended", "dmd_supervision": "Joint", "frames_114": {"FVD": 595.76, "CLIP_V": 88.09, "NTA": 0.430}, "frames_190": {"FVD": 420.15, "CLIP_V": 87.16, "NTA": 0.478}}
+      ],
+      "nonmonotonic_NTA": [
+        "114帧：After PSR0.418→Prefix-only0.422→Window-wise0.415下降→Ours0.430。",
+        "190帧：After PSR0.470→Prefix-only0.477→Window-wise0.473下降→Ours0.478。",
+        "作者明确写Window-wise DMD improves FVD and CLIP-V over prefix-only but reduces NTA（L735-L739）；故组件贡献不能概括为每个指标都单调。"
+      ],
+      "other_checks": [
+        "CD Init+DMD(Extended,Joint)→Ours(PSR,Extended,Joint)：两horizon FVD/CLIP/NTA均改善（L707-L710）。",
+        "Prefix-only improves all metrics over After PSR both horizons；full joint improves all three over window-wise both horizons（表值核对）。",
+        "CLIP-V从114到190下降：After PSR85.21→81.45降3.76；Ours88.09→87.16降0.93，支持‘smaller decline’（L744-L746）。"
+      ],
+      "missing_protocol": "未写模型尺度/checkpoint名、随机shift采样分布及各方法推理NFE，未报告误差条。"
+    },
+    {
+      "id": "TableS1",
+      "title": "WOD 相机轨迹精度（RErr度数↓、TErr米↓）",
+      "paper_lines": "L1367-L1383 / p.14 Supp p.3 Table S1；度量与讨论 L1392-L1410",
+      "protocol": {"pose_estimator": "MegaSaM with known camera intrinsics", "sequences_frames": [50, 152], "errors_measured": "errors over frames after first; estimated and target trajectories each expressed relative to respective first poses", "RErr": "mean geodesic distance between corresponding rotations in degrees", "TErr": "mean Euclidean distance between corresponding camera centers in meters without scale fitting", "missing": "ReCamDriving only short because does not support inference on152-frame sequences"},
+      "blocks": [
+        {"sequence": "Short (50 frames)", "rows": [
+          {"method": "StreetCrafter", "pm1": {"RErr_deg": 0.550, "TErr_m": 9.439}, "pm3": {"RErr_deg": 0.566, "TErr_m": 9.672}},
+          {"method": "Difix3D+", "pm1": {"RErr_deg": 0.502, "TErr_m": 9.485}, "pm3": {"RErr_deg": 0.729, "TErr_m": 10.956}},
+          {"method": "ReCamDriving", "pm1": {"RErr_deg": 0.403, "TErr_m": 12.943}, "pm3": {"RErr_deg": 0.930, "TErr_m": 13.011}},
+          {"method": "Ours", "pm1": {"RErr_deg": 0.323, "TErr_m": 7.601}, "pm3": {"RErr_deg": 0.460, "TErr_m": 7.886}}
+        ]},
+        {"sequence": "Long (152 frames)", "rows": [
+          {"method": "StreetCrafter", "pm1": {"RErr_deg": 1.022, "TErr_m": 28.518}, "pm3": {"RErr_deg": 0.894, "TErr_m": 27.133}},
+          {"method": "Difix3D+", "pm1": {"RErr_deg": 0.803, "TErr_m": 30.103}, "pm3": {"RErr_deg": 0.887, "TErr_m": 31.269}},
+          {"method": "Ours", "pm1": {"RErr_deg": 0.491, "TErr_m": 25.109}, "pm3": {"RErr_deg": 0.592, "TErr_m": 22.764}}
+        ]}
+      ],
+      "missing_protocol": "本表未标Ours模型尺度/步数或其他方法细节；结果为生成视频经MegaSaM估计的相对位姿误差。"
+    },
+    {
+      "id": "TableS2",
+      "title": "14B模型：未蒸馏150 NFE vs 蒸馏4/2/1 NFE",
+      "paper_lines": "L1420-L1438 / p.15 Supp p.4 Table S2；讨论 L1504-L1519",
+      "protocol": {"model": "14B", "dataset": "WOD", "NFE_definition": "number of denoising network evaluations per generation window, counting each classifier-free guidance branch separately", "NFE_rows": {"Undistilled": 150, "Distilled": [4, 2, 1]}},
+      "blocks": [
+        {"sequence": "Short (50 frames)", "shift": "±1m", "rows": [
+          {"variant": "Undistilled", "nfe": 150, "FID": 19.99, "FVD": 151.51, "IQ": 69.35, "NTA": 0.564, "NTL": 52.76, "CLIP_V": 95.09},
+          {"variant": "Distilled", "nfe": 4, "FID": 23.85, "FVD": 230.74, "IQ": 70.25, "NTA": 0.562, "NTL": 52.88, "CLIP_V": 94.73},
+          {"variant": "Distilled", "nfe": 2, "FID": 28.42, "FVD": 309.37, "IQ": 71.08, "NTA": 0.556, "NTL": 52.89, "CLIP_V": 94.07},
+          {"variant": "Distilled", "nfe": 1, "FID": 34.21, "FVD": 365.54, "IQ": 71.69, "NTA": 0.547, "NTL": 53.16, "CLIP_V": 93.44}
+        ]},
+        {"sequence": "Short (50 frames)", "shift": "±3m", "rows": [
+          {"variant": "Undistilled", "nfe": 150, "FID": 35.42, "FVD": 343.75, "IQ": 69.59, "NTA": 0.531, "NTL": 52.87, "CLIP_V": 92.79},
+          {"variant": "Distilled", "nfe": 4, "FID": 35.84, "FVD": 466.40, "IQ": 70.27, "NTA": 0.526, "NTL": 52.84, "CLIP_V": 92.58},
+          {"variant": "Distilled", "nfe": 2, "FID": 38.04, "FVD": 525.02, "IQ": 70.85, "NTA": 0.538, "NTL": 52.89, "CLIP_V": 92.01},
+          {"variant": "Distilled", "nfe": 1, "FID": 42.40, "FVD": 545.46, "IQ": 71.37, "NTA": 0.529, "NTL": 53.17, "CLIP_V": 91.42}
+        ]},
+        {"sequence": "Long (152 frames)", "shift": "±1m", "rows": [
+          {"variant": "Undistilled", "nfe": 150, "FID": 12.08, "FVD": 103.41, "IQ": 68.84, "NTA": 0.598, "NTL": 51.16, "CLIP_V": 94.58},
+          {"variant": "Distilled", "nfe": 4, "FID": 13.56, "FVD": 129.08, "IQ": 69.69, "NTA": 0.594, "NTL": 51.25, "CLIP_V": 94.76},
+          {"variant": "Distilled", "nfe": 2, "FID": 17.12, "FVD": 176.24, "IQ": 70.50, "NTA": 0.582, "NTL": 51.30, "CLIP_V": 94.23},
+          {"variant": "Distilled", "nfe": 1, "FID": 22.01, "FVD": 211.90, "IQ": 71.25, "NTA": 0.587, "NTL": 51.62, "CLIP_V": 93.77}
+        ]},
+        {"sequence": "Long (152 frames)", "shift": "±3m", "rows": [
+          {"variant": "Undistilled", "nfe": 150, "FID": 21.23, "FVD": 208.00, "IQ": 68.97, "NTA": 0.566, "NTL": 51.40, "CLIP_V": 92.24},
+          {"variant": "Distilled", "nfe": 4, "FID": 20.17, "FVD": 227.25, "IQ": 69.70, "NTA": 0.563, "NTL": 51.32, "CLIP_V": 92.78},
+          {"variant": "Distilled", "nfe": 2, "FID": 22.83, "FVD": 263.73, "IQ": 70.29, "NTA": 0.575, "NTL": 51.34, "CLIP_V": 92.22},
+          {"variant": "Distilled", "nfe": 1, "FID": 26.62, "FVD": 289.08, "IQ": 71.60, "NTA": 0.565, "NTL": 51.60, "CLIP_V": 91.73}
+        ]}
+      ],
+      "paper_claims": [
+        "14B从150 NFE到4 NFE＝37.5×降去噪评估（L1504-L1508）。",
+        "±3m：4NFE在50帧FID接近undistilled（35.84 vs35.42），152帧FID更好（20.17 vs21.23）（L1508-L1514）。",
+        "4NFE在四个评估设置是蒸馏变体里最低FID/FVD；2/1NFE两指标更差（L1513-L1519）。",
+        "作者称2/1NFE在全部四设置IQ与NTL-IoU均高于150NFE参考（L1516-L1519）；表值核对：1NFE两项确在四设置最高且高于参考；2NFE的IQ四设置都高，NTL前三设置高，但long±3m=51.34略低于参考51.40。"
+      ],
+      "critical_note": "蒸馏4NFE相对150NFE教师在多格FID/FVD更差（short±1两指标、short±3 FVD、long±1两指标、long±3 FVD），并非保真分布指标全面无损；优势主要是大幅节省NFE并在IQ/NTA/NTL/CLIP部分格子提高。正文L1516-L1519称2/1NFE均超过参考的IQ和NTL，但表内long±3m、2NFE NTL=51.34低于undistilled51.40，是一处轻微报告不一致；1NFE则两项无例外。正文L1512写150-frame sequences whereas table/frame setting is152 frames，按152理解更符合上下文。"
+    },
+    {
+      "id": "TableS3",
+      "title": "合成 XLD：lateral offsets 1/2/4m的PSNR↑/LPIPS↓",
+      "paper_lines": "L1451-L1462 / p.15 Supp p.4 Table S3；讨论 L1411-L1450",
+      "protocol": {"dataset": "synthetic XLD", "fine_tuning": "evaluated without fine-tuning on XLD; model scale/steps not stated for this table", "metrics": "PSNR and LPIPS against ground-truth target-view images", "offsets_m": [1, 2, 4]},
+      "rows": [
+        {"method": "Instant-NGP", "family": "NeRF-based", "m1": {"PSNR": 23.44, "LPIPS": 0.346}, "m2": {"PSNR": 22.37, "LPIPS": 0.386}, "m4": {"PSNR": 20.95, "LPIPS": 0.443}},
+        {"method": "NeRFacto", "family": "NeRF-based", "m1": {"PSNR": 23.49, "LPIPS": 0.314}, "m2": {"PSNR": 21.64, "LPIPS": 0.379}, "m4": {"PSNR": 20.82, "LPIPS": 0.412}},
+        {"method": "3DGS", "family": "Gaussian-based", "m1": {"PSNR": 23.26, "LPIPS": 0.334}, "m2": {"PSNR": 22.01, "LPIPS": 0.396}, "m4": {"PSNR": 19.17, "LPIPS": 0.460}},
+        {"method": "GaussianPro", "family": "Gaussian-based", "m1": {"PSNR": 22.61, "LPIPS": 0.338}, "m2": {"PSNR": 21.26, "LPIPS": 0.383}, "m4": {"PSNR": 18.75, "LPIPS": 0.445}},
+        {"method": "Ours", "family": "diffusion", "m1": {"PSNR": 25.56, "LPIPS": 0.211}, "m2": {"PSNR": 23.74, "LPIPS": 0.223}, "m4": {"PSNR": 21.86, "LPIPS": 0.265}}
+      ],
+      "paper_claims": [
+        "Ours最高PSNR、最低LPIPS across all three offsets（L1416-L1439）。",
+        "相对各偏移最强基线PSNR增2.07/1.37/0.91 dB；LPIPS相对降32.8%/41.2%/35.7%（L1439-L1445；核对一致）。"
+      ],
+      "missing_protocol": "未标明本表Ours是1.3B/14B、哪些步数/NFE、或是否用NuScenes等训练权重。"
+    },
+    {
+      "id": "TableS4",
+      "title": "公开 nuScenes 18s长时：shift-and-return四类",
+      "paper_lines": "L1493-L1501 / p.15 Supp p.4 Table S4；protocol L1463-L1492",
+      "protocol": {
+        "dataset": "nuScenes validation split front-camera videos, 20 held-out scenes",
+        "scene_trajectory_pairs": 46,
+        "left_group_scenes": 7, "right_group_scenes": 16,
+        "distinct_scenes": 20,
+        "duration_s": 18,
+        "maneuvers": "1m or3m shift to left/right then return to source trajectory",
+        "epona_horizondrive_checkpoints": "released nuScenes-trained checkpoints and native conditioning interfaces",
+        "ours_checkpoint": "not restated here; appendix C states training sequences include700 nuScenes training sequences",
+        "metrics": "FID on individual frames and FVD on non-overlapping clips from18s rollouts, using recorded source-view videos as reference distribution"
+      },
+      "rows": [
+        {"method": "Epona", "left_1m_return": {"FID": 93.58, "FVD": 1178.99}, "left_3m_return": {"FID": 102.84, "FVD": 1418.24}, "right_1m_return": {"FID": 76.88, "FVD": 927.72}, "right_3m_return": {"FID": 69.26, "FVD": 885.53}},
+        {"method": "HorizonDrive", "left_1m_return": {"FID": 74.86, "FVD": 844.27}, "left_3m_return": {"FID": 71.31, "FVD": 798.48}, "right_1m_return": {"FID": 47.45, "FVD": 532.72}, "right_3m_return": {"FID": 49.29, "FVD": 525.48}},
+        {"method": "Ours", "left_1m_return": {"FID": 23.48, "FVD": 320.26}, "left_3m_return": {"FID": 33.68, "FVD": 574.95}, "right_1m_return": {"FID": 18.13, "FVD": 292.67}, "right_3m_return": {"FID": 24.82, "FVD": 430.70}}
+      ],
+      "paper_claims": [
+        "Ours四类FID/FVD最低（L1481-L1483）。",
+        "横移从1增到3m时相对HorizonDrive的FID优势仍大，但左右两向相对FVD优势均缩小（L1483-L1486）。",
+        "Fig S1定性：最终帧白色车辆与路旁建筑仍可辨（L1486-L1492, L1591-L1594）。"
+      ]
+    },
+    {
+      "id": "TableS5",
+      "title": "Stage 1 联合引导形式/权重消融",
+      "paper_lines": "L1534-L1542 / p.16 Supp p.5 Table S5；讨论 L1520-L1533",
+      "columns": ["Waymo FVD↓", "Waymo CLIP-V↑", "nuScenes FVD↓", "nuScenes CLIP-V↑"],
+      "rows": [
+        {"setting": "Text CFG", "w_text": 3.0, "w_g": null, "waymo_FVD": 612.38, "waymo_CLIP_V": 88.02, "nuscenes_FVD": 282.33, "nuscenes_CLIP_V": 87.62},
+        {"setting": "Joint", "w_text": 1.0, "w_g": 2.0, "waymo_FVD": 404.95, "waymo_CLIP_V": 90.49, "nuscenes_FVD": 201.97, "nuscenes_CLIP_V": 90.06},
+        {"setting": "Joint", "w_text": 2.0, "w_g": 1.0, "waymo_FVD": 382.98, "waymo_CLIP_V": 91.34, "nuscenes_FVD": 194.58, "nuscenes_CLIP_V": 90.20},
+        {"setting": "Ours", "w_text": 2.0, "w_g": 1.5, "waymo_FVD": 368.83, "waymo_CLIP_V": 91.26, "nuscenes_FVD": 187.69, "nuscenes_CLIP_V": 90.31}
+      ],
+      "paper_claims": [
+        "Standard Text CFG保留geometric inputs但只放大文本残差；joint guidance显式加入geometry-guidance方向（L1521-L1525）。",
+        "相对Text CFG，Ours(2.0,1.5)FVD降Waymo39.8%、nuScenes33.5%、ArgoVerse2正文称34.9%，并提高frame-aligned CLIP-V（L1525-L1528）。",
+        "joint variants从(1.0,2.0)到(2.0,1.0)两数据集FVD和CLIP-V均改善；把wg增到1.5进一步最低FVD，CLIP trade-off很小（L1529-L1533）。实际nuScenes Ours两项都优于(2.0,1.0)，Waymo CLIP略低0.08。"
+      ],
+      "limitation": "表题与表体只给Waymo和nuScenes，无ArgoVerse2行；因此正文的34.9%和across all benchmarks中的第三数据集不可从表独立核验。"
+    }
+  ],
+  "qualitative_claims": [
+    {"id": "Fig1", "paper_lines": "L63-L65", "claim": "概述图声称：大视角变化保持时序一致；质量-效率可调；1-4步高保真；自回归长时可达60s。", "evidence_type": "overview/figure claim"},
+    {"id": "Fig3", "paper_lines": "L378-L384", "claim": "图示不同warping策略：all frames/current frame/Ours；文字标注含电线杆消失、地面空洞等失败现象；无独立量化表。"},
+    {"id": "Fig4", "paper_lines": "L588-L605", "claim": "WOD±3m新轨迹上与优化/扩散基线定性：Ours道路标线更清晰、车道边界更连贯；作者自选样例。"},
+    {"id": "Fig5", "paper_lines": "L625-L654", "claim": "内部55s在5/20/41/55s展示，Ours保持结构与细节，其他方法随时间出现伪影。"},
+    {"id": "Fig6", "paper_lines": "L689-L692", "claim": "PSR vs CD Init：左图称低步数CD Init模糊、PSR一步仍较锐利；右图为sampling steps vs FID曲线；只说明曲线和样例，正文未给逐点数值。"},
+    {"id": "Fig7", "paper_lines": "L693-L696, L741-L744", "claim": "WOD上Prefix-only DMD / After PSR / CD Init+DMD / Window-wise DMD / Ours定性比较；Ours强调结构保持。"},
+    {"id": "FigS1", "paper_lines": "L1591-L1594", "claim": "nuScenes18s末段对比，Ours保留可辨的白色车辆、路边建筑/高架结构。"},
+    {"id": "FigS2_F1", "paper_lines": "L1544-L1554, L1612-L1615", "claim": "两条up to20s轨迹，SCENE013车道线连续/前车轮廓清楚；SCENE047本方法保树影，部分基线亮斑或条纹；图中部分基线出现Unsupported/beyond supported sequence length。"},
+    {"id": "FigS3_F2", "paper_lines": "L1555-L1560, L1622-L1623", "claim": "四个驾驶场景、同3m lateral shift：1步与4步的lanemarkings/vehicle outlines/roadside trees视觉相似；未说明数据集或量化指标。"},
+    {"id": "FigS4_F3", "paper_lines": "L1561-L1572, L1640-L1641", "claim": "60s只用内部驾驶数据四场景定性：接近信号交叉口、弯路、分隔高速、临停城市街；称护栏/停车序列等仍可辨，suggest保持60s空间结构，非定量泛化证明。"}
+  ],
+  "glossary": [
+    {"term": "NVS", "meaning": "Novel-view synthesis，沿新视角/轨迹合成观测", "paper_lines": "L67-L75, L94-L103"},
+    {"term": "3DGS / NeRF", "meaning": "3D Gaussian Splatting / Neural Radiance Fields，重建渲染路线", "paper_lines": "L104-L111, L193-L200"},
+    {"term": "Pi3X", "meaning": "正文用于从源视频估计彩色3D点云的模型[41]", "paper_lines": "L250-L252"},
+    {"term": "FID", "meaning": "Fréchet Inception Distance，图像/帧级分布保真指标，越低越好", "paper_lines": "L536-L539"},
+    {"term": "FVD", "meaning": "Fréchet Video Distance，视频级分布保真指标，越低越好", "paper_lines": "L536-L539"},
+    {"term": "IQ", "meaning": "Imaging Quality，引VBench[9]，越高越好", "paper_lines": "L536-L539"},
+    {"term": "NTA-IoU / NTL-IoU", "meaning": "按DriveDreamer4D度量的目标视角agent/lane几何对齐，越高越好；正文未给展开公式", "paper_lines": "L539-L543"},
+    {"term": "CLIP-V", "meaning": "按ReCamDriving的frame-wise CLIP similarity，测跨视角语义一致性", "paper_lines": "L542-L544"},
+    {"term": "RErr / TErr", "meaning": "MegaSaM估计轨迹相对旋转测地平均误差(度)/相机中心欧氏平均误差(米、无scale fitting)", "paper_lines": "L1392-L1402"},
+    {"term": "PSNR / LPIPS", "meaning": "合成XLD上对GT目标视角的像素保真PSNR越高越好与感知距离LPIPS越低越好", "paper_lines": "L1411-L1416"},
+    {"term": "NFE", "meaning": "每生成窗的denoising network evaluations，分别计CFG分支；不是总墙钟时间或VAE次数", "paper_lines": "L560-L565, L1420-L1422"},
+    {"term": "DMD", "meaning": "Distribution Matching Distillation；本文以教师与辅助去噪器预测差作Eq10归一化方向", "paper_lines": "L457-L460, L1266-L1278"},
+    {"term": "PSR", "meaning": "Progressive Step Reduction，逐步减半步预算的蒸馏", "paper_lines": "L423-L433, L1223-L1248"},
+    {"term": "CFG", "meaning": "Classifier-Free Guidance；本文分文本与几何两路residual，并逐项计NFE", "paper_lines": "L407-L422, L560-L565"},
+    {"term": "Plücker ray embedding", "meaning": "从相机内参/位姿算的射线几何特征，与目标rays同坐标系，加入参考token；正文未给展开式", "paper_lines": "L387-L397"},
+    {"term": "RoPE", "meaning": "Rotary Position Embedding，本文用(时间,i/u/v三维)位置坐标", "paper_lines": "L1170-L1201"}
+  ],
+  "arithmetic_checks": [
+    {"id": "AC1", "kind": "derived_exact", "paper_lines": "L418-L420, L1351-L1353", "calculation": "α=w_text/(w_text+w_g)=2.0/(2.0+1.5)=4/7≈0.5714286; v_base=4/7·vψ(∅,cg)+3/7·vψ(ctext,∅)", "result": "与论文定义的权重一致；3/7≈0.4285714。"},
+    {"id": "AC2", "kind": "derived_exact", "paper_lines": "L1249-L1253, L1324-L1326", "calculation": "S×L_z=3×5=15 latent frames", "result": "等于B.2所写15-latent segment。"},
+    {"id": "AC3", "kind": "derived_formula_substitution", "paper_lines": "L1163-L1169", "calculation": "L_z=5: 4L_z−3=17 first chunk; 4L_z=20 later full chunks", "result": "17/20为首块与后续满块帧数；论文未说明最终评测为何恰为50/121/152帧或如何裁剪/补尾。"},
+    {"id": "AC4", "kind": "derived_ratio", "paper_lines": "L1504-L1508, L1420-L1438", "calculation": "150 NFE / 4 NFE = 37.5", "result": "正文37.5× reduction正确。"},
+    {"id": "AC5", "kind": "derived_inference", "paper_lines": "L415-L422, L1429, L1504-L1508", "calculation": "joint guidance冻结教师每步需3次evals；50 steps×3=150 NFE", "result": "与Undistilled150一致，很可能表示50步各三评估；原文未逐字写50steps×3，标为推断。"},
+    {"id": "AC6", "kind": "derived_ratio", "paper_lines": "L581-L582, L567-L573", "calculation": "824.61s/25.00s=32.9844≈33×; FVD159.86 vs StreetCrafter153.34，相对差(159.86−153.34)/153.34=4.25%", "result": "约33×快核对成立；FVD略差4.25%，仅称comparable而非更优。"},
+    {"id": "AC7", "kind": "derived_count", "paper_lines": "L1287-L1290, L1320-L1321", "calculation": "798×5+700×6+97×6=3990+4200+582=8772 source camera-sequence slots; 78876/8772=8.99179", "result": "报告78876 augmented sequences约为8772的8.99倍（非整数倍；9×8772=78948比报告多72）。不能仅据论文断言精确增广因子或所有源槽都等量扩充。"},
+    {"id": "AC8", "kind": "derived_percent_check", "paper_lines": "L1525-L1528, L1539-L1542", "calculation": "Waymo(612.38−368.83)/612.38=39.766%→39.8%; nuScenes(282.33−187.69)/282.33=33.519%→33.5%", "result": "表中两数据集FVD降幅匹配；ArgoVerse2的34.9%无表值不能核验。"},
+    {"id": "AC9", "kind": "derived_percent_check", "paper_lines": "L1371-L1383, L1403-L1410", "calculation": "±1: RErr1−(0.491/0.803)=38.85%; TErr1−(25.109/28.518)=11.95%; ±3: RErr1−(0.592/0.887)=33.26%; TErr1−(22.764/27.133)=16.10%", "result": "与38.9%/12.0%/33.3%/16.1%相符；各分母取对应指标与shift最佳基线。"},
+    {"id": "AC10", "kind": "derived_percent_check", "paper_lines": "L1439-L1445, L1454-L1462", "calculation": "PSNR较各偏移最强基线(23.49,22.37,20.95)：25.56−23.49=2.07;23.74−22.37=1.37;21.86−20.95=0.91。LPIPS较最低基线(0.314,0.379,0.412)：(0.314−0.211)/0.314=32.80%;(0.379−0.223)/0.379=41.16%;(0.412−0.265)/0.412=35.68%", "result": "与2.07/1.37/0.91dB及32.8%/41.2%/35.7%一致。"}
+  ],
+  "cross_table_checks": [
+    {"id": "CT1", "finding": "Table1四块Ours的FID/FVD/IQ/NTA/NTL/CLIP-V与TableS2的四条Distilled4行逐一相同；故Table1 Ours可由S2识别为14B Distilled4 NFE。", "paper_lines": "L520,L531,L1430,L1436"},
+    {"id": "CT2", "finding": "Table2显示蒸馏后NFE=1/2/4与步数相同，而S2未蒸馏记150 NFE；说明NFE口径含CFG分支、不能把150与4仅当纯步数比；37.5×是评估次数比。", "paper_lines": "L560-L576,L1420-L1438"},
+    {"id": "CT3", "finding": "Table5 CD Init+DMD vs After PSR vs Prefix-only vs Window-wise vs Ours：最终方法六格最好，但Window-wise的NTA在114与190帧都较Prefix-only下降，纠正‘每个蒸馏组件使每个指标单调上升’的过度概括。", "paper_lines": "L730-L739"},
+    {"id": "CT4", "finding": "正文称2/1 NFE两个蒸馏变体在全部四设置IQ与NTL-IoU都高于150NFE参考；表值显示1NFE确实两项均高于参考且四设置最高，2NFE的IQ四格均更高，但long±3m NTL=51.34低于undistilled51.40。属于作者概括与表格一格的轻微不一致，应引用表值时保留例外。", "paper_lines": "L1435-L1438,L1516-L1519"}
+  ],
+  "critical_takeaways": [
+    {"id": "K1", "title": "核心问题是受控 driving NVS 的保真-长时-效率三角", "detail": "论文将三挑战明确为scene fidelity、long-horizon consistency、rendering efficiency；方法用显式场景锚点而非仅靠更大模型/更多历史。", "paper_lines": "L120-L179"},
+    {"id": "K2", "title": "几何条件有两层但角色不同", "detail": "coverage-aware point-cloud projection提供像素对应且只补未覆盖像素；reference frames提供纹理/语义，通过Plücker rays和camera embeddings获得视点感知。二者互补，投影可能由遮挡/重建误差碎缺。", "paper_lines": "L273-L398"},
+    {"id": "K3", "title": "两步引导方向必须按论文原符号实现", "detail": "text guidance residual=full−geometry-only; geometry guidance residual=full−text-only; v_base凸混合两个去一条件速度，α=w_text/(w_text+w_g)；不是通常把空文本作唯一negative的Text CFG。", "paper_lines": "L414-L422, L1208-L1222"},
+    {"id": "K4", "title": "三阶段各管不同问题", "detail": "监督flow-matching学条件生成；Stage1合并两路guidance到单次评估保细节；PSR把2教师步压成1学生步快速化；Stage3只对扩展学生rollout的短相邻窗段做几何锚定DMD，适应自生成history并截断历史梯度。", "paper_lines": "L424-L468, L1208-L1385"},
+    {"id": "K5", "title": "效率主张成立但有口径", "detail": "Table2的Ours-1.3B 2/4步及Ours-14B4步提供实际speed-FID/FVD点；论文的1–4步是多配置前沿而非每配置都击败每个基线。1.3B2步FVD略逊StreetCrafter，称comparable；4步14B表内最佳FID/FVD；NFE与时间口径不同，时间排除VAE。", "paper_lines": "L560-L587, L1420-L1438"},
+    {"id": "K6", "title": "保真结论应区分总体与逐格、相对其未蒸馏教师", "detail": "Table1在多数指标领先，但short±3 FVD输ReCamDriving，short±1 NTL/long±3 NTL,NTA输Difix3D+；S2中4NFE相对150NFE教师多格FID/FVD回退，同时IQ等提高；正文对2/1NFE超过参考的说法也有一格NTL例外。摘要without sacrificing fidelity是总体/定性主张，不是统计等价或每指标无损证明。", "paper_lines": "L550-L557, L1420-L1438, L1504-L1519"},
+    {"id": "K7", "title": "消融支持互补作用但非单调全指标", "detail": "参考条件消融差很大；完整PSR+Extended+Joint在Table5两时序×三指标都最好，但Window-wise DMD NTA较Prefix-only下降，说明视觉/时序指标与几何NTA并非同向。", "paper_lines": "L699-L750"},
+    {"id": "K8", "title": "长时证据分层", "detail": "公开WOD定量到152帧≈15s；public nuScenes定量18s；内部定性可到20s示例；内部定量55s；60s仅内部四场景定性。摘要up to60s不应写成公开60s定量SOTA。", "paper_lines": "L495-L500, L635-L654, L1463-L1501, L1544-L1572"},
+    {"id": "K9", "title": "复现关键缺口在训练量与低层配方", "detail": "PSR文献链含2→1，但C只给32/16/8/4每阶段1000步；全篇无代码级patchify/噪声公式/rollout采样分布/方差报告。论文可支撑架构和数据流设计，不能单独证明精确可复现或数值鲁棒性。", "paper_lines": "L1223-L1248,L1353-L1385"}
+  ],
+  "ambiguities": [
+    {"id": "A1", "topic": "PSR 2→1阶段训练步数/预算未明", "detail": "主文泛称32→1；B.2明确完整链32→16→8→4→2→1且每级前一模型冻结成teacher；C仅写across32,16,8,4 steps for1,000 steps per stage，joint800步、lr5e-6。对2→1没有单列步数；无法确认最终1-step学生是否也训练1000步、32/16/8/4标签是教师预算还是学生预算，以及是否另做步数分配。", "paper_lines": "L423-L433,L1223-L1248,L1350-L1361", "status": "unreported_ambiguous"},
+    {"id": "A2", "topic": "没有代码/权重实现证据可替代论文", "detail": "本档只读论文文本，未访问项目页/仓库/权重；论文无逐层尺寸、patchify核/步长、VAE空间压缩率、噪声表、精确损失/插值公式等，不能声称已证实官方代码按Eq1-10逐项实现或结果可复现。", "paper_lines": "L1121-L1201,L1286-L1385", "status": "reproduction_scope_limit"},
+    {"id": "A3", "topic": "Table2的121帧/12s时间协议及排除项", "detail": "Table2是121帧(12s)、单张NVIDIA H20、排除VAE编码/解码；与Table1 50/152帧、Table3 55s、S4 18s非同一长度。论文未解释121帧如何由Lz=5的首块4Lz-3与后续4Lz切片组合，也未给fps/尾块处理、重叠丢弃；Time是整段121帧总时长还是单窗未明确展开。除VAE外是否包含点云/几何构造、文本编码、sampler与后处理没写；未报显存/峰值、方差/多seed、GPU数(只写an H20)或基线实现公平性。", "paper_lines": "L560-L576,L1158-L1169", "status": "unreported_ambiguous"},
+    {"id": "A4", "topic": "参数口径和哪些表用1.3B/14B", "detail": "Table2列Params. (B)是backbone sizes，Ours-1.3B1.3B/Ours-14B14B；未报总参数是否计frozen text encoder/VAE。Table1只写Ours，可由S2逐项匹配推为14B4NFE。Table3/S2明确14B；Table4、Table5、TableS1、TableS3、TableS4未明示Ours尺度/NFE，不能默认都是14B4步。", "paper_lines": "L560-L576,L520,L531,L612-L617,L699-L734,L1367-L1383,L1451-L1462,L1493-L1501", "status": "partly_unreported_with_cross_table_inference"},
+    {"id": "A5", "topic": "NFE含CFG分支，不可直接等同于steps或墙钟", "detail": "Table2/S2定义NFE为每生成窗denoising network evaluations，并逐一计CFG branches；Ours蒸馏后1/2/4 NFE等于步数，而未蒸馏14B150 NFE可推断为50步×3评估(AC5)。对比基线NFE不能脱离每步分支/模型大小/VAE与后处理成本；Table2时间只排VAE。", "paper_lines": "L560-L576,L1420-L1438,L1504-L1508", "status": "definition_and_inference"},
+    {"id": "A6", "topic": "WOD结果协议为自定义报告，不是充分复现基准卡", "detail": "仅称20 diverse WOD test scenes、short50/long152、±1/3m，由DriveDreamer4D/ReCamDriving借指标；未给逐场景选取清单/轨迹生成算法、参考分布/帧采样、FID/FVD特征提取器版本、分辨率后处理、重复与误差条、基线checkpoint来源和是否调参、ReCamDriving省略长表外其他缺失处理。故不能把它当官方WOD leaderboard或统计显著性证明；表中不同子集/长度绝对值也不应横向直接比。", "paper_lines": "L495-L500,L502-L531,L536-L544,L560-L565,L699-L734", "status": "unreported_protocol"},
+    {"id": "A7", "topic": "正文承认的例外及未明说的额外不占优格", "detail": "作者承认ReCamDriving short±3m FVD更低(374.28 vs466.40)且开销大/长时难；Difix3D+有略高NTL-IoU。表内Difix NTL在short±1m(52.92 vs52.88)与long±3m(51.40 vs51.32)确更高，但在另外两设置Ours更高；long±3m Difix NTA0.571也高于Ours0.563，正文未单列。Table5 NTA非单调：Window-wise较Prefix-only更低(114:.415<.422;190:.473<.477)。", "paper_lines": "L550-L557,L520,L529,L531,L730-L739", "status": "table_checked_caveat"},
+    {"id": "A8", "topic": "Table S5正文第三数据集ArgoVerse2没有表值", "detail": "正文称FVD降39.8%/33.5%/34.9% acrossWaymo/nuScenes/ArgoVerse2；表题/表体只有Waymo、nuScenes。前两个核对相符，第三以及all benchmarks无法从表复核；也未说明ArgoVerse2设置。", "paper_lines": "L1525-L1542", "status": "internal_reporting_gap"},
+    {"id": "A9", "topic": "点云/深度来源正文与附录表述不同且几何构造细节不足", "detail": "Sec3.1称用Pi3X从源视频估计colored3D point clouds；附录C训练数据称由predicted depth aligned to LiDAR重建dense clouds再经标定/位姿到共享世界坐标。可能分别为推理脚手架与训练真值管线，但论文未明确连接。M_t是否二值/连续阈值、点云投影splat/遮挡/z-buffer、额外源帧顺序与停止条件、最近帧怎样按目标时刻定义、inference多帧窗口范围均未报。", "paper_lines": "L250-L252,L281-L371,L1290-L1305", "status": "under_specified"},
+    {"id": "A10", "topic": "参考帧选择、Plücker及相机嵌入细节", "detail": "训练用2参考图；共0.15整组dropout。论文未说明参考帧从记录视频如何选(时间/视角/随机)、推理是否固定同样两张、Plücker射线具体(o,d)/(o×d,d)约定与坐标归一化、投影到hidden的MLP/维度、与camera embeddings如何组合。Eq8参考索引m是否从0起未单独明说，零基仅总述在history坐标句。", "paper_lines": "L387-L397,L1171-L1201,L1326-L1327,L1342-L1343", "status": "unreported_under_specified"},
+    {"id": "A11", "topic": "扰动/dropout精确噪声操作与训练阶段复用未明", "detail": "点云latent扰动只给prob0.5与noise interpolation coefficient0.1，未给公式/幅度调度；首窗history replicate initial frame后prob0.8替换为Gaussian noise，未给方差或是否只扰首帧；蒸馏称保留GT history及same first-window history and reference dropout probabilities，是否同样采用text/geometry/camera各0.2及点云扰动0.5没有逐项重述。", "paper_lines": "L1335-L1361", "status": "unreported_ambiguous"},
+    {"id": "A12", "topic": "Rollout蒸馏的扩展长度、采样分布、exit step和aux初始化未报", "detail": "只知先extended AR rollout后随机取S=3连续窗、共400步、warmup200与5:1 aux更新；未报扩展总窗数/时长、随机窗位置分布是否避头尾、每rollout带梯度窗数、exit step从何步分布/共享方式、aux结构是否同teacher、辅助去噪器推理/训练额外代价，以及各蒸馏组件贡献的误差条。", "paper_lines": "L448-L468,L1249-L1285,L1362-L1385", "status": "unreported_protocol"},
+    {"id": "A13", "topic": "保真主张的边界：蒸馏相对未蒸馏教师并非FID/FVD全面无损", "detail": "TableS2中4NFE相对150NFE：short±1 FID23.85 vs19.99/FVD230.74 vs151.51；short±3 FVD466.40 vs343.75；long±1 FID13.56 vs12.08/FVD129.08 vs103.41；long±3 FVD227.25 vs208；只有long±3 FID更好(20.17 vs21.23)。同时4NFE在short±1 NTA/NTL/CLIP略低、long±1 FID等也略差。因此‘without sacrificing fidelity’不能升级为所有保真分布指标≥教师或≥所有基线；作者附录明确报告trade-off。", "paper_lines": "L75-L90,L1429-L1438,L1504-L1519", "status": "critical_reading_from_table"},
+    {"id": "A14", "topic": "60s的说法只有内部定性证据", "detail": "摘要/Fig1可称up to60s，但主文Fig5与Table3定量为内部55s15序列，nuScenes公开定量仅18s46 pairs；60s来自FigS4四内部场景定性，没有60s的FID/FVD或公开用户研究；且内部数据集不可从论文重采。", "paper_lines": "L63-L65,L612-L654,L1493-L1501,L1561-L1572", "status": "claim_scope_limit"},
+    {"id": "A15", "topic": "跨数据集比较公平性与内部数据细节", "detail": "C称训练包含798 Waymo/700 nuScenes/97 PandaSet；D.3只明说Epona/Horizon用released nuScenes-trained checkpoints，未说明DriveRender用哪个已训checkpoint或为nuScenes单独微调；不能称nuScenes中Ours为zero-shot。D.2称XLD不fine-tune，但未明示尺度和步数。内部55s只称预训练checkpoint未在内部数据训练/微调，内部数据采集/场景分布不可得。", "paper_lines": "L635-L642,L1287-L1290,L1463-L1478,L1411-L1416", "status": "unreported_protocol"},
+    {"id": "A16", "topic": "数据计数与增广倍率不能从总数精确还原", "detail": "798 Waymo×5 +700 nuScenes×6 +97 PandaSet×6=8772源相机序列槽；报告78,876 augmented sequences约8.99×，不是整数倍。论文未解释如何筛选或如何按序列长度、相机、trajectory-camera pairs计数，也未报train/val划分的场景名及其它过滤规则。不能臆造精确倍率。", "paper_lines": "L1287-L1321", "status": "derived_count_with_unexplained_gap"},
+    {"id": "A17", "topic": "实验统计稳健性与复算材料", "detail": "所有表没有随机种子、多种训练重复、均值±方差/置信区间、显著性检验或用户评分；qualitative示例为作者挑选。FID/FVD在不同长度/设置绝对不可直接横比。Fig6/7仅图无数值附件；Table4无子集说明。", "paper_lines": "L502-L531,L560-L576,L655-L750", "status": "unreported_statistics"},
+    {"id": "A18", "topic": "小笔误与文本提取边界", "detail": "S2讨论L1512写150-frame sequences而表/别处为152 frames；Table1正文L547处提取为‘±1 mand±3 mm’显然来自原版math空格/字形，表头±1m/±3m；paper.txt表1若干单元格数字粘连(如52.9291.31)，本档用同一本地论文PDF文本层及原始列语义核对分列。训练主文称384p/480p而附录精确384×672/480×832；全视频480×832预处理与初训384×672如何resize/crop未细化。", "paper_lines": "L476-L478,L547,L520,L529,L1313-L1316,L1333-L1335,L1512", "status": "minor_typos_and_extraction"},
+    {"id": "A19", "topic": "S2正文对2NFE的NTL概括与表值有一处轻微不一致", "detail": "正文L1516-L1519称Even at these lower budgets, both variants exceed the 150-NFE reference in IQ and NTL-IoU across all four settings。表内1NFE的IQ/NTL四格都超过参考且最高；2NFE的IQ四格都超过参考，但long±3m NTL-IoU=51.34低于undistilled的51.40（差0.06），其余三设置高于参考。故作者both/all措辞对2NFE不严格成立；见CT4，不能悄悄用原句覆盖表值。", "paper_lines": "L1435-L1438,L1516-L1519", "status": "table_checked_reporting_slip"}
+  ]
+}

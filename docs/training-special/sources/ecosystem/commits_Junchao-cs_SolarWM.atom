@@ -1,0 +1,647 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/Junchao-cs/SolarWM/commits/main</id>
+  <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commits/main"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/Junchao-cs/SolarWM/commits/main.atom"/>
+  <title>Recent Commits to SolarWM:main</title>
+  <updated>2026-12-07T04:25:22Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/162c21ec11011aeae80d3c622a1a8eb6905f9daa</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/162c21ec11011aeae80d3c622a1a8eb6905f9daa"/>
+    <title>
+        Merge pull request #29 from hit-perfect/feat/h3-camera-origin-dit-speed
+    </title>
+    <updated>2026-12-07T04:25:22Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #29 from hit-perfect/feat/h3-camera-origin-dit-speed
+
+Update first-frame camera positioning and accelerate deployment DiT generation&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/320cdcc86ca83834af1e4646151d4667cf980ab0</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/320cdcc86ca83834af1e4646151d4667cf980ab0"/>
+    <title>
+        Update first-frame camera positioning and accelerate deployment DiT g…
+    </title>
+    <updated>2026-12-05T08:59:24Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/113240747?s=30&amp;v=4"/>
+    <author>
+      <name>hit-perfect</name>
+      <uri>https://github.com/hit-perfect</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Update first-frame camera positioning and accelerate deployment DiT generation&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/bef02908b22264c530efff11645be02dbbf6e45a</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/bef02908b22264c530efff11645be02dbbf6e45a"/>
+    <title>
+        Merge pull request #26 from Junchao-cs/fix/h3-realtime-pins-after-pr25
+    </title>
+    <updated>2026-11-20T16:30:43Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #26 from Junchao-cs/fix/h3-realtime-pins-after-pr25
+
+Realtime: revalidate H3 source pins after the training speedup (#25)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/390520f0492a64df60bc9abab28581c65ccf5426</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/390520f0492a64df60bc9abab28581c65ccf5426"/>
+    <title>
+        Realtime: revalidate H3 source pins after the training speedup (#25)
+    </title>
+    <updated>2026-11-20T11:00:44Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Realtime: revalidate H3 source pins after the training speedup (#25)
+
+#25 changed model.py, sgf_attention.py, sgf_rollout.py and distributed.py,
+which the standard realtime acceleration pins by sha256, so cpu-contracts
+failed on main. model._sgf_attention_forward now routes segment attention
+through fast_attention.attention (FA2 by default), so the realtime
+candidate&amp;#39;s AST projection also no longer matched and installed_candidate
+would refuse to start.
+
+- candidate segment attention imports solar.backends.minimax_h3.fast_attention
+  like the native function; the projection accepts that relocated import
+- update the four digests in compatibility.json
+- test that the candidate still projects the native SGF forward
+
+The pinned functions realtime replaces (_all_to_all_raw, sgf_attention,
+H3RawKVCache, h3_student_forward) behave as before with every
+SOLARWM_H3_* switch unset. Not yet re-qualified on SP8 GPUs.
+
+Co-Authored-By: Claude Opus 4.8 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/95a90e7307473309b384f819038c87a79aaa8022</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/95a90e7307473309b384f819038c87a79aaa8022"/>
+    <title>
+        docs: News entry for the SolarWM-H3 training speedup (#24)
+    </title>
+    <updated>2026-11-20T09:07:35Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: News entry for the SolarWM-H3 training speedup (#24)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/6a86c8f30735d47e8823c2d4b9c07f22ca9ff5ed</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/6a86c8f30735d47e8823c2d4b9c07f22ca9ff5ed"/>
+    <title>
+        Training speedup on Hopper GPU for SolarWM-H3: 1.85x / 2.12x / 1.88x …
+    </title>
+    <updated>2026-11-20T09:07:17Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/126150241?s=30&amp;v=4"/>
+    <author>
+      <name>GONGSHUKAI</name>
+      <uri>https://github.com/GONGSHUKAI</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Training speedup on Hopper GPU for SolarWM-H3: 1.85x / 2.12x / 1.88x for Stage0.5 / Stage1 / Stage2 (#25)
+
+* H3: cuDNN fused SDPA for unmasked attention (switch SOLARWM_H3_ATTENTION=cudnn)
+
+Stage0.5 dense attention and the Stage2 SGF segment attentions go through
+torch&amp;#39;s cuDNN SDPA kernel instead of FlashAttention-2 (same BF16 inputs, FP32
+accumulation/LSE). Deterministic mode: cuDNN forward + FA2 deterministic
+backward on cuDNN&amp;#39;s out/LSE. Tier N1 expected (different kernel, same dtypes).
+time stage0p5: 27.49 s/iter vs frozen 35.67 s (1.30x), runs/r01/time.
+
+* H3 Stage1: W6 attention as per-run dense cuDNN attention (switch SOLARWM_H3_W6=segments)
+
+Each (role, chunk) query run of the canonical Stage1 document attends to its
+visible key spans with cuDNN&amp;#39;s fused kernel instead of one compiled
+FlexAttention call over the 27%-dense BlockMask. Same visible pairs, BF16
+inputs, FP32 accumulation; key/value gradients summed over runs in FP32.
+Deterministic mode: FA2 deterministic backward per run. Tier N1 expected.
+
+* H3 SGF: build layer-independent camera/rotary tensors once per forward (switch SOLARWM_H3_SGF_PLAN=1)
+
+sgf_attention rebuilt the prefix identity cameras, per-chunk repeat_interleave
+cameras, logd4 + PRoPE projection matrices and rotary slices/cats in every one
+of the 50 layers of every rollout/replay forward. They depend only on the
+forward&amp;#39;s control, so the first layer builds them into a per-forward plan
+(plain object carried by reference on the control) and later layers reuse it.
+Same ops on the same inputs: bitwise (scratch/test_sgf_plan.py). Tier N0.
+
+* H3: runtime switch for the number of student blocks whose attention output checkpointing keeps
+
+SOLARWM_H3_SAVED_ATTENTION_BLOCKS (&amp;lt;n&amp;gt; or stage0p5=&amp;lt;n&amp;gt;,stage1=&amp;lt;n&amp;gt;,stage2=&amp;lt;n&amp;gt;)
+overrides fsdp.saved_attention_blocks (upstream&amp;#39;s keep-attention selective
+checkpoint policy): kept blocks do not rerun attention in the backward
+recomputation. Memory for time; same values (bitwise in deterministic mode,
+scratch/test_sac.py).
+
+* H3 Stage1: reuse the W6 prefix keys/values in the two later detached AnyFlow targets (SOLARWM_H3_STAGE1_PREFIX_REUSE=1)
+
+Condition/audio/clean rows never attend to noisy rows in the W6 document, so
+their per-layer keys/values are identical in all four evaluations of a step.
+The diagonal target keeps them per layer (H3W6Run &amp;#39;capture&amp;#39;); the plus and
+minus targets run only the 45k noisy rows against them (&amp;#39;suffix&amp;#39; document in
+the model forward). All four student calls remain; the trainable evaluation
+is unchanged. Tiny SP2 model: capture and suffix outputs bitwise equal to the
+full evaluation (scratch/test_prefix_reuse.py).
+
+Same commit (model.py shared): switch-gated per-forward PRoPE matrices
+(SOLARWM_H3_PROPE_PLAN=1, prope_matrices/prope_apply split of prope_qkv),
+fused block forward hook (SOLARWM_H3_FUSED=1, kernels in a separate commit),
+SP layout length check once per distinct layout (SOLARWM_H3_SP_LENGTH_CACHE=1).
+
+* H3: fused Triton RMSNorm+AdaLN modulation, gated residual, q/k RMSNorm+rotary (SOLARWM_H3_FUSED=1)
+
+Keeps every BF16 rounding point of the eager chains; RMSNorm&amp;#39;s FP32 mean of
+squares is summed in a different order (rare 1-ulp BF16 differences, tier N1);
+gated residual is bitwise. Backward kernels for the input gradient (AdaLN
+tables, norm weights are frozen). scratch/test_fused.py: forward 99.9995%
+bitwise, gradient error vs fp64 equal to eager; at 46k rows norm+modulate
+6.88 -&amp;gt; 0.46 ms, gated residual 2.11 -&amp;gt; 0.37 ms, q/k norm+rope fwd+bwd 11.97 -&amp;gt;
+1.04 ms (24.6k rows x 56 heads).
+
+* H3: PEFT LoRA Linear forward without the x1.0 scaling/cast kernels (SOLARWM_H3_LORA_FAST=1)
+
+With dropout 0, alpha == rank and same dtypes, PEFT&amp;#39;s &amp;#39;* scaling&amp;#39; and &amp;#39;.to&amp;#39;
+are exact identities; skipping them is bitwise (fwd and grads).
+
+* H3 SGF: rollout finiteness guard evaluated once per rollout (SOLARWM_H3_DEFER_FINITE=1)
+
+The per-denoise bool(isfinite(x0).all()) synced the host 40 times per rollout;
+flags are accumulated on the GPU and checked after the rollout (same error
+on non-finite values, no random draws involved).
+
+* H3 SGF: rollout prefix reuse (switch SOLARWM_H3_SGF_PREFIX_REUSE=1, needs SOLARWM_H3_SGF_PLAN=1)
+
+In a rollout document the prefix rows (text, anchor, audio) attend only to
+prefix rows with fixed rotary positions, cameras and time conditioning, so
+their raw keys/values are the same in all 51 evaluations of a rollout. The
+first evaluation keeps them per layer (H3SGFPrefixKV &amp;#39;capture&amp;#39;); the others run
+only the 5040 rows of the current chunk (&amp;#39;suffix&amp;#39; document in the model
+forward) against them. Detached rollout only; replay/score forwards unchanged.
+
+* H3: Ulysses all-to-all with one packing copy per exchange (SOLARWM_H3_A2A_FAST=1)
+
+Batch-1 SP exchanges: heads-&amp;gt;sequence receives straight into the [S, H/sp, D]
+result (SP shards are contiguous row ranges in rank order); sequence-&amp;gt;heads
+sends the contiguous row blocks as they are and unpacks once. Replaces the
+transpose/contiguous/cat/transpose/contiguous chain (3-4 copies per call).
+Pure data movement: tier N0 (scratch/test_a2a_kvwin.py compares values and
+gradients with the reference exchange, equal and unequal SP lengths).
+time: Stage0.5 r09a (pending)
+
+* H3 SGF: rollout KV window (SOLARWM_H3_SGF_KV_WINDOW=1, needs SGF_PLAN and SGF_PREFIX_REUSE)
+
+In a detached rollout the prefix and history rows of a chunk&amp;#39;s attention
+window get the same MM-RoPE positions and camera PRoPE in all five
+evaluations of the chunk (4 denoising steps + commit). Their transformed
+keys/values are built once per chunk and layer into a per-layer buffer
+(prefix + 6 chunks rows, ~11.5 GB for 50 layers at SP4); each evaluation
+transforms and writes only the current chunk&amp;#39;s rows and attends to the
+buffer. Same torch ops on row sub-ranges (no history/key cats, no repeated
+rotary/PRoPE of up to 32k key rows per layer and evaluation).
+scratch/test_a2a_kvwin.py: rollout bitwise vs the planned prefix-reuse path.
+time: Stage2 r10 (pending)
+
+* H3 SGF: critic activation checkpointing may keep attention outputs (SOLARWM_H3_SAVED_ATTENTION_BLOCKS=...,critic=&amp;lt;n&amp;gt;)
+
+The critic is wrapped like the student, with upstream&amp;#39;s keep-attention
+selective checkpoint policy for its first n blocks (default 0 = upstream):
+the critic backward&amp;#39;s recomputation does not rerun those attentions (memory
+for time; recomputed values are the forward&amp;#39;s own).
+time: Stage2 r10 (pending)
+
+* H3: fused Triton camera PRoPE projection and SGF MM-RoPE+PRoPE (SOLARWM_H3_PROPE_FUSED=1)
+
+prope_project: cat(x[..., :96], einsum(M, x[..., 96:].view(8, 4))) in one
+pass (copy 96 channels, eight 4x4 products per row/head with FP32
+accumulation, BF16 result); backward = same kernel with M^T. Used by
+torch_prope.prope_apply (Stage0.5/1, critic/teacher) and the SGF suffix.
+rope_prope (SGF): rotate-half MM-RoPE of channels [0,96) with every BF16
+rounding of diffusers&amp;#39; _apply_rotary_emb (bitwise) plus the projection of
+[96,128) in one pass; the KV window writes its buffer rows directly.
+Tier N1 (the 4-term FP32 sum order vs the tensor-core einsum). No atomics.
+scratch/test_fused_prope.py, scratch/test_sgf_fused.py.
+time: Stage0.5 r09, Stage2 r10 (pending)
+
+* H3 SGF: fused q/k RMSNorm before the SGF all-to-all (under SOLARWM_H3_FUSED=1)
+
+The SGF attention path ran nn.RMSNorm eagerly on q and k (~7 kernels each
+per layer and evaluation); it now uses the qk_norm_rope kernel with no
+rotary channels (rotary is applied per SGF segment after the exchange).
+Same tier as the other fused norms (N1: FP32 sum of squares order).
+time: Stage2 r10 (pending)
+
+* H3 SGF: replay with gradients takes segment rows from one split of q/k/v (SOLARWM_H3_SGF_PIECES=1)
+
+Every replay segment sliced the full [S, H, D] q/k/v (prefix, history, current
+chunk): in the backward each slice became a zero-filled full-size gradient
+(SliceBackward) added into the q/k/v gradient, ~150 full-size adds per layer.
+Splitting once into [condition | audio | 20 chunks] gives the same forward
+values (bitwise); gradients accumulate per piece and are concatenated once.
+Gradient summation order changes (tier N1). scratch/test_sgf_fused.py.
+time: Stage2 r10 (pending)
+
+* H3 SGF fused q/k norm: own autograd function with zero rotary channels (no empty table tensors)
+
+scratch/test_qk_norm.py: fused vs nn.RMSNorm at SGF shapes (forward/backward).
+
+* H3: LoRA up-projection accumulated onto the base output in the GEMM epilogue (SOLARWM_H3_LORA_ADDMM=1)
+
+result + lora_B(lora_A(x)) -&amp;gt; addmm(result, lora_A(x), B^T): no separate
+BF16 add kernel and no write of the up-projection output; FP32 accumulation
+with one BF16 rounding instead of two (tier N1). Requires LORA_FAST&amp;#39;s path.
+time: pending
+
+* H3: optional student blocks without activation checkpointing (SOLARWM_H3_NO_AC_BLOCKS=stage=&amp;lt;n&amp;gt;)
+
+The last n of the 50 blocks keep their activations instead of being
+recomputed in backward (default 0, upstream). Memory for time; same values.
+time: pending
+
+* H3: fused SwiGLU forward/backward (SOLARWM_H3_SWIGLU_FUSED=1)
+
+diffusers SwiGLU (chunk, silu, mul; cat in backward) as one Triton kernel each
+way, with torch&amp;#39;s arithmetic (accurate exp, IEEE division, BF16 rounding
+points): scratch/test_swiglu.py forward and input gradient bitwise equal to
+eager at 25088 and 1260 rows (tier N0); saves only the projection output.
+time: pending
+
+* H3: coalesced fused PRoPE kernels (SOLARWM_H3_PROPE_V2=1, with PROPE_FUSED)
+
+r12 profile: _prope_kernel 875 us per call (~0.8 TB/s, 2.6% of Stage0.5) from
+stride-4 2-byte gathers/scatters of the 32 camera channels. The v2 kernels load
+and store those channels as one contiguous tile and split them into the four
+vector components in registers (tl.split / tl.join); the four-term FP32
+expression is unchanged (expected bitwise to v1, scratch/test_prope_v2.py).
+Same for the SGF rope_prope kernel. time: Stage0.5 r15 (pending)
+
+* H3: Triton block-transpose copy for the fast a2a&amp;#39;s packing/unpacking (SOLARWM_H3_A2A_COPY=1)
+
+r12 profile: the a2a packing copies (torch&amp;#39;s strided direct_copy) run at
+~1.4 TB/s (p90 526 us per 360 MB). One Triton kernel moves the contiguous
+head-block rows (3.5-7 KB) with wide loads/stores. Pure data movement, bitwise
+(scratch/test_a2a_copy.py). time: pending
+
+* H3 A2A_COPY: Triton kernel at module level (copy_kernels.py; triton globals must be module globals)
+
+* H3 SGF KV window: one allocation for all layers&amp;#39; window buffers
+
+c01 check: Stage2&amp;#39;s deterministic record OOMed in the critic backward (FA2
+deterministic workspace 3.34 GiB) with 13.1 GiB reserved but unallocated: the
+100 separate ~115 MB window buffers left fragmented segments after each
+rollout. One [50, 2, ...] storage tensor is freed as a single block.
+
+* H3: stage scope for the rounding-changing switches (SOLARWM_H3_N1_STAGES=stage0p5,stage1,...)
+
+Default (unset): every stage, i.e. no change. With a list, cuDNN attention,
+FUSED kernels, PROPE_FUSED, LORA_ADDMM and SGF prefix reuse / pieces fall back
+to upstream&amp;#39;s paths outside the listed stages; the bitwise switches stay.
+The runtime sets its stage at construction.
+
+* H3: attention-only stage scope SOLARWM_H3_CUDNN_STAGES (default every stage)
+
+n_r01 (Stage2 gate 3 with only ATTENTION=cudnn): student_move_rel_last -3.66
+sigma, step-5 student gradient norm 0.00453 (reference seed 11: 0.0127), the same
+as the full candidate&amp;#39;s 0.00452: Stage2&amp;#39;s DMD gradient (critic minus teacher
+score of near-identical models) follows the attention kernel&amp;#39;s rounding, so
+Stage2 keeps upstream&amp;#39;s FA2 while Stage0.5/Stage1 use cuDNN.
+
+* H3 SGF: critic update on cuDNN attention while Stage2 otherwise keeps FA2 (SOLARWM_H3_SGF_CRITIC_CUDNN=1)
+
+c11 gate 1: FA2 throughout Stage2 (r26) costs 39.3 -&amp;gt; 52.5 s per outer step.
+The critic update (forward + recomputing backward over the 47-latent document)
+is the largest attention consumer; forward and backward run inside one
+cuDNN scope so that the checkpoint recomputation uses the forward&amp;#39;s kernel.
+
+* H3 SGF: optional cuDNN scope for the detached rollouts (SOLARWM_H3_SGF_ROLLOUT_CUDNN=1)
+
+* H3: remove switches the verified configuration does not use; ruff format and lint
+
+SOLARWM_H3_N1_STAGES (stage scope of the rounding-changing switches) and
+SOLARWM_H3_SP_LENGTH_CACHE were never enabled in the verified configuration, so
+their code paths go; the remaining switches behave as when those were unset.
+The rest is ruff format/check output for the files this series touches.
+
+* docs: MiniMax-H3 training speedup switches
+
+Usage, measured step times, the switch table (effect, stages, whether it changes
+rounding) and how the switches were verified against upstream.
+
+* H3: tests for the speedup switches
+
+Single-process pytest versions of the checks made while optimizing the MiniMax-H3
+training: every switched path against the upstream path it replaces, at small
+shapes, with the switch toggled through its module attribute (or the kernel
+called directly), not through environment variables read at import.
+
+- test_speedup_kernels.py (Triton): RMSNorm+AdaLN, q/k RMSNorm(+rotary) and the
+  PRoPE projection within tier N1 (rare last-bit differences, one BF16 ulp for
+  single-rounding outputs, no further from FP64 than eager); gated residual,
+  SwiGLU, PRoPE v2 vs v1, rotary part of rope_prope and the a2a block-transpose
+  copy bitwise.
+- test_speedup_attention.py: cuDNN attention (forward bitwise to F.sdpa&amp;#39;s cuDNN
+  kernel, FP64 accuracy of FA2, deterministic backward, keep-attention SAC
+  bitwise), stage scope, W6 plan == Stage1 window mask (CPU), W6 segments vs
+  masked attention, W6 prefix reuse bitwise, SGF plan bitwise to upstream, SGF
+  pieces / fused PRoPE at FP64 accuracy, SGF rollout prefix reuse and KV window
+  bitwise (attention level).
+- test_speedup_lora.py: LORA_FAST bitwise to PEFT (and PEFT kept when scaling
+  != 1), LORA_ADDMM closer to FP64 with identical gradients.
+- test_speedup_model.py: tiny random model, deterministic: PRoPE plan, FUSED
+  block/q-k wiring (kernels replaced by their eager formulas) and the SwiGLU
+  patch bitwise.
+
+Everything skips without torch, triton, flash-attn, peft, the MiniMax-H3
+diffusers module or CUDA; collection needs none of them. Checks that need
+several ranks (Ulysses all-to-all and its packing copy inside the exchange,
+model-level SGF rollouts and Stage1 prefix reuse under SP) are not included.
+
+* H3: import the Triton PRoPE kernels only when SOLARWM_H3_PROPE_FUSED is on
+
+prope_apply and the SGF suffix helpers imported fused_prope (and so triton)
+unconditionally, which broke the default camera PRoPE path on installs without
+triton. The switch is now read without importing the kernels.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/0193da07e44def7abd661c5f623ea352cec2722b</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/0193da07e44def7abd661c5f623ea352cec2722b"/>
+    <title>
+        Merge nested restart-index check in renderer preencode
+    </title>
+    <updated>2026-11-07T11:52:03Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge nested restart-index check in renderer preencode
+
+Combine the nested condition in Sink so ruff SIM102 passes; behavior is
+unchanged.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/d24cb19f9a621c2c9b9c89af76d44aa046034da3</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/d24cb19f9a621c2c9b9c89af76d44aa046034da3"/>
+    <title>
+        Format realtime deployment tests for ruff
+    </title>
+    <updated>2026-11-07T11:36:51Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Format realtime deployment tests for ruff
+
+Apply ruff format and fix the E501, I001 and RUF005 findings in the
+operator binding and web tests; no test behavior changes.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/f4897c2164642be01b5fcc284f557d585836bb5e</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/f4897c2164642be01b5fcc284f557d585836bb5e"/>
+    <title>
+        Unify standard and Memory realtime deployment under deploy/solar_wm
+    </title>
+    <updated>2026-11-07T11:23:20Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Unify standard and Memory realtime deployment under deploy/solar_wm
+
+- Split deploy/solar_wm into backends/standard, backends/memory, shared and web
+- Add the accelerated H3 Memory deployment with both streaming VAE choices
+- Bind standard layout scalars to runtime inputs instead of symbol names
+- Show real elapsed runtime in the web player and cover clock lifecycle
+- Update package data, CI artifact checks and realtime_interaction tests
+- Consolidate the deployment README and add a Memory startup guide&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/b5e8a5bdfce47b8f5013e6a25d5c8ca0f4a3a64a</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/b5e8a5bdfce47b8f5013e6a25d5c8ca0f4a3a64a"/>
+    <title>
+        更新bib
+    </title>
+    <updated>2026-11-05T15:34:36Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;更新bib&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/ee5a4b597a4ecca5bd212ba3e042fa96150f66c7</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/ee5a4b597a4ecca5bd212ba3e042fa96150f66c7"/>
+    <title>
+        Add optional H3 Memory inference
+    </title>
+    <updated>2026-11-05T14:21:40Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add optional H3 Memory inference
+
+Enable Memory LoRA, historical latent retrieval, and bounded KV attention for H3 Stage2 source-length inference. Keep Memory disabled by default and support single SP1/2/4/8 groups.
+
+Add usage documentation, checkpoint validation, cache identities, and regression coverage for disabled Memory and realtime compatibility.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/cc4939828d14263ec5a8a61cda7366b4c49b08a5</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/cc4939828d14263ec5a8a61cda7366b4c49b08a5"/>
+    <title>
+        Improve SolarWM demo GIF quality under 10 MB
+    </title>
+    <updated>2026-10-31T08:23:01Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Improve SolarWM demo GIF quality under 10 MB
+
+Replace the low-resolution preview with the approved 576x324, 10 fps,
+17.1-second encode (9,683,300 bytes), keeping existing image references.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/4306e0f1540b052e334579b637d0799eb691eb23</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/4306e0f1540b052e334579b637d0799eb691eb23"/>
+    <title>
+        Clarify user examples and remove obsolete rollout wording
+    </title>
+    <updated>2026-10-29T09:46:28Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Clarify user examples and remove obsolete rollout wording
+
+Describe data examples and fixed-length inference in user-facing terms.
+Keep the placeholder image comment focused on its current display-only role.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/02bab4d9562908ebf22c9ae3ea69e868a8bbae77</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/02bab4d9562908ebf22c9ae3ea69e868a8bbae77"/>
+    <title>
+        Keep contribution checks in the existing guide
+    </title>
+    <updated>2026-10-29T09:11:27Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Keep contribution checks in the existing guide
+
+Remove the extra developer-document hierarchy and its navigation links.
+Keep reusable Reactor checks in CONTRIBUTING.md.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/545b83319da33a2b00d27fb06f05a509f4de72ca</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/545b83319da33a2b00d27fb06f05a509f4de72ca"/>
+    <title>
+        Clarify user guides and separate development records
+    </title>
+    <updated>2026-10-29T08:59:09Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Clarify user guides and separate development records
+
+Remove obsolete layout and integration narratives from usage documentation.
+Keep source attribution, current compatibility limits and versioned validation
+evidence; repair document paths and checkpoint conversion instructions.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/7ed87482b564d9b2db94c88b672fae599d7f41d1</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/7ed87482b564d9b2db94c88b672fae599d7f41d1"/>
+    <title>
+        Remove the Star History section from the project README
+    </title>
+    <updated>2026-10-29T07:48:26Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Remove the Star History section from the project README&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/9d1dd689fb25521d77641d9392b04fe8d443d047</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/9d1dd689fb25521d77641d9392b04fe8d443d047"/>
+    <title>
+        Add a compact animated SolarWM demo preview
+    </title>
+    <updated>2026-10-28T15:00:33Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add a compact animated SolarWM demo preview
+
+Replace the static demo thumbnail with a 17-second looping GIF featuring five scenes and soft transitions. Keep the YouTube link for the full video and include the preview in source distributions.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/3801e186646f2e2ec92254969fe4255a4c56d342</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/3801e186646f2e2ec92254969fe4255a4c56d342"/>
+    <title>
+        Fix audited documentation, checkpoint and deployment paths
+    </title>
+    <updated>2026-10-28T14:31:18Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Fix audited documentation, checkpoint and deployment paths
+
+Document gated dataset/model downloads and the included clean-video sources. Align H3 inference examples with the recommended step-3900 checkpoint, correct Reactor notice paths and make the camera import work in both package layouts. Simplify the SolarWM news wording to data pipeline.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/cbdf59afd77cd9ecd2aed27addbf27da92818421</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/cbdf59afd77cd9ecd2aed27addbf27da92818421"/>
+    <title>
+        Fix data pipeline links to pinned upstream submodule revisions
+    </title>
+    <updated>2026-10-28T14:07:35Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Fix data pipeline links to pinned upstream submodule revisions
+
+Link README and SolarWM guide entries directly to the public submodule trees to avoid GitHub blob URLs for gitlink entries.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/4a4b7144eaa5702904fda07bef37cc8d0f383488</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Junchao-cs/SolarWM/commit/4a4b7144eaa5702904fda07bef37cc8d0f383488"/>
+    <title>
+        docs: balance demo widths in GitHub README
+    </title>
+    <updated>2026-10-28T13:51:58Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/140875206?s=30&amp;v=4"/>
+    <author>
+      <name>Junchao-cs</name>
+      <uri>https://github.com/Junchao-cs</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: balance demo widths in GitHub README&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

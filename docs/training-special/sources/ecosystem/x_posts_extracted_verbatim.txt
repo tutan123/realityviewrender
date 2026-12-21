@@ -1,0 +1,41 @@
+### @Tesla — https://x.com/Tesla/status/2124222447855743019
+created_at (UTC): Sat Nov 21 19:24:32 +0000 2026
+author: Tesla (@Tesla)
+
+FSD v15 now starting to roll out – upgrading every part of the end-to-end driving network 
+
+Safety
+25x better handling of safety critical cases
+
+Tesla Reality View 
+Adds a live visualization of the drive that lets you see & control what FSD is planning to do
+
+Navigation for start & end of the trip now learns end-to-end from fleet route preferences. Later v15 releases will expand this to the entire route.
+
+You also should notice better detection of signs, animals, debris, potholes and standing water, plus more natural speed handling in school zones and inclement weather.
+
+Lastly, FSD can now slow for speed cameras & Bike Rack Mode lets you enable FSD w/ bike racks or similar hitch accessories
+
+### @elonmusk — https://x.com/elonmusk/status/2124458557525397780
+created_at (UTC): Sun Nov 22 11:02:45 +0000 2026
+author: Elon Musk (@elonmusk)
+
+In case anyone is curious:
+
+We’ve had a ~pixel-perfect world model since last year, which is critical for synthetic data generation. 
+
+The (much) smaller version of that in the car is a conditional mean-flow model, based on the recent sequence of Tesla Universal Vision Encoder features, which are the same ones that are plugged into the 3B encoder model that produces the driving actions. 
+
+We fork off from these UVE features, then run a separate ~1B diffusion model. This takes in the previous reality-view generation with added noise and then denoises it to the current visualization. 
+
+It then produces a small video chunk (8 images at 36 fps, at the resolution of the UI screen). This work is done by 1/2 of a TRIP engine every UVE frame at 18 hz and is spread over 4 cycles. 
+
+Currently, the latency is a bit high due to compute constraints, but we have ways to interleave newer UVE features along the diffusion transformer layers to cut roughly 35% of the latency.
+
+### @aelluswamy — https://x.com/aelluswamy/status/2124315882021433716
+created_at (UTC): Sun Nov 22 01:35:48 +0000 2026
+author: Ashok Elluswamy (@aelluswamy)
+
+Produced end-to-end, pixels-in-pixels-out
+
+Quoted post: Zack (@BLKMDL3) https://x.com/BLKMDL3/status/2124313171569848520 — Rodeo Drive as seen by Tesla Reality View on FSD v15!

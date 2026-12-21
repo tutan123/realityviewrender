@@ -1,0 +1,374 @@
+{
+  "schema": "driving_world_research_v1",
+  "research_date": "2026-12-20",
+  "scope": "Waypoint-2 and GenOne local arXiv PDFs; Tesla FSD v15 Reality View vendor/practitioner claims; mini-reality-view and open-revisualizer GitHub snapshots; direct implications for DriveRender RealityView.",
+  "companion_markdown": "docs/training/notes/driving_world.md",
+  "evidence_policy": {
+    "paper_reported": "Checked directly in the local arXiv v1 PDF. Both papers are preprints: not an independent replication and no peer-reviewed venue verified.",
+    "vendor_claim": "Tesla post, release note, or engineer statement. No paper, benchmark, latency measurement, code, or weights available to verify.",
+    "independent_analysis": "Commentary or arithmetic not performed by Tesla; does not establish the architecture.",
+    "repo_observation": "Observed in the named GitHub repository/commit snapshot on 2026-12-20."
+  },
+  "top_level_conclusions": [
+    "Tesla's public account describes a separate ~1B conditional mean-flow model branched from UVE features, taking the previous generated view plus noise, making 8-image chunks at 36 fps, with 1/2 TRIP at 18 Hz across 4 cycles. Latency is admitted to be high; a ~35% reduction from interleaving newer UVE features is a proposal, not a measurement.",
+    "Waypoint-2 provides the strongest measured evidence for separating one-per-frame context encoding from cheap per-step intra-frame denoising, but it is gameplay/egocentric keyboard-mouse generation, not driving or geometry-conditioned novel-view synthesis. No official Waypoint-2 code or weights were found.",
+    "GenOne shows large sampling and token savings from one shared multi-camera scene latent, but it needs 35 steps, future 3D boxes, fixed rigs, huge training compute, and minutes per 3-second clip. Its official repo has only a README.",
+    "mini-reality-view and open-revisualizer are useful systems/UI references, not Tesla reproductions. Each has material licensing, weight, latency, or coverage limits."
+  ],
+  "papers": {
+    "waypoint2": {
+      "identity": {
+        "title": "Waypoint-2: A Separable Causal Video World Model for Real-Time Streaming on Consumer Devices",
+        "authors_affiliation": "Jerry Xiong et al., Overworld (equal contribution markers in paper)",
+        "arxiv": "2612.08135v1",
+        "date": "2026-12-01",
+        "length_pages": 15,
+        "paper_url": "https://arxiv.org/abs/2612.08135",
+        "project_url": "https://over.world/waypoint-2",
+        "local_pdf": "docs/training/papers/waypoint2_2612.08135.pdf",
+        "pdf_bytes": 5970328,
+        "pdf_sha256": "2D5DC3C865B75BF1A5288B57ABF3F8D7518644368F7199A6B35CBFBEBE745055",
+        "license": "CC BY-NC-ND 4.0",
+        "publication_status": "arXiv v1 preprint; no peer-reviewed venue shown"
+      },
+      "evidence_level": "paper_reported",
+      "architecture": {
+        "paradigm": "Separable Causal Diffusion (SCD): an encoder summarizes context once per latent frame; a shallow decoder performs intra-frame denoising at every step.",
+        "autoencoder": "Custom causal video autoencoder: each 4-frame 720x1280 chunk encodes independently to 15x32x128 latent tokens with unit RMS (180x compression). Decoder conditions on last frame of previous reconstruction. Smoothed L1 pixel loss plus 0.2-weight DINOv2 ViT-B/14 perceptual loss. On 5000 held-out 33-frame clips: PSNR 34.70, SSIM 0.9354, LPIPS 0.1005, FVD 4.530 vs TAEHV 31.01/0.8956/0.1058/16.95. One latent frame covers four RGB frames.",
+        "encoder": "30 layers, width 1536, 24 query and 12 key-value heads, 0.78B parameters; frame-causal attention with KV cache; context window 64 latent frames plus 4 pinned frames.",
+        "decoder": "16 layers, width 1536, 12 heads, 0.45B parameters; intra-frame attention only, 8 U-Net-style skip connections, value residuals, AdaLN noise conditioning.",
+        "trainable_parameters": "1.49B excluding frozen Qwen3.5-4B text encoder and autoencoder (per Table 4).",
+        "conditioning": "Text (frozen Qwen3.5-4B hidden states from 9 layers + connector); per-RGB-frame control vector (keys, mouse displacement, scroll); source frame-rate embedding; noise level; learned BOS embedding.",
+        "tokens_per_latent_frame": "512: 480 spatial + 28 text + 4 control.",
+        "output": "720x1280, four RGB frames per latent frame."
+      },
+      "objective": "Flow matching MSE predicting velocity epsilon - x_t from x_t^sigma = (1-sigma)x_t + sigma*epsilon. Four-stage training: decoder T2I; bidirectional video; causal; long-context with pinned frames. Final student has 4 denoising steps, trained with MeanFlow loss that distills text/control CFG and then on-policy autoregressive DMD/Self-Forcing-style training against a frozen causal teacher and trainable critic.",
+      "training": {
+        "optimizers": "NorMuon for 2D matrix parameters and AdamW for remaining parameters.",
+        "stages": [
+          "I: text-to-image decoder pretraining using learnable BOS, no encoder.",
+          "II: encoder+decoder bidirectional video pretraining.",
+          "III: causal adaptation with teacher forcing and re-use of encoder embeddings across decoder noise draws.",
+          "IV: long context with rolling window and pinned frames; clips up to 256 latent frames (~17 s).",
+          "Distillation: MeanFlow + on-policy DMD to a 4-step generator."
+        ],
+        "hyperparameters": "Appendix Table 9 gives stage batch sizes, steps, dropouts, and window/clip lengths; no hardware-hours reported."
+      },
+      "data": {
+        "training": "Only described as gameplay and egocentric real-world footage plus internet text-image/video data. Dataset names, hours, licenses, filtering, and mixture are not disclosed.",
+        "evaluation": "T2I on 10,000 held-out prompts; video quality on 256 held-out 2-second gameplay clips; control fidelity on 104 held-out 4-second gameplay windows seeded with the real first frame. Not driving data; no surround-camera or camera-pose condition."
+      },
+      "compute": {
+        "training_compute_disclosed": false,
+        "training_compute_note": "No accelerator-hours or training hardware given in the paper.",
+        "model_flops": "With full 64+4 context and 4 steps: 6.04 TFLOPs per latent frame vs 25.20 for same 46 layers as single stream (4.2x). At N=1,2,4,8,16,48 SCD costs 4.57,5.06,6.04,8.00,11.92,27.58 vs single-stream 6.30,12.60,25.20,50.39,100.79,302.36. One encoder pass is 4.08 TFLOPs (80% attention); one decoder step 0.49.",
+        "measured_latency_share": "Encoder 63-66% of latency per latent frame; four decoder steps about 25%; autoencoder decoding about 10%."
+      },
+      "results": {
+        "t2i": "Stage-I FID 10.29 vs 1.49 for autoencoded real images; SigLIP 2 8.55 vs 7.51.",
+        "video_quality": "On 256 held-out two-second gameplay clips (KDD/JEDi, lower better): distilled model 0.45/0.09 with text+controls, 0.97/0.34 text only, 0.53/0.09 controls only; supplied inference engine 0.67/0.10 with text+controls. Waypoint-1.5 controls-only 0.66/0.22.",
+        "control_fidelity": "On 104 held-out four-second windows: Key F1 0.91 vs 0.86 for real; mouse direction error 1.8 degrees vs 2.0; DA3 rotation agreement 0.87 vs 0.88 for real video.",
+        "latency_table_fps": {
+          "measurement_units": "RGB frames per second; four RGB frames per latent frame. Generation-only measured BF16 from empty cache excluding decoding. With-decoding column measured with full context window.",
+          "RTX_5090": {"generation_only_fps": 89.80, "with_decoding_fps": 74.62},
+          "RTX_4090": {"generation_only_fps": 71.67, "with_decoding_fps": 59.08},
+          "RTX_3090": {"generation_only_fps": 35.12, "with_decoding_fps": 28.58},
+          "RTX_3070": {"generation_only_fps": 20.50, "with_decoding_fps": 16.87},
+          "RTX_3060": {"generation_only_fps": 14.28, "with_decoding_fps": 11.72},
+          "H200": {"generation_only_fps": 234.80, "with_decoding_fps": 151.53}
+        },
+        "headline_qualification": "Abstract rounds RTX 5090 with decoding to 75 FPS; the table value is 74.62. The 3060 reaches 11.72 fps including decoding. These numbers are not comparable to driving latency without matching resolution, content, and measurement."
+      },
+      "limits": [
+        "Gameplay/egocentric interactive video with keyboard/mouse, not driving, camera trajectories, 3D reconstruction, or safety evaluation.",
+        "No quantitative 3D consistency, collision, depth, or photorealistic driving metric.",
+        "Training data and training compute undisclosed; reproducibility limited.",
+        "Long rollouts shown qualitatively to 30 s; training reached ~17 s; paper lists longer memory, longer rollouts, quantization, and more input devices as future work.",
+        "Metrics are on short gameplay clips and a single world model setting; no guarantee for our sensor geometry or driving distribution."
+      ],
+      "open_source": {
+        "checked": "2026-12-20",
+        "official_project_link": "https://github.com/Overworldai/world_engine",
+        "official_repo_license": "GPL-3.0",
+        "official_repo_state": "Last push 2026-09-30; latest tags through 1.5.6; README/examples are Waypoint-1.5; recursive tree has no Waypoint-2 implementation.",
+        "weights": "Overworld Hugging Face API models stop at Waypoint-1.5; no Waypoint-2 model listed.",
+        "data": "No training dataset or data release found.",
+        "conclusion": "Paper and project page are public, but no official Waypoint-2 weights, inference engine, training code, or data were found at snapshot time. Do not call it open-source runnable."
+      }
+    },
+    "genone": {
+      "identity": {
+        "title": "GenOne: Generate Once, Render Multiple Views for Multi-Camera Driving Video Generation",
+        "authors_affiliation": "Tianyu Liu et al.; HKUST, DeepRoute.AI, Tsinghua University",
+        "arxiv": "2611.41524v1",
+        "date": "2026-11-30",
+        "length_pages": 19,
+        "paper_url": "https://arxiv.org/abs/2611.41524",
+        "project_url": "https://lty2226262.github.io/genone/",
+        "local_pdf": "docs/training/papers/genone_2611.41524.pdf",
+        "pdf_bytes": 27230454,
+        "pdf_sha256": "DC12826FD1957F8EE2A1D72942B2550A892482C11615DDC8E46E1CA27FA287D8",
+        "license": "arXiv perpetual non-exclusive license",
+        "publication_status": "arXiv v1 preprint; no peer-reviewed venue shown"
+      },
+      "evidence_level": "paper_reported",
+      "architecture": {
+        "paradigm": "Generate once, render multiple views. A single compact, temporally ordered shared scene-token latent Z is generated once; ray- and timestamp-conditioned decoding renders any requested training-rig camera.",
+        "stage1_scene_representation": "Frozen Wan 2.2 video VAE gives 48-channel latents (space /16, time /4). A Q-Former scene encoder (12 blocks, width 768, 12 heads) aggregates all camera latents using learned queries per temporal group (first latent step alone, subsequent pairs), modulated by camera ray/timestamp embeddings via AdaLN. Projected 3D vehicle boxes form soft Gaussian obstacle masks, concatenated to encoder input and used to weight RGB loss; encoder-side masks dropped 10% of the time. Diagonal-Gaussian posterior with KL term.",
+        "stage1_decoder": "12-block, width-768 cross-attention SRT-style scene decoder queries Z with calibrated target-camera ray maps and timestamp embeddings, predicts video latents, decoded by frozen VAE. Stage-1 loss adds LPIPS, foreground-weighted RGB, Haar high-frequency, PatchGAN and small KL terms; masks give region-aware capacity allocation.",
+        "token_budget": "For 33 frames (9 latent steps), groups (1),(2,3),(4,5),(6,7),(8,9) use 2,835 queries for the first group and 5,670 for each later group: 25,515 tokens x 48. This is 0.0128 floats/input pixel for seven cameras vs 0.0512 for seven separate Wan VAE streams (0.25x).",
+        "stage2_generator": "Frozen encoder/decoder. A 20-block, width-1536, 12-head conditional flow-matching DiT predicts velocity in scene-token space; 0.78B parameters includes DiT plus 3D-box/class encoders, excluding frozen scene encoder/decoder and VAE. Conditioning: t=0 frame from three cameras (left, front, rear-right), plus 3D boxes and class labels for the entire clip including future timestamps; object observations pooled across cameras per latent time with gated cross-attention. Target-camera rays/timestamps are decoder queries. Loss adds 0.05 REPA alignment after block 10.",
+        "sampling": "35 DPM-Solver++(2M) steps; compositional CFG with w_o=3.0 and w_s=1.5; one sampled scene-token sequence reused for multiple views."
+      },
+      "objective": "Stage 1: multi-camera video reconstruction with RGB L2, 2-weight LPIPS, 3-weight foreground-weighted objective, 2-weight Haar, 0.15 GAN, small KL (supplement Eq. 3); foreground-weighted RGB L1 uses Gaussian vehicle masks (Eq. 1). Stage 2: flow matching MSE from noise epsilon to Z along Z_s=(1-s)Z+s*epsilon, with REPA alignment.",
+      "training": {
+        "stage1": "8-bit AdamW, final LR 3e-5, progressive resolution 96x192 to 480x864 and length up to 129 frames; scene encoder/decoder trained with frozen Wan 2.2 VAE.",
+        "stage2": "AdamW LR 8e-4, samples clip lengths 9/17/25/33 with probabilities 0.2/0.2/0.2/0.4; cosine decay; BF16; 35-step DPM-Solver++(2M) at inference.",
+        "compute": "Each stage trained on 384 PPU-ZW810E accelerators: Stage 1 390.3 wall-clock hours and Stage 2 195.3 wall-clock hours. Supplement states Stage 2 = 74,995.2 GPU-hours (384 x 195.3); Stage 1 derived 149,875.2 accelerator-hours. Runtime measurements use NVIDIA H20 GPUs."
+      },
+      "data": {
+        "main_dataset": "NVIDIA PhysicalAI Autonomous Vehicles training split: 153,625 20-second training clips, approximately 853.5 hours raw video; 99 held-out clips.",
+        "evaluation_protocol": "33 frames, 7 cameras, 10 fps, 480x864 per view unless stated; 35 sampling steps.",
+        "other_data": "Only qualitative reconstruction examples after 2,500-step fine-tuning on Waymo and Argoverse; not the main quantitative evaluation.",
+        "other_conditions": "Calibrated fixed camera rig, intrinsics, poses and annotated 3D vehicle boxes/classes including future timestamps."
+      },
+      "results": {
+        "reconstruction": "Static/dynamic PSNR 30.52/29.07 dB; SSIM 0.86/0.86; LPIPS 0.17/0.16; MEt3R 0.5601/0.5303; 0.0128 floats/pixel. Strongest queryable baseline comparison; not directly comparable to non-queryable ceiling rows.",
+        "generation_quality": "0.78B model: gFID 19.25, gFVD 82.05 over seven views (excluding t=0). HorizonDrive 1.42B: 19.33/188.83; MagicDrive-v2 2.04B fine-tuned on same training split: 30.01/203.81. Authors describe quality as competitive, with system-level caveats.",
+        "cross_view_consistency": "MEt3R 0.58 vs 0.60 for Cosmos 2.5, Cosmos 3 and MagicDrive-v2; VGGT depth alignment 0.41 vs 0.45-0.49; RGB alignment 0.13 vs 0.14-0.16. Lower is better.",
+        "foreground_ablation": "Foreground PSNR 27.96 dB without mask, 29.52 dB with binary BBox, 29.78 dB with Gaussian heatmap (Table 6).",
+        "token_budget_ablation": "Relative to full budget, PSNR drops 0.65 dB at 75%, 1.53 dB at 50%, 2.89 dB at 25% retained queries."
+      },
+      "latency": {
+        "table3_aggregate_gpu_time": "35 steps, summed over GPUs used. GenOne 25,515 tokens: sampling 2 min 49 s, total 3 min 35 s on one H20. Untrained per-view-token profile 102,060 tokens: sampling 29 min 14 s, total 31 min 32 s (10.39x sampling speedup). Cosmos 2.5-MV 27:02 sampling /31:09 total; Cosmos 3-MV 10:48/12:46; HorizonDrive 4-step DMD 3:19/3:52.",
+        "table7_output_scaling": "At 1,3,5,7 views from the same sampled latent: sampling fixed 168.96 s; scene decoder 0.71/0.87/0.99/1.11 s; RGB VAE decode 6.40/19.21/32.03/44.84 s; total 176.08/189.04/201.98/214.91 s. Going 1->7 adds 38.83 s, 38.43 s of it RGB VAE decoding.",
+        "timing_scope": "Starts after model loading with tensors available; excludes dataset reading and output writing. Not a camera-to-screen latency measurement."
+      },
+      "limits": [
+        "Fixed calibrated real-world camera rigs and 3D box annotations; simulation/flexible camera placements are future work.",
+        "Stage 2 is evaluated on 33-frame (3.3 s) clips conditioned on specified future 3D object layout and target-camera trajectory; streaming, longer horizon, and closed-loop rollouts are future work.",
+        "Per-view-token baseline is profiled for runtime only, not trained to convergence, so quality change at matched compute is not isolated.",
+        "External generator comparisons differ in architecture, pretraining history and conditioning; not a like-for-like full system ranking.",
+        "Not real-time: 35 steps and minutes per 3 s seven-camera clip on H20.",
+        "Training scale (~149,875 + 74,995 accelerator-hours) is far beyond a local 3060 project."
+      ],
+      "open_source": {
+        "checked": "2026-12-20",
+        "repo": "https://github.com/lty2226262/GenOne",
+        "repo_created": "2026-12-08",
+        "repo_contents": "README.md only; repository has no LICENSE file and GitHub reports no license.",
+        "readme_status": "Code and checkpoints are coming soon; mentions developing GenOne v2 with a faster pixel-space decoder and possible open-source future release.",
+        "project_page_status": "Code / Checkpoints: Coming soon.",
+        "weights": "None released.",
+        "conclusion": "No official code, weights, training data, or explicit code/weight license available at snapshot time."
+      }
+    }
+  },
+  "tesla_reality_view": {
+    "status": "Vendor/practitioner statements only; no Tesla paper, model card, code, weights, or independent benchmark verified.",
+    "dates": "FSD (Supervised) v15 rollout began around 2026-11-21/22; launch technical posts 2026-11-22. Tessie mirror covers 2026.38.6.12 / v15.0.2 released 2026-12-02.",
+    "release_note_description": "New real-time generative driving visualization that continuously streams a view from an arbitrary virtual camera situated above your vehicle; fullscreen/map/split/quiet modes; navigation turns shown in visualization. Release note also claims v15 replaced all explicit model signals with a single end-to-end visualization using less total compute. FSD remains Supervised.",
+    "core_quote": "We've had a ~pixel-perfect world model since last year... The (much) smaller version of that in the car is a conditional mean-flow model, based on the recent sequence of Tesla Universal Vision Encoder features, which are the same ones that are plugged into the 3B encoder model that produces the driving actions. We fork off from these UVE features, then run a separate ~1B diffusion model. This takes in the previous reality-view generation with added noise and then denoises it to the current visualization. It then produces a small video chunk (8 images at 36 fps, at the resolution of the UI screen). This work is done by 1/2 of a TRIP engine every UVE frame at 18 hz and is spread over 4 cycles. Currently, the latency is a bit high due to compute constraints, but we have ways to interleave newer UVE features along the diffusion transformer layers to cut roughly 35% of the latency.",
+    "claims": [
+      {
+        "id": "tesla_architecture",
+        "claim": "Car runs a much smaller conditional mean-flow model, with a separate ~1B diffusion model forked from the same recent UVE features used by the ~3B action encoder.",
+        "primary_sources": ["musk_core", "ashok_model", "ashok_pixels"],
+        "evidence_type": "vendor_claim",
+        "assessment": "Approximate sizes and architecture are vendor-described. No objective, solver, NFE, tokenizer, layer dimensions, or training recipe. Mean-flow implies an average-velocity few-step method but the number of model calls is not disclosed."
+      },
+      {
+        "id": "tesla_prior_noise",
+        "claim": "The generator initializes from the previous Reality View generation with added noise and denoises it into the current visualization.",
+        "primary_sources": ["musk_core"],
+        "evidence_type": "vendor_claim",
+        "assessment": "Says previous generated output, not latest raw camera frame or pure fresh noise. Whether this occurs in pixel or latent space, noise level, and clean-context conditioning are unknown."
+      },
+      {
+        "id": "tesla_output_cadence",
+        "claim": "Outputs a small video chunk of 8 images at 36 fps at UI screen resolution.",
+        "primary_sources": ["musk_core"],
+        "evidence_type": "vendor_claim",
+        "assessment": "Output cadence only. 8/36 = 0.2222 s per chunk, 4.5 chunk updates/s. Screen pixel dimensions unspecified. Does not imply 36 Hz fresh sensor data or 36 Hz generated from new observations."
+      },
+      {
+        "id": "tesla_compute_schedule",
+        "claim": "Work uses 1/2 of a TRIP engine every UVE frame at 18 Hz, spread over 4 cycles; after moving tiny decoder to SRAM only half of three TRIP engines on SoC B remains; TRIP is 8-bit int and emulates softmax in 28 steps.",
+        "primary_sources": ["musk_core", "musk_followup"],
+        "evidence_type": "vendor_claim",
+        "assessment": "Hardware allocation/scheduling disclosure without independent profile. 4/18 s = 0.2222 s matches 8/36 s; this arithmetic consistency is not proof of latency or pipeline details. AI5 ~12x compute is another unverified forward-looking claim."
+      },
+      {
+        "id": "tesla_latency",
+        "claim": "Current latency is a bit high due to compute constraints; interleaving newer UVE features along diffusion transformer layers could cut roughly 35% of latency.",
+        "primary_sources": ["musk_core"],
+        "evidence_type": "vendor_claim_and_proposal",
+        "assessment": "No measured milliseconds, percentile, resolution or delivered feature. Treat ~35% as proposed optimization target, not achieved speedup."
+      },
+      {
+        "id": "tesla_compute_efficiency",
+        "claim": "New visualization uses less total compute than the old 2020 explicit/wireframe visualization; produced end-to-end, pixels-in-pixels-out, by the same end-to-end driving model.",
+        "primary_sources": ["ashok_model", "ashok_compute", "ashok_pixels", "release_notes"],
+        "evidence_type": "vendor_claim",
+        "assessment": "No units or benchmark. Same end-to-end stack vs separate ~1B branch can be reconciled only if 'same' refers to shared UVE trunk; that reading is inference. Pixels-in-pixels-out does not rule out explicit HUD/path compositing."
+      },
+      {
+        "id": "tesla_no_game_engine",
+        "claim": "This is real-time AI video generation with no gaming engine.",
+        "primary_sources": ["musk_core", "ashok_pixels"],
+        "evidence_type": "vendor_claim",
+        "assessment": "Consistent with neural generation description but not independently examined. Blue route ribbons and chevrons may be generated or composited; still images cannot decide."
+      }
+    ],
+    "arithmetic_inferences": [
+      {"expression": "8 / 36", "result_seconds": 0.222222, "meaning": "duration of one 8-frame chunk at 36 fps"},
+      {"expression": "36 / 8", "result_per_second": 4.5, "meaning": "chunk updates per second if chunks are non-overlapping and shown once"},
+      {"expression": "4 / 18", "result_seconds": 0.222222, "meaning": "duration of four UVE cycles at 18 Hz; equals one 8-frame chunk period"},
+      {"caveat": "These equalities show a plausible schedule. They do not establish how many frames are fresh, whether chunks are buffered, how many denoising steps occur, or end-to-end latency. Musk explicitly says latency is currently a bit high."}
+    ],
+    "independent_analysis": {
+      "source": "ran_cheng",
+      "author_role": "Robotics/vision researcher at McGill; independent, not Tesla.",
+      "points": [
+        "A chunk of 8 at 36 fps spans 0.22 s and matches four 18 Hz UVE cycles; display can be a fifth of a second or more stale.",
+        "A UVE likely carries geometry for driving; generator fills appearance and unseen roofs/far sides. This is plausible interpretation, not confirmed architecture.",
+        "Blue route/chevrons may be generated or a planner overlay; stills cannot distinguish.",
+        "His reading that generated visualization does not feed back into driving is interpretation, not a Tesla disclosure."
+      ]
+    },
+    "reporting_assessment": "Dataconomy, Wccftech, KOCPC, ifanr and other launch articles repeat the same Musk posts, engineer posts and release notes. They provide no independent latency measurement, model access, ablation, or architecture document. Tesla's 25x critical-intervention safety claim is separate and not evidence for Reality View rendering.",
+    "unknowns": [
+      "Training data, labels, data volume and synthetic-data generation method",
+      "Architecture depth/width, tokenizer, latent space, text/geometry use, denoising NFE, noise schedule",
+      "Exact UI resolution, output stream scheduling, milliseconds latency, failure rate",
+      "Whether visualization output affects driving control",
+      "Parameter count exactness, model memory, code and weight availability",
+      "Independent quality, consistency or safety measurements"
+    ],
+    "latency_summary": "Vendor acknowledges relatively high latency. No numerical value exists in checked sources. Arithmetic yields a 0.22 s chunk span but not camera-to-display latency. 36 fps is not equivalent to responsiveness.",
+    "primary_sources": {
+      "musk_core": {"canonical": "https://x.com/elonmusk/status/2124458557525397780", "mirror": "https://nitter.cf/elonmusk/status/2124458557525397780", "date": "2026-11-22 11:02 UTC"},
+      "musk_followup": {"canonical": "https://x.com/elonmusk/status/2124459444620628193", "mirror": "https://nitter.cf/elonmusk/status/2124459444620628193", "date": "2026-11-22 11:06 UTC"},
+      "ashok_model": {"canonical": "https://x.com/aelluswamy/status/2124229978560835880", "mirror": "https://nitter.cf/aelluswamy/status/2124229978560835880", "date": "2026-11-21 19:54 UTC"},
+      "ashok_compute": {"canonical": "https://x.com/aelluswamy/status/2124230700547326435", "mirror": "https://nitter.cf/aelluswamy/status/2124230700547326435", "date": "2026-11-21 19:57 UTC"},
+      "ashok_pixels": {"canonical": "https://x.com/aelluswamy/status/2124315882021433716", "mirror": "https://nitter.cf/aelluswamy/status/2124315882021433716", "date": "2026-11-22 01:35 UTC"},
+      "release_notes": {"url": "https://stats.tessie.com/versions/2026.38.6.12", "note": "third-party mirror; Tesla.com blocked/403, so not fetched from primary Tesla page"}
+    }
+  },
+  "replications": {
+    "mini_reality_view": {
+      "repo": "https://github.com/TarunTomar122/mini-reality-view",
+      "snapshot": {"created": "2026-11-25", "last_push": "2026-12-06", "main_head": "6d3ce60d324d0e6b4b4768d06349abf297b30cc7"},
+      "license": "No LICENSE file; GitHub detects none. README notes nuScenes and CausVid are non-commercial research only.",
+      "pipeline": [
+        "Six ordinary nuScenes cameras at 10 Hz, no runtime LiDAR or HD map.",
+        "DrivingForward-SF feed-forward 3D Gaussian splatting in one pass; fast front end about 85-90 ms per tick on A6000.",
+        "Render virtual chase camera 7.5 m behind and 2.4 m up at 832x480; unseen regions are black.",
+        "Paste ego-car model/sprite and mark it keep in the control image.",
+        "CausVid 3-step Wan 2.1 plus trained VACE LoRA branch fills holes and photorealizes; overlapping clips denoised jointly."
+      ],
+      "training_method": "Splats built at one moment are rendered from where the front camera was about 1.7 s later; target is the real front-camera frame. Moving cars are excluded from score. No real chase-camera view exists in training; model learns cleanup/relighting/inpainting from rough synthetic renders. 951 clips, 3000 steps, LoRA on VACE branch.",
+      "weights": "README points to cluster-local paths: runs/realook/fit-warm3e5/checkpoint-03000.pt, hf/ Wan2.1-VACE-1.3B plus CausVid checkpoint 2, and runs/realook/noise_seed0_832x480.pt. These paths are not in GitHub tree; raw checkpoint URL returned 404. No download links in README.",
+      "data": "nuScenes, six cameras at 10 Hz. No paired real chase-view ground truth; proxy front-camera supervision and visual checks.",
+      "runtime_measured": {
+        "live_e2e": "Six A6000 GPUs: one splat, one encode, three denoise-step workers, one decode. 10.8/11.2 new frames/s on two drives. Camera-to-screen 3.43/3.46 s p50 for oldest of 8-frame window, p95 about 4.0 s; newest 2.73-2.76 s; first picture 5.4-5.5 s. One-GPU no-delay streaming variant paused with fine dotted grain."
+      },
+      "known_limits": [
+        "Road markings shimmer about every 0.8 s; faint streak on one drive; neighboring parked cars sometimes merge; painted text turns to scribbles.",
+        "No real chase view for objective quality evaluation.",
+        "Six A6000 GPUs required for measured live mode; ~3.4 s lag; not 36 fps generation.",
+        "No LICENSE or bundled weights; non-commercial data/model dependencies; Slurm cluster paths not turnkey."
+      ],
+      "verdict": "Useful architecture/timing and pseudo-target training reference; not a Tesla reproduction or a 3060-ready pipeline."
+    },
+    "open_revisualizer": {
+      "repo": "https://github.com/waleedsworld/open-revisualizer",
+      "snapshot": {"created": "2026-11-22", "last_push": "2026-12-05", "main_head": "f0354b808a359ac8789734f422e27648a9a56e12"},
+      "license": "Code MIT (Copyright 2026 Waleed Ajmal). Demo scene from Argoverse 2 is CC BY-NC-SA 4.0. Difix3D+ and generated gen/ frames are non-commercial; SegFormer-B0 non-commercial; car model CC BY 4.0; three.js/Spark MIT.",
+      "pipeline": [
+        "Offline drivestudio StreetGS per AV2 driving log: static background, rigid per-vehicle Gaussians driven by 3D tracks, sky cube map, LiDAR depth loss, SegFormer sky masks.",
+        "Export standard PLY Gaussians and tracks.json in z-up world frame.",
+        "Browser three.js + Spark WebGL2 renders from chase/top/hood views; car model, route ribbon, chevrons, HUD composited explicitly.",
+        "Optional Difix3D+ one-step image-to-image layer with front-camera panorama reference and temporal warp/blend; optional untrained causal LiDAR lift mode."
+      ],
+      "data": "Argoverse 2 Sensor val log 3de5b5d6-68c4-3c95-84ed-be7c83d829f8, Miami, 10.5 s / 105 frames, seven 1024x775 ring cameras, LiDAR and 3D boxes. License CC BY-NC-SA 4.0.",
+      "model_weights": "Per-scene optimized Gaussians, not a general feed-forward model. Demo: 1.5M background Gaussians, 45 vehicles, 84 MB background payload. Optional Difix weights nvidia/difix_ref or nvidia/difix from Hugging Face; other backbones downloaded separately. No general camera-to-video decoder weights.",
+      "measured_results": {
+        "training": "30,000 iterations, 55 min on one RTX 4090 (about $0.70 on Vast.ai).",
+        "held_out_quality": "PSNR 23.0 dB, SSIM 0.66, LPIPS 0.36 on every 10th frame, all cameras.",
+        "speed_4090_fp16": "Raw gsplat 22 ms/frame. Splat+Difix I2I 196 ms at 960x544; Difix only 61 ms at 512x288. Live LiDAR lift+Difix 335.5 ms/frame (~3 fps). README claims laptop browser playback at 60 fps for the raw viewer; don't conflate with generative latency.",
+        "temporal_quality": "Bare splat 25.4 dB at 1 s revisit, splat+I2I 23.6 dB, live lift+I2I 21.2 dB, free video generation earlier ~15-16 dB."
+      },
+      "known_limits": [
+        "Per-scene offline training (55 min on a 4090) is replay, not live reconstruction.",
+        "Missing views (roofs, backsides, under objects) are empty/blurry; optional generative layer guesses; non-rigid pedestrians/cyclists are not separate tracked actors.",
+        "Live lift mode shows bus turning into awning at frame 14, fragments for tree canopies/building tops, exposure seams and flicker; 336 ms/frame on 4090.",
+        "No feed-forward exporter or full generative infill yet; these are roadmap items.",
+        "MIT code does not make demo data, car assets or Difix outputs commercially reusable."
+      ],
+      "verdict": "Good MIT UI/renderer and transparent benchmark reference; offline per-scene reconstruction, not real-time Tesla-style feed-forward world generation."
+    }
+  },
+  "direct_implications": [
+    {
+      "priority": "P0",
+      "implication": "Test re-noising the previous generated latent as continuation initialization, not a new architecture.",
+      "basis": "Musk says prior reality-view generation plus noise; Waypoint-2 uses on-policy generated-history training.",
+      "proposed_test": "On the same three held-out routes and seeds, compare current independent-noise next window against deterministic forward-noised prior generated latent initializations at several noise levels; optionally add clean prior conditioning. Measure boundary flicker, drift, geometry, and perceptual metrics. If no gain, stop.",
+      "risk": "Exposure bias and error accumulation; teacher-forced history may not match generated history."
+    },
+    {
+      "priority": "P1",
+      "implication": "Profile and exploit context reuse without claiming SCD; pin early anchors.",
+      "basis": "Waypoint-2 encoder once per latent frame, 4.2x FLOP savings at 4 steps, encoder 63-66% of latency; Stage IV pinned frames control drift.",
+      "proposed_test": "Cache fixed prompt/point-cloud/reference context and unconditional work across steps/chunks; measure CUDA-event ms on 3060. Add a first-window pinned anchor alongside rolling generated history in a small fine-tune/ablation.",
+      "risk": "Wan 1.3B DiT is not SCD; changing trunk factorisation needs retraining."
+    },
+    {
+      "priority": "P1",
+      "implication": "Separate sensor Hz, model chunk rate, display FPS, first-chunk latency and camera-to-display latency in all comparisons.",
+      "basis": "Tesla 18 Hz UVE / 8 frames at 36 fps / 4 cycles; mini-reality-view 10-11 new fps but ~3.4 s lag; local first-window waits already documented.",
+      "proposed_test": "Instrument each stage and report p50/p95; never count repeated display or cached frames as new generated frames. Use chunk cadence for fresh output rather than headline display rate.",
+      "risk": "A 36 fps presentation cadence can hide a 0.22 s+ lag and a 4.5 Hz chunk update."
+    },
+    {
+      "priority": "P1",
+      "implication": "Explore vehicle-mask foreground weighting in any low-rank/head fine-tuning.",
+      "basis": "GenOne Gaussian vehicle masks improve foreground PSNR 27.96 to 29.78; fixed geometry already in our data.",
+      "proposed_test": "Use existing projected 3D vehicle masks to weight reconstruction or temporal loss on a small LoRA/head; check vehicle region gains without background regressions.",
+      "risk": "Mask label errors or domain shift can overfit; needs causal/current labels."
+    },
+    {
+      "priority": "P2",
+      "implication": "Do not attempt a full GenOne shared-token architecture locally yet; keep as future offline-teacher/multi-view branch.",
+      "basis": "0.78B DiT plus frozen encoder/decoder/VAE, 35 steps, future 3D boxes, huge training compute, minutes per clip; official code/weights absent.",
+      "proposed_test": "Wait for code/weights and license; if ever pursued, start with an offline fixed-rig multi-view proof using real annotations and matched-compute baseline.",
+      "risk": "Cannot meet 3060 real-time or causal requirement; data/box/license constraints."
+    },
+    {
+      "priority": "P2",
+      "implication": "Reuse replication pieces selectively with license clearance.",
+      "basis": "open-revisualizer UI/SDK is MIT but scenes/Difix outputs non-commercial; mini-reality-view has no license/weights.",
+      "proposed_test": "Consider open-revisualizer for UI/camera reference only; borrow mini-reality-view's pseudo-target scheme, ego-car mask and timing instrumentation as design ideas.",
+      "risk": "Do not redistribute non-commercial scene/Difix outputs or depend on absent checkpoints."
+    }
+  ],
+  "sources": [
+    {"id": "waypoint2", "url": "https://arxiv.org/abs/2612.08135", "type": "paper", "accessed": "2026-12-20"},
+    {"id": "genone", "url": "https://arxiv.org/abs/2611.41524", "type": "paper", "accessed": "2026-12-20"},
+    {"id": "musk_core", "url": "https://x.com/elonmusk/status/2124458557525397780", "mirror": "https://nitter.cf/elonmusk/status/2124458557525397780", "type": "primary_vendor_post", "accessed": "2026-12-20"},
+    {"id": "musk_followup", "url": "https://x.com/elonmusk/status/2124459444620628193", "mirror": "https://nitter.cf/elonmusk/status/2124459444620628193", "type": "primary_vendor_post", "accessed": "2026-12-20"},
+    {"id": "ashok_model", "url": "https://x.com/aelluswamy/status/2124229978560835880", "type": "primary_vendor_post", "accessed": "2026-12-20"},
+    {"id": "ashok_compute", "url": "https://x.com/aelluswamy/status/2124230700547326435", "type": "primary_vendor_post", "accessed": "2026-12-20"},
+    {"id": "ashok_pixels", "url": "https://x.com/aelluswamy/status/2124315882021433716", "type": "primary_vendor_post", "accessed": "2026-12-20"},
+    {"id": "release_notes", "url": "https://stats.tessie.com/versions/2026.38.6.12", "type": "third_party_release_note_mirror", "accessed": "2026-12-20"},
+    {"id": "ran_cheng", "url": "https://rancheng.github.io/no-game-engine/", "type": "independent_analysis", "accessed": "2026-12-20"},
+    {"id": "dataconomy", "url": "https://dataconomy.com/2026/11/25/tesla-begins-fsd-v15-rollout-with-ai-generated-reality-view/", "type": "secondary_reporting", "accessed": "2026-12-20"},
+    {"id": "ifanr", "url": "https://www.ifanr.com/1695462", "type": "secondary_reporting", "accessed": "2026-12-20"},
+    {"id": "kocpc", "url": "https://en.kocpc.com.tw/archives/28114", "type": "secondary_reporting", "accessed": "2026-12-20"},
+    {"id": "mini_repo", "url": "https://github.com/TarunTomar122/mini-reality-view", "type": "repository", "accessed": "2026-12-20"},
+    {"id": "open_revisualizer", "url": "https://github.com/waleedsworld/open-revisualizer", "type": "repository", "accessed": "2026-12-20"},
+    {"id": "world_engine", "url": "https://github.com/Overworldai/world_engine", "type": "official_paper_project_link", "accessed": "2026-12-20"},
+    {"id": "genone_repo", "url": "https://github.com/lty2226262/GenOne", "type": "official_paper_project_link", "accessed": "2026-12-20"}
+  ]
+}

@@ -2,6 +2,14 @@
 
 用同步行车影像、相机位姿和深度生成车外跟拍视频。这是基于 [DriveRender](https://github.com/XUjiayi777/DriveRender) 的独立实验。画面会缺车、重影或补出不存在的结构，仅用于研究与离线回放。
 
+**[全脉络档案 · 官方实现 → V1–V21 → V22 实验](reports/12-atlas.html)**：逐版技术链路、22 张动态 SVG 架构图、逐版视频/截图、可复算的速度—画质对照和 V22 阴性实验结果。配套原始长文 [技术时间线](docs/atlas/timeline.md)、[独立基准核算](docs/atlas/benchmark-synthesis.md) 与 [V22 实验记录](docs/atlas/V22-experiment.md)。
+
+**[论文 × 官方代码精读 · 从 Eq.1 到 rollout.py](reports/13-paper-code.html)**：15 张细致动态 SVG，逐章对照官方论文 v3 与参考源码的几何条件、四流 DiT、自回归/流式推理、三阶段蒸馏训练、实验证据和发布缺口；并根据结论给出我们自研工程 A1–A6 改进计划（[精读报告](reports/13-paper-code.html) · [改进计划](docs/official/our-improvement-plan.md) · [源码/论文笔记](docs/official/)）。
+
+**[训练特辑 · 论文、架构与训练路线](reports/15-training-special.html)**：15 张新动态 SVG，综述 MeanFlow/iMF、AnyFlow 2.0、FlashRender、Waypoint-2、GenOne、Pixel-space diffusion 六篇、DLSS 4–4.5 与 Tesla Reality View 公开说法；附独立的 Pixel-wise diffusion 专题、[13 篇原始论文下载](docs/training/papers/)、[深读笔记](docs/training/notes/) 和 [G0–G5 训练路线](docs/training/README.md)。
+
+**训练实跑补充**：[A1 官方运行时重测](docs/experiments/A1-official-runtime.md) · [A2 输入契约](docs/experiments/A2-geometry-reference.md) · [Q/S 第一轮训练记录](docs/experiments/QS-actual-runs.md)：Q3 三 seed 真实前摄约5%改善、Q1 视觉否决、S1 一步候选、S2 部分完成；默认未切换。另见 [补充论文库](papers/training-special/README.md)（含 PixelFlow/pMF/DiP/PiD/Video-PiD 原文）与 [14 · 深度研究/实跑读本](reports/14-training-special.html)（12 张动态 SVG）。
+
 **[项目进展与视频](reports/02-progress.html#v21) · [官方与各版对照](reports/09-base.html#v21) · [作者原理和代码](reports/11-official.html) · [下一步](TODO.md)**
 
 ## 当前结论

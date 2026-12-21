@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/Enderfga/SolarRenderer/commits/main</id>
+  <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commits/main"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/Enderfga/SolarRenderer/commits/main.atom"/>
+  <title>Recent Commits to SolarRenderer:main</title>
+  <updated>2026-12-04T07:10:19Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/fa8e6f18695552c9d9a999996b7d44db2cf11d69</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/fa8e6f18695552c9d9a999996b7d44db2cf11d69"/>
+    <title>
+        docs: the news links the AnyFlow 2.0 code; our AnyFlow 2.0 LoRA and t…
+    </title>
+    <updated>2026-12-04T07:10:19Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: the news links the AnyFlow 2.0 code; our AnyFlow 2.0 LoRA and training code come later&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/3f40ba7c45a13488560016524461cc8ffe30104f</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/3f40ba7c45a13488560016524461cc8ffe30104f"/>
+    <title>
+        docs: SolarRenderer meets AnyFlow 2.0 - the news and the citation
+    </title>
+    <updated>2026-12-04T03:44:41Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: SolarRenderer meets AnyFlow 2.0 - the news and the citation&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/ae2ae4324dd23906c36c9550d7163d788691e732</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/ae2ae4324dd23906c36c9550d7163d788691e732"/>
+    <title>
+        docs(eval): Elo from every pair of the ten main-table methods
+    </title>
+    <updated>2026-11-30T08:27:47Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs(eval): Elo from every pair of the ten main-table methods&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/0ca4f5e45b062cc9e9aee506de46aabdc22e4c3d</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/0ca4f5e45b062cc9e9aee506de46aabdc22e4c3d"/>
+    <title>
+        Merge pull request #7 from henry-y/perf/control-lora-h200
+    </title>
+    <updated>2026-10-30T16:39:53Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #7 from henry-y/perf/control-lora-h200
+
+Faster training on Hopper GPUs: optional kernels for the four training stages&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/19d1239daf668d43ae628436a71a661b16fddcaf</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/19d1239daf668d43ae628436a71a661b16fddcaf"/>
+    <title>
+        docs: measured speedups of the optional kernels for steps 3-5
+    </title>
+    <updated>2026-10-30T16:36:23Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/46949363?s=30&amp;v=4"/>
+    <author>
+      <name>henry-y</name>
+      <uri>https://github.com/henry-y</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: measured speedups of the optional kernels for steps 3-5&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/639ea6b1569dd9a0b9c4364c6588b86d6864f3cb</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/639ea6b1569dd9a0b9c4364c6588b86d6864f3cb"/>
+    <title>
+        docs: add the Ulysses packing switch for control-LoRA training
+    </title>
+    <updated>2026-10-30T13:29:42Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/46949363?s=30&amp;v=4"/>
+    <author>
+      <name>henry-y</name>
+      <uri>https://github.com/henry-y</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: add the Ulysses packing switch for control-LoRA training&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/9646805e442a0a0fa59b7b6e3f014485f67d6d8b</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/9646805e442a0a0fa59b7b6e3f014485f67d6d8b"/>
+    <title>
+        h3: optional direct packing for the Ulysses sequence/head exchange
+    </title>
+    <updated>2026-10-30T11:17:20Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/46949363?s=30&amp;v=4"/>
+    <author>
+      <name>henry-y</name>
+      <uri>https://github.com/henry-y</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;h3: optional direct packing for the Ulysses sequence/head exchange
+
+SOLAR_SP_PACK_B1=1 lays out the sequence-parallel all-to-all messages in
+destination order directly, for equal and uneven sequence lengths, instead of
+transposing the whole tensor first. Batch sizes other than 1 and empty peers
+keep the original exchange. The exchanged tensors are bitwise identical. Off by
+default; probe in tests/gpu/probe_sp_pack.py.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/f34e1baf45c54f832f23f0ae6d3c15398038d0f3</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/f34e1baf45c54f832f23f0ae6d3c15398038d0f3"/>
+    <title>
+        docs: optional Hopper kernels for control-LoRA training
+    </title>
+    <updated>2026-10-30T04:01:39Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/46949363?s=30&amp;v=4"/>
+    <author>
+      <name>henry-y</name>
+      <uri>https://github.com/henry-y</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: optional Hopper kernels for control-LoRA training&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/79de39c56eddcb5d45795f892cc75965b6757c93</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/79de39c56eddcb5d45795f892cc75965b6757c93"/>
+    <title>
+        h3: optional fused Q/K RMSNorm and RoPE
+    </title>
+    <updated>2026-10-30T04:01:39Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/46949363?s=30&amp;v=4"/>
+    <author>
+      <name>henry-y</name>
+      <uri>https://github.com/henry-y</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;h3: optional fused Q/K RMSNorm and RoPE
+
+SOLAR_FUSED_QK_ROPE=1 computes the per-head Q/K RMSNorm and H3&amp;#39;s native rotary
+embedding in one Triton kernel per direction, with fp32 norm statistics and the
+eager path&amp;#39;s bf16 rounding points; camera PRoPE still follows unchanged.
+Structure-guided (SGF) attention and trainable norm weights or angles keep the
+eager path. Off by default; probe in tests/gpu/probe_fused_qk_rope.py.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/d7da68952dae910201e8acc3c7e95985ecdc7fa3</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/d7da68952dae910201e8acc3c7e95985ecdc7fa3"/>
+    <title>
+        h3: optional attention output cache across activation checkpointing
+    </title>
+    <updated>2026-10-30T04:01:39Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/46949363?s=30&amp;v=4"/>
+    <author>
+      <name>henry-y</name>
+      <uri>https://github.com/henry-y</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;h3: optional attention output cache across activation checkpointing
+
+With SOLAR_ATTN_CPU_CACHE=N, every checkpointed block keeps its attention
+output for the backward pass instead of recomputing the attention (this
+replaces train.fsdp.saved_attention_blocks), and the first N blocks keep it in
+pinned host memory, copied on a side stream and prefetched before the block&amp;#39;s
+recomputation. The backward sees the same tensors bit for bit. N=24 fits
+configs/control_lora.yaml on 141 GB GPUs and pins about 25 GB of host memory
+per GPU. Off by default; probe in tests/gpu/probe_attention_cache.py.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/9179bc0fbfeb01c9be8670d74a9c57ca6eadaedf</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/9179bc0fbfeb01c9be8670d74a9c57ca6eadaedf"/>
+    <title>
+        h3: optional fused AdaLN norm and gated residual kernels
+    </title>
+    <updated>2026-10-30T04:01:39Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/46949363?s=30&amp;v=4"/>
+    <author>
+      <name>henry-y</name>
+      <uri>https://github.com/henry-y</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;h3: optional fused AdaLN norm and gated residual kernels
+
+SOLAR_FUSED_ADALN=1 replaces the blocks&amp;#39; indexed AdaLN (RMS norm with the frozen
+affine weight, then the per-token scale/shift) and the gated residual adds with
+Triton forward and backward kernels. Norm statistics stay fp32 and every
+intermediate is rounded to bf16 where the eager path rounds it. Shapes or dtypes
+the kernels do not cover fall back to the eager path. Off by default; probe in
+tests/gpu/probe_fused_adaln.py.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/5a4f50857f98030c2b4f8a46aab1a98d7da1f512</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/5a4f50857f98030c2b4f8a46aab1a98d7da1f512"/>
+    <title>
+        h3: optional FlashAttention Hopper kernels for dense attention
+    </title>
+    <updated>2026-10-30T04:01:39Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/46949363?s=30&amp;v=4"/>
+    <author>
+      <name>henry-y</name>
+      <uri>https://github.com/henry-y</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;h3: optional FlashAttention Hopper kernels for dense attention
+
+SOLAR_HOPPER_ATTENTION=1 sends the transformer blocks&amp;#39; dense attention to the
+FlashAttention Hopper (SM90) kernels, bf16 with head dimension 128, compiled on
+first use from hopper_src/ (fp32 softmax and accumulation, as before).
+SOLAR_HOPPER_FWD192=1 selects a 192x128 forward tile. With deterministic
+algorithms enabled the blocks use FlashAttention 2 with its deterministic
+backward. Off by default.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/d70b373426fdd972c2d592b4bab3cc5c93f2da52</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/d70b373426fdd972c2d592b4bab3cc5c93f2da52"/>
+    <title>
+        docs: update README
+    </title>
+    <updated>2026-10-29T08:11:54Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: update README&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/41e136e64b30d4aa0095070ce055ff00ae90fe3b</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/41e136e64b30d4aa0095070ce055ff00ae90fe3b"/>
+    <title>
+        Merge pull request #6 from Enderfga/feat/causal-frozen-positions
+    </title>
+    <updated>2026-10-22T15:48:35Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #6 from Enderfga/feat/causal-frozen-positions
+
+Merge both LoRAs at once; causal streams past 6.6 s keep the trained geometry&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/0c381ea6ec1237dfe9f86377bfae93328d1d89a3</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/0c381ea6ec1237dfe9f86377bfae93328d1d89a3"/>
+    <title>
+        docs: render.py describes both LoRAs merged into the weights
+    </title>
+    <updated>2026-10-22T15:48:16Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: render.py describes both LoRAs merged into the weights&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/b7e7a3656b120d0b70fd2d908498a559fca3a22e</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/b7e7a3656b120d0b70fd2d908498a559fca3a22e"/>
+    <title>
+        fix: render.py merges both LoRAs into the weights at once (their delt…
+    </title>
+    <updated>2026-10-22T15:28:34Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix: render.py merges both LoRAs into the weights at once (their deltas summed in float32, rounded into bf16 a single time, nothing running on top: sharper, a clean background, faster); a causal stream past the training clip renders every later chunk as a trained one was (prompt, first frame and audio shifted forward by whole 5-latent steps)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/37f42e6555b24279d567e577b0da01900843acf9</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/37f42e6555b24279d567e577b0da01900843acf9"/>
+    <title>
+        Merge pull request #5 from Enderfga/feat/long-video
+    </title>
+    <updated>2026-10-22T15:01:43Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Merge pull request #5 from Enderfga/feat/long-video
+
+Render clips of any length (--seconds)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/7d58ecc4558e46d162f3c3dcec7832edfef2bac5</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/7d58ecc4558e46d162f3c3dcec7832edfef2bac5"/>
+    <title>
+        fix: the causal pair merges its control LoRA and runs its four-step s…
+    </title>
+    <updated>2026-10-22T14:28:21Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix: the causal pair merges its control LoRA and runs its four-step student on top, as it was trained (merging the student rounded it into bf16 weights: soft tails, haze)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/7cae4bed6c3528d1200acae8e487189e7ec3bc25</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/7cae4bed6c3528d1200acae8e487189e7ec3bc25"/>
+    <title>
+        feat: render.py renders any length (--seconds)
+    </title>
+    <updated>2026-10-22T12:32:44Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat: render.py renders any length (--seconds)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/e018b0f673de865711fe99844d3976865722b8d0</id>
+    <link type="text/html" rel="alternate" href="https://github.com/Enderfga/SolarRenderer/commit/e018b0f673de865711fe99844d3976865722b8d0"/>
+    <title>
+        docs: fetch config.json with the LoRAs
+    </title>
+    <updated>2026-10-22T08:46:33Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/74981769?s=30&amp;v=4"/>
+    <author>
+      <name>Enderfga</name>
+      <uri>https://github.com/Enderfga</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;docs: fetch config.json with the LoRAs&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:/waleedsworld/open-revisualizer/commits/main</id>
+  <link type="text/html" rel="alternate" href="https://github.com/waleedsworld/open-revisualizer/commits/main"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/waleedsworld/open-revisualizer/commits/main.atom"/>
+  <title>Recent Commits to open-revisualizer:main</title>
+  <updated>2026-12-05T10:07:12Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/f0354b808a359ac8789734f422e27648a9a56e12</id>
+    <link type="text/html" rel="alternate" href="https://github.com/waleedsworld/open-revisualizer/commit/f0354b808a359ac8789734f422e27648a9a56e12"/>
+    <title>
+        Point the pack at the code-only Tech-Realm/open-revisualizer
+    </title>
+    <updated>2026-12-05T10:07:12Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/127334056?s=30&amp;v=4"/>
+    <author>
+      <name>Majboor</name>
+      <uri>https://github.com/Majboor</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Point the pack at the code-only Tech-Realm/open-revisualizer&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/d3549ce17c574f58a25b27d25728e61251cb72bb</id>
+    <link type="text/html" rel="alternate" href="https://github.com/waleedsworld/open-revisualizer/commit/d3549ce17c574f58a25b27d25728e61251cb72bb"/>
+    <title>
+        Add LogicPacks repo pack: .logicpacks manifest, rules, Super Skill an…
+    </title>
+    <updated>2026-12-05T10:04:12Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/127334056?s=30&amp;v=4"/>
+    <author>
+      <name>Majboor</name>
+      <uri>https://github.com/Majboor</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Add LogicPacks repo pack: .logicpacks manifest, rules, Super Skill and AGENTS.md&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/0da77456aa3fbdb4d3f44fe6d93b4c1b4855a6ac</id>
+    <link type="text/html" rel="alternate" href="https://github.com/waleedsworld/open-revisualizer/commit/0da77456aa3fbdb4d3f44fe6d93b4c1b4855a6ac"/>
+    <title>
+        AI re-render layer: splat + one-step diffusion frames, split view wit…
+    </title>
+    <updated>2026-11-22T03:22:08Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/127334056?s=30&amp;v=4"/>
+    <author>
+      <name>Majboor</name>
+      <uri>https://github.com/Majboor</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;AI re-render layer: splat + one-step diffusion frames, split view with UI composited on top, gen/ pipeline&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/008759035563632880a68bb656855b2edabb10a7</id>
+    <link type="text/html" rel="alternate" href="https://github.com/waleedsworld/open-revisualizer/commit/008759035563632880a68bb656855b2edabb10a7"/>
+    <title>
+        Smaller night GIF
+    </title>
+    <updated>2026-11-22T02:36:12Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/127334056?s=30&amp;v=4"/>
+    <author>
+      <name>Majboor</name>
+      <uri>https://github.com/Majboor</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Smaller night GIF&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/f7bf3029c0d35249323c69a54a0f0657e73716ec</id>
+    <link type="text/html" rel="alternate" href="https://github.com/waleedsworld/open-revisualizer/commit/f7bf3029c0d35249323c69a54a0f0657e73716ec"/>
+    <title>
+        README: night mode demo GIF
+    </title>
+    <updated>2026-11-22T02:35:57Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/127334056?s=30&amp;v=4"/>
+    <author>
+      <name>Majboor</name>
+      <uri>https://github.com/Majboor</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;README: night mode demo GIF&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/3ac66161d5d66706dd0be7f9754e622477e98006</id>
+    <link type="text/html" rel="alternate" href="https://github.com/waleedsworld/open-revisualizer/commit/3ac66161d5d66706dd0be7f9754e622477e98006"/>
+    <title>
+        Load the demo scene as SPZ (84 MB to 26 MB), add tools/to_spz.mjs and…
+    </title>
+    <updated>2026-11-22T02:29:36Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/127334056?s=30&amp;v=4"/>
+    <author>
+      <name>Majboor</name>
+      <uri>https://github.com/Majboor</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Load the demo scene as SPZ (84 MB to 26 MB), add tools/to_spz.mjs and render-mode toggle&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/b39d8740cd0d1f9e9a64e435d006bed56ead30de</id>
+    <link type="text/html" rel="alternate" href="https://github.com/waleedsworld/open-revisualizer/commit/b39d8740cd0d1f9e9a64e435d006bed56ead30de"/>
+    <title>
+        Open Revisualizer: splat re-render of a real drive with a game-style …
+    </title>
+    <updated>2026-11-22T02:19:13Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/127334056?s=30&amp;v=4"/>
+    <author>
+      <name>Majboor</name>
+      <uri>https://github.com/Majboor</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;Open Revisualizer: splat re-render of a real drive with a game-style car UI&lt;/pre&gt;
+    </content>
+  </entry>
+</feed>

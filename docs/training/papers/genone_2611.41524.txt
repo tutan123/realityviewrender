@@ -1,0 +1,1500 @@
+
+----PAGE 1----
+GenOne: Generate Once, Render Multiple Views for Multi-Camera Driving
+Video Generation
+Tianyu Liu1,2, Kunming Luo1, Weitao Xiong3, Yingshuang Zou1, Jiahao Lu1, Jiayi Xu1,2, Zekai Gu1,
+Haiping Wang1, Wei Wu2, Maosheng Ye2, Tongyi Cao2, Yuan Liu1,†, Ping Tan1,†
+1The Hong Kong University of Science and Technology 2DeepRoute.AI 3Tsinghua University
+World 
+Model
+(b) Conventional Paradigm (Per-view) 
+N Latents
+Attention: 𝑂𝑁!
+𝑥
+𝑦
+𝑧
+World 
+Model
+(c) GenOne Paradigm (Ours) 
+One Shared Latent
+Attention: 𝑂1
+RenderNViews
+(d) Diffusion Sampling Efficiency
+27min 2s
+Cosmos 
+2.5-MV
+Cosmos 
+3-MV
+Ours
+10min 48s
+2min 49s
+(a) 7-Camera Video Generation Results
+DayTime CityNighttime Suburbs
+𝑡=0𝑠 𝑡=1.5𝑠 𝑡=3𝑠 𝑁=7	cams@	𝑡=3𝑠
+𝑡=0𝑠 𝑡=1.5𝑠 𝑡=3𝑠 𝑁=7	cams@	𝑡=3𝑠
+Tele
+F
+L
+ R
+Back
+B
+-
+L
+ B
+-
+R
+Tele
+F
+L
+ R
+Back
+B
+-
+L
+ B
+-
+R
+Figure 1.Generate once, render multiple views.(a) Daytime and nighttime multi-camera video generation examples conditioned on
+the initial camera frames. Two camera views are shown at selected video timest= 0,1.5, and3s. The grid shows allN= 7camera
+views att= 3s; red and blue outlines link the two temporal rows to their corresponding views in the grid. Heretdenotes video time and
+Nthe number of output cameras. (b) Dense self-attention overNper-view latent sequences hasO(N 2)cost with respect to the camera
+count. (c) GenOne denoises one shared scene representation and then renders the requested views; for a fixed video duration, its denoiser
+self-attention cost isO(1)with respect toN. (d) Diffusion sampling GPU time, summed across the GPUs used by each method (Tab. 3).
+Abstract
+Multi-camera video generation is essential for driving
+world models. However, existing methods typically gener-
+ate a separate video representation for each camera, re-
+peatedly synthesizing overlapping scene content while re-
+quiring additional mechanisms to maintain cross-view con-
+sistency, which introduces substantial redundancy and com-
+putational overhead. We present GenOne, a generate once,
+render multiple views framework that replaces separate
+camera-specific video representations with a compact, uni-
+fied global scene-token representation. By representing
+†Corresponding authors.
+Project Page:https://lty2226262.github.io/genone/
+shared scene content only once, GenOne greatly reduces
+the number of tokens required for generation, decoupling
+the generative cost from the number of output cameras.
+To achieve this, we develop a scene tokenizer that consol-
+idates multi-camera videos into shared scene tokens, which
+can be decoded into multiview videos. We further train
+a flow-matching model to generate these global scene to-
+kens for efficient multiview video generation. Experiments
+demonstrate that GenOne substantially accelerates multi-
+view video generation with competitive visual quality.
+1. Introduction
+As autonomous driving shifts toward end-to-end systems
+and world models [1, 11, 33, 42], high-quality multi-camera
+arXiv:2611.41524v1  [cs.CV]  30 Nov 2026
+----PAGE 2----
+video generation has become essential for simulating real-
+istic training and evaluation environments. This demand
+has driven rapid progress in both multi-camera controllable
+scene synthesis [10, 17, 25, 37, 39, 45, 48] and multi-
+camera world models [9, 20, 26, 35, 49, 50].
+Despite these advances, most existing methods main-
+tain a separate video representation for each camera and
+exchange information across different cameras to maintain
+multiview consistency [10, 26, 39] (Fig. 1(b)). Conse-
+quently, this leads to a rapid growth of generated tokens for
+more cameras, even when all these views contain the exact
+same roads and vehicles. This redundancy is compounded
+at every diffusion step, making multi-camera video genera-
+tion costly. In our evaluation, the 35-step Cosmos 2.5-MV
+and Cosmos 3-MV baselines each use eight NVIDIA H20
+GPUs and require 27 min 2 s and 10 min 48 s of aggre-
+gate diffusion-sampling GPU time, respectively, to generate
+a three-second multi-camera video.
+Our key insight is that all cameras observe the same driv-
+ing scene from different viewpoints. This motivates our
+generate once, render multiple viewsparadigm (Fig. 1(c)):
+the world model generates a shared scene representation
+instead of separate video representation for each camera.
+These shared tokens model a single world evolving over
+time; a decoder then renders it into videos at the requested
+camera viewpoints. For a fixed clip duration, additional
+cameras therefore increase rendering work but leave the
+number of tokens processed by the generator unchanged.
+To implement this paradigm, we introduceGenOne. We
+first learn the shared scene representation through multi-
+camera video reconstruction. Its Q-Former encoder [16]
+aggregates synchronized camera observations into a tem-
+porally ordered sequence of shared scene tokens. On top
+of these scene tokens, our decoder combines SRT-style ray
+conditioning [27] with timestamp conditioning to predict
+video latents, resulting in multiview-consistent videos on
+different cameras. Beyond computational efficiency, this
+formulation enables flexible multi-camera video synthesis:
+the same scene-token sequence can be rendered into differ-
+ent numbers of camera streams at different resolutions. Re-
+constructing all streams from one sequence encourages the
+scene tokens to capture shared scene content and its changes
+over time, potentially improving multiview consistency.
+Implementing this efficient shared scene representation
+is non-trivial. The introduced information bottleneck of
+compact scene tokens limits the capacity to model all scene
+elements with equal fidelity in the resulting videos. Mov-
+ing vehicles are particularly important in driving videos be-
+cause their positions and visibility change across frames and
+camera views [37, 42]. We therefore introduce a region-
+aware capacity allocation mechanism in GenOne to priori-
+tize vehicle information within the fixed scene-token bud-
+get. Specifically, we project annotated 3D object boxes into
+each camera view and construct a soft Gaussian obstacle
+mask from their projected locations and extents. We con-
+catenate each mask with the corresponding video latents
+before scene encoding, giving the encoder an explicit cue
+to foreground regions. The same masks also weight the
+RGB reconstruction loss, so errors in those regions receive
+greater penalty. By guiding both encoding and reconstruc-
+tion, this mechanism encourages the shared scene tokens to
+retain vehicle appearance as the scene evolves over time.
+With the shared representation in place, we train a condi-
+tional flow-matching model to sample new scene-token se-
+quences, each representing a possible evolution of the driv-
+ing scene. Experiments show that GenOne supports faithful
+multi-view reconstruction and cross-view consistency while
+generating videos of competitive visual quality. The archi-
+tectural gain is clearest at sampling time: under the same
+35-step setting, sampling takes 2 min 49 s rather than 29
+min 14 s for the per-view basline, a10.4×speedup. By
+decoupling scene generation from view rendering, GenOne
+breaks the link between output camera count and the cost of
+sampling when generating a new scene.
+2. Related Work
+Scene Representations and Ray-Conditioned Render-
+ing.A line of work separates scene encoding from target-
+view rendering. SRT [27] queries latent scenes with camera
+rays; the encoder–decoder variant of LVSM [15] aggregates
+views into scene tokens; and RayZer [13] estimates cam-
+era parameters from unposed images for ray-conditioned
+rendering. LagerNVS [30] uses geometry-informed fea-
+tures for novel-view synthesis, while GLD [12] performs
+multi-view diffusion in geometric foundation-model fea-
+tures. For dynamic scenes, 4DGT [41] and MoVieS [19]
+model time-varying geometry and appearance with Gaus-
+sians, and TrackTok [24] learns persistent object-centric
+tokens. Closer to our setting, SceneTok [4] learns scene
+tokens for novel-view rendering and generation, while
+3DRAE and 3DDiT [36] generate 3D-grounded tokens with
+flow matching. These methods support changing view-
+points from shared latents but do not explicitly model scene
+content evolving over time. GenOne instead learns and gen-
+erates a shared representation of synchronized multi-camera
+video, queried by camera rays and timestamps.
+Multi-Camera Driving Videos Generation.MagicDrive-
+V2 [10], GAIA2 [26], X-World [49], and multi-view Cos-
+mos [1, 2] maintain per-camera video-latent sequences, so
+their generative token counts remain tied to the requested
+views. Shared driving representations take different forms:
+BEVWorld [46] predicts BEV latents for image and Li-
+DAR decoding; BEV-V AE [8] uses a unified BEV latent
+for layout-controlled multi-view image reconstruction and
+generation; DriveTok [51] learns scene tokens with image,
+depth, semantic, and occupancy supervision; and DriveU-
+----PAGE 3----
+STAGE1:SCENEREPRESENTATION LEARNING𝑁-view videos 𝒳
+Scene 
+Encoder
+𝑁-view videos #𝒳
+AdaLN
+modulate
+InputRays+Timestamps
+Scene Decoder
+Frozen
+Video
+VAE
+Decoder
+Cross
+Attention
+K
+V
+TargetRays+Timestamps
+Q
+ Cam N (Rear Right Cam)
+Cam 1 (Front Cam)
+…
+Cam N (Rear Right Cam)
+Cam 1 (Front Cam)
+…
+Scene Tokens𝑍
+STAGE2:CONDITIONAL FLOW MATCHING IN SCENE TOKEN SPACE
+Conditions
+…
+Initialcamera
+observations
+3D boxes + class labels
+Frozen
+Scene 
+Encoder
+Embedder
+Embeddings
+Embeddings
+Scene-Token
+Noise 𝜖
+Conditional Flow Model 𝑣𝜃
+𝐶
+Generated 
+Scene Tokens
+Frozen
+Scene 
+Decoder
+TargetRays+
+Timestamps
+Generated 𝑁-
+view videos #𝒳’
+Cam N (Rear Right Cam)
+Cam 1 (Front Cam)
+…
+Query
+Figure 2.Overview of GenOne.The top and bottom rows show Stage 1 and Stage 2, respectively. In Stage 1, the scene encoder
+aggregates information from theNinput camera videosX, modulated by input-camera ray and timestamp embeddings via adaptive layer
+normalization (AdaLN), into a shared scene representationZ. For each target view, the scene decoder uses target-ray and timestamp
+embeddings as queries and attends toZas keys and values to predict video latents, which the frozen video V AE decoder converts into
+reconstructed videos ˆX. In Stage 2, the conditionCcombines tokens from initial camera observations encoded by the frozen scene encoder
+with embeddings of 3D boxes and class labels. The conditional flow model maps Gaussian noiseϵandCto generated scene tokens, which
+the frozen scene decoder renders into the requested views using their rays and timestamps. Padlock icons indicate frozen modules.
+niTok [40] combines appearance, projected depth, and ego
+motion for prediction and planning. AnyScene [45] gener-
+ates semantic occupancy before camera videos. GenOne in-
+stead learns temporally ordered scene tokens through multi-
+camera video reconstruction and generates them without a
+BEV grid or intermediate occupancy stage.
+Efficiency and Temporal Rollouts.DiVE [14] accelerates
+multi-view sampling through guidance distillation and pro-
+gressive resolution. FAR-Drive [18] uses frame-level au-
+toregression for closed-loop interaction; HorizonDrive [44]
+addresses rollout drift and distills an efficient student; and
+OmniDreams [5] targets real-time, action-conditioned sim-
+ulation. GenOne reduces the representation cost at each
+flow step by processing one shared scene-token sequence
+rather than separate sequences for the requested cameras.
+3. Method
+3.1. Overview
+GenOne has two stages: learning a scene representa-
+tion (Sec. 3.2) and generating videos in that representa-
+tion (Sec. 3.4). Figure 2 summarizes GenOne’s two-stage
+pipeline. In the first stage, we train an encoder–decoder
+to learn a shared scene-token latent space through multi-
+camera video reconstruction. In the second stage, we freeze
+the encoder–decoder and train a conditional flow-matching
+model to generate scene-token sequences in this space.
+3.2. Learning a Scene Representation
+Learning a scene representation for GenOne raises two
+questions: (1) how to keep the scene-token count indepen-
+dent of the number of camera views; and (2) how to render
+requested views from those tokens using camera rays and
+timestamps. We address these through the encoder and de-
+coder respectively.
+Encoder design.As shown in Fig. 3, givenNinput camera
+videosX, a frozen video V AE extracts features from each
+view. The encoder processes these features in discrete tem-
+poral spans. Within each span, camera ray and timestamp
+embeddings modulate the features through AdaLN [23],
+and a Q-Former [16] with learned queries aggregates infor-
+mation across cameras. The resulting tokens form a tempo-
+rally ordered sequenceZ∈R K×d. The total token countK
+----PAGE 4----
+Dropout
+𝑁-view videos 𝒳
+Gaussian 
+Obstacle Masks
+Frozen
+Video
+VAE
+Video latents
+Combined 
+Feature 
+Tensors
+Masks
+Concat along
+Channel 
+Dimension
+Multi-Head
+Attention
+Multi-Head
+Attention
+Multi-Head
+Attention
+Q
+KV
+Ray& Timestamp
+Modulation
+Feed-
+forward
+AdaLN
+SceneTokens𝑍
+cam 
+𝑁
+cam 
+2
+cam 
+1
+cam 
+𝑁
+cam 
+2
+cam 
+1
+TransformerBlocks
+Learned Queries
+Figure 3.Scene encoder.A frozen video V AE extracts per-view
+latents fromNcamera videos. Gaussian obstacle masks derived
+from projected 3D boxes are concatenated with these latents; the
+mask input is randomly dropped during training by setting it to
+zero. Camera ray and timestamp embeddings modulate the result-
+ing features via AdaLN. Within each temporal span, a fixed num-
+ber of learned queries aggregate features across cameras. Tokens
+from successive spans form the ordered sequenceZ, whose length
+is independent ofNfor a fixed video duration.
+is determined by the video duration and the query budget for
+each span, independently of the camera countN. The tem-
+poral span schedule, query budget, latent dimensiond, and
+their selection rationale are provided in the supplements.
+Decoder design.Here, output views refer to camera
+streams from the camera rigs used during training. For
+each requested view, the decoder embeds its camera rays
+and timestamps to form target-view queries. Following
+ray-conditioned decoding in SRT [27], we embed cali-
+brated camera-ray maps and timestamps to form target-view
+queries. The ray maps specify 3D origins and directions;
+the queries cross-attend toZto predict video latents, which
+the frozen video V AE converts into frames. To render addi-
+tional views, the decoder forms new queries while reusing
+the sameZ, leaving the scene-token count unchanged. We
+train the scene representation with reconstruction losses and
+a KL term on the encoder’s Gaussian posterior overZ.
+3.3. Region-Aware Capacity Allocation
+The compact scene-token budget creates a trade-off in how
+much capacity can be devoted to different parts of the scene.
+Inspired by the importance-sampling principle [7] used in
+compact 3D representations, we give greater learning em-
+phasis to regions containing moving vehicles, whose ap-
+pearance and motion are especially important for driving
+videos. Our implementation does not increase the token
+count or explicitly resample tokens; instead, Gaussian ob-
+stacle masks increase the influence of these regions on both
+scene encoding and reconstruction.
+We project the annotated 3D vehicle boxes into each
+camera view. For each projected box, we form a 2D Gaus-
+sian centered at its projected center, with covariance esti-
+mated from the projected points on the box. The per-view
+mask is the pixelwise maximum of these Gaussians. We
+concatenate the masks with the corresponding video-V AE
+latents at the scene-encoder input (Fig. 3), providing an ex-
+plicit cue about where the limited representation capacity
+should focus.
+We also use the masks to reweight the reconstruction ob-
+jective. During training, we randomly drop the masks only
+from the encoder input, while the original masks weight the
+RGB reconstruction term on frames decoded from the pre-
+dicted video latents by the frozen video V AE:
+Lobj =
+P
+t,n,pMt,n,pℓ1(ˆxt,n,p,xt,n,p)P
+t,n,pMt,n,p +δ ,(1)
+wherenindexes target views,pindexes pixels,M∈[0,1]
+is the Gaussian obstacle mask,δ >0is a small constant,
+andℓ 1(ˆx,x) = 1
+3
+P
+c∈{R,G,B}|ˆxc−x c|is the per-pixel
+RGB error. This term encouragesZto retain foreground
+appearance. Further training details are provided in the sup-
+plementary material. In Sec. 3.4, we detail the generation
+of these scene-token sequences.
+3.4. Generating Videos with Scene Tokens
+With the encoder and decoder fixed, we encode each train-
+ing video as a target scene-token sequenceZand train a
+conditional flow-matching model with a DiT-style velocity
+predictorv θ. The conditionCcomprises tokens encoded
+from the initial camera observations and embeddings of the
+provided 3D object boxes and class labels. Given standard
+Gaussian noiseϵmatching the shape ofZ, and a continuous
+flow times∈[0,1], we trainv θ along the path
+Zs = (1−s)Z+sϵ,
+LFM =E Z,C,ϵ,s
+
+∥vθ(Zs,s,C)−(ϵ−Z)∥ 2
+2
+
+.
+(2)
+At inference, the flow model samples one scene-token
+sequence from noise conditioned onC. The decoder ren-
+ders the requested views from these tokens using camera
+rays and timestamps. Additional views require more de-
+coder queries, but no additional scene tokens or another
+flow-model sampling run. Further implementation details
+are provided in the supplementary material.
+4. Experiment
+We first evaluate the learned scene representation through
+multi-camera video reconstruction (Sec. 4.2). We then as-
+sess the quality and efficiency of conditional video genera-
+tion using this representation (Sec. 4.3). Finally, we conduct
+ablation studies to examine the contributions of the main
+components (Sec. 4.4).
+----PAGE 5----
+Table 1.Reconstruction quality and representation size for static and dynamic multi-camera videos.Floats/Pixel is the total number
+of latent scalars divided by the total number of input pixels across cameras and frames.
+Method Floats/Pixel↓ Static Environment Dynamic Environment
+PSNR↑SSIM↑LPIPS↓PSNR↑SSIM↑LPIPS↓
+Non-queryable video representation (Ceiling)
+GAE [21] 3.27e-1 34.84 0.95 0.11 34.09 0.96 0.09
+Cosmos 3 (Wan 2.2) [1, 31] 5.12e-2 33.97 0.94 0.07 32.77 0.95 0.06
+Queryable video representation
+4DGT [41] 75.00 20.26 0.56 0.48 18.93 0.53 0.50
+MoVies [19] 10.74 25.92 0.77 0.25 25.15 0.76 0.24
+GLD [12] 7.83 24.57 0.65 0.33 23.49 0.64 0.34
+SceneTok [4] 1.52e-2 21.88 0.59 0.43 – – –
+Ours 1.28e-2 30.52 0.86 0.17 29.07 0.86 0.16
+4DGT GLD MoVieSSceneTok OursGT GT 4DGT GLD MoVieS Ours
+Static Environment Dynamic Environment
+19.34
+ 33.59
+ 17.95
+ 29.18
+ 35.46
+ 15.99
+ 24.42
+ 28.39
+ 28.58
+Figure 4.Qualitative comparison of video reconstruction.We evaluate our method against baselines on static (left) and dynamic (right)
+environments, visualizing four selected timesteps (t= 0,10,20,30). The number at the bottom right of each result indicates the average
+PSNR over the full corresponding clip.
+4.1. Experimental Setup
+Baselines and Evaluation Protocol.For reconstruc-
+tion, controlled baselines include diffusable Gaussian-based
+4DGT [41] and MoVieS [19], as well as diffusable latent-
+based GLD [12] and SceneTok [4]. We report state-
+of-the-art per-view representations as performance ceil-
+ings, specifically GAE [21] without temporal compres-
+sion and Cosmos 3 with temporal compression. For gen-
+eration, we compare diffusion sampling time and cross-
+view consistency with Cosmos 2.5-MV [2] and Cosmos
+3-MV [1]. These are system-level comparisons, as their
+model scales and pretraining data differ from ours. For
+overall video quality, we compare gFID and gFVD with
+HorizonDrive [44] and MagicDrive-V2 [10], fine-tuning the
+latter on our training data and reporting model sizes along-
+side the results. All compared methods receive the same
+3D bounding boxes for each test clip through their respec-
+tive conditioning mechanisms. We train on the training split
+of the NVIDIA PhysicalAI Autonomous Vehicles dataset1,
+which contains 153,625 20-second training clips (approxi-
+mately 853.5 hours of raw video), and evaluate on 99 clips
+held out from training. Unless stated otherwise, all compar-
+isons use 33 frames from 7 cameras at 10 FPS, with a per-
+view resolution of480×864and matched fields of view.
+GenOne uses the pretrained Wan 2.2 video V AE [31] as a
+frozen per-view component. Stage 1 and Stage 2 were each
+trained on 384 PPU-ZW810E accelerators, taking 390.3 and
+195.3 hours of wall-clock time, respectively.
+1https : / / huggingface . co / datasets / nvidia /
+PhysicalAI-Autonomous-Vehicles
+----PAGE 6----
+Front
+-
+Tele
+ Front
+ Right
+ Rear
+-
+Right
+ Rear
+ Rear
+-
+Left
+ Left
+Raymap Query ℛ (3D Dir. + 3D Pos.)
+Timestamp Query 𝜏 
+𝑡!
+𝑡"
+𝑡#
+𝑡$
+3D
+Direction
+ 3D
+Position
+Figure 5.Qualitative multi-view video reconstruction and camera-ray queries.Each column is a camera view; the upper four rows
+show reconstructed frames at the labeled video timest 0–t3(t= 0–t= 30). Att 2, boxes with the same color identify the same vehicle
+where camera fields of view overlap. The bottom row visualizes each view’s six-channel ray query: the large map shows the three ray-
+direction components, and the inset shows the three ray-origin (3D position) components, with each triplet displayed as RGB.
+Runtime and Ranking Convention.All runtime measure-
+ments are conducted on NVIDIA H20 GPUs. Additional
+implementation details of our model are provided in the
+supplementary material. In our tables, blue cells mark the
+best controlled variants. Gray rows denote external base-
+lines like GAE and Cosmos 3 excluded from the primary
+ranking, as they maintain separate per-view representations
+rather than others’ unified queryable latent.
+Table 2.Multi-view consistency.Quantitative comparison of
+query view reconstruction using the MEt3R metric.
+Method Static (MEt3R↓) Dynamic (MEt3R↓)
+4DGT [41] 0.7558 0.7526
+MoVies [19] 0.5909 0.5693
+GLD [12] 0.7801 0.7804
+SceneTok [4] 0.6161 –
+Ours 0.5601 0.5303
+4.2. Multi-view Video Reconstruction
+Compactness and Fidelity.Compressing multi-view
+videos into a unified queryable latent naturally involves a
+trade-off between representation compactness and spatial-
+temporal fidelity. Tab. 1 and Fig. 4 evaluate this balance
+quantitatively and qualitatively. Fidelity is measured across
+standard visual metrics (PSNR, SSIM, and LPIPS). Com-
+pactness is measured in Floats/Pixel, defined as the total
+number of latent floats divided by the original multi-view
+pixel count (i.e., Hl×Wl×Tl×Clatent
+H×W×T×N views
+).
+Existing queryable baselines exhibit distinct compro-
+mises. Gaussian-based 4DGT and MoVieS maintain spa-
+tial structures but incur prohibitive storage overheads. Con-
+versely, highly compressed methods like SceneTok lose
+substantially more appearance information, leading to se-
+vere quality degradation. Our method navigates this trade-
+off more effectively. It achieves the highest reconstruction
+metrics among all evaluated queryable baselines in both
+static and dynamic environments, while using orders of
+magnitude fewer Floats/Pixel than Gaussian methods and
+remaining even more compact than SceneTok.
+Multi-cam Consistency.Beyond per-view fidelity, a uni-
+fied latent must preserve geometric alignment across cam-
+eras. Tab. 2 evaluates this per-frame multi-view consis-
+tency using MEt3R [3], which directly measures symmetric
+feature disagreement between view pairs. Lower MEt3R
+scores indicate better geometric coherence.
+Quantitatively, our method achieves the lowest MEt3R
+errors among all baselines in both static and dynamic envi-
+ronments. Qualitatively, Fig. 5 demonstrates this alignment;
+objects within overlapping camera regions (e.g., highlighted
+vehicles) remain spatially consistent across adjacent views.
+The supplementary material presents longer-clip recon-
+structions, alongside qualitative reconstructions on held-out
+Waymo [28] and Argoverse [38] clips using Stage 1 models
+fine-tuned for each camera rig.
+4.3. Multi-camera Video Generation
+Tables 3–5 jointly evaluate GenOne in terms of sampling
+efficiency, cross-view consistency, and generation quality.
+Inference Efficiency.Tab. 3 reports aggregate GPU time.
+Experiments use a pool of eight NVIDIA H20 GPUs; for
+----PAGE 7----
+Table 3.Latent token counts and GPU time for multi-camera video generation.Sampling covers iterative diffusion or flow steps; total
+inference also includes conditioning and decoding. Times are summed over the GPUs used by each method.
+Method # Noisy Latent
+Tokens Num Sampling GPU Time Total Inference GPU Time
+Cosmos 2.5 (35 sampling steps) 408k 27 min 2 s 31 min 9 s
+Cosmos 3 (35 sampling steps) 102k 10 min 48 s 12 min 46 s
+HorizonDrive (4 steps, w/ DMD) 408k 3 min 19s 3 min 52 s
+Ours (Per-view tokens, 35 steps)† 102k 29 min 14 s 31 min 32 s
+Ours (35 sampling steps) 25k 2 min 49 s 3 min 35 s
+† Used for runtime profiling only.
+each method, the reported time is summed over the GPUs
+used in that run. Timing begins after model loading, with
+inputs available as tensors, and ends when output video ten-
+sors are produced. Dataset reading and output writing are
+excluded. Sampling GPU time covers the iterative diffusion
+or flow steps; total inference GPU time also includes the
+method’s conditioning and decoding stages.
+As shown in Tab. 3, at 35 sampling steps, GenOne has
+lower sampling GPU time than Cosmos 2.5-MV and Cos-
+mos 3-MV; its sampling time is also lower than that of the
+four-step distilled HorizonDrive. To examine the effect of
+the shared representation within GenOne, we profileOurs
+(Per-view tokens), a per-view-token configuration which
+maintains independent view sequences. Under the same
+35-step setting, this variant takes 29 min 14 s with 102k
+tokens, compared with 2 min 49 s with 25k shared tokens
+for GenOne. This within-model comparison supports the
+sampling benefit of the shared representation. Although the
+per-view variant and Cosmos 3 have similar token counts,
+their runtimes also reflect differences in model architecture
+and implementation. For a fixed clip duration, one gener-
+ated scene representation serves all requested views, while
+rendering additional views incurs scene decoder and video
+V AE decoding costs.
+Table 4.Cross-view consistency of generated videos.MEt3R
+and VGGT-based depth and RGB alignment errors are lower when
+views agree more closely.
+Method MEt3R↓Depth Align.↓RGB Align.↓
+Cosmos 2.5 [2] 0.60 0.46 0.14
+Cosmos 3 [1] 0.60 0.45 0.14
+MagicDrive-v2 [10] 0.60 0.49 0.16
+Ours 0.58 0.41 0.13
+Table 5.Generative video quality and model size.
+Method # Params gFID↓gFVD↓
+MagicDrive-v2 [10] 2.04B 30.01 203.81
+HorizonDrive [44] 1.42B 19.33 188.83
+Ours 0.78B 19.25 82.05
+Generative Video Quality.Tab. 4 reports multi-view con-
+sistency using MEt3R and VGGT-based [32] Depth and
+RGB Alignment. GenOne performs on par with Cosmos 2.5
+and 3, confirming that our unified scene representation ac-
+celerates inference without compromising cross-view struc-
+tural and appearance coherence. For sparse-view genera-
+tion, the flow model is trained with context tokens encoded
+from a subset of cameras, while the target scene tokens are
+encoded from the full camera set. Fig. 6 shows seven views
+decoded from a single sampled scene latent, including four
+cameras absent from the three-camera context. Render-
+ing these additional views requires neither more generated
+scene tokens nor another flow-model pass.
+Furthermore, to ensure a fair evaluation of overall gen-
+erative quality, we benchmark GenOne (0.78B parame-
+ters) against baselines at similar scales: HorizonDrive
+(1.42B) and MagicDrive (2.04B, fine-tuned on our identical
+dataset). As shown in Tab. 5, under this controlled setup,
+GenOne achieves comparable performance to these base-
+lines. Results at different output resolutions are provided in
+the supplements.
+4.4. Ablation Studies
+Region-Aware Capacity Allocation.To evaluate the effect
+of importance sampling and its encoding scheme on fore-
+ground regions, we conduct an ablation study with three
+settings: No mask, Binary BBox, and Gaussian heatmap.
+All variants are initialized from the same checkpoint and
+trained with the same fine-tuning configuration, number of
+updates, and validation set.
+As shown in Tab. 6 and Fig. 7, incorporating importance
+sampling improves foreground PSNR. The Binary BBox
+setting yields a higher PSNR than the No mask baseline,
+and the Gaussian heatmap achieves the highest foreground
+PSNR. This indicates that the Gaussian heatmap provides a
+representation that facilitates foreground reconstruction.
+Token Budget vs. Reconstruction Quality.Using a fixed
+checkpoint, we retain part of shared latent queries at infer-
+ence. Relative to the full budget, PSNR decreases by0.65,
+1.53, and2.89dB at75%,50%, and25%, respectively.
+Despite these quantitative drops, qualitative results (Fig. 8,
+----PAGE 8----
+context cams novel cams
+left frontrear-right rightfront-tele rear-left rear
+Figure 6.Multi-camera video generation from one sampled scene representation.The first three columns show context-camera views,
+and the remaining four show novel-camera views. Rows show generated frames at indicest= 0,10,20,30. Att= 30, green boxes
+identify the same vehicle in the front and front-tele views (context-to-novel), while magenta boxes identify another vehicle in the rear-left
+and rear views (novel-to-novel).
+Table 6.Foreground PSNR (dB) for three training-mask set-
+tings.Higher is better.
+Method w/o Mask Binary BBox Gaussian Heatmap
+FG PSNR↑27.96 29.52 29.78
+w/o Mask
+Gaussian Heatmap (Ours)
+Figure 7.Effect of Gaussian obstacle-mask supervision on
+a moving vehicle.Rows compare no mask (top) and Gaussian
+heatmap (bottom) over successive frames. Colored boxes identify
+the vehicle regions shown in both reconstructions.
+#25%
+ #50%
+#75% #100%
+Figure 8.Effect of the inference-time scene-token budget on
+reconstruction.All settings use the same checkpoint and retain
+25%, 50%, 75%, or 100% of the full query budget. Left: recon-
+structed frames at each budget. Right: overall PSNR versus the
+retained scene-token count.
+left) show that the reconstructed scenes remain largely sim-
+ilar even at the25%budget.
+Output-view scaling.We render nested subsets of one,
+three, five, and seven target cameras from the same sampled
+Table 7.Inference time across output view counts.The same
+sampled scene is rendered for every row. Sum includes sampling,
+rendering, and conditioning.
+Runtime (s)
+Views Sampling Scene dec. RGB dec. Sum
+1168.960.71 6.40 176.08
+3168.960.87 19.21 189.04
+5168.960.99 32.03 201.98
+7168.961.11 44.84 214.91
+scene (Tab. 7). The scene decoder produces per-view video
+latents, which the frozen video V AE converts into RGB
+frames. In this setting, increasing the output count from
+one to seven adds 38.83 s to sampling-plus-rendering time:
+38.43 s in latent-to-RGB decoding and 0.40 s in scene-to-
+latent decoding. The scene-token budget and number of
+flow-model passes remain fixed by construction; additional
+views incur rendering work.
+5. Conclusion
+We introduced GenOne, a generate-once, render-multiple-
+views framework for multi-camera driving video genera-
+tion. GenOne learns a shared scene representation, gen-
+erates it with conditional flow matching, and renders re-
+quested camera views from the same sampled represen-
+tation. Experiments show competitive multi-view recon-
+struction, cross-view consistency, and generation quality,
+together with substantially faster sampling than the evalu-
+ated baselines. These results demonstrate the value of mod-
+eling a driving scene once and rendering it across views.
+----PAGE 9----
+LLM Usage Statement
+The authors utilized ChatGPT and Gemini for En-
+glish language editing and grammar polishing of
+the main text. The authors reviewed and edited
+all outputs as needed and take full responsibil-
+ity for the ultimate content of this manuscript.
+References
+[1] Niket Agarwal, Arslan Ali, Jon Allen, Martin Antolini, Ade-
+line Aubame, Alisson Azzolini, Junjie Bai, Maciej Bala, Yo-
+gesh Balaji, Josh Bapst, et al. Cosmos 3: Omnimodal world
+models for physical ai.arXiv preprint arXiv:2606.02800,
+2026. 1, 2, 5, 7
+[2] Arslan Ali, Junjie Bai, Maciej Bala, Yogesh Balaji, Aaron
+Blakeman, Tiffany Cai, Jiaxin Cao, Tianshi Cao, Eliza-
+beth Cha, Yu-Wei Chao, et al. World simulation with
+video foundation models for physical ai.arXiv preprint
+arXiv:2511.00062, 2025. 2, 5, 7
+[3] Mohammad Asim, Christopher Wewer, Thomas Wimmer,
+Bernt Schiele, and Jan Eric Lenssen. Met3r: Measur-
+ing multi-view consistency in generated images. In2025
+IEEE/CVF Conference on Computer Vision and Pattern
+Recognition (CVPR), pages 6034–6044. IEEE, 2025. 6, 2
+[4] Mohammad Asim, Christopher Wewer, and Jan Eric
+Lenssen. Scenetok: A compressed, diffusable token space
+for 3d scenes. In2026 IEEE/CVF Conference on Computer
+Vision and Pattern Recognition (CVPR), pages 5870–5880,
+2026. 2, 5, 6
+[5] Aarti Basant, Amlan Kar, Despoina Paschalidou, Fangyin
+Wei, Francesco Ferroni, Guillermo Garcia Cobo, Haithem
+Turki, Huan Ling, Jaewoo Seo, James Lucas, et al.
+Nvidia omnidreams: Real-time generative world model for
+closed-loop autonomous vehicle simulation.arXiv preprint
+arXiv:2606.03159, 2026. 3
+[6] Joao Carreira and Andrew Zisserman. Quo vadis, action
+recognition? a new model and the kinetics dataset. In2017
+IEEE conference on computer vision and pattern recognition
+(CVPR), pages 4724–4733. IEEE, 2017. 2
+[7] Rui Chen, Jianfeng Zhang, Yixun Liang, Guan Luo, Weiyu
+Li, Jiarui Liu, Xiu Li, Xiaoxiao Long, Jiashi Feng, and Ping
+Tan. Dora: Sampling and benchmarking for 3d shape vari-
+ational auto-encoders. In2025 IEEE/CVF Conference on
+Computer Vision and Pattern Recognition (CVPR), pages
+16251–16261. IEEE, 2025. 4
+[8] Zeming Chen and Hang Zhao. Bev-vae: Multi-view image
+generation with spatial consistency for autonomous driving.
+arXiv preprint arXiv:2507.00707, 2025. 2
+[9] Ke Cheng, Hanqiao Ye, Lei Shi, Yahui Liu, Yunhan Shen,
+Jingtao Dong, Zhenke Wang, Wenxuan Ao, Weixiang Xu,
+Kaining Huang, et al. M4 world: A multi-view multimodal
+driving world model for interactive object manipulation and
+minute-long streaming.arXiv preprint arXiv:2607.14005,
+2026. 2
+[10] Ruiyuan Gao, Kai Chen, Bo Xiao, Lanqing Hong, Zhen-
+guo Li, and Qiang Xu. Magicdrive-v2: High-resolution long
+video generation for autonomous driving with adaptive con-
+trol. In2025 IEEE/CVF International Conference on Com-
+puter Vision (ICCV), pages 28135–28144. IEEE, 2025. 2, 5,
+7
+[11] Jyh-Jing Hwang, Runsheng Xu, Hubert Lin, Wei-Chih Hung,
+Jingwei Ji, Kristy Choi, Di Huang, Tong He, Paul Covington,
+Benjamin Sapp, et al. Emma: End-to-end multimodal model
+for autonomous driving.Transactions on Machine Learning
+Research, 2025. 1
+[12] Wooseok Jang, Seonghu Jeon, Jisang Han, Jinhyeok Choi,
+Minkyung Kwon, Seungryong Kim, Saining Xie, and Sainan
+Liu. Repurposing geometric foundation models for multi-
+view diffusion. InEuropean Conference on Computer Vi-
+sion, pages 609–627. Springer, 2026. 2, 5, 6
+[13] Hanwen Jiang, Hao Tan, Peng Wang, Haian Jin, Yue Zhao,
+Sai Bi, Kai Zhang, Fujun Luan, Kalyan Sunkavalli, Qixing
+Huang, et al. Rayzer: A self-supervised large view synthe-
+sis model. In2025 IEEE/CVF International Conference on
+Computer Vision (ICCV), pages 4918–4929. IEEE, 2025. 2
+[14] Junpeng Jiang, Gangyi Hong, Miao Zhang, Hengtong Hu,
+Kun Zhan, Rui Shao, and Liqiang Nie. Dive: Efficient
+multi-view driving scenes generation based on video diffu-
+sion transformer.IEEE Transactions on Multimedia, 2026.
+3
+[15] Haian Jin, Hanwen Jiang, Hao Tan, Kai Zhang, Sai Bi,
+Tianyuan Zhang, Fujun Luan, Noah Snavely, and Zexiang
+Xu. Lvsm: A large view synthesis model with minimal 3d in-
+ductive bias. InInternational Conference on Learning Rep-
+resentations, pages 60001–60021, 2025. 2
+[16] Junnan Li, Dongxu Li, Silvio Savarese, and Steven Hoi.
+Blip-2: Bootstrapping language-image pre-training with
+frozen image encoders and large language models. InIn-
+ternational conference on machine learning, pages 19730–
+19742. PmLR, 2023. 2, 3
+[17] Xiaofan Li, Yifu Zhang, and Xiaoqing Ye. Drivingdiffusion:
+Layout-guided multi-view driving scenarios video genera-
+tion with latent diffusion model. InEuropean Conference
+on Computer Vision, pages 469–485. Springer, 2024. 2
+[18] Yaoru Li, Federico Landi, Marco Godi, Xin Jin, Ruiju Fu,
+Yufei Ma, Muyang Sun, Heyu Si, and Qi Guo. Far-drive:
+Frame-autoregressive video generation in closed-loop au-
+tonomous driving.arXiv preprint arXiv:2603.14938, 2026.
+3
+[19] Chenguo Lin, Yuchen Lin, Panwang Pan, Yifan Yu, Tao
+Hu, Honglei Yan, Katerina Fragkiadaki, and Yadong Mu.
+Movies: Motion-aware 4D dynamic view synthesis in one
+second. In2026 IEEE/CVF Conference on Computer Vision
+and Pattern Recognition (CVPR), pages 295–306, 2026. 2,
+5, 6
+[20] Jiachen Lu, Ze Huang, Zeyu Yang, Jiahui Zhang, and Li
+Zhang. Wovogen: World volume-aware diffusion for con-
+trollable multi-camera driving scene generation. InEu-
+ropean conference on computer vision, pages 329–345.
+Springer, 2024. 2
+[21] Jiahao Lu, Minghao Yin, Wenbo Hu, Hengyu Liu, Wang
+Zhao, Sai-Kit Yeung, Ying Shan, and Yuan Liu. Gae: Learn-
+ing a geometry-native latent space for 3d-consistent world
+generation.arXiv preprint arXiv:2609.24981, 2026. 5
+----PAGE 10----
+[22] Maxime Oquab, Timoth ´ee Darcet, et al. Dinov2: Learning
+robust visual features without supervision.Transactions on
+Machine Learning Research, 2024. 2
+[23] William Peebles and Saining Xie. Scalable diffusion models
+with transformers. In2023 IEEE/CVF International Confer-
+ence on Computer Vision (ICCV), pages 4172–4182. IEEE,
+2023. 3
+[24] Nhi Pham, Christopher Wewer, Bernt Schiele, Jonas Fischer,
+and Jan Eric Lenssen. Tracktok: Object-centric video tok-
+enization with semantically persistent tokens.arXiv preprint
+arXiv:2610.33857, 2026. 2
+[25] Xuanchi Ren, Yifan Lu, Tianshi Cao, Ruiyuan Gao, Shengyu
+Huang, Amirmojtaba Sabour, Tianchang Shen, Tobias Pfaff,
+Jay Zhangjie Wu, Runjian Chen, et al. Cosmos-drive-
+dreams: Scalable synthetic driving data generation with
+world foundation models.arXiv preprint arXiv:2506.09042,
+2025. 2
+[26] Lloyd Russell, Anthony Hu, Lorenzo Bertoni, George Fe-
+doseev, Jamie Shotton, Elahe Arani, and Gianluca Corrado.
+Gaia-2: A controllable multi-view generative world model
+for autonomous driving.arXiv preprint arXiv:2503.20523,
+2025. 2
+[27] Mehdi SM Sajjadi, Henning Meyer, Etienne Pot, Urs
+Bergmann, Klaus Greff, Noha Radwan, Suhani V ora, Mario
+Luˇci´c, Daniel Duckworth, Alexey Dosovitskiy, et al. Scene
+representation transformer: Geometry-free novel view syn-
+thesis through set-latent scene representations. In2022
+IEEE/CVF Conference on Computer Vision and Pattern
+Recognition (CVPR), pages 6219–6228. IEEE, 2022. 2, 4
+[28] Pei Sun, Henrik Kretzschmar, Xerxes Dotiwalla, Aurelien
+Chouard, Vijaysai Patnaik, Paul Tsui, James Guo, Yin Zhou,
+Yuning Chai, Benjamin Caine, et al. Scalability in per-
+ception for autonomous driving: Waymo open dataset. In
+2020 IEEE/CVF Conference on Computer Vision and Pat-
+tern Recognition (CVPR), pages 2443–2451. IEEE, 2020. 6,
+3
+[29] Christian Szegedy, Vincent Vanhoucke, Sergey Ioffe, Jon
+Shlens, and Zbigniew Wojna. Rethinking the inception archi-
+tecture for computer vision. InProceedings of the IEEE con-
+ference on computer vision and pattern recognition, pages
+2818–2826, 2016. 2
+[30] Stanislaw Szymanowicz, Minghao Chen, Jianyuan Wang,
+Christian Rupprecht, and Andrea Vedaldi. Lagernvs: Latent
+geometry for fully neural real-time novel view synthesis. In
+Proceedings of the IEEE/CVF Conference on Computer Vi-
+sion and Pattern Recognition, pages 15443–15453, 2026. 2
+[31] Team Wan, Ang Wang, Baole Ai, Bin Wen, Chaojie Mao,
+Chen-Wei Xie, Di Chen, Feiwu Yu, Haiming Zhao, Jianxiao
+Yang, et al. Wan: Open and advanced large-scale video gen-
+erative models.arXiv preprint arXiv:2503.20314, 2025. 5,
+1, 3
+[32] Jianyuan Wang, Minghao Chen, Nikita Karaev, Andrea
+Vedaldi, Christian Rupprecht, and David Novotny. Vggt:
+Visual geometry grounded transformer. In2025 IEEE/CVF
+Conference on Computer Vision and Pattern Recognition
+(CVPR), pages 5294–5306. IEEE, 2025. 7, 2
+[33] Jiahao Wang, Zhenpei Yang, Yijing Bai, Yingwei Li, Yu-
+liang Zou, Bo Sun, Abhijit Kundu, Jose Lezama, Luna Yue
+Huang, Zehao Zhu, et al. Drive&gen: Co-evaluating end-to-
+end driving and video generation models. In2025 IEEE/RSJ
+International Conference on Intelligent Robots and Systems
+(IROS), pages 8934–8941. IEEE, 2025. 1
+[34] Shuzhe Wang, Vincent Leroy, Yohann Cabon, Boris
+Chidlovskii, and Jerome Revaud. Dust3r: Geometric 3d vi-
+sion made easy. In2024 IEEE/CVF Conference on Com-
+puter Vision and Pattern Recognition (CVPR), pages 20697–
+20709. IEEE, 2024. 2
+[35] Yuqi Wang, Jiawei He, Lue Fan, Hongxin Li, Yuntao Chen,
+and Zhaoxiang Zhang. Driving into the future: Multiview
+visual forecasting and planning with world model for au-
+tonomous driving. In2024 IEEE/CVF Conference on Com-
+puter Vision and Pattern Recognition (CVPR), pages 14749–
+14759. IEEE, 2024. 2
+[36] Dongxu Wei, Qi Xu, Zhiqi Li, Hangning Zhou, Cong Qiu,
+Hailong Qin, Mu Yang, Zhaopeng Cui, and Peidong Liu.
+Any 3d scene is worth 1k tokens: 3d-grounded representa-
+tion for scene generation at scale. InAdvances in Neural
+Information Processing Systems, 2026. 2
+[37] Yuqing Wen, Yucheng Zhao, Yingfei Liu, Fan Jia, Yanhui
+Wang, Chong Luo, Chi Zhang, Tiancai Wang, Xiaoyan Sun,
+and Xiangyu Zhang. Panacea: Panoramic and controllable
+video generation for autonomous driving. InProceedings of
+the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 6902–6912, 2024. 2
+[38] Benjamin Wilson, William Qi, Tanmay Agarwal, John Lam-
+bert, Jagjeet Singh, Siddhesh Khandelwal, Bowen Pan, Rat-
+nesh Kumar, Andrew Hartnett, Jhony Kaesemodel Pontes,
+Deva Ramanan, Peter Carr, and James Hays. Argoverse 2:
+Next generation datasets for self-driving perception and fore-
+casting. InProceedings of the Neural Information Process-
+ing Systems Track on Datasets and Benchmarks, 2021. 6,
+3
+[39] Wei Wu, Xi Guo, Weixuan Tang, Tingxuan Huang, Chiyu
+Wang, and Chenjing Ding. Drivescape: High-resolution
+driving video generation by multi-view feature fusion. In
+2025 IEEE/CVF Conference on Computer Vision and Pat-
+tern Recognition (CVPR), pages 17187–17196. IEEE, 2025.
+2
+[40] Jingbo Xu, Hanchao Leng, JiaHui Huang, Hanbing Li, Jing-
+wei Zhao, Kuiyuan Yang, Chen Gao, Guang Chen, Hangjun
+Ye, and Yong Li. Driveunitok: A unified multimodal to-
+kenizer for driving world-action models.arXiv preprint
+arXiv:2610.35044, 2026. 3
+[41] Zhen Xu, Zhengqin Li, Zhao Dong, Xiaowei Zhou, Richard
+Newcombe, and Zhaoyang Lv. 4dgt: Learning a 4d gaussian
+transformer using real-world monocular videos. InAdvances
+in neural information processing systems, 2025. 2, 5, 6
+[42] Ze Yang, Yun Chen, Jingkang Wang, Sivabalan Mani-
+vasagam, Wei-Chiu Ma, Anqi Joyce Yang, and Raquel Ur-
+tasun. Unisim: A neural closed-loop sensor simulator. In
+2023 IEEE/CVF Conference on Computer Vision and Pat-
+tern Recognition (CVPR), pages 1389–1399. IEEE, 2023. 1,
+2
+[43] Sihyun Yu, Sangkyung Kwak, Huiwon Jang, Jongheon
+Jeong, Jonathan Huang, Jinwoo Shin, and Saining Xie.
+----PAGE 11----
+Representation alignment for generation: Training diffu-
+sion transformers is easier than you think.arXiv preprint
+arXiv:2410.06940, 2024. 2
+[44] Conglang Zhang, Yifan Zhan, Qingjie Wang, Zhanpeng
+Ouyang, Yu Li, Zihao Yang, Xiaoyang Guo, Weiqiang Ren,
+Qian Zhang, Zhen Dong, et al. Horizondrive: Self-corrective
+autoregressive world model for long-horizon driving simula-
+tion.arXiv preprint arXiv:2605.11596, 2026. 3, 5, 7
+[45] Haiming Zhang, Junfei Zhou, Feng Jiang, Jingzhong Li,
+Zhenglong Guo, Penglin Dai, Jifeng Dai, Yan Xie, and Ben-
+jin Zhu. Anyscene: Towards highly controllable driving
+scene generation at anywhere and beyond.arXiv preprint
+arXiv:2605.26113, 2026. 2, 3
+[46] Yumeng Zhang, Shi Gong, Kaixin Xiong, Xiaoqing Ye,
+Xiao Tan, Fan Wang, Jizhou Huang, Hua Wu, and Haifeng
+Wang. Bevworld: A multimodal world model for au-
+tonomous driving via unified bev latent space.arXiv preprint
+arXiv:2407.05679, 2024. 2
+[47] Beizhen Zhao, Yifan Zhou, Sicheng Yu, Zijian Wang, and
+Hao Wang. Wavelet-gs: 3d gaussian splatting with wavelet
+decomposition. InProceedings of the 33rd ACM Interna-
+tional Conference on Multimedia, pages 8616–8625, 2025.
+1
+[48] Guosheng Zhao, Xiaofeng Wang, Zheng Zhu, Xinze
+Chen, Guan Huang, Xiaoyi Bao, and Xingang Wang.
+Drivedreamer-2: Llm-enhanced world models for diverse
+driving video generation. InProceedings of the AAAI Con-
+ference on Artificial Intelligence, pages 10412–10420, 2025.
+2
+[49] Chaoda Zheng, Sean Li, Jinhao Deng, Zhennan Wang, Shi-
+jia Chen, Liqiang Xiao, Ziheng Chi, Hongbin Lin, Kangjie
+Chen, Boyang Wang, et al. X-world: Controllable ego-
+centric multi-camera world models for scalable end-to-end
+driving.arXiv preprint arXiv:2603.19979, 2026. 2
+[50] Zhenxin Zhu, Zhijian Huang, Cheng Chi, Yuru Wang, Jian-
+hua Wu, Jiayi Guan, Yonggang Li, Mingfei Tu, JiaKui Hu,
+Tao Xu, et al. Xiaomi auto world model 2.0: Causal world
+models for real-world driving and embodied intelligence.
+arXiv preprint arXiv:2611.01677, 2026. 2
+[51] Dong Zhuo, Wenzhao Zheng, Sicheng Zuo, Siming Yan, Lu
+Hou, Jie Zhou, and Jiwen Lu. Drivetok: 3d driving scene
+tokenization for unified multi-view reconstruction and un-
+derstanding.arXiv preprint arXiv:2603.19219, 2026. 2
+----PAGE 12----
+GenOne: Generate Once, Render Multiple Views for Multi-Camera Driving
+Video Generation
+Supplementary Material
+This supplementary material is organized as follows.
+Sec. 6 describes the scene representation and training,
+multi-camera video generation, and evaluation and runtime
+details. Sec. 7 covers longer-clip reconstruction and recon-
+struction on Waymo and Argoverse. Sec. 8 covers genera-
+tion at different output resolutions and more qualitative im-
+age to video genration results. Sec. 9 clarifies the scope of
+the sampling-cost comparison, limitations and future works.
+6. Implementation Details
+6.1. Scene Representation Configuration
+The frozen Wan 2.2 video V AE [31] maps each camera
+stream to 48-channel latents, downsampling space by 16
+and time by 4. LetT lat be the number of latent time steps.
+The scene encoder groups the first step on its own and the
+remaining steps in consecutive pairs. For the clip lengths
+used here,T lat is odd, givingG= 1 + (T lat−1)/2groups.
+In groupg,K g learned queries aggregate features from all
+Ninput cameras. Concatenating the group outputs in tem-
+poral order yieldsZ∈R K×d, whereK= PG
+g=1Kg. At a
+fixed clip length,Kis independent ofN.
+Component Configuration
+Video V AE 48 ch.; spatial/16, temporal/4
+Scene encoder 12 blocks; width 768; 12 heads
+Scene decoder 12 blocks; width 768; 12 heads
+Queries per group 2,835 (first); 5,670 (later)
+Scene tokens25,515×48(33 frames)
+Table 8. Scene representation settings at480×864.
+We set the shared-token budget to about one quarter of
+seven separate video-V AE streams at the same clip length
+and resolution, guiding the choice ofKandd. At this
+budget, the shared tokens contain fewer scalars than sep-
+arate video-V AE latents for two or more views. We al-
+locate queries in proportion to the latent steps per group:
+each two-step group has twice the first group’s budget. We
+selectd= 48because the KL term remained stable and
+non-negligible during Stage 1 training. For a 33-frame
+clip, the video V AE produces nine latent steps, grouped as
+(1),(2,3),(4,5),(6,7), and(8,9). WithK 1 = 2,835,
+Kg = 5,670forg= 2,...,5, andd= 48, the represen-
+tation hasK= 25,515tokens. WithH,W,T,Ndenot-
+ing frame height, width, length, and camera count, it uses
+Kd/(HWTN) = 1.28×10 −2 floats per input pixel for
+seven cameras. Seven separate video-V AE latent streams
+use5.12×10 −2 floats per pixel under the same accounting.
+Four frame-aligned obstacle-mask maps are packed as addi-
+tional channels at each video-V AE latent step before scene
+encoding. The decoder forms target queries by embedding
+the calibrated ray maps and adding their timestamp embed-
+dings.
+6.2. Scene Representation Training
+The scene encoder predicts a diagonal Gaussian posterior
+overZ. We sample from it during training and optimize the
+scene encoder and decoder while keeping the video V AE
+frozen. The Stage 1 generator objective is
+LStage1 = 3L rec + 2LLPIPS + 3Lobj + 2LHaar
++ 0.15LGAN + 1.0×10 −7LKL.
+(3)
+HereL rec is RGB squared error over valid pixels,L LPIPS
+is VGG-based perceptual error, andL obj is the foreground-
+weighted RGB error in Eq. (1).L Haar measuresL 1 error
+in the high-frequency bands of a one-level Haar decompo-
+sition [47], whileL GAN is the PatchGAN generator loss
+and the discriminator uses a masked hinge loss.L KL regu-
+larizes the scene-token posterior toward a standard normal
+prior. The KL and adversarial coefficients are annealed to
+the values shown. We selected the Stage 1 loss weights us-
+ing layer-wise analysis with the Multiple Gradient Descent
+Algorithm (MGDA).
+The encoder receives Gaussian obstacle maps as input
+cues; the foreground losses use the projected box regions.
+During training, the encoder mask input is set to zero for
+10% of samples while the foreground losses retain their
+masks. Reconstruction inference uses zero mask input. Ta-
+ble 6 evaluates the complete mask configurations, changing
+the encoder input and foreground supervision together and
+reporting foreground PSNR.
+To train the decoder across active token budgets, 50% of
+samples retain a per-slot query prefix drawn log-uniformly
+from 128 tokens to the full slot width, rounded to a multiple
+of eight; the other samples use all queries. Figure 8 applies
+different prefixes to one trained checkpoint to measure re-
+construction sensitivity to the retained token count.
+Stage 1 uses 8-bit AdamW with a final learning rate of
+3×10 −5; training progresses from96×192to480×864
+and from single frames to clips of up to 129 frames.
+6.3. Multi-camera Video Generation
+In Stage 2, we freeze the trained scene encoder and de-
+coder and train the conditional flow model. Its DiT has 20
+----PAGE 13----
+blocks with hidden width 1,536, 12 attention heads, and 48-
+dimensional scene-token inputs. Table 5’s 0.78B parameter
+count includes the DiT and the layers encoding 3D object
+boxes and class labels; the frozen scene encoder, scene de-
+coder, and video V AE are excluded. We train with flow
+matching and a representation-alignment term,
+Lgen =L FM + 0.05LREPA,(4)
+whereL FM is defined in Eq. (2). For REPA [43], fea-
+tures after the 10th DiT block are projected from 1,536
+to 48 dimensions and aligned with stop-gradient scene-
+token targets. Training uses AdamW at8×10 −4 and
+samples clip lengthsT∈ {9,17,25,33}with probabil-
+ities{0.2,0.2,0.2,0.4}. Both training stages use cosine
+learning-rate decay and BF16 mixed precision.
+For 33-frame generation, the visual context is the frame
+att= 0from three cameras: left, front, and rear-right
+(Fig. 6). The frozen scene encoder maps these images to
+the first group of condition tokens. These are concate-
+nated with the noisy target scene tokens, so both sets in-
+teract through DiT self-attention; the velocity prediction is
+read out from the target tokens only. The object condition
+provides 3D boxes and class labels throughout the clip, in-
+cluding future timestamps. We project the boxes into the
+calibrated cameras and encode their class, projected geom-
+etry, and rays within each box. Observations of an object
+are pooled across cameras into a token at each latent time
+step. Gated cross-attention lets each target scene token at-
+tend to object tokens at the same latent time step. The de-
+coder uses rays and timestamps derived from the provided
+target-camera poses. The reported task is therefore synthe-
+sis from initial images under a specified future object layout
+and target-camera trajectory.
+The two conditions are dropped independently with
+probability 0.1 during training. At inference, compositional
+classifier-free guidance combines unconditional, object-
+only, and full-condition velocity predictions:
+vguide =v U +wo(vO−vU ) +ws(vSO−vO).(5)
+Herev U ,v O, andv SO are velocity predictions with neither
+condition, with object controls only, and with both condi-
+tions, respectively. For the reported setting,w o = 3.0and
+ws = 1.5. Sampling uses 35 DPM-Solver++(2M) steps.
+The frozen scene decoder then renders the sampled tokens
+at the requested rays and timestamps.
+6.4. Evaluation and Runtime Details
+For multi-view video reconstruction, Table 1 reports PSNR,
+SSIM, and LPIPS alongside floats per pixel, while Table 2
+reports MEt3R separately for static and dynamic scenes.
+For multi-camera video generation, the evaluation in Ta-
+bles 3–5 and the output-view runtime in Table 7 use the
+settings described below.
+We evaluate all clips in the generation evaluation set.
+Each clip has 33 frames at 10 FPS, seven cameras, and
+480×864resolution. The target views, including the four
+absent from the visual context, belong to the camera rig
+used in training. Labels such ast= 10,20,30in the re-
+sult figures denote frame indices, corresponding to 1, 2, and
+3 seconds after the initial frame.
+Table 3 reports aggregate GPU time, summed over the
+GPUs used by each method and averaged over clips. Sam-
+pling time covers the iterative diffusion or flow steps; to-
+tal inference time also includes conditioning and decod-
+ing. Cosmos 2.5-MV and Cosmos 3-MV use eight NVIDIA
+H20 GPUs each; HorizonDrive, GenOne, and the per-view-
+token profile use one H20 GPU each. The per-view profile
+processes7×9×30×54 = 102,060noisy tokens at 35
+steps, versus 25,515 shared tokens for GenOne.
+Table 4 uses the shared output window available from
+all compared methods. Each generated view is center-
+cropped to a square and bilinearly resized to224×224. At
+each evaluated frame, the frozen VGGT model processes all
+seven synchronized views jointly. We score six overlapping
+pairs: left–front, right–front, front–front-tele, rear-left–rear,
+rear-right–rear, and rear-left–rear-right. VGGT [32] scores
+both directions of each pair. The MEt3R [3] column uses
+the same pairs with pairwise DUSt3R [34] geometry, DI-
+NOv2 [22] cosine features.
+For the VGGT columns, predicted depths and cameras
+project source pixels into the paired view. A correspon-
+dence is valid when both depths are positive, the projected
+point lies inside the target image and in front of its camera,
+and the projected values are finite; a direction contributes
+a score when at least 32 pixels are valid. Depth alignment
+is the median of2|d proj−d target|/(dproj +d target)over
+valid pixels, while RGB alignment is the mean absolute
+RGB difference after reprojection. We average common fi-
+nite scores over frames and directed pairs within each clip,
+then average the clip scores over the scenes shared by the
+compared methods.
+For Table 5, gFID and gFVD compare generated and ref-
+erence feature distributions over all evaluation clips and all
+seven camera views, with one generated sample per clip.
+Both exclude the conditioning frame att= 0and use the
+complete remaining 32-frame video window. gFID pools
+frame features across cameras and time using the clean-fid
+Inception2015 pool3 [29] extractor. gFVD pools video fea-
+tures across camera streams using a Kinetics-400-pretrained
+I3D extractor [6]. Each score is a single Fr ´echet distance
+over the pooled generated and reference features, rather
+than an average of per-camera scores.
+Table 7 reports the same aggregate-GPU-time conven-
+tion on one H20 GPU. Each row renders a different num-
+ber of views from the same sampled scene; only scene de-
+coding and video-V AE decoding increase with view count.
+----PAGE 14----
+Timings begin with tensor inputs after model loading and
+exclude dataset reading and output-file writing.
+GenOne uses a frozen pretrained Wan 2.2 video
+V AE [31] and trains its scene representation and con-
+ditional flow model on the NVIDIA PhysicalAI training
+split (Secs. 6.1–6.3). Among the multi-camera baselines,
+MagicDrive-V2 is fine-tuned on the same NVIDIA Physi-
+calAI training split and evaluated on both cross-view con-
+sistency (Table 4) and generative video quality (Table 5).
+Cosmos 2.5-MV and Cosmos 3-MV are evaluated as pre-
+trained multi-view systems with different model scales and
+pretraining data. HorizonDrive is evaluated in Table 4 (4-
+step DMD sampling) and Table 5 as a single-view reference
+baseline rather than a multi-camera generator. At evalua-
+tion, all compared methods receive the same 3D bounding
+boxes for each test clip through their respective condition-
+ing interfaces.
+7. Additional Reconstruction Results
+7.1. Longer-Clip Reconstruction
+Figures 9 and 10 show qualitative 7-camera reconstruction
+examples up tot= 96frames across daytime and night-
+time driving scenes. These visualizations illustrate how
+GenOne’s shared scene representation and ray-conditioned
+rendering extend to longer sequences.
+7.2. Reconstruction on Waymo and Argoverse
+To illustrate cross-dataset adaptability, we fine-tune
+the Cosmos-initialized checkpoint on the Waymo Open
+Dataset [28] and Argoverse [38] for 2,500 steps. Figures 11
+and 12 show qualitative multi-camera reconstruction exam-
+ples on both datasets.
+8. Generation Results
+8.1. Generation Results on Different Resolution
+Given 96p multi-camera inputs, we encode each clip into
+shared scene tokens once. To decode at 480p, we rescale
+the camera intrinsics and construct target-view ray maps on
+the 480p video-V AE latent grid while keeping camera poses
+and timestamps fixed. The same scene tokens are then de-
+coded using the frozen scene decoder and video V AE. Qual-
+itative results are shown in Figure 13.
+8.2. Generation Results
+Figures 14–17 show additional qualitative 7-camera video
+generation examples across diverse driving scenes and
+lighting conditions.
+9. Limitations
+9.1. Scope of the Sampling-Cost and Quality Com-
+parisons
+Table 3 measures 35-step sampling cost on one NVIDIA
+H20 GPU at the respective per-view and shared-token
+counts. The profiled per-view configuration uses the same
+0.78B-parameter DiT backbone as GenOne, with a se-
+quence length of 102,060 tokens versus 25,515 shared to-
+kens (10.4×faster sampling). Because Stage 2 train-
+ing of the shared-token model required 384 PPU-ZW810E
+accelerators for 195.3 hours (74,995.2 GPU-hours), the
+per-view configuration is profiled for sampling cost only
+and is not trained to convergence. Consequently, our ex-
+periments establish the within-model computational sav-
+ing of the shorter shared-token sequence, but do not iso-
+late the generation-quality change attributable to replacing
+per-view tokens with shared tokens at a matched compute
+budget. Separately, Tables 4 and 5 evaluate the trained
+GenOne system against external generators at the system
+level. Although Sec. 4.3 refers to the Table 5 bench-
+mark as a controlled setup in terms of shared test clips,
+generator scale reporting, and fine-tuning MagicDrive-V2
+on our training split, the compared systems still differ in
+architecture, pretraining history, and conditioning mecha-
+nisms. In particular, MagicDrive-V2 serves as our primary
+trained multi-camera baseline evaluated across both cross-
+view consistency (Table 4) and video quality (Table 5),
+while Cosmos 2.5-MV and Cosmos 3-MV provide system-
+level multi-view consistency references. Taken together,
+the existing experiments support two distinct conclusions:
+(1) shared scene tokens substantially reduce within-model
+sampling cost, and (2) the resulting trained GenOne sys-
+tem achieves competitive multi-view consistency and video
+quality relative to established multi-camera generators un-
+der our evaluation protocol.
+9.2. Limitations and Future Work
+Our current experiments focus on real-world driving
+datasets with fixed camera rigs, calibrated camera parame-
+ters, and 3D bounding-box annotations. Incorporating sim-
+ulation data with diverse and flexible camera placements is a
+natural direction for exploring broader camera-rig general-
+ization. In addition, our Stage 2 flow model is evaluated on
+33-frame clips conditioned on specified future object lay-
+outs and target-camera trajectories; extending GenOne to
+longer-horizon, streaming, and closed-loop rollouts remains
+an important direction for future work.
+----PAGE 15----
+Front
+-
+Tele
+ Front
+ Right
+ Rear
+-
+Right
+ Rear
+ Rear
+-
+Left
+ Left
+3D
+Direction
+ 3D
+Position
+𝑡=0
+𝑡=24
+𝑡=48
+𝑡=72
+𝑡=96
+Figure 9.Longer-clip 7-camera reconstruction (daytime).Reconstructed frames att∈{0,24,48,72,96}across all seven cameras,
+with corresponding 3D ray direction and position maps (bottom).
+Front
+-
+Tele
+ Front
+ Right
+ Rear
+-
+Right
+ Rear
+ Rear
+-
+Left
+ Left
+3D
+Direction
+ 3D
+Position
+𝑡=0
+𝑡=24
+𝑡=48
+𝑡=72
+𝑡=96
+Figure 10.Longer-clip 7-camera reconstruction (nighttime).Reconstructed frames att∈{0,24,48,72,96}across all seven cameras.
+----PAGE 16----
+Cross
+-
+Left
+ Front
+-
+Left
+ Front
+ Front
+-
+Right
+ Right
+3D
+Direction
+ 3D
+Position
+𝑡=0
+𝑡=10
+𝑡=20
+𝑡=30
+Figure 11.Multi-camera reconstruction on Waymo.
+Rear
+-
+Left
+ Cross
+-
+Left
+ Front
+-
+Left
+ Front
+ Front
+-
+Right
+ Cross
+-
+Right
+ Rear
+-
+Right
+3D
+Direction
+ 3D
+Position
+𝑡=0
+𝑡=10
+𝑡=20
+𝑡=30
+Figure 12.Multi-camera reconstruction on Argoverse.
+----PAGE 17----
+Front
+-
+Tele
+ Front
+ Right
+ Rear
+-
+Right
+ Rear
+ Rear
+-
+Left
+ Left
+3D
+Direction
+ 3D
+Position
+Input
+96p
+Output
+480p
+Zoom
+-in
+Figure 13.96p-to-480p multi-camera decoding.Seven-camera 480p outputs decoded from 96p inputs, with zoomed-in comparisons
+(top) and corresponding 3D ray direction and position maps (bottom).
+Front
+-
+Tele
+ Front
+ Right
+ Rear
+-
+Right
+ Rear
+ Rear
+-
+Left
+ Left
+3D
+Direction
+ 3D
+Position
+𝑡=0
+𝑡=10
+𝑡=20
+𝑡=30
+Figure 14.7-camera video generation (daytime).
+----PAGE 18----
+Front
+-
+Tele
+ Front
+ Right
+ Rear
+-
+Right
+ Rear
+ Rear
+-
+Left
+ Left
+3D
+Direction
+ 3D
+Position
+𝑡=0
+𝑡=10
+𝑡=20
+𝑡=30
+Figure 15.7-camera video generation (golden hour).
+Front
+-
+Tele
+ Front
+ Right
+ Rear
+-
+Right
+ Rear
+ Rear
+-
+Left
+ Left
+3D
+Direction
+ 3D
+Position
+𝑡=0
+𝑡=10
+𝑡=20
+𝑡=30
+Figure 16.7-camera video generation (nighttime).
+----PAGE 19----
+Front
+-
+Tele
+ Front
+ Right
+ Rear
+-
+Right
+ Rear
+ Rear
+-
+Left
+ Left
+3D
+Direction
+ 3D
+Position
+𝑡=0
+𝑡=10
+𝑡=20
+𝑡=30
+Figure 17.7-camera video generation (overcast).Additional video demos are available athttps://youtu.be/bYqQFN6etOo.

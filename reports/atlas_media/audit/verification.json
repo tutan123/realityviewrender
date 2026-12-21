@@ -1,0 +1,1871 @@
+{
+  "schema": "drive-render-atlas-media-verification/1",
+  "generated_at": "2026-12-20T13:00:15+00:00",
+  "generator": "reports/src/collect_atlas_media.py",
+  "encode_revision": "atlas-web-v1-crf24-slow-max960",
+  "checks": {
+    "v01": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x216"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x216"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "3.4"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=17 decoded=17"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x216"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=118.095 std=76.989 dark=0.0219"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[11.114, 10.607]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=1.8 dur=3.4"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v02": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x540"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x540"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "5.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=171 decoded=171"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x540"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=85.531 std=57.356 dark=0.0082"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[13.348, 13.346]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=2.6 dur=5.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v03": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x356"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x356"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "5.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=57 decoded=57"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x356"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=100.748 std=50.642 dark=0.0001"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[16.609, 17.635]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=2.8 dur=5.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v04": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x356"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x356"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "31.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=317 decoded=317"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x356"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=101.893 std=51.704 dark=0.0001"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[19.07, 14.266]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=12.0 dur=31.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v05": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x486"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x486"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "5.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=57 decoded=57"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x486"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=100.064 std=52.689 dark=0.0001"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[18.265, 19.976]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=2.8 dur=5.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v06": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x664"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x664"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "5.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=57 decoded=57"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x664"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=98.847 std=50.226 dark=0.0009"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[16.195, 17.344]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=4.8 dur=5.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v07": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x558"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x558"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "5.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=57 decoded=57"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x558"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=95.575 std=51.801 dark=0.0517"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[20.067, 19.059]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=4.2 dur=5.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v08": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x512"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x512"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "11.4"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=114 decoded=114"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x512"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=95.753 std=52.708 dark=0.0009"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[15.003, 16.953]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=7.4 dur=11.4"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v09": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x642"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x642"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "11.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=117 decoded=117"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x642"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=99.267 std=43.361 dark=0.0006"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[24.077, 21.234]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=4.0 dur=11.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v10": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x620"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x620"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "5.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=57 decoded=57"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x620"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=110.6 std=42.917 dark=0.0007"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[18.462, 19.181]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=2.8 dur=5.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v11": {
+      "checks": [
+        {
+          "name": "v11_npy_shape",
+          "passed": true,
+          "detail": "shape=(57, 192, 320, 3) dtype=uint8"
+        },
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "320x192"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "320"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 320x192"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "5.7"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=57 decoded=57"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "320x192"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=114.423 std=30.675 dark=0.0001"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[24.697, 24.758]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=2.8 dur=5.7"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v12": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "640x384"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "640"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 640x384"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "7.4"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=74 decoded=74"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "640x384"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=131.36 std=46.288 dark=0.0"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[59.173, 40.006]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=4.2 dur=7.4"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v13": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x192"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x192"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "11.4"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=114 decoded=114"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x192"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=110.467 std=33.377 dark=0.0006"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[31.819, 21.173]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=2.8 dur=11.4"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v14": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "320x192"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "320"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 320x192"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "62.185"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.005s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=151 decoded=151"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "320x192"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=118.107 std=32.828 dark=0.0019"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[25.906, 26.983]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=31.0 dur=62.185"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v15": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x486"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x486"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "11.1"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=111 decoded=111"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x486"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=100.982 std=54.461 dark=0.0035"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[33.289, 33.884]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=5.5 dur=11.1"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v16": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "640x486"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "640"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 640x486"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "8.0"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=20 decoded=20"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "640x486"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=100.112 std=53.255 dark=0.0005"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[43.943, 29.915]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=1.2 dur=8.0"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v17": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "640x486"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "640"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 640x486"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "64.0"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=640 decoded=640"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "640x486"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=91.515 std=53.552 dark=0.0675"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[18.32, 19.792]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=32.0 dur=64.0"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v18": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "640x486"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "640"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 640x486"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "24.0"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=60 decoded=60"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "640x486"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=87.093 std=45.732 dark=0.0001"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[31.62, 31.312]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=2.8 dur=24.0"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v19": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x660"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x660"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "30.0"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=150 decoded=150"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x660"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=95.586 std=49.454 dark=0.0029"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[29.904, 32.696]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=3.6 dur=30.0"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v20": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x660"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x660"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "22.2"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=111 decoded=111"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x660"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=97.278 std=57.439 dark=0.0169"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[41.81, 34.82]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=4.0 dur=22.2"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    },
+    "v21": {
+      "checks": [
+        {
+          "name": "delivered_exists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "codec_h264",
+          "passed": true,
+          "detail": "h264"
+        },
+        {
+          "name": "pix_fmt_yuv420p",
+          "passed": true,
+          "detail": "yuv420p"
+        },
+        {
+          "name": "resolution_even_nonempty",
+          "passed": true,
+          "detail": "960x660"
+        },
+        {
+          "name": "longest_side_le_960",
+          "passed": true,
+          "detail": "960"
+        },
+        {
+          "name": "resolution_as_planned",
+          "passed": true,
+          "detail": "planned 960x660"
+        },
+        {
+          "name": "duration_nonempty",
+          "passed": true,
+          "detail": "22.2"
+        },
+        {
+          "name": "duration_matches_source",
+          "passed": true,
+          "detail": "delta=0.0s"
+        },
+        {
+          "name": "frame_count_matches_source",
+          "passed": true,
+          "detail": "source=111 decoded=111"
+        },
+        {
+          "name": "full_decode_no_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "faststart_moov_before_mdat",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shot_matches_delivered_resolution",
+          "passed": true,
+          "detail": "960x660"
+        },
+        {
+          "name": "shot_not_black",
+          "passed": true,
+          "detail": "mean=99.165 std=56.162 dark=0.0093"
+        },
+        {
+          "name": "has_motion_between_samples",
+          "passed": true,
+          "detail": "diffs=[33.654, 34.5]"
+        },
+        {
+          "name": "poster_time_inside_clip",
+          "passed": true,
+          "detail": "poster=4.0 dur=22.2"
+        }
+      ],
+      "encode": {
+        "crf": 24,
+        "preset": "slow",
+        "max_side": 960,
+        "x264_profile": "high",
+        "fps_mode": "passthrough",
+        "faststart": true,
+        "audio": false
+      }
+    }
+  },
+  "all_passed": true,
+  "encoding": {
+    "crf": 24,
+    "preset": "slow",
+    "max_side": 960,
+    "x264_profile": "high",
+    "fps_mode": "passthrough",
+    "faststart": true,
+    "audio": false
+  }
+}

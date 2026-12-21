@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>DLSS 4: Transforming Real-Time Graphics with AI</title>
+
+  <!-- OPTIONAL: Swiper CSS if you still want the Swiper slider portion -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css"
+  />
+
+  <style>
+    body {
+      text-align: justify;
+    }
+    /* BASIC RESETS & LAYOUT */
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0; 
+      padding: 0;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      background: #f8f8f8;
+      color: #333;
+    }
+    a {
+      text-decoration: none; 
+      color: inherit;
+    }
+    section {
+      max-width: 1000px; 
+      margin: 0 auto;
+      padding: 4rem 2rem;
+      opacity: 0; 
+      transform: translateY(50px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* HEADER */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      z-index: 9999;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .navbar-brand {
+      font-size: 1.2rem; 
+      font-weight: bold; 
+      letter-spacing: 0.05em;
+    }
+    nav ul {
+      list-style: none;
+      display: flex; 
+      gap: 1.5rem;
+      margin: 0; 
+      padding: 0;
+    }
+    nav li {
+      display: inline-block;
+    }
+    nav li a:hover {
+      text-decoration: underline;
+    }
+
+    /* HERO SECTION */
+    .hero {
+      position: relative;
+      height: 75vh;
+      width: 100%;
+      display: flex;
+      align-items: center; 
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      overflow: hidden;
+    }
+    .hero video {
+      position: absolute;
+      top: 50%; 
+      left: 50%;
+      min-width: 100%;
+      min-height: 100%;
+      transform: translate(-50%,-50%);
+      z-index: -1;
+      object-fit: cover;
+      filter: brightness(70%);
+    }
+
+    .hero-background {
+      position: absolute;
+      top: 50%; 
+      left: 50%;
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      transform: translate(-50%, -27%);
+      z-index: -1;
+      object-fit: cover;
+      filter: brightness(70%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 1rem;
+    }
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .dlss-mark {
+      display: inline-block;
+      font-weight: bold;
+    }
+    
+    .hero p {
+      font-size: 1.25rem;
+      max-width: 700px;
+      margin: 0 auto 1.5rem;
+    }
+    .cta-button {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      background: #555;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+    }
+    .cta-button:hover {
+      background: #333;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: #f8f8f8;
+      border-top: 1px solid #ddd;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    /* REGULAR IMAGES / VIDEOS RESPONSIVE */
+    .section-img,
+    section video {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 2rem auto;
+    }
+
+    /* ================================================ */
+    /* BEFORE/AFTER IMAGE COMPARISON (No Shift Version) */
+    /* ================================================ */
+
+    .compare-section .section-title {
+      margin-bottom: 1rem;
+    }
+
+    .compare-container {
+      position: relative;
+      width: 100%;
+      height: auto;
+      max-width: 1920px;
+      aspect-ratio: 16/9; 
+      margin: 2rem auto;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.9); /* Darker black background */
+    }
+
+    .compare-container:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      background: #000; /* Optional: Add a background for better visibility */
+    }
+
+    .compare-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* Ensure the images fit properly */
+    }
+
+    /* Baseline (bigger) => smooth scaling */
+    .compare-baseline {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      image-rendering: auto;
+    }
+
+    /* Improved (smaller) => pixelated scaling */
+    .compare-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50%; 
+      height: 100%;
+      overflow: hidden;
+      cursor: ew-resize;
+    }
+    .compare-improved {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      image-rendering: auto;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 0;
+      left: calc(50% - 1px);
+      width: 2px;
+      height: 100%;
+      background: #999;
+      cursor: ew-resize;
+      z-index: 10; /* Ensure the handle remains functional */
+    }
+
+    .compare-annotation {
+      position: absolute;
+      top: 10px;
+      background-color: rgba(0, 0, 0, 0.5); /* Slight translucent background */
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 4px;
+      pointer-events: none; /* So clicks go "through" the labels if desired */
+    }
+
+    .compare-annotation-left {
+      left: 10px;
+    }
+
+    .compare-annotation-right {
+      right: 10px;
+    }
+
+    /* Lightbox container with a darker background */
+    .lightbox-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.9); /* Darker black background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      overflow: auto;
+    }
+
+    /* Close button with a modern style */
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: rgba(255, 0, 0, 0.8); /* Red background for visibility */
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      z-index: 10000;
+      border-radius: 8px; /* Rounded edges */
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      transition: background-color 0.2s ease-in-out;
+    }
+
+    .lightbox-close:hover {
+      background-color: rgba(255, 0, 0, 1); /* Fully opaque red on hover */
+    }
+
+    /* ===================================== */
+    /* SWIPER SLIDER (optional)             */
+    /* ===================================== */
+    .slider-section {
+      width: 100%;
+      background: #f8f8f8;
+      padding: 3rem 0;
+    }
+    .slider-content-wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .swiper-container-edge {
+      position: relative;
+      width: 150%; /* Default width for smaller screens */
+      margin: 0 auto; /* Center horizontally */
+      left: -25%; /* Remove unnecessary left and right offsets */
+      right: -25%; /* Remove unnecessary left and right offsets */
+    }
+    .swiper-slide {
+      display: flex; 
+      justify-content: center; 
+      align-items: center;
+      height: 100%; /* Ensure the slide takes full height */
+    }
+    .swiper-slide img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .swiper-button-prev,
+    .swiper-button-next {
+      color: #000;
+    }
+    .swiper-pagination-bullet {
+      background: #000;
+    }
+    .fullscreen-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      cursor: zoom-out;
+    }
+
+    .fullscreen-container img {
+      max-width: 95%;
+      max-height: 95%;
+      object-fit: contain;
+    }
+
+    .video-container {
+      position: relative;
+      max-width: 100%; /* Adjust to your desired max width */
+      aspect-ratio: 16 / 9; /* Matches typical video aspect ratio */
+    }
+
+    .responsive-player {
+      width: 100%;
+      height: 100%;
+      border: none; /* Remove border for iframe */
+      display: block; /* Ensures consistent display */
+    }
+    /* Apply line spacing styles */
+    .section-content li {
+      line-height: 1.4; /* Line spacing within a bullet point */
+      margin-bottom: 0.8rem; /* Spacing between bullet points */
+    }
+
+    /* ===================================== */
+    /* MOBILE RESPONSIVENESS                */
+    /* ===================================== */
+    @media screen and (max-width: 768px) {
+      /* Mobile header */
+      header {
+        flex-direction: column;
+        padding: 0.5rem;
+      }
+
+      .navbar-brand {
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+      }
+
+      .main-nav {
+        width: 100%;
+      }
+
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      nav li {
+        font-size: 0.75rem;
+        text-align: center;
+        flex: 1 0 45%;
+      }
+
+      nav li a {
+        padding: 0.25rem 0.5rem;
+        white-space: normal;
+        text-align: center;
+        display: block;
+        border-radius: 4px;
+        background: rgba(240, 240, 240, 0.5);
+      }
+
+      /* Mobile hero section */
+      .hero {
+        height: auto;
+        min-height: 60vh;
+        padding: 6rem 0 3rem;
+      }
+
+      .hero-background {
+        height: 100%;
+        width: auto;
+        max-width: none;
+        transform: translate(-50%, -30%);
+        object-position: center;
+      }
+
+      .hero-content {
+        padding: 0 1rem;
+      }
+
+      .hero h1 {
+        font-size: 1.75rem;
+        line-height: 1.2;
+        margin-bottom: 0.75rem;
+      }
+      
+      .dlss-mark {
+        display: block;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .hero p {
+        font-size: 1rem;
+        margin-bottom: 1.25rem;
+        line-height: 1.4;
+      }
+
+      /* Adjust section padding for mobile */
+      section {
+        padding: 2rem 1rem;
+      }
+
+      /* Adjust swiper container for mobile */
+      .swiper-container-edge {
+        width: 100%;
+        left: 0;
+        right: 0;
+      }
+    }
+
+    /* Small mobile devices */
+    @media screen and (max-width: 480px) {
+      header {
+        padding: 0.5rem 0.25rem;
+      }
+      
+      .hero h1 {
+        font-size: 1.5rem;
+      }
+      
+      .dlss-mark {
+        font-size: 2.2rem;
+      }
+
+      nav ul {
+        gap: 0.25rem;
+      }
+
+      nav li {
+        font-size: 0.7rem;
+        flex: 1 0 100%;
+        margin-bottom: 0.25rem;
+      }
+      
+      nav li a {
+        padding: 0.5rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header>
+    <div class="navbar-brand">DLSS 4</div>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="#fg">Multi Frame Generation</a></li>
+        <li><a href="#rr">Transformer based Ray Reconstruction</a></li>
+        <li><a href="#sr">Transformer based Super Resolution</a></li>
+        <li><a href="#fw">Reflex Frame Warp</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <!-- Remove or comment out the video tag:
+    <video autoplay muted loop playsinline>
+      <source src="your-video-file.mp4" type="video/mp4" />
+      Your browser does not support the video tag.
+    </video>
+    -->
+
+    <!-- Add an img tag, with positioning styles similar to the video -->
+    <img 
+      src="/labs/adlr/DLSS4/assets/hero.jpg" 
+      alt="Hero background image" 
+      class="hero-background"
+    />
+
+    <div class="hero-content">
+      <h1><span class="dlss-mark">DLSS 4</span>: Transforming Real-Time Graphics with AI</h1>
+      <p>
+        Technical Insights into DLSS 4: Multi Frame Generation and Transformer-Based Architectures
+      </p>
+      <a href="#introduction" class="cta-button">Learn More</a>
+    </div>
+  </section>
+<!-- INTRODUCTION -->
+<section id="introduction">
+  <h2 class="section-title">1. Introduction</h2>
+  <p class="section-content">
+    DLSS 4 represents a substantial advancement in AI-driven rendering technologies, introducing new methods to improve
+    both performance and image quality in real-time graphics applications. One of the key innovations in DLSS 4 is
+    <strong>Multi Frame Generation</strong>, a technique that enables the generation of three additional frames for
+    every traditionally rendered frame. This approach results in a significant improvement in frame rates, effectively
+    achieving a fourfold increase in performance compared to native rendering. Unlike earlier methods that rely on
+    traditional optical flow to interpolate frames, DLSS 4 leverages an additional AI network to more efficiently and
+    accurately predict frame transitions, reducing artifacts and improving temporal consistency. This new approach
+    addresses the limitations of prior frame generation techniques by providing higher frame rates without compromising
+    visual stability.
+  </p>
+
+  <p>
+    In addition to Multi Frame Generation, DLSS 4 introduces <strong>transformer-based architectures</strong> for both
+    Ray Reconstruction and Super Resolution. Transformers, known for their capability to model complex spatial and
+    temporal relationships as well as supreme scalability, offer significant improvements over traditional convolutional backbones in image
+    reconstruction tasks. In Super Resolution, the transformer-based approach enhances detail preservation and reduces
+    common artifacts seen in upscaled images, while in Ray Reconstruction, it provides more accurate denoising for
+    ray-traced effects by capturing long-range dependencies across frames. These improvements result in more consistent
+    image quality across a variety of scenes and sampling patterns, addressing long-standing challenges in both
+    super resolution and denoising pipelines. Together, the advancements in DLSS 4 reflect an ongoing shift towards more
+    generalizable and efficient AI models in graphics rendering, with the goal of improving visual fidelity and
+    performance across diverse gaming environments.
+  </p>
+  <p class="section-content">
+    Moreover, NVIDIA also introduced <strong>Reflex Frame Warp</strong>, a technique designed to further reduce latency by
+    reprojecting the final rendered frame using the most recent player input. Frame Warp dynamically adjusts the output
+    based on updated camera and user data, ensuring that the displayed image closely aligns with the player's current
+    perspective. This approach lowers latency beyond what Reflex alone can achieve. Reflex Frame Warp provides an alternative trade-off for competitive games where
+    minimizing latency is paramount.
+  </p>
+  <p class="section-content">
+    While there are countless exciting potential applications for neural rendering, our focus is on enhancing the three core pillars of the gaming experience:
+    exceptional image quality, ultra-smooth frame rates, and minimal input latency. Additionally, every component of the DLSS technology suite is designed
+    with ease of adoption and seamless integration in mind. This approach not only reduces the burden on developers and NVIDIA engineers—allowing rapid
+    integration into mainstream games—but also ensures that GeForce users can immediately benefit from these innovations. Although this practical focus
+    narrows the research domain, it guarantees that DLSS delivers extreme, tangible value in real-world production settings.
+  </p>
+  <p class="section-content">
+    Together, these innovations represent a comprehensive evolution in real-time graphics, setting a new standard for performance, visual fidelity, and responsiveness
+    in modern gaming environments.
+  </p>
+  </section>
+
+  <!-- MULTI-FRAME GENERATION (EMBEDDED TEXT) -->
+  <section id="fg">
+    <h2 class="section-title">2. Multi Frame Generation</h2>
+
+    <p>
+      The new architecture driving NVIDIA's DLSS Multi Frame Generation product builds upon the foundation laid 
+      by advances in both optimization of existing techniques and the research driving new state of the art 
+      video frame interpolation. We want to highlight the challenges real-time products face in this space, 
+      some of our solutions, and the potential we continue to pursue.
+    </p>
+
+    <!-- Why is interpolation hard? -->
+    <h3>2.1. Why is frame generation hard?</h3>
+    <p>
+      Traditional frame interpolation research has primarily focused on generating frames for camera and natural video
+      contexts.
+      Common benchmarks
+      like <a href="http://toflow.csail.mit.edu/">Vimeo-90k</a>, <a
+        href="https://vision.middlebury.edu/flow/data/">Middlebury</a>, and <a
+        href="https://www.crcv.ucf.edu/data/UCF101.php">UCF101</a> exemplify this bias. <a href="http://sintel.is.tue.mpg.de/">Sintel</a>, often used in optical flow research, is a
+      rare exception but frequently less used for interpolation.
+      These datasets typically have low resolutions and frame rates due to the limited data availability and high
+      computational costs at the time they were created.
+      
+      This bias has left a gap in experience with the kind of diverse, high-resolution, high-frame-rate data prevalent in
+      gaming. User interface elements, so ubiquitous in gaming content, are absent in natural videos,
+      making existing models and datasets perform quite poorly on an important component of gaming content. Consequently, no
+      existing model or training dataset did well enough on image
+      quality to meet our standards. Developing our own benchmark, training, and testing pipeline was an important part to
+      drive the quality forward.
+    </p>
+    <p>
+      Real-time gaming applications can also leverage additional inputs like motion
+      vectors, depth, masks, and other intermediate representations not available in natural video
+      contexts. This facilitates, in particular, large motion interpolation which is currently challenging
+      for near real-time state-of-the-art AI interpolation approaches as illustrated in the following
+      example where we compare DLSS 4 Frame Generation to two recent AI interpolation approaches FILM (Reda, et al. 2022)
+      and MoMo (Lew, et al. 2025).
+
+      <div class="video-container">
+        <iframe
+          src="https://www.youtube.com/embed/EockoW3P8a0"
+          title="YouTube video player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          class="responsive-player">
+        </iframe>
+      </div>
+
+      However, while motion vectors and other intermediate representations might seem to simplify the problem,
+      they do not make it trivial. Although motion vectors (as typically computed for DLSS Super Resolution in modern engines)
+      are accurate for many pixels in the scene, they are inaccurate for specular highlights,
+      reflections, and UI motion. Depth, while important and helpful, can often be incorrect for opaque effects like lasers
+      and elements (like UI) drawn on the frame after geometric rasterization.
+      These effects also tend to dominate the perceptual experience
+      for users, despite being a relatively small number of the total pixels a user can see. As an example, the following is a
+      version of Frame Generation running purely on geometric motion vectors computed by the game engine. We can clearly
+      observe strong stutter artifacts on elements not modeled by motion vectors, such as shadows and UI.
+    </p>
+
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/AtjR1WLz70g"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="responsive-player">
+      </iframe>
+    </div>
+
+    <p>
+      One might think it is trivial to simply render UI at higher frame rates to completely solve UI interpolation, but there
+      are many cases where UI can be attached and move along with world space objects, such as names floating on top of NPCs
+      or bullet meters on guns. Rendering these at higher frame rates would require ticking the simulation logic on the CPU at
+      the same rate, adding significant computational overhead and necessitating deeper engine integration. This approach
+      often exacerbates CPU-bound scenarios rather than alleviating them. Therefore, designing the AI network to interpolate
+      UI robustly becomes a critical component in ensuring smooth and visually coherent experiences in real-time applications.
+    </p>
+    
+
+    <p>
+      Indeed, learning to teach these networks how to see the value of these few sparse inputs when they exist 
+      and are correct (such as geometry), and how to supplement them in the very few, but critical, places when they 
+      are wrong (like UI and particle systems), is the heart of the practical challenge we need AI for. In our experience, navigating this 
+      perceptually critical balance between when to use, and when not to use this information is 
+      so complex that a learning-based and neural approach was the only solution that could 
+      raise the ceiling of image quality high enough to meet the exacting standards that gamers have.
+    </p>
+    <p>
+      Something must also be said about the challenge of providing this product at real time rates,
+      with frame multipliers that can push frame rates beyond what even the best gaming monitors can
+      display. In order to be able to deliver 4K experiences of 240fps, 360fps, and beyond for users,
+      the budget for generating multiple frames is just a few milliseconds, and the complex dance
+      between the neural generation DLSS process, GPU scheduling, and display pacing quickly becomes
+      a limiting factor. Any missteps in that complex dance present to the user as skips, stutters,
+      or hitches and destroys the smooth high frame rate experience users are expecting. This is,
+      in part, why the new Multi Frame Generation uses hardware flip metering and shifts the frame pacing logic to the Blackwell display engine, enabling the GPU to more precisely manage display timing.
+    </p>
+    <p>
+      All these challenges are what make frame generation such an exciting research opportunity 
+      for us to innovate and drive gaming forward.
+    </p>
+
+    <!-- Our new approach -->
+    <h3>2.2. Our new approach</h3>
+    <p>
+      Building on the successes of DLSS 3's Frame Generation, we wanted to maintain a similar
+      level of image quality but be able to generate additional frames within less time.
+      This is not trivial. In DLSS 3's Frame Generation, a single 4K frame could be generated
+      (thus doubling the frame rate) in around 3.25ms on a GeForce RTX 4090. In contrast DLSS 4's Multi Frame
+      Generation, each of the three new frames (a quadrupling of the frame rate) can be generated in around 1ms on average on a GeForce RTX 5090 at the time of launch. 
+      It is a remarkable new upper bound for what can be expected from a real-time interpolation
+      product for gaming, and there is only room for improvement going forward.
+    </p>
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/kFOIEogY2Io"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="responsive-player">
+      </iframe>
+    </div>
+    <p>
+      We achieved this through a combination of architectural changes to the neural networks used 
+      for Frame Generation, leveraging new capabilities of the RTX 50 Series graphics cards, and 
+      careful optimization to maximize internal bandwidth tensor core utilization during 
+      algorithmic execution.
+    </p>
+
+    <!-- Architectural Changes -->
+    <h4>2.2.1. Architectural Changes</h4>
+    <p>
+      The new DLSS Multi Frame Generation architecture splits the neural component of DLSS 3's 
+      Frame Generation in half. One half of the network runs once for every input frame pair 
+      and its output is then able to be re-used. The other (much smaller) half runs once for 
+      every generated output frame. This split architecture allowed us to understand and optimize 
+      these networks in parallel, helping to bring the final algorithmic latency within the target.
+    </p>
+    <img 
+      src="/labs/adlr/DLSS4/assets/fg/model.png" 
+      alt="Model Diagram" 
+      class="section-img"
+    />
+    <p>
+      The new split architecture not only improves latency and efficiency but also enables enhanced flow estimation
+      capabilities. This improvement is particularly valuable for challenging scenarios like particle effects, where
+      traditional methods often struggle due to the complex, dynamic, and often sparse nature of these elements. By refining
+      flow estimation, the new architecture helps generate higher-quality frames, preserving the motion and coherence of
+      particles more accurately. The following side-by-side video demonstrates this improvement, showcasing how the enhanced
+      architecture leads to more visually consistent and seamless results in these challenging scenarios.
+    </p>
+    
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/FsmEsgUQNyg"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="responsive-player">
+      </iframe>
+    </div>
+    
+  </section>
+  <!-- RR -->
+  <section id="rr">
+    <h2 class="section-title">3. Transformer based Ray Reconstruction</h2>
+    <p class="section-content">
+      Since the introduction of DLSS, AI-powered super resolution technology has become a cornerstone of modern
+      gaming graphics pipelines. Nearly every game today, regardless of platform or hardware limitations, leverages
+      some form of super resolution to deliver high-quality visuals while keeping performance overhead manageable. However,
+      while super resolution boosts performance, it has also exposed new challenges in ray-traced games, particularly
+      when it comes to denoising.
+    </p>
+
+    <p>
+      In a typical ray-traced rendering pipeline, denoising occurs at the lower input resolution before any
+      super resolution is applied. This means that ray-traced shading — such as reflections, global illumination,
+      or shadows — is processed at a reduced resolution and then passed through a super resolution model. While this workflow helps
+      maintain real-time performance, it compromises image quality: denoised ray-traced effects always appear
+      blurred and low resolution, especially in games where all lighting and shading is ray-traced. The final user
+      perceived image quality after super resolution is fundamentally constrained by the low-resolution shading. The following
+      is a comparison between full resolution ray-traced shading and low resolution ray tracing plus denoising followed
+      by 4x super resolution. Clearly, even though geometric details are reconstructed by the super resolution model, the shading quality remains
+      at the input resolution.
+    </p>
+
+    <div class="compare-container" id="compareContainer">
+      <!-- Baseline (big) => smooth scaling -->
+      <img class="compare-improved"
+            src="/labs/adlr/DLSS4/assets/rr/Ref.jpg"
+            alt="Improved" />
+      <!-- Improved (small) => pixelated scaling, pinned top -->
+      <div class="compare-top">
+        <img class="compare-baseline"
+              src="/labs/adlr/DLSS4/assets/rr/NRD_SR.jpg"
+              alt="Baseline" />
+      </div>
+      <div class="compare-handle"></div>
+    </div>
+
+    <p>
+      Traditional ray tracing denoisers rely on hand-tuned algorithms built on expert-derived heuristics to
+      make images look plausible, but not necessarily accurate to ground truth. These static denoisers are
+      constrained by fixed assumptions about lighting and materials, often introducing artifacts like
+      shimmering, ghosting, or inaccurate reflections. Moreover, they require extensive manual tuning to
+      work effectively in each game, making it time-consuming and difficult to scale them across different
+      environments.
+    </p>
+
+    <img src="/labs/adlr/DLSS4/assets/rr/base_pipeline.png" alt="Traditional reconstruction pipeline for ray traced games"
+         class="section-img" />
+
+    <p>
+      DLSS Ray Reconstruction aims to fundamentally address both key limitations of traditional
+      denoisers: low-resolution shading and the need for expert tuning. By replacing hand-tuned denoisers with
+      a unified AI-driven pipeline, Ray Reconstruction processes ray-traced samples at high resolution,
+      ensuring that ray-traced visuals retain their fidelity even after super resolution. The result is a more accurate,
+      temporally stable, and dynamic solution that brings ray-traced graphics closer to ground truth
+      renderings without manual intervention.
+    </p>
+
+    <img src="/labs/adlr/DLSS4/assets/rr/rr_pipeline.png" alt="Ray reconstruction pipeline for ray traced games" class="section-img" />
+    <p>
+      The unified denoising and super resolution task in Ray Reconstruction is particularly challenging due to the need for
+      extremely aggressive temporal and spatial filtering to handle the sparse signals from low sample count path tracing.
+      These filters must preserve underlying geometry and texture details while filling in missing shading information.
+      Unlike traditional denoisers, which apply aggressive filtering only to shading signals before compositing with
+      textures and geometry, Ray Reconstruction must handle the entire scene holistically. In the example shown, the input for
+      Ray Reconstruction is a low-resolution buffer filled with noise from ray tracing or path tracing, along with visible
+      aliasing artifacts. The challenge lies in transforming such noisy, aliased inputs into high-resolution outputs that are
+      not only noise-free but also anti-aliased, all while retaining intricate texture and material details. Achieving this
+      balance is particularly demanding, as Ray Reconstruction must smooth out noise without over-blurring or compromising the
+      fidelity of the original scene's textures and materials.
+    </p>
+      
+      
+      <div class="compare-container" id="compareContainer">
+      <!-- Baseline (big) => smooth scaling -->
+      <img class="compare-improved"
+            src="/labs/adlr/DLSS4/assets/rr/cp77_denoised.png"
+            alt="Improved" />
+      <!-- Improved (small) => pixelated scaling, pinned top -->
+      <div class="compare-top">
+        <img class="compare-baseline"
+              src="/labs/adlr/DLSS4/assets/rr/cp77_noise.png"
+              alt="Baseline" />
+      </div>
+      <div class="compare-handle"></div>
+    </div>
+
+    <p>
+      Traditional denoisers often trade off temporal lag for stability, introducing a delay in how quickly they respond to
+      scene changes in order to reduce flickering and artifacts. However, training AI-based denoisers presents a unique
+      challenge: there is no obvious way to bias an AI model towards stability without introducing lag. Ray Reconstruction
+      must strike an optimal balance, delivering temporally stable visuals without noticeable lag. Achieving this balance
+      pushes the Pareto frontier between stability and responsiveness, a key challenge in temporal reconstruction that Ray
+      Reconstruction addresses head-on.
+    </p>
+
+    <p>
+      Another significant challenge is the variety of sampling patterns used in different games. Unlike the relatively
+      uniform Halton jitter patterns used in super resolution algorithms, path tracing produces a wide range of sampling
+      patterns, including white noise, blue noise, and quasi-Monte Carlo (QMC) methods. Additionally, modern algorithms
+      like
+      ReSTIR introduce both spatial and temporal correlations that further complicate the denoising process. The AI model
+      behind Ray Reconstruction needs to generalize across all these sampling patterns, requiring extensive and diverse
+      training data to handle these variations effectively.
+    </p>
+
+    <p>
+      Initially, convolutional neural networks (CNNs) were used as the backbone for Ray Reconstruction, but they quickly
+      reached their limits. As we scaled up the training dataset to improve generalization, we encountered issues like
+      ghosting, painterly artifacts, and a lack of temporal coherence. To overcome these limitations, we had to invent a
+      novel transformer-based architecture specifically tailored for NVIDIA's GPU
+      architecture. This custom design leverages the advanced tensor cores present in NVIDIA's latest GPUs (such as the Ada
+      and Blackwell generations) to accelerate matrix operations and ensure maximum throughput. By co-designing our
+      transformer network with highly efficient CUDA kernels and optimizing data flow to make full use of on-chip memory and
+      FP8 precision, we minimized latency and computational overhead while preserving the high fidelity of our output.
+    </p>
+      
+    <p>
+      Unlike CNNs, transformers excel at handling long-range dependencies in both space and time, allowing the model to better
+      capture complex spatio-temporal relationships in ray-traced data. This architecture shift significantly improved
+      image quality, reduced artifacts, and enabled the model to generalize across diverse game scenarios. The
+      transformer's attention mechanism can effectively aggregate information from individual path traced samples that may be
+      spatially and temporally far from each other. This is especially crucial when the input data is noisy and weakly
+      correlated. By contrast, a CNN is fundamentally designed for spatially correlated inputs such as natural images,
+      which makes it ill-suited for noisy path traced data. Consequently, the transformer-based backbone
+      ensures that the denoising process is both stable and adaptive, offering a substantial leap in
+      temporal stability, detail preservation, and overall visual fidelity. With this advancement, Ray Reconstruction has
+      become a highly scalable solution capable of delivering near-ground truth visuals across a wide range of games and
+      rendering conditions.
+    </p>
+    <p>
+      This GPU-centric approach not only meets the stringent performance requirements of real-time rendering but also pushes the
+      boundaries of what transformer models can achieve in an AI-driven graphics pipeline.
+    </p>
+
+    <!-- Newly Integrated Text (Design and Optimization Philosophy) -->
+    <h3>3.1. Design and Optimization Philosophy</h3>
+
+    <p class="section-content">
+      While initial experiments with the transformer-based network showed significant improvements over
+      the previous CNN model, it came with a prohibitively high computational cost.
+
+      We derived a more efficient network architecture to make this cost more practical and built a highly
+      optimized implementation that also took advantage of tensor core advances in the NVIDIA Ada Lovelace and NVIDIA Blackwell architectures,
+      realizing an industry first, real-time vision transformer model. Compared to the previous CNN model,
+      the transformer model packs four times the computations and twice the number of parameters, in a
+      similar frame budget.
+    </p>
+
+    <p>
+      We achieved this breakthrough by co-designing the network architecture alongside highly efficient CUDA kernels, ensuring
+      that the architecture's computational patterns align with the theoretical peak performance of the underlying hardware.
+      By carefully balancing compute throughput and memory bandwidth usage, we were able to unlock significantly more
+      efficiency from tensor cores. To further optimize performance, we ensured that both training and inference are conducted
+      in FP8 precision, which is directly accelerated by the next-generation tensor cores available on Blackwell GPUs. This
+      required meticulous optimizations across the entire software stack, from low-level instructions to compiler
+      optimizations and library-level improvements, ensuring that the model achieves maximum efficiency and accuracy within
+      the real-time performance budget.
+    </p>
+
+    <!--
+    <p>
+      We will first outline some general principles we followed and then give details on how these principles
+      are reflected in the final network and implementation.
+    </p>
+    -->
+
+    <!--
+    <h4>Principle 1: Keep finding ways to use more math and increasing the math intensity to get superior results</h4>
+    <p>
+      It is well known that the number of transistors has grown faster than the external bandwidth
+      for VLSI devices for many generations of chip fabrication. This has translated into on-chip math
+      throughput growing faster than off chip bandwidth to DRAM. While Moore's Law may have ended,
+      continual innovations in circuit design and specialized units like Tensor Cores have kept this trend
+      alive.
+    </p>
+    <p>
+      Any software or system that wants to take advantage of the full capabilities of current and future
+      generations of hardware thus has to find ways to transform the use of more math into value for its users
+    </p>
+    -->
+
+    <!--
+
+    <h4>Principle 1: Keep dataflow local and predictable</h4>
+    <p>
+      While Principle 1 takes into account the discrepancy between on-chip and off-chip, Principle 2 is
+      concerned with the constraints of on-chip communication. On-chip communication is generally much faster
+      and more efficient than off-chip communication, but even on-chip there are vast differences if data has
+      to be communicated globally across the chip vs if it has to be communicated only regionally or locally.
+      The general rule is that the closer physically the two end points of communication are, the higher the
+      bandwidth and efficiency.
+    </p>
+    <p>
+      A related effect is predictability of the dataflow. If dataflow is data dependent or random at runtime,
+      different parts of the chip have to potentially wait on each other and keeping data local might not be
+      possible. Thus predictable dataflow patterns can help optimize the efficiency of the implementation.
+    </p>
+
+    <h4>Principle 2: Don't let resources go fallow across time</h4>
+    <p>
+      Any non-trivial hw design has many different sub-systems that are crucial for its overall performance.
+      In many cases, the off-chip bandwidth and the core on-chip math are the principle ones, although
+      specialized units and global on-chip bandwidth are also often of primary concern.
+    </p>
+    <p>
+      Software and DL networks in particular often have many different phases of their execution, corresponding
+      to executing different functions or different network blocks. These different blocks often have very
+      different use of the underlying hw, with some stressing math and others stressing bandwidth. While each
+      may make good use of the bottleneck system for its particular usage, that still leaves other resources
+      going idle while they execute, which cannot be made up later. A network or system should thus strive in
+      its design to have blocks that use all resources. Alternatively, a sophisticated implementation can try
+      to time-shift, merge or otherwise optimize multiple blocks to get a similar result. In general, making
+      these decisions at network or algorithm design time gives superior results.
+    </p>
+
+    <h4>Principle 3: Use as simple a math as possible</h4>
+    <p>
+      The efficiency and throughput of hw units usually grows as the data types and math operations they have
+      to do gets simpler. This is true for Tensor Cores, where lower bit width data types have higher throughput,
+      but also other forms of hw math or even math that requires full sw implementations.
+    </p>
+    <p>
+      While it is convenient for developers to use default (full) precision when developing their algorithms
+      or networks, the benefit of early on taking into account limitations or problems due to using simpler
+      math can enable a smooth transition from research prototypes to production implementation. Sometimes
+      more sophisticated algorithms that seem to need less math turn out to be slower, as they cannot work
+      with precision math or other approximations.
+    </p>
+    -->
+    <h3>3.2. Results</h3>
+    <p class="section-content">
+      In this section, we analyze the improvements achieved by the transformer-based Ray Reconstruction model compared to
+      the previous convolutional-based model. The following results demonstrate the advantages of transformers in handling
+      complex ray-traced visuals, particularly in challenging areas such as surface details, temporal stability, and
+      disocclusion regions. To start, we highlight the transformer model's ability to produce outputs that are remarkably
+      close to the reference ground truth images, which are rendered using tens of thousands of samples per pixel. This
+      fidelity ensures that the transformer model's output is less painterly and significantly more faithful to the
+      path-traced reference obtained through pure accumulation. The following image comparison illustrates this closeness to
+      the reference image in a static scene, the left side of the swiper is ray reconstruction output while the right side is
+      ground truth:
+    </p>
+    <div class="compare-container" id="compareContainer">
+      <!-- Baseline (big) => smooth scaling -->
+      <img class="compare-improved"
+            src="/labs/adlr/DLSS4/assets/rr/aw2_static_reference.png"
+            alt="Reference image" />
+      <div class="annotation">Your text here</div>
+      <!-- Improved (small) => pixelated scaling, pinned top -->
+      <div class="compare-top">
+        <img class="compare-baseline"
+              src="/labs/adlr/DLSS4/assets/rr/aw2_static_rr.png"
+              alt="Transformer-based DLSS-RR" />
+      </div>
+      <div class="compare-handle"></div>
+      <!-- Annotations -->
+      <div class="compare-annotation compare-annotation-left"> Reference </div>
+      <div class="compare-annotation compare-annotation-right"> Transformer-based DLSS-RR </div>
+    </div>
+
+    <p class="section-content">
+      <strong>3.2.1. Improved Surface Details:</strong> The transformer model shows significantly improved surface details,
+      especially in areas with fine textures and high-frequency features. Unlike the previous CNN-based denoisers, which
+      tended to oversmooth these areas to reduce noise, the transformer effectively preserves subtle details, such as small
+      cracks, surface patterns, and reflections. This improvement enhances the overall realism of the scene. For all the comparisons
+      below, the CNN model is on the left and the transformer model is on the right.
+    </p>
+
+    <!-- Swiper container -->
+    <div class="swiper swiper-container-edge">
+      <div class="swiper-wrapper">
+
+        <!-- Slide #1 (Previously Slide #2) -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container">
+            <!-- Right image (Improved) -->
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/rr/door_transformer.png"
+              alt="Improved 2"
+            />
+            <!-- Left image (Baseline) -->
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/rr/door_cnn.png"
+                alt="Baseline 2"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+        <!-- Slide #2 (Previously Slide #4) -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container">
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/rr/floor_transformer.png"
+              alt="Improved 4"
+            />
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/rr/floor_cnn.png"
+                alt="Baseline 4"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+        <!-- Slide #3 (Previously Slide #1) -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container">
+            <!-- Right image (Improved) -->
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/rr/aw2_static_rr.png"
+              alt="Improved 1"
+            />
+            <!-- Left image (Baseline) -->
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/rr/aw2_static_cnn.png"
+                alt="Baseline 1"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+        <!-- Slide #4 (Previously Slide #3) -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container">
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/rr/cp77_transformer.png"
+              alt="Improved 3"
+            />
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/rr/cp77_cnn.png"
+                alt="Baseline 3"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+        <!-- Slide #5 (Same position) -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container">
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/rr/street_transformer.png"
+              alt="Improved 5"
+            />
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/rr/street_cnn.png"
+                alt="Baseline 5"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- Optional Swiper navigation & pagination -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+
+    <p>
+      The following is one more side by side comparison between the CNN and transformer models. The CNN model on the left is running
+      at Quality mode with roughly 1.5x scaling ratio on both width and height while the transformer model on the right is running at
+      performance mode, meaning both width and height are upscaled by 2x. Clearly, the transformer model is able to deliver more surface
+      details while running at a lower scaling ratio.
+    </p>
+
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/YZduhri0nI8"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="responsive-player">
+      </iframe>
+    </div>
+    
+    <p class="section-content">
+      <strong>3.2.2. Reduced Ghosting and Disocclusion Artifacts:</strong> Ghosting artifacts occur when a denoiser struggles to handle
+      fast-moving objects or dynamic lighting changes across frames. The transformer model demonstrates better handling of
+      these scenarios by leveraging its attention mechanism to track spatial-temporal relationships more effectively. As a
+      result, fast-moving objects retain their clarity, and the visual output remains sharp even in highly dynamic scenes.
+      Relatedly, disocclusion areas, where previously hidden parts of the
+      scene become visible due to object or camera movement, are particularly challenging for denoisers. These regions often
+      have very few temporally accumulated samples, leading to visible noise or artifacts. The transformer model shows
+      marked improvements in handling disocclusions, producing smoother and more accurate results by better generalizing
+      from available spatial context and efficiently filling in missing information.
+    </p>
+
+
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/a_DE6_Df7g8"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="responsive-player">
+      </iframe>
+    </div>
+
+    <p class="section-content">
+      <strong>3.2.3. Enhanced Temporal Stability:</strong> Temporal stability is critical for maintaining a coherent visual
+      experience across frames, particularly in games and real-time applications. Traditional models often struggle to
+      balance temporal stability with responsiveness to scene changes, resulting in flickering or lag. The transformer-based
+      model achieves a better balance, reducing flickering while maintaining responsiveness to changes in the scene. This
+      improvement is particularly evident in complex lighting transitions and dynamic environments, as demonstrated in the following video.
+      The left side of the video shows the CNN model while the right side shows the transformer model.
+    </p>
+
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/Tw-CEtJip-s"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="responsive-player">
+      </iframe>
+    </div>
+
+    <p class="section-content">
+      <strong>3.2.4. Improved Skin and Hair Rendering:</strong> Rendering realistic skin and hair is a complex task due to
+      their fine structures, translucency, and dynamic movement. The transformer-based model introduces dedicated support
+      for these challenging elements, enabling better preservation of fine details, smoother transitions, and more natural
+      lighting effects. These improvements are particularly noticeable in close-up scenes and dynamic animations, where
+      traditional models often fail to capture the subtle nuances. The following examples demonstrate how the transformer
+      model outperforms previous approaches, with the left side showing the CNN model and the right side showing the
+      transformer model.
+    </p>
+
+    <div class="swiper swiper-container-edge">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <img src="/labs/adlr/DLSS4/assets/rr/a2-UE5-PTHair.png"
+                alt="Slide 1" />
+        </div>
+        <div class="swiper-slide">
+          <img src="/labs/adlr/DLSS4/assets/rr/a3-UE5-PTHair.png"
+                alt="Slide 2" />
+        </div>
+        <div class="swiper-slide">
+          <img src="/labs/adlr/DLSS4/assets/rr/a4-UE5-PTHair.png"
+                alt="Slide 3" />
+        </div>
+      </div>
+      <!-- Swiper Nav/Controls -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+    
+    <p class="section-content">
+      Overall, the transformer-based Ray Reconstruction model demonstrates significant improvements across key visual
+      quality metrics, addressing longstanding challenges in real-time ray tracing. The following video showcases these
+      improvements in a real-world scene, highlighting the enhanced surface details, reduced ghosting, improved disocclusion
+      quality, and better temporal stability achieved with our transformer-based approach.
+    </p>
+  </section>
+
+  <!-- SR -->
+  <section id="sr">
+    <h2 class="section-title">4. Transformer based Super Resolution</h2>
+    <p>
+      While transformers were initially introduced to address the challenges in Ray Reconstruction, we discovered during our
+      research that the same architecture also provided meaningful image quality improvements in super resolution tasks.
+      The attention mechanism inherent to transformers enables the model to capture long-range dependencies and better
+      understand the relationships between pixels across both spatial and temporal domains. This allowed the network to more
+      effectively preserve fine details, reduce artifacts, and adapt to different sampling patterns in upscaled images. As a
+      result, the transformer-based backbone achieved better generalization and visual consistency compared to traditional
+      convolutional networks, making it a natural evolution for super resolution pipelines as well. The shift to
+      transformers has fundamentally improved not only denoising, but also the entire AI-driven super resolution process, pushing
+      the boundaries of image quality and performance in modern gaming graphics.
+    </p>
+    <p class="section-content">
+      <h3>4.1. Enhanced Surface Detail Preservation</h3>
+      One of the most significant improvements observed with the
+      transformer-based approach is its superior ability to preserve and reconstruct fine surface details. Traditional
+      convolutional networks often struggle with maintaining the intricate textures and patterns present in complex
+      surfaces, leading to loss of detail or over-smoothing. The transformer model's attention mechanism allows it to better
+      understand the contextual relationships between different texture elements, resulting in more accurate preservation of
+      surface characteristics. This improvement is particularly noticeable in areas with complex materials such as fabric,
+      foliage, and architectural details, where the model maintains crisp, defined textures even at higher super resolution
+      factors. The comparison video demonstrates this enhancement, with the transformer model (right) showing noticeably
+      more detailed and accurate surface textures compared to the CNN model (left).
+    
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/cezESReE49w"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="responsive-player">
+      </iframe>
+    </div>
+
+    <!-- Swiper container -->
+    <div class="swiper swiper-container-edge">
+      <div class="swiper-wrapper">
+
+        <!-- Slide #1: Add the "swiper-no-swiping" class to prevent Swiper from intercepting drag -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container">
+            <!-- Right image (Improved) -->
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/sr/transformer_perf.png"
+              alt="Improved 1"
+            />
+            <!-- Left image (Baseline) -->
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/sr/cnn_quality.png"
+                alt="Baseline 1"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+        <!-- Slide #2 -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container">
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/sr/transformer2.png"
+              alt="Improved 2"
+            />
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/sr/cnn2.png"
+                alt="Baseline 2"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- Optional Swiper navigation & pagination -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+
+    <p>
+      The improvement in surface details is particularly noticeable when pixels are in motion. Traditional methods, which
+      rely on constant resampling of previous frame buffers, often suffer from over-blurring during motion, resulting in a
+      significant loss of fine detail. In contrast, the transformer model effectively mitigates this issue, delivering
+      sharper and more coherent textures even in dynamic scenes.
+    
+      Furthermore, the enhanced surface details are not merely a result of artificial sharpening; they are genuinely more
+      accurate when compared to ground truth images rendered with hundreds of samples per pixel. This fidelity underscores
+      the model's ability to faithfully reconstruct textures and materials, closely aligning with the original scene. The
+      following comparisons demonstrate these improvements: on the left is the reference image, the middle shows the output
+      of the CNN model, and the right displays the output of the transformer model.
+    </p>
+
+    <div class="swiper swiper-container-edge">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <img src="/labs/adlr/DLSS4/assets/sr/ref_cnn_transformer1.png"
+                alt="Slide 1" />
+        </div>
+        <div class="swiper-slide">
+          <img src="/labs/adlr/DLSS4/assets/sr/ref_cnn_transformer2.png"
+                alt="Slide 2" />
+        </div>
+      </div>
+      <!-- Swiper Nav/Controls -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+
+    <p class="section-content">
+      <h3>4.2. Reduced Artifacting in Complex Scenes</h3>
+      The transformer architecture has demonstrated remarkable
+      capability in minimizing common super resolution artifacts that have historically plagued super resolution techniques.
+      Traditional approaches often introduce ringing artifacts around sharp edges, aliasing in high-frequency patterns, and
+      unwanted smoothing in areas of fine detail. Through its ability to process global context and understand complex
+      feature relationships, the transformer model significantly reduces these issues. The model shows particular strength
+      in handling challenging scenarios such as diagonal lines, repeating patterns, and high-contrast edges, where
+      traditional methods typically struggle. The comparison footage clearly illustrates this improvement, with the
+      transformer model (right) showing fewer artifacts and cleaner image reconstruction compared to the CNN baseline
+      (left), especially in scenes with complex geometry and detailed textures.
+    </p>
+
+    <!-- Swiper container -->
+    <div class="swiper swiper-container-edge">
+      <div class="swiper-wrapper">
+
+        <!-- Slide #1: Add the "swiper-no-swiping" class to prevent Swiper from intercepting drag -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container" style="aspect-ratio: 5 / 4; width: 70%;">
+            <!-- Right image (Improved) -->
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/sr/ghost_transformer.png"
+              alt="Improved 1"
+            />
+            <!-- Left image (Baseline) -->
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/sr/ghost_cnn.png"
+                alt="Baseline 1"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+        <!-- Slide #2 -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container">
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/sr/transformer-particle-ghosting.png"
+              alt="Improved 2"
+            />
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/sr/cnn-particle-ghosting.png"
+                alt="Baseline 2"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- Optional Swiper navigation & pagination -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+
+    <p class="section-content">
+      <h3>4.3. Enhanced Anti-Aliasing Quality</h3>
+      This section focuses on the improved anti-aliasing capabilities
+      of the transformer model. One of the most notable improvements is the better reconstruction of straight geometric
+      edges,
+      which traditional CNN-based approaches often render as wobbly or uneven. The transformer model ensures these edges
+      remain smooth and true to their original form.
+      Additionally, it excels in handling moiré patterns, not only making them temporally stable—an area where CNN models
+      already outperform traditional super resolution models—but also reconstructing the underlying texture patterns with greater
+      fidelity. Finally, the transformer model reduces over-sharpening artifacts that often plague high-contrast edges,
+      ensuring a more natural and visually pleasing result. The following enlarged pixel peeping examples demonstrate these
+      improvements: better reconstruction of straight geometric edges, proper handling of moiré patterns, and reduced
+      over-sharpening on high-contrast edges. In all these results, CNN is on the left and transformer is on the right.
+    </p>
+
+    <!-- Swiper container -->
+    <div class="swiper swiper-container-edge">
+      <div class="swiper-wrapper">
+
+        <!-- Slide #1: Add the "swiper-no-swiping" class to prevent Swiper from intercepting drag -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container" style="aspect-ratio: 12 / 11; width: 70%;">
+            <!-- Right image (Improved) -->
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/sr/line_right.png"
+              alt="Improved 1"
+            />
+            <!-- Left image (Baseline) -->
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/sr/line_left.png"
+                alt="Baseline 1"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+        <!-- Slide #2 -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container" style="aspect-ratio: 12 / 11; width: 70%;">
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/sr/moire_right.png"
+              alt="Improved 2"
+            />
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/sr/moire_left.png"
+                alt="Baseline 2"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+        <!-- Slide #2 -->
+        <div class="swiper-slide swiper-no-swiping">
+          <div class="compare-container" style="aspect-ratio: 12 / 11; width: 70%;">
+            <img 
+              class="compare-improved"
+              src="/labs/adlr/DLSS4/assets/sr/sharpen_right.png"
+              alt="Improved 2"
+            />
+            <div class="compare-top">
+              <img 
+                class="compare-baseline"
+                src="/labs/adlr/DLSS4/assets/sr/sharpen_left.png"
+                alt="Baseline 2"
+              />
+            </div>
+            <div class="compare-handle"></div>
+            <div class="compare-annotation compare-annotation-left"> CNN </div>
+            <div class="compare-annotation compare-annotation-right"> Transformer </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- Optional Swiper navigation & pagination -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </section>
+  <!-- FW -->
+  <section id="fw">
+    <h2 class="section-title">5. Reflex Frame Warp</h2>
+    <p>
+      Traditional game rendering follows a pipeline where player input is processed by the CPU, queued for 
+      the GPU, rendered, and then sent to the display. This process introduces latency, as the camera 
+      perspective on screen always lags slightly behind the latest player input. NVIDIA Reflex, first introduced in 2020, effectively eliminated
+      the render queue delay in this process by better pacing the CPU. This resulted in improving responsiveness in competitive and single-player games alike. 
+      However, there was still room to improve in the rest of the pipeline. Reflex Frame Warp builds 
+      on this technology by incorporating Frame Warp, a late-stage reprojection technique that updates frames 
+      based on the latest player input just before they are displayed, further reducing latency up to 75%. 
+    </p>
+
+    <img src="/labs/adlr/DLSS4/assets/fw/nvidia-reflex-how-it-works.jpg" alt="Reflex how it works" class="section-img" />
+
+    <p class="section-content">
+      <h3>5.1. Reprojection</h3>
+      Post-render reprojection is a class of technique which mitigates latency by warping an already rendered frame to a more recent camera position.
+      Reprojection has been used to great effect in the field of Virtual Reality but bringing this technology to the desktop
+      comes with its own set of unique challenges. The desktop cannot rely on dedicated hardware/sensors for input and moreover, any issues
+      with reprojection can be more visually apparent on a desktop monitor. Chiefly, reprojection can introduce visual artifacts 
+      in the form of disocclusions—gaps where the scene reveals previously unseen areas due to the camera shift.
+    </p>
+
+    <img src="/labs/adlr/DLSS4/assets/fw/nvidia-reflex-2-frame-warp-explained.jpg" alt="Reflex Frame Warp Explained" class="section-img" />
+
+    <p class="section-content">
+      <h3>5.2. Disocclusions</h3>
+      To address disocclusions, we first minimize their occurrence in 
+      the first place. While simple solutions such as rendering a guard band around the screen border and 
+      layered rendering help reduce missing information, they do not fully address interior disocclusions, 
+      especially in fast-moving gameplay.
+    
+      To go further, we explored <strong>predictive rendering</strong>; instead of always rendering from a strictly 
+      player-centered viewpoint, we extrapolate camera movement from user input and render at a predicted 
+      position. The predicted frame is then warped to the true viewpoint before display, correcting any 
+      deviation from actual player movement. This ensures that while predictive rendering reduces hole 
+      size by anticipating camera shifts, the final image always aligns with the player's true perspective, 
+      preserving aiming precision and user feel. Even with simple ballistic prediction, this approach 
+      significantly lowers average disocclusion size while maintaining near-zero performance impact.
+    </p>
+
+    <p class="section-content">
+      <h3>5.3. Inpainting</h3>
+      The remaining holes from reprojection need to be filled plausibly: a 
+      classic problem for AI. Frame Warp addresses this using a latency-optimized approach that incorporates 
+      historical frame data, G-buffers from predictive rendering, and upcoming camera information to 
+      reconstruct missing areas. By leveraging temporal and spatial data, the system ensures that newly revealed 
+      regions preserve visual consistency while dynamically adjusting algorithm fidelity to maximize 
+      latency savings.
+    </p>    
+
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/9UcLnYyB6bY?si=TbHjJCml6LYwSVZr"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="responsive-player">
+      </iframe>
+    </div>
+
+    <p class="section-content">
+      <h3>5.4. Latency savings</h3> 
+      Reflex Frame Warp delivers tangible improvements in real-world scenarios. In THE FINALS, enabling 
+      Reflex Low Latency mode reduces latency from 56ms to 27ms, while enabling Reflex Frame Warp with Frame Warp 
+      further cuts it to 14ms—an overall 75% latency reduction. In CPU-limited scenarios such as VALORANT 
+      running at 800+ FPS on an RTX 5090, Reflex Frame Warp brings latency down to under 3ms, one of the lowest figures 
+      recorded for a first-person shooter.
+    </p>
+  </section>
+
+
+
+  <section id="optimization">
+    <h2 class="section-title">6. Optimization</h2>
+    <p>
+      To meet real-time performance requirements, we implemented several high-level optimizations in our DLSS 4 transformer
+      network. First, we fused non-DL logic (such as data format conversion and buffering) with DL kernels to minimize data
+      transfer and keep the dataflow local. Second, we vertically fused consecutive transformer layers into a single kernel,
+      ensuring that intermediate results remain on-chip and maximizing available bandwidth. Finally, by training our network
+      with FP8 Tensor Core formats and adapting associated non-Tensor Core logic, we dramatically increased throughput while
+      preserving accuracy. Together, these optimizations allow our network to fully leverage NVIDIA's advanced GPU
+      architecture for faster, more efficient performance.
+    </p>
+  </section>
+
+  <!-- CONCLUSION -->
+  <section id="conclusion">
+    <h2 class="section-title">7. Conclusion</h2>
+    <p class="section-content">
+      DLSS 4 represents a significant evolution in real-time graphics, introducing new advancements that push the boundaries
+      of both performance and image quality through AI-driven rendering. At the core of this release are two major
+      innovations: <strong>Multi Frame Generation</strong> and <strong>Transformer-based Ray Reconstruction and Super
+        Resolution</strong>. These advancements tackle long-standing challenges in rendering pipelines by simultaneously
+      boosting frame rates and visual fidelity, critical requirements for next-generation gaming experiences.
+    </p>
+    
+    <p class="section-content">
+      Real-time frame generation presents unique challenges not typically encountered in traditional video interpolation
+      research. Existing models and datasets, primarily developed for natural video content, struggle with gaming-specific
+      elements like user interfaces (UI), high frame rates, and diverse scene dynamics. Additionally, gaming engines provide
+      intermediate inputs such as motion vectors and depth maps, but these are often inaccurate for effects like
+      reflections, specular highlights, and UI motion. Teaching the network to effectively use these inputs where reliable
+      and supplement them where they are not — particularly in perceptually critical areas — required an AI-based approach.
+      Achieving the necessary image quality within real-time performance constraints made frame generation a particularly
+      complex task.
+    </p>
+    
+    <p class="section-content">
+      In addition to further improving frame generation, DLSS 4 incorporates transformer-based Ray Reconstruction and Super Resolution
+      to further enhance image quality. The transformer model demonstrates significant improvements in surface detail
+      preservation, artifact reduction, disocclusion handling, and temporal stability. These improvements result from our
+      co-design of network architectures alongside efficient CUDA kernel implementations, allowing DLSS 4 to fully leverage
+      the latest NVIDIA hardware, particularly the tensor cores introduced in the Ada and Blackwell architectures.
+    </p>
+
+    <p class="section-content">
+      Furthermore, <strong>Frame Warp</strong> provides an additional step forward in minimizing latency by reprojecting
+      the final rendered frame using the most up-to-date player input right before the image is displayed. This real-time
+      reprojection ensures that the on-screen view aligns closely with the user's current perspective, significantly reducing
+      input lag. Frame Warp offers an alternative approach for those
+      who prioritize lower latency, delivering a more responsive experience in both competitive and single-player games.
+    </p>
+    
+    <p class="section-content">
+      In real-world gaming scenarios, DLSS 4 delivers transformative improvements in both visual quality and frame rates compared to native rendering. As demonstrated in titles like Avowed, enabling DLSS 4 can boost frame rates from 35 FPS to an impressive 215 FPS while maintaining equivalent or superior image quality. This represents a remarkable 6x increase in frame rates, simultaneously reducing input latency from 114ms down to just 43ms—a 62% reduction that significantly enhances responsiveness and gameplay feel.
+    </p>
+
+    <img src="/labs/adlr/DLSS4/assets/dlss_off_vs_on.png" 
+         alt="DLSS 4 On vs Off Comparison" 
+         class="section-img" />
+
+    <p class="section-content">
+      What's particularly noteworthy is that DLSS 4 also builds substantially upon the already impressive foundation laid by DLSS 3, delivering enhanced visual fidelity through its transformer-based architecture while simultaneously achieving even greater frame rate increases. The transformer-based approach provides improved detail preservation and reduced artifacts compared to the previous CNN-based implementation, all while further increasing frame rates.
+    </p>
+
+    <img src="/labs/adlr/DLSS4/assets/dlss3_vs_dlss4.png" 
+         alt="DLSS 3 vs DLSS 4 Comparison" 
+         class="section-img" />
+
+    <p class="section-content">
+      Across a wide range of popular titles including Alan Wake 2, Black Myth: Wukong, Cyberpunk 2077, and Hogwarts Legacy, DLSS 4 consistently delivers frame rate multipliers ranging from 4.7x to as high as 8.2x over native rendering. This consistent improvement in smoothness across diverse gaming environments highlights how AI has fundamentally changed the traditional tradeoff between image quality and frame rates—a paradigm shift where both visual fidelity and gameplay fluidity can be dramatically improved simultaneously rather than requiring compromise between the two. This breakthrough represents one of the most significant advances in real-time computer graphics of the past decade.
+    </p>
+
+    <img src="/labs/adlr/DLSS4/assets/dlss4_perf.jpg" 
+         alt="DLSS 4 Performance Across Various Games" 
+         class="section-img" />
+    
+    <p class="section-content">
+      The results presented in this report illustrate that DLSS 4 is more than an incremental improvement — it is a complete
+      AI-driven rendering technology suite that sets a new industry standard for real-time graphics. By addressing the
+      unique challenges of gaming applications through learning-based approaches and optimizing the entire software stack,
+      DLSS 4 delivers both state-of-the-art performance and visual fidelity. These advancements demonstrate that AI is now a
+      core pillar of future rendering technologies, enabling games to achieve unprecedented levels of smoothness,
+      responsiveness, and realism.
+    </p>
+  </section>
+  <section id="Reference">
+    <h2 class="section-title">A. References</h2>
+    <ul class="section-content">
+      <li>
+        Andreev, D. (2010). <i>Real-time Frame Rate Up-conversion for Video Games</i>. Presented at SIGGRAPH 2010. 
+        <a href="https://and.intercon.ru/rtfrucvg_html_slides/" target="_blank">Link</a>
+      </li>
+      <li>
+        Reda, F. A., Sun, D., Saurous, R. A., Milanfar, P., &amp; Pritch, Y. (2022). <i>FILM: Frame Interpolation for Large Motion</i>. 
+        In <i>Proceedings of the European Conference on Computer Vision (ECCV)</i>. 
+        <a href="https://film-net.github.io/" target="_blank">Link</a>
+      </li>
+      <li>
+        Lew, J., Choi, J., Shin, C., Jung, D., &amp; Yoon, S. (2025). <i>Disentangled Motion Modeling for Video Frame Interpolation</i>. 
+        In <i>Proceedings of The Thirty-Ninth AAAI Conference on Artificial Intelligence 2025, to be published</i>.
+        <a href="https://arxiv.org/abs/2406.17256" target="_blank">Link</a>
+      </li>
+      <li>
+        Chaitanya, C. R. A., Kaplanyan, A. S., Schied, C., Salvi, M., Lefohn, A., Nowrouzezahrai, D., &amp; Aila, T. (2017). 
+        <i>Interactive Reconstruction of Monte Carlo Image Sequences using a Recurrent Denoising Autoencoder</i>. 
+        In <i>ACM Transactions on Graphics (TOG)</i>, 36(4), Article 98. 
+        <a href="https://dl.acm.org/doi/10.1145/3072959.3073601" target="_blank">Link</a>
+      </li>
+      <li>
+        Liu, E. (2020). <i>DLSS 2.0 - Image Reconstruction for Real-Time Rendering with Deep Learning</i>. Presented at GTC 2020. 
+        <a href="https://developer.nvidia.com/gtc/2020/video/s22698-vid" target="_blank">Link</a>
+      </li>
+      <li>
+        Liu, E. (2024). <i>Revolutionizing Ray Tracing with DLSS 3.5: AI-Powered Ray Reconstruction</i>. Presented at High-Performance Graphics (HPG) 2024. 
+        <a href="https://www.youtube.com/watch?v=byJBDDzyFSs" target="_blank">Link</a>
+      </li>
+      <li>
+        Yang, L., Liu, S., &amp; Salvi, M. (2020). <i>A Survey of Temporal Antialiasing Techniques</i>. 
+        In <i>Computer Graphics Forum</i>, 39(2), 607–621. 
+        <a href="https://diglib.eg.org/handle/10.1111/cgf14018" target="_blank">Link</a>
+      </li>
+      <li>
+        Balint, M., Wolski, K., Myszkowski, K., Seidel , H.-P., &amp; Mantiuk, R. (2023). 
+        <i>Neural Partitioning Pyramids for Denoising Monte Carlo Renderings</i>. 
+        In <i>SIGGRAPH '23 Conference Proceedings</i>. 
+        <a href="https://dl.acm.org/doi/10.1145/3588432.3591562" target="_blank">Link</a>
+      </li>
+      <li>
+        Thomas, M. M., Liktor, G., Peters, C., Kim, S., Vaidyanathan, K., &amp; Forbes, A. G. (2022). 
+        <i>Temporally Stable Real-Time Joint Neural Denoising and Supersampling</i>. 
+        In <i>Proceedings of High-Performance Graphics (HPG) 2022</i>. 
+        <a href="https://dl.acm.org/doi/10.1145/3543870" target="_blank">Link</a>
+      </li>
+      <li>
+        NVIDIA Corporation. (2025). <i>NVIDIA DLSS 4.0: Multi Frame Generation and Transformer-Based Upscaling for Real-Time Rendering</i>. 
+        <a href="https://developer.nvidia.com/dlss" target="_blank">Link</a>
+      </li>
+    </ul>
+  </section>
+
+
+  <section id="contributors">
+    <h2 class="section-title">A. Core Contributors</h2>
+    <!-- Use normal line-height for readability, 
+         but reduce vertical spacing with small margins. -->
+    <div class="section-content" style="line-height: normal;">
+      <h4 style="margin-bottom: 0.4em;">Frame Generation</h4>
+      <p style="margin: 0.3em 0;">
+        Robert Pottorff, Jarmo Lunden, Gagan Daroach, Andrzej Sulecki, 
+        Wiktor Kondrusiewicz, Michal Pestka, Megamus Zhang, Shawn He, Ziad Ben Hadj Alouane, Zhekun Luo, Ethan Tillison, Sungbae Kim, Kirill Dmitriev, Anand Purohit
+      </p>
+  
+      <h4 style="margin-bottom: 0.4em;">Ray Reconstruction</h4>
+      <p style="margin: 0.3em 0;">
+        James Norton, Juho Marttila, Jussi Rasanen, Karthik Vaidyanathan, 
+        Pietari Kaslela, David Tarjan, Sophia Zalewski, Abhijit Bhelande, Pekka Janis
+      </p>
+  
+      <h4 style="margin-bottom: 0.4em;">Super Resolution</h4>
+      <p style="margin: 0.3em 0;">
+        Gregory Massal, Loudon Cohen, Antoine Froger, Anjul Patney
+      </p>
+  
+      <h4 style="margin-bottom: 0.4em;">Reflex Frame Warp</h4>
+      <p style="margin: 0.3em 0;">
+        Loudon Cohen, Gene Liu, Ziad Ben Hadj Alouane, Robert Pottorff, Josef Spjut, Seth Schneider
+      </p>
+  
+      <h4 style="margin-bottom: 0.4em;">Technical Strategy &amp; Leadership</h4>
+      <p style="margin: 0.3em 0;">
+        Jason Mawdsley, Timo Roman, Andrew Tao, Bryan Catanzaro, Edward Liu
+      </p>
+    </div>
+  </section>
+
+    <section id="Citation">
+      <h2 class="section-title">A. Citation</h2>
+      <p class="section-content">
+        Please cite this work as "DLSS 4" Below is the BibTeX entry for citation:
+      </p>
+      <pre class="bibtex-code">
+        @misc{dlss4,
+          author       = {NVIDIA Corporation},
+          title        = {{DLSS 4: Transforming Real-Time Graphics with AI}},
+          howpublished = {\url{https://research.nvidia.com/labs/adlr/DLSS4/}},
+          note         = {Technical Report},
+          year         = {2025}
+        }
+      </pre>
+    </section>
+
+  <!-- FOOTER -->
+  <footer>
+    &copy; 2025 NVIDIA</a>
+  </footer>
+
+  <!-- Fade-in on Scroll -->
+  <script>
+    const sections = document.querySelectorAll('section');
+    const observerOptions = { threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, observerOptions);
+    sections.forEach(sec => observer.observe(sec));
+  </script>
+
+  <!-- Swiper JS (optional) -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+  <script>
+    const swiper = new Swiper('.swiper', {
+      centeredSlides: true,
+      loop: false,
+      spaceBetween: 20,
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true
+      },
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev'
+      },
+      breakpoints: {
+        320: { slidesPerView: 1.1 },
+        768: { slidesPerView: 1.3 },
+        1024: { slidesPerView: 1.5 }
+      }
+    });
+  </script>
+  <script>
+    (function () {
+      const compareContainers = document.querySelectorAll(".compare-container");
+
+      compareContainers.forEach((compareContainer) => {
+        const baselineImage = compareContainer.querySelector(".compare-baseline");
+        const topDiv = compareContainer.querySelector(".compare-top");
+        const handle = compareContainer.querySelector(".compare-handle");
+
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragEndX = 0;
+        let clickPosition = 50; // Default to 50% if no click detected
+
+        // Sync the width of the baseline image with the container
+        function syncBaselineWidth(container) {
+          const containerWidth = container.getBoundingClientRect().width;
+          const baselineImage = container.querySelector(".compare-baseline");
+          baselineImage.style.width = `${containerWidth}px`;
+        }
+
+        // Adjust the handle and clipping mask during dragging
+        function moveHandle(container, x) {
+          const rect = container.getBoundingClientRect();
+          let offsetX = x - rect.left;
+          if (offsetX < 0) offsetX = 0;
+          if (offsetX > rect.width) offsetX = rect.width;
+          const pct = (offsetX / rect.width) * 100;
+          const topDiv = container.querySelector(".compare-top");
+          const handle = container.querySelector(".compare-handle");
+          topDiv.style.width = pct + "%";
+          handle.style.left = `calc(${pct}% - 1px)`;
+        }
+
+        function onDown(e, container) {
+          // Only left-click
+          if (e.type === "mousedown" && e.button !== 0) {
+            return;
+          }
+          e.preventDefault();
+          isDragging = true;
+
+          // Track the starting X position of the drag
+          dragStartX = e.type.includes("touch") ? e.touches[0].clientX : e.clientX;
+
+          if (e.type.includes("touch")) {
+            moveHandle(container, e.touches[0].clientX);
+          } else {
+            moveHandle(container, e.clientX);
+          }
+        }
+
+        function onMove(e, container) {
+          if (!isDragging) return;
+          const currentX = e.type.includes("touch") ? e.touches[0].clientX : e.clientX;
+          moveHandle(container, currentX);
+        }
+
+        function onUp(e) {
+          if (isDragging) {
+            dragEndX = e.type.includes("touch") ? e.changedTouches[0].clientX : e.clientX;
+            isDragging = false;
+          }
+        }
+
+        function openLightbox(e) {
+          // Check if drag distance is minimal before opening fullscreen
+          if (Math.abs(dragEndX - dragStartX) > 1) {
+            // Dragging occurred, do not open lightbox
+            return;
+          }
+
+          // Determine where the user clicked and set initial bar position
+          const rect = compareContainer.getBoundingClientRect();
+          const clickX = e.clientX || (e.touches ? e.touches[0].clientX : null);
+          clickPosition = ((clickX - rect.left) / rect.width) * 100;
+
+          const lightbox = document.createElement("div");
+          lightbox.classList.add("lightbox-container");
+
+          const clone = compareContainer.cloneNode(true);
+          const baselineImage = clone.querySelector(".compare-baseline");
+          const topDiv = clone.querySelector(".compare-top");
+          const handle = clone.querySelector(".compare-handle");
+
+          // Wait until the image is fully loaded to calculate dimensions
+          baselineImage.onload = () => {
+            const imgAspectRatio = baselineImage.naturalWidth / baselineImage.naturalHeight;
+            const containerAspectRatio = window.innerWidth / window.innerHeight;
+
+            if (imgAspectRatio > containerAspectRatio) {
+              // Image is wider than the container aspect ratio
+              clone.style.maxWidth = "95vw";
+              clone.style.maxHeight = `calc(95vw / ${imgAspectRatio})`;
+            } else {
+              // Image is taller than the container aspect ratio
+              clone.style.maxHeight = "95vh";
+              clone.style.maxWidth = `calc(95vh * ${imgAspectRatio})`;
+            }
+
+            // Sync the width of the topDiv and baselineImage
+            const containerWidth = clone.getBoundingClientRect().width;
+            topDiv.style.width = `${(clickPosition / 100) * containerWidth}px`; // Use click position
+            baselineImage.style.width = `${containerWidth}px`;
+            handle.style.left = `calc(${clickPosition}% - 1px)`; // Center the handle based on click
+          };
+
+          clone.style.margin = "0 auto";
+          lightbox.appendChild(clone);
+
+          const closeButton = document.createElement("button");
+          closeButton.textContent = "Close";
+          closeButton.classList.add("lightbox-close");
+          closeButton.addEventListener("click", () => {
+            document.body.removeChild(lightbox);
+          });
+
+          lightbox.appendChild(closeButton);
+          document.body.appendChild(lightbox);
+
+          // Ensure dragging works in the cloned container
+          const clonedHandle = clone.querySelector(".compare-handle");
+          const clonedTopDiv = clone.querySelector(".compare-top");
+
+          syncBaselineWidth(clone);
+          window.addEventListener("resize", () => syncBaselineWidth(clone));
+
+          clone.addEventListener("mousedown", (e) => onDown(e, clone));
+          window.addEventListener("mousemove", (e) => onMove(e, clone));
+          window.addEventListener("mouseup", onUp);
+
+          clone.addEventListener("touchstart", (e) => onDown(e, clone), {
+            passive: false,
+          });
+          window.addEventListener("touchmove", (e) => onMove(e, clone), {
+            passive: false,
+          });
+          window.addEventListener("touchend", onUp);
+        }
+
+        // Initial setup
+        syncBaselineWidth(compareContainer);
+        window.addEventListener("resize", () =>
+          syncBaselineWidth(compareContainer)
+        );
+
+        compareContainer.addEventListener("mousedown", (e) =>
+          onDown(e, compareContainer)
+        );
+        window.addEventListener("mousemove", (e) =>
+          onMove(e, compareContainer)
+        );
+        window.addEventListener("mouseup", onUp);
+
+        compareContainer.addEventListener("touchstart", (e) =>
+          onDown(e, compareContainer),
+          { passive: false }
+        );
+        window.addEventListener("touchmove", (e) =>
+          onMove(e, compareContainer),
+          { passive: false }
+        );
+        window.addEventListener("touchend", onUp);
+
+        // Add click event to open lightbox
+        compareContainer.addEventListener("click", openLightbox);
+      });
+    })();
+  </script>
+
+  <script>
+    // Full-screen support for Swiper images
+    document.addEventListener("DOMContentLoaded", () => {
+      const swiperSlides = document.querySelectorAll(".swiper-slide img");
+
+      // Function to enter full-screen mode
+      function enterFullScreen(img) {
+        const fullScreenContainer = document.createElement("div");
+        fullScreenContainer.classList.add("fullscreen-container");
+
+        const fullScreenImage = document.createElement("img");
+        fullScreenImage.src = img.src;
+        fullScreenImage.alt = img.alt;
+
+        fullScreenContainer.appendChild(fullScreenImage);
+        document.body.appendChild(fullScreenContainer);
+
+        // Add styles for the full-screen view
+        fullScreenContainer.style.position = "fixed";
+        fullScreenContainer.style.top = "0";
+        fullScreenContainer.style.left = "0";
+        fullScreenContainer.style.width = "100vw";
+        fullScreenContainer.style.height = "100vh";
+        fullScreenContainer.style.backgroundColor = "rgba(0, 0, 0, 0.9)";
+        fullScreenContainer.style.display = "flex";
+        fullScreenContainer.style.justifyContent = "center";
+        fullScreenContainer.style.alignItems = "center";
+        fullScreenContainer.style.zIndex = "9999";
+        fullScreenContainer.style.cursor = "zoom-out";
+
+        fullScreenImage.style.maxWidth = "95%";
+        fullScreenImage.style.maxHeight = "95%";
+        fullScreenImage.style.objectFit = "contain";
+
+        // Close full-screen mode on click
+        fullScreenContainer.addEventListener("click", () => {
+          document.body.removeChild(fullScreenContainer);
+        });
+
+        // Close full-screen mode on Escape key
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && fullScreenContainer.parentNode) {
+            document.body.removeChild(fullScreenContainer);
+          }
+        });
+      }
+
+      // Attach click event to each Swiper slide image
+      swiperSlides.forEach((img) => {
+        img.addEventListener("click", () => {
+          enterFullScreen(img);
+        });
+      });
+    });
+  </script>
+  <script>
+    // Wait until the DOM is fully parsed
+    document.addEventListener('DOMContentLoaded', function() {
+      // 1) Create the IntersectionObserver
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.0 }); // or 0.0
+
+      // 2) Observe all the sections
+      document.querySelectorAll('section').forEach((section) => {
+        observer.observe(section);
+      });
+    });
+  </script>
+</body>
+</html>
