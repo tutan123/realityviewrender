@@ -1,6 +1,10 @@
 <h1 align="center">DriveRender: Geometry-Grounded Few-Step Generative Rendering for Driving Scenes</h1>
 
-> **Independent New V1 branch** · [中文使用说明与实测](NEW_V1.md) · [Upstream source](https://github.com/XUjiayi777/DriveRender/tree/1179cbdd0229e3dc89946d66f1fa25508086a627)
+> **Vnew · 开发机交接**　[New V2–V6 研发计划](NEW_V2-V6.md) · [V3.5 教师验证与启动命令](TEACHER_V35.md) · [New V2 诊断与实测](NEW_V2.md) · [New V1 实测](NEW_V1.md)
+>
+> 在仓库根目录运行 `python teacher_v35.py` 做 CPU 预检。准备权重后加 `--execute` 运行 1.3B 两步和 14B 四步推理。训练部分是后续计划。
+>
+> [Upstream source](https://github.com/XUjiayi777/DriveRender/tree/1179cbdd0229e3dc89946d66f1fa25508086a627)
 >
 > For prepared RealityView inputs, add `--early-frames` to publish each decoded group. The original delivery mode remains the default. The upstream documentation follows.
 
