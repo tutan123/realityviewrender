@@ -33,6 +33,16 @@
 - **同3 NFE的窗口调度**（新 `rvr/experiments/mix_eval.py`，S4+Q6同包装切换）：**Q6两步首窗 → S4一步续窗**显著好于反向——前摄平均MAE18.839/LPIPS .17735，跟车对V15 MAE11.481/edge .8719；S4全一步14.287/.8327，Q6全两步9.951/.8962，S4首→Q6续13.064/.8515。它同成本(3 NFE)且数字上优于此前同协议记录的V21 mixed 12.37/.8496，但V21 mixed尚未同进程重测，不能当严格同场结论。S4 all逐像素一致；union q6_all与原生Q6有轻微rank填充数值差，表内用同harness q6_all。
 - **下一步**：同进程重跑V21 mixed严格基线；scale0.5与q6→s4多推理seed/新盲测/原生832×480/三窗验证；通过前不改默认、不叫V23。默认仍 V15两步+refs / V21首窗一步+续窗两步 / V21全一步。
 
+### 12-21 推理 profiling：VAE 是大头，落地两项 bit-exact 优化
+
+记录见 [推理 profiling 与优化](docs/experiments/inference-profile.md)；数据 `benchmarks/profile_v15_*.json`；脚本 `rvr/experiments/profile_infer.py`。
+
+- **V15两窗6.5s（带同步计量）里 DiT约3.60s（55%），VAE/参考编码约2.87s（44%）**：点云encode1.03s + decode1.69s + 参考encode.16s。S4一步总约4.26s时VAE固定成本更高（约2/3）。只盯DiT/NFE会漏掉大瓶颈。
+- **已默认：VAE逐latent-group解码并尽早`writer.append_data`**（`japan_official._decode_streaming_chunks`，`chunked_decode=True`）。第一帧到writer 3.24→2.51s（−0.73s，−22.5%），总耗时不变，**像素逐字节相同**。注意这是写入writer的首帧，不是端到端显示；上层需实时消费chunk才能变成体感延迟。
+- **已落地opt-in：`adapted(cache={})` 静态条件缓存**（text/KV、参考latents+rays、点云latents；`mix_eval.py`已复用跨schedule）。预热后 V15 6.51→5.36s（−17.7%），首帧2.52→1.89s，**逐字节相同**；只对同输入多adapter/scale/seed评估有效，第一轮冷启动仍付编码钱，不改默认单次生成。
+- 未采用：VAE channels_last单独更慢（6.14 vs6.03）；cuDNN benchmark可快约3–5%但改像素（最大89–139、MAE1.7）且跨进程hash不稳；为保 Q/S 同口径只留实验，不进默认。
+- 下一步：实时消费chunk显示、磁盘条件缓存、开发机试LightVAE/VAE专用加速并重测画质、研究VAE decode与下一窗DiT的CUDA stream重叠。默认模型仍不变；173测试待重跑后提交。
+
 ### 14B 教师方案（2026-12-21，待开发机执行）
 
 见 [14B 当教师：可行性调研与开发机执行方案](docs/training-special/14B-teacher-plan.md)。官方 HF 已发布 `14b_1step/2step/4step` 各约30.70GB（DMD sampler；HF revision `2bf75383…`，官方 repo `1179cbd`）。**首选教师候选是 14B-4step，不是1步；但必须先在我们同条件输入/参考/种子上与 V15、Q6–Q8 bake-off；论文的通用得分不等于我们跟车结果。** 3060 不加载14B：只在大显存开发机冻结推理生成 endpoint 缓存（每窗约0.3MB，56窗约17–34MB），拷回3060训练1.3B学生 S5（最后10块rank16、6.31M参数、峰值约6.37GB），同seed与S1/S4对照。考虑容量差与14B为独立DMD few-step权重，先用 Eq.9最后一级2→1 endpoint PSR，不把它当连续flow teacher，不先上flow-map/JVP/DMD训练。默认不动。

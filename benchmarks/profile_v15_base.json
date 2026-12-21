@@ -1,0 +1,264 @@
+{
+  "site": "jp1341",
+  "data_seconds": 0.38986950006801635,
+  "steps": 2,
+  "channels_last": false,
+  "cudnn_benchmark": false,
+  "rows": [
+    {
+      "rep": 0,
+      "warmup": true,
+      "seconds": 6.415411999914795,
+      "peak_mib": 3984.55126953125,
+      "timing": [
+        {
+          "phase": "text_prepare",
+          "window": null,
+          "seconds": 0.2009743000380695
+        },
+        {
+          "phase": "reference_encode",
+          "window": null,
+          "seconds": 0.32185770000796765
+        },
+        {
+          "phase": "prepare_window",
+          "window": 0,
+          "seconds": 0.0008692999836057425
+        },
+        {
+          "phase": "points_encode",
+          "window": 0,
+          "seconds": 0.4543597000883892
+        },
+        {
+          "phase": "camera_tokens",
+          "window": 0,
+          "seconds": 0.0015457000117748976
+        },
+        {
+          "phase": "dit",
+          "window": 0,
+          "seconds": 1.6795619999757037
+        },
+        {
+          "phase": "vae_decode",
+          "window": 0,
+          "seconds": 0.7489849999547005
+        },
+        {
+          "phase": "frames_append",
+          "window": 0,
+          "seconds": 0.003373999963514507
+        },
+        {
+          "phase": "prepare_window",
+          "window": 1,
+          "seconds": 0.0011047000298276544
+        },
+        {
+          "phase": "points_encode",
+          "window": 1,
+          "seconds": 0.5099354999838397
+        },
+        {
+          "phase": "camera_tokens",
+          "window": 1,
+          "seconds": 0.0014445999404415488
+        },
+        {
+          "phase": "dit",
+          "window": 1,
+          "seconds": 1.6490426000673324
+        },
+        {
+          "phase": "vae_decode",
+          "window": 1,
+          "seconds": 0.8306216000346467
+        },
+        {
+          "phase": "frames_append",
+          "window": 1,
+          "seconds": 0.005622400087304413
+        }
+      ],
+      "frames_sha256": "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab",
+      "frames_shape": [
+        37,
+        192,
+        320,
+        3
+      ]
+    },
+    {
+      "rep": 1,
+      "warmup": false,
+      "seconds": 7.194968199939467,
+      "peak_mib": 3984.09814453125,
+      "timing": [
+        {
+          "phase": "text_prepare",
+          "window": null,
+          "seconds": 0.019421199918724597
+        },
+        {
+          "phase": "reference_encode",
+          "window": null,
+          "seconds": 0.21009990002494305
+        },
+        {
+          "phase": "prepare_window",
+          "window": 0,
+          "seconds": 0.0008900000248104334
+        },
+        {
+          "phase": "points_encode",
+          "window": 0,
+          "seconds": 0.5874535000184551
+        },
+        {
+          "phase": "camera_tokens",
+          "window": 0,
+          "seconds": 0.00132020004093647
+        },
+        {
+          "phase": "dit",
+          "window": 0,
+          "seconds": 2.2150473999790847
+        },
+        {
+          "phase": "vae_decode",
+          "window": 0,
+          "seconds": 0.8749164999462664
+        },
+        {
+          "phase": "frames_append",
+          "window": 0,
+          "seconds": 0.002678799908608198
+        },
+        {
+          "phase": "prepare_window",
+          "window": 1,
+          "seconds": 0.0009647998958826065
+        },
+        {
+          "phase": "points_encode",
+          "window": 1,
+          "seconds": 0.5512917999876663
+        },
+        {
+          "phase": "camera_tokens",
+          "window": 1,
+          "seconds": 0.001496999990195036
+        },
+        {
+          "phase": "dit",
+          "window": 1,
+          "seconds": 1.8139734000433236
+        },
+        {
+          "phase": "vae_decode",
+          "window": 1,
+          "seconds": 0.9119786000810564
+        },
+        {
+          "phase": "frames_append",
+          "window": 1,
+          "seconds": 0.0023873000172898173
+        }
+      ],
+      "frames_sha256": "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab",
+      "frames_shape": [
+        37,
+        192,
+        320,
+        3
+      ]
+    },
+    {
+      "rep": 2,
+      "warmup": false,
+      "seconds": 6.577748900046572,
+      "peak_mib": 3984.09814453125,
+      "timing": [
+        {
+          "phase": "text_prepare",
+          "window": null,
+          "seconds": 0.014915599953383207
+        },
+        {
+          "phase": "reference_encode",
+          "window": null,
+          "seconds": 0.1594688999466598
+        },
+        {
+          "phase": "prepare_window",
+          "window": 0,
+          "seconds": 0.0007289999630302191
+        },
+        {
+          "phase": "points_encode",
+          "window": 0,
+          "seconds": 0.4839703000616282
+        },
+        {
+          "phase": "camera_tokens",
+          "window": 0,
+          "seconds": 0.0016126000555232167
+        },
+        {
+          "phase": "dit",
+          "window": 0,
+          "seconds": 1.818826499977149
+        },
+        {
+          "phase": "vae_decode",
+          "window": 0,
+          "seconds": 0.7985811999533325
+        },
+        {
+          "phase": "frames_append",
+          "window": 0,
+          "seconds": 0.0022319999989122152
+        },
+        {
+          "phase": "prepare_window",
+          "window": 1,
+          "seconds": 0.0008484999416396022
+        },
+        {
+          "phase": "points_encode",
+          "window": 1,
+          "seconds": 0.5550070999888703
+        },
+        {
+          "phase": "camera_tokens",
+          "window": 1,
+          "seconds": 0.0010112000163644552
+        },
+        {
+          "phase": "dit",
+          "window": 1,
+          "seconds": 1.8263606999535114
+        },
+        {
+          "phase": "vae_decode",
+          "window": 1,
+          "seconds": 0.9105203999206424
+        },
+        {
+          "phase": "frames_append",
+          "window": 1,
+          "seconds": 0.0025737000396475196
+        }
+      ],
+      "frames_sha256": "c09687be96a22cedecd4a607062e6e85611c377a7e65f176b3fc1d1f10e43eab",
+      "frames_shape": [
+        37,
+        192,
+        320,
+        3
+      ]
+    }
+  ]
+}

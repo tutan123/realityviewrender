@@ -53,33 +53,99 @@ def front_refs(pipe,d,lo,hi):
     return torch.cat(rgb,dim=2),camera_tokens(pipe,k,poses,h,w,pipe.device)
 
 
-def adapted(pipe,sample,d,steps,seed,writer,refs,*,prompt='',window_steps=None,window_hook=None):
+def _decode_streaming_chunks(vae, latents):
+    """Yield the same frames as VAE.streaming_decode, one latent group at a time.
+
+    This is the implementation inside official VideoVAE_.decode_streaming but
+    yields each `_decode` result instead of `torch.cat`-ing all groups first.
+    Frames are bit-identical; caller can append the first group while later
+    groups are still decoding.
+    """
+    inner = vae.model
+    mean, inv_std = (s.to(latents).view(1, -1, 1, 1, 1) for s in vae.scale)
+    z = latents / inv_std + mean
+    for frame in inner.conv2(z).split(1, dim=2):
+        yield inner._decode(inner.decoder, frame, inner._feat_map)
+
+
+def adapted(pipe,sample,d,steps,seed,writer,refs,*,prompt='',window_steps=None,window_hook=None,timing=None,chunked_decode=True,cache=None):
     from driverender.rollout import window_plan,prepared_window,camera_tokens
     from driverender.streaming import video_tensor,video_frames
+    def mark(name, t0, window=None):
+        """Optional profiling only: synchronize before/after a phase and append its time."""
+        if timing is None:
+            return
+        torch.cuda.synchronize()
+        timing.append(dict(phase=name, window=window, seconds=time.perf_counter()-t0))
+    if timing is not None:
+        torch.cuda.synchronize()
+    t0=time.perf_counter()
     n,h,w=d['valid'].shape
     windows=window_plan(n,pad_last_window=True)
-    context=pipe.encode_prompt(prompt)
-    references=[front_refs(pipe,d,lo,hi) if refs else (None,None) for _,_,lo,hi in windows]
-    text=pipe.dit.prepare_text(context)
+    if cache is not None and 'text' in cache:
+        text=cache['text']
+    else:
+        context=pipe.encode_prompt(prompt)
+        text=pipe.dit.prepare_text(context)
+        if cache is not None: cache['text']=text
+    mark('text_prepare',t0)
+    t0=time.perf_counter()
+    if cache is not None and 'references' in cache:
+        references=cache['references']
+    else:
+        references=[front_refs(pipe,d,lo,hi) if refs else (None,None) for _,_,lo,hi in windows]
+        if cache is not None: cache['references']=references
+    mark('reference_encode',t0)
     pipe.vae.clear_cache()
     history=None
     try:
         for wi, ((_,_,lo,hi),(zref,rays)) in enumerate(zip(windows,references)):
+            if timing is not None:
+                torch.cuda.synchronize()
+            t0=time.perf_counter()
             if window_hook is not None:
                 window_hook(wi)
             step_count = steps if window_steps is None else window_steps[wi]
             rgb,alpha,motion,k,poses=prepared_window(sample,lo,hi)
-            points=pipe.vae.streaming_encode(video_tensor(rgb,pipe),include_head=lo==0)
+            mark('prepare_window',t0,wi)
+            t0=time.perf_counter()
+            if cache is not None and wi in cache.get('points',{}):
+                points=cache['points'][wi]
+            else:
+                points=pipe.vae.streaming_encode(video_tensor(rgb,pipe),include_head=lo==0)
+                if cache is not None: cache.setdefault('points',{})[wi]=points
+            mark('points_encode',t0,wi)
+            t0=time.perf_counter()
             idx=slice(0 if lo==0 else 3,None,4)
             camera=camera_tokens(pipe,k[idx],poses[idx],h,w,pipe.device)
+            mark('camera_tokens',t0,wi)
+            t0=time.perf_counter()
             output=pipe(points=points,alpha=alpha,motion=motion,history=history,camera=camera,
                         references=zref,reference_camera=rays,text_kv=text,seed=seed,
                         steps=step_count,sampler='euler')
+            mark('dit',t0,wi)
             history=output[:,:,-3:]
+            t0=time.perf_counter()
             valid=min(hi,n)-lo
             groups=(valid+(3 if lo==0 else 0)+3)//4
-            decoded=pipe.vae.streaming_decode(output[:,:,:groups])
-            for x in video_frames(decoded[:,:,:valid]):writer.append_data(x)
+            if chunked_decode:
+                remaining=valid
+                for chunk in _decode_streaming_chunks(pipe.vae,output[:,:,:groups]):
+                    take=min(int(chunk.shape[2]),remaining)
+                    if take: 
+                        for x in video_frames(chunk[:,:,:take]):writer.append_data(x)
+                    remaining-=take
+                    if remaining<=0: break
+                if remaining>0:
+                    raise ValueError(f'VAE decode ended {remaining} frames early')
+                mark('vae_decode',t0,wi)
+                t0=time.perf_counter()
+            else:
+                decoded=pipe.vae.streaming_decode(output[:,:,:groups])
+                mark('vae_decode',t0,wi)
+                t0=time.perf_counter()
+                for x in video_frames(decoded[:,:,:valid]):writer.append_data(x)
+            mark('frames_append',t0,wi)
     finally:
         pipe.vae.clear_cache()
 

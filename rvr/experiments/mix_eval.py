@@ -85,6 +85,7 @@ def main():
         "q6_all": (["q6", "q6"], [2, 2]),
     }
     lp = Scorers(None, True).lp
+    site_cache = {}
     for sched in args.schedules:
         if sched not in schedule_def:
             raise ValueError(sched)
@@ -93,9 +94,12 @@ def main():
         results, timings, generated = {}, {}, {}
         for tag in args.sites.split(","):
             front = tag.endswith("-front"); site = tag.removesuffix("-front")
-            path = front_scene(site) if front else source(site)
-            d, src = conditions(path); sample = prepared(d)
-            seed = 57000 + int(site[2:]) + args.seed_offset
+            if tag not in site_cache:
+                path = front_scene(site) if front else source(site)
+                d, src = conditions(path)
+                site_cache[tag] = dict(path=path, d=d, src=src, sample=prepared(d),
+                                       seed=57000 + int(site[2:]) + args.seed_offset, cache={})
+            data = site_cache[tag]; d, src, sample, seed = data["d"], data["src"], data["sample"], data["seed"]
             torch.manual_seed(seed)
             writer = Frames()
             def hook(i): set_state(states[i])
@@ -106,7 +110,7 @@ def main():
             # full autograd graph and OOM on the 12GB card.
             with torch.inference_mode():
                 adapted(pipe, sample, src, steps[0], seed, writer, True, prompt=prompt,
-                        window_steps=steps, window_hook=hook)
+                        window_steps=steps, window_hook=hook, cache=data["cache"])
             torch.cuda.synchronize(); elapsed = time.perf_counter() - start
             frames = np.stack(writer.images)
             if frames.shape != d["warp"].shape: raise ValueError((tag, frames.shape))
