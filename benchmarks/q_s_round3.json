@@ -1,0 +1,323 @@
+{
+  "scale_sweep": {
+    "q6-scale025": {
+      "front_avg_mae": 20.93029,
+      "front_avg_lpips": 0.199447,
+      "follow_avg_mae_vs_v15": 3.07851,
+      "follow_avg_edge_vs_v15": 0.959884,
+      "per_site": {
+        "jp1341-front": {
+          "mae": 20.595177,
+          "lpips": 0.203597,
+          "edge": 0.713976,
+          "corners": 22.455553,
+          "boundary": 20.39279
+        },
+        "jp3525-front": {
+          "mae": 20.60615,
+          "lpips": 0.191005,
+          "edge": 0.78822,
+          "corners": 22.371897,
+          "boundary": 19.841938
+        },
+        "jp18277-front": {
+          "mae": 21.589529,
+          "lpips": 0.203739,
+          "edge": 0.679328,
+          "corners": 21.538345,
+          "boundary": 12.668007
+        },
+        "jp1341": {
+          "mae": 3.217037,
+          "edge": 0.956323
+        },
+        "jp3525": {
+          "mae": 3.339148,
+          "edge": 0.964262
+        },
+        "jp18277": {
+          "mae": 2.679354,
+          "edge": 0.959067
+        }
+      }
+    },
+    "q6-scale05": {
+      "front_avg_mae": 20.07941,
+      "front_avg_lpips": 0.189124,
+      "follow_avg_mae_vs_v15": 5.48706,
+      "follow_avg_edge_vs_v15": 0.939118,
+      "per_site": {
+        "jp1341-front": {
+          "mae": 19.664322,
+          "lpips": 0.194051,
+          "edge": 0.718717,
+          "corners": 21.179541,
+          "boundary": 19.360075
+        },
+        "jp3525-front": {
+          "mae": 19.770235,
+          "lpips": 0.179662,
+          "edge": 0.791624,
+          "corners": 21.47411,
+          "boundary": 19.229813
+        },
+        "jp18277-front": {
+          "mae": 20.803671,
+          "lpips": 0.193659,
+          "edge": 0.688706,
+          "corners": 20.974123,
+          "boundary": 11.990896
+        },
+        "jp1341": {
+          "mae": 5.612803,
+          "edge": 0.935247
+        },
+        "jp3525": {
+          "mae": 6.019407,
+          "edge": 0.94486
+        },
+        "jp18277": {
+          "mae": 4.828961,
+          "edge": 0.937246
+        }
+      }
+    },
+    "q6-scale075": {
+      "front_avg_mae": 19.39752,
+      "front_avg_lpips": 0.182186,
+      "follow_avg_mae_vs_v15": 7.78493,
+      "follow_avg_edge_vs_v15": 0.918982,
+      "per_site": {
+        "jp1341-front": {
+          "mae": 18.905365,
+          "lpips": 0.187911,
+          "edge": 0.721436,
+          "corners": 20.119057,
+          "boundary": 18.576937
+        },
+        "jp3525-front": {
+          "mae": 19.152201,
+          "lpips": 0.171403,
+          "edge": 0.793734,
+          "corners": 20.798094,
+          "boundary": 18.696236
+        },
+        "jp18277-front": {
+          "mae": 20.134995,
+          "lpips": 0.187244,
+          "edge": 0.695763,
+          "corners": 20.567205,
+          "boundary": 11.388645
+        },
+        "jp1341": {
+          "mae": 7.929893,
+          "edge": 0.915257
+        },
+        "jp3525": {
+          "mae": 8.580845,
+          "edge": 0.924246
+        },
+        "jp18277": {
+          "mae": 6.844047,
+          "edge": 0.917444
+        }
+      }
+    }
+  },
+  "mixed": {
+    "s4_all": {
+      "front_avg_mae": 18.73462,
+      "front_avg_lpips": 0.175196,
+      "follow_avg_mae_vs_v15": 14.28656,
+      "follow_avg_edge_vs_v15": 0.832735,
+      "per_site": {
+        "jp1341-front": {
+          "mae": 18.128464,
+          "lpips": 0.186553,
+          "edge": 0.730062,
+          "corners": 18.886553,
+          "boundary": 17.250835
+        },
+        "jp3525-front": {
+          "mae": 18.377598,
+          "lpips": 0.158681,
+          "edge": 0.801967,
+          "corners": 19.756969,
+          "boundary": 17.934868
+        },
+        "jp18277-front": {
+          "mae": 19.697792,
+          "lpips": 0.180354,
+          "edge": 0.707454,
+          "corners": 19.826777,
+          "boundary": 10.641065
+        },
+        "jp1341": {
+          "mae": 15.616747,
+          "edge": 0.821855
+        },
+        "jp3525": {
+          "mae": 15.206474,
+          "edge": 0.843969
+        },
+        "jp18277": {
+          "mae": 12.036452,
+          "edge": 0.832382
+        }
+      }
+    },
+    "q6_all": {
+      "front_avg_mae": 18.88735,
+      "front_avg_lpips": 0.178431,
+      "follow_avg_mae_vs_v15": 9.95082,
+      "follow_avg_edge_vs_v15": 0.896201,
+      "per_site": {
+        "jp1341-front": {
+          "mae": 18.305878,
+          "lpips": 0.18561,
+          "edge": 0.721705,
+          "corners": 19.204994,
+          "boundary": 18.011675
+        },
+        "jp3525-front": {
+          "mae": 18.771088,
+          "lpips": 0.166285,
+          "edge": 0.793442,
+          "corners": 20.462225,
+          "boundary": 18.28883
+        },
+        "jp18277-front": {
+          "mae": 19.585077,
+          "lpips": 0.183398,
+          "edge": 0.702051,
+          "corners": 20.334835,
+          "boundary": 10.879802
+        },
+        "jp1341": {
+          "mae": 10.127237,
+          "edge": 0.892062
+        },
+        "jp3525": {
+          "mae": 10.907475,
+          "edge": 0.904001
+        },
+        "jp18277": {
+          "mae": 8.817744,
+          "edge": 0.892539
+        }
+      }
+    },
+    "s4_then_q6": {
+      "front_avg_mae": 18.7679,
+      "front_avg_lpips": 0.17528,
+      "follow_avg_mae_vs_v15": 13.0639,
+      "follow_avg_edge_vs_v15": 0.851497,
+      "per_site": {
+        "jp1341-front": {
+          "mae": 18.230576,
+          "lpips": 0.185349,
+          "edge": 0.726882,
+          "corners": 18.882645,
+          "boundary": 18.670877
+        },
+        "jp3525-front": {
+          "mae": 18.427525,
+          "lpips": 0.160108,
+          "edge": 0.799283,
+          "corners": 19.85532,
+          "boundary": 18.131712
+        },
+        "jp18277-front": {
+          "mae": 19.645609,
+          "lpips": 0.180382,
+          "edge": 0.707485,
+          "corners": 19.832222,
+          "boundary": 10.591444
+        },
+        "jp1341": {
+          "mae": 14.002351,
+          "edge": 0.84447
+        },
+        "jp3525": {
+          "mae": 14.124515,
+          "edge": 0.858549
+        },
+        "jp18277": {
+          "mae": 11.064847,
+          "edge": 0.851472
+        }
+      }
+    },
+    "q6_then_s4": {
+      "front_avg_mae": 18.83872,
+      "front_avg_lpips": 0.17735,
+      "follow_avg_mae_vs_v15": 11.48088,
+      "follow_avg_edge_vs_v15": 0.871902,
+      "per_site": {
+        "jp1341-front": {
+          "mae": 18.170691,
+          "lpips": 0.185731,
+          "edge": 0.723274,
+          "corners": 19.114658,
+          "boundary": 17.720133
+        },
+        "jp3525-front": {
+          "mae": 18.688139,
+          "lpips": 0.163672,
+          "edge": 0.796278,
+          "corners": 20.402407,
+          "boundary": 18.201551
+        },
+        "jp18277-front": {
+          "mae": 19.657324,
+          "lpips": 0.182648,
+          "edge": 0.701529,
+          "corners": 20.441759,
+          "boundary": 10.856907
+        },
+        "jp1341": {
+          "mae": 12.106539,
+          "edge": 0.862027
+        },
+        "jp3525": {
+          "mae": 12.382029,
+          "edge": 0.884325
+        },
+        "jp18277": {
+          "mae": 9.954065,
+          "edge": 0.869354
+        }
+      }
+    }
+  },
+  "parity": {
+    "s4": [
+      {
+        "site": "jp1341",
+        "identical": true,
+        "max_abs": 0,
+        "mae": 0.0
+      },
+      {
+        "site": "jp3525-front",
+        "identical": true,
+        "max_abs": 0,
+        "mae": 0.0
+      }
+    ],
+    "q6": [
+      {
+        "site": "jp1341",
+        "identical": false,
+        "max_abs": 79,
+        "mae": 1.4532930391328829
+      },
+      {
+        "site": "jp3525-front",
+        "identical": false,
+        "max_abs": 67,
+        "mae": 1.1369900173611112
+      }
+    ]
+  }
+}

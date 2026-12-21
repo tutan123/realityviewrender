@@ -39,6 +39,8 @@ def main():
                    help="2 for Q/V15 teacher; 1 for S student generation")
     p.add_argument("--seed-offset", type=int, default=0,
                    help="offset (avoid 178=57000+site base collision); tests noise-seed robustness")
+    p.add_argument("--adapter-scale", type=float, default=1.0,
+                   help="multiply LoRA delta scale at inference; sweeps quality/drift Pareto")
     args = p.parse_args()
     official = args.official.resolve()
     for extra in (ROOT / "tmp/v7/deps", ROOT / "tmp/tesla/v4/moge/deps"):
@@ -61,8 +63,11 @@ def main():
     if args.adapter:
         with safe_open(str(args.adapter), framework="pt") as f:
             adapter_meta = json.loads((f.metadata() or {})["config"])
-        load_lora(pipe.dit, args.adapter, blocks=adapter_meta["blocks"], rank=adapter_meta["rank"],
-                  alpha=adapter_meta["alpha"])
+        modules, _ = load_lora(pipe.dit, args.adapter, blocks=adapter_meta["blocks"], rank=adapter_meta["rank"],
+                               alpha=adapter_meta["alpha"])
+        if args.adapter_scale != 1.0:
+            for m in modules.values():
+                m.scale *= args.adapter_scale
         print("loaded adapter", args.adapter, "blocks", adapter_meta["blocks"], flush=True)
     generated = {}
     timings = {}

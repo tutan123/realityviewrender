@@ -53,7 +53,7 @@ def front_refs(pipe,d,lo,hi):
     return torch.cat(rgb,dim=2),camera_tokens(pipe,k,poses,h,w,pipe.device)
 
 
-def adapted(pipe,sample,d,steps,seed,writer,refs,*,prompt=''):
+def adapted(pipe,sample,d,steps,seed,writer,refs,*,prompt='',window_steps=None,window_hook=None):
     from driverender.rollout import window_plan,prepared_window,camera_tokens
     from driverender.streaming import video_tensor,video_frames
     n,h,w=d['valid'].shape
@@ -64,14 +64,17 @@ def adapted(pipe,sample,d,steps,seed,writer,refs,*,prompt=''):
     pipe.vae.clear_cache()
     history=None
     try:
-        for (_,_,lo,hi),(zref,rays) in zip(windows,references):
+        for wi, ((_,_,lo,hi),(zref,rays)) in enumerate(zip(windows,references)):
+            if window_hook is not None:
+                window_hook(wi)
+            step_count = steps if window_steps is None else window_steps[wi]
             rgb,alpha,motion,k,poses=prepared_window(sample,lo,hi)
             points=pipe.vae.streaming_encode(video_tensor(rgb,pipe),include_head=lo==0)
             idx=slice(0 if lo==0 else 3,None,4)
             camera=camera_tokens(pipe,k[idx],poses[idx],h,w,pipe.device)
             output=pipe(points=points,alpha=alpha,motion=motion,history=history,camera=camera,
                         references=zref,reference_camera=rays,text_kv=text,seed=seed,
-                        steps=steps,sampler='euler')
+                        steps=step_count,sampler='euler')
             history=output[:,:,-3:]
             valid=min(hi,n)-lo
             groups=(valid+(3 if lo==0 else 0)+3)//4

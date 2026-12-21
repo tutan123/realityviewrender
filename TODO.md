@@ -25,6 +25,14 @@
 
 **决策：默认仍 V15两步+refs（画质）/ V21首窗一步+续窗两步（折中）/ V21全一步（速度）。** Q6–Q8 80步作为待扩数据验证的真实前摄质量候选；S1/ S1b为最快一步研究候选；S2/S3只作消融。下一步优先：扩独立数据/原生分辨率/长窗；不要用小数据结果直接切默认。
 
+### 12-21 第三轮：Q6 LoRA强度Pareto + q6→s4 混合调度（默认仍不动）
+
+记录见 [Q-S 第三轮](docs/training-special/Q-S-round3.md) · 汇总 [q_s_round3.json](benchmarks/q_s_round3.json)。
+
+- **Q6 LoRA scale扫描**（推理时缩放delta，不重训）：前摄质量/跟车漂移呈单调Pareto。**scale0.5 是甜点**：三前摄平均MAE 21.74→20.08（约−7.6%）、LPIPS .210→.189（约−10%），跟车对V15 MAE仅5.49、edge .939；满强度Q6是18.89/.178但跟车漂移9.95。scale0.25接近Q3但漂移更小（3.08），scale0.75质量更好但漂移7.78。scale0.5仍需换seed/新盲测验证；它不是加速（仍4 NFE两窗）。
+- **同3 NFE的窗口调度**（新 `rvr/experiments/mix_eval.py`，S4+Q6同包装切换）：**Q6两步首窗 → S4一步续窗**显著好于反向——前摄平均MAE18.839/LPIPS .17735，跟车对V15 MAE11.481/edge .8719；S4全一步14.287/.8327，Q6全两步9.951/.8962，S4首→Q6续13.064/.8515。它同成本(3 NFE)且数字上优于此前同协议记录的V21 mixed 12.37/.8496，但V21 mixed尚未同进程重测，不能当严格同场结论。S4 all逐像素一致；union q6_all与原生Q6有轻微rank填充数值差，表内用同harness q6_all。
+- **下一步**：同进程重跑V21 mixed严格基线；scale0.5与q6→s4多推理seed/新盲测/原生832×480/三窗验证；通过前不改默认、不叫V23。默认仍 V15两步+refs / V21首窗一步+续窗两步 / V21全一步。
+
 ### 14B 教师方案（2026-12-21，待开发机执行）
 
 见 [14B 当教师：可行性调研与开发机执行方案](docs/training-special/14B-teacher-plan.md)。官方 HF 已发布 `14b_1step/2step/4step` 各约30.70GB（DMD sampler；HF revision `2bf75383…`，官方 repo `1179cbd`）。**首选教师候选是 14B-4step，不是1步；但必须先在我们同条件输入/参考/种子上与 V15、Q6–Q8 bake-off；论文的通用得分不等于我们跟车结果。** 3060 不加载14B：只在大显存开发机冻结推理生成 endpoint 缓存（每窗约0.3MB，56窗约17–34MB），拷回3060训练1.3B学生 S5（最后10块rank16、6.31M参数、峰值约6.37GB），同seed与S1/S4对照。考虑容量差与14B为独立DMD few-step权重，先用 Eq.9最后一级2→1 endpoint PSR，不把它当连续flow teacher，不先上flow-map/JVP/DMD训练。默认不动。
