@@ -1,0 +1,213 @@
+{
+  "scope": {
+    "scene": "official prepared PandaSet 001",
+    "frames": 37,
+    "resolution": [
+      832,
+      480
+    ],
+    "seed": 0,
+    "checkpoint": "1.3b_2step.safetensors",
+    "sampler": "euler",
+    "steps": 2,
+    "references": false,
+    "gpu": "RTX 3060 12GB"
+  },
+  "commits": {
+    "main": "6aa2c54a67fbba56c7e4a3fc8297e47d7ad8e627",
+    "new-v1": "cd38513",
+    "official": "1179cbdd0229e3dc89946d66f1fa25508086a627"
+  },
+  "main_latest_default": {
+    "commit": "6aa2c54a67fbba56c7e4a3fc8297e47d7ad8e627",
+    "branch": "main",
+    "load_seconds": 39.096544899977744,
+    "rows": [
+      {
+        "rep": 0,
+        "seconds": 52.55236089997925,
+        "first": 25.950884699937887,
+        "peak_mib": 8228.1787109375,
+        "frames": 37,
+        "shape": [
+          37,
+          480,
+          832,
+          3
+        ],
+        "rgb_sha256": "2a635aadd45278d7c37ae8120f11148cd4aed5697cc3ad85705dcda1fa62ebb9"
+      },
+      {
+        "rep": 1,
+        "seconds": 49.11298550001811,
+        "first": 24.30448739998974,
+        "peak_mib": 8228.8037109375,
+        "frames": 37,
+        "shape": [
+          37,
+          480,
+          832,
+          3
+        ],
+        "rgb_sha256": "2a635aadd45278d7c37ae8120f11148cd4aed5697cc3ad85705dcda1fa62ebb9"
+      }
+    ],
+    "prompt": "A photorealistic shot of a black sedan driving along a road. The camera moves smoothly while the car and surroundings remain visually consistent.",
+    "scene": "F:\\AgenticRobot\\DriveRender-NewV1\\realityview\\examples\\pandaset\\001",
+    "frames": 37,
+    "seed": 0
+  },
+  "main_latest_channels_last": {
+    "commit": "6aa2c54a67fbba56c7e4a3fc8297e47d7ad8e627",
+    "branch": "main",
+    "load_seconds": 6.649710799916647,
+    "rows": [
+      {
+        "rep": 0,
+        "seconds": 50.53432370000519,
+        "first": 24.956820699968375,
+        "peak_mib": 7497.6162109375,
+        "frames": 37,
+        "shape": [
+          37,
+          480,
+          832,
+          3
+        ],
+        "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e"
+      }
+    ],
+    "prompt": "A photorealistic shot of a black sedan driving along a road. The camera moves smoothly while the car and surroundings remain visually consistent.",
+    "scene": "F:\\AgenticRobot\\DriveRender-NewV1\\realityview\\examples\\pandaset\\001",
+    "frames": 37,
+    "seed": 0,
+    "channels_last": true
+  },
+  "new_v1_recheck": {
+    "official": "1179cbdd0229e3dc89946d66f1fa25508086a627",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "torch": "2.8.0+cu128",
+    "scene": "001",
+    "seed": 0,
+    "checkpoint": "1.3b_2step.safetensors",
+    "resolution": [
+      832,
+      480
+    ],
+    "point_cache": false,
+    "load_seconds": 3.009013299946673,
+    "runs": [
+      {
+        "frames": 37,
+        "padded_input_frames": 0,
+        "windows": 2,
+        "denoiser_calls": 4,
+        "scheduler_timesteps": [
+          1000.0,
+          833.3333129882812
+        ],
+        "reference_indices": [
+          [],
+          []
+        ],
+        "mode": "new-v1",
+        "seconds": 50.74924109992571,
+        "first": 20.833349099964835,
+        "fps": 0.7290749417739404,
+        "available": [
+          20.833349099964835,
+          22.14929939992726,
+          22.149304499966092,
+          22.14930509997066,
+          22.149305399972945,
+          23.1664556999458,
+          23.166459999978542,
+          23.166461399989203,
+          23.166461699991487,
+          24.18437739997171,
+          24.18438160000369,
+          24.184382000006735,
+          24.18438240000978,
+          25.201486699981615,
+          25.20149180002045,
+          25.201492300024256,
+          25.20149250002578,
+          46.65177070000209,
+          46.65177579992451,
+          46.651776399929076,
+          46.65177849994507,
+          47.67267829994671,
+          47.672684099990875,
+          47.67268459999468,
+          47.67268509999849,
+          48.69604219996836,
+          48.69604710000567,
+          48.69604750000872,
+          48.69604770001024,
+          49.72245210001711,
+          49.72245759994257,
+          49.72245809994638,
+          49.722458399948664,
+          50.74750800000038,
+          50.74751220003236,
+          50.74751260003541,
+          50.74751300003845
+        ],
+        "peak_mib": 7466.1748046875,
+        "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e"
+      }
+    ]
+  },
+  "new_v1_original_measurement": [
+    {
+      "mode": "new-v1",
+      "seconds": 52.8921317999484,
+      "first": 21.798774499911815,
+      "fps": 0.6995369394439136,
+      "peak_mib": 7465.2060546875,
+      "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e"
+    },
+    {
+      "mode": "official",
+      "seconds": 52.697051999974065,
+      "first": 25.653744700015523,
+      "fps": 0.7021265629815158,
+      "peak_mib": 7494.9130859375,
+      "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e"
+    },
+    {
+      "mode": "official",
+      "seconds": 52.959473700029776,
+      "first": 26.00176850007847,
+      "fps": 0.6986474263240119,
+      "peak_mib": 7494.9130859375,
+      "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e"
+    },
+    {
+      "mode": "new-v1",
+      "seconds": 52.41977940010838,
+      "first": 21.527391700074077,
+      "fps": 0.7058404370149544,
+      "peak_mib": 7465.2060546875,
+      "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e"
+    }
+  ],
+  "pixel": {
+    "main_default_vs_newv1": {
+      "mae": 0.8439373718670594,
+      "max_abs": 83,
+      "changed_fraction": 0.5134031116452992,
+      "psnr_db": 43.715893090201554,
+      "lpips": 0.003786
+    },
+    "main_channels_last_vs_newv1": {
+      "array_equal": true,
+      "mae": 0.0
+    },
+    "official_vs_newv1_within_rerun": {
+      "different_rgb_values": 0,
+      "max_abs_error": 0,
+      "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e"
+    }
+  }
+}

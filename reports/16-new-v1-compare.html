@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>main 最新版 vs New V1 · 原始 PandaSet 001</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1117;--panel:#151e28;--line:#263646;--ink:#e7edf3;--mut:#9bafc4;--amber:#ffc266;--green:#6ce3a2;--blue:#72bcff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:34px 24px 60px}h1{font-size:31px;line-height:1.25;margin:0 0 8px}h2{font-size:22px;margin:36px 0 10px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:18px;margin:22px 0 6px}
+.sub{color:var(--mut);font-size:14px}.lead{font-size:19px;border-left:4px solid var(--amber);padding:12px 18px;background:var(--panel);margin:20px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:15px 17px}.card .v{font-size:29px;font-weight:700;color:var(--amber);line-height:1.25}.card .t{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:13px 0;background:var(--panel);font-size:14px}th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}tr:last-child td{border-bottom:0}.good{color:var(--green)}.warn{color:var(--amber)}.mut{color:var(--mut)}
+figure{margin:16px 0}figure img{max-width:100%;border:1px solid var(--line);border-radius:8px}figcaption{font-size:13px;color:var(--mut);margin-top:5px}.videos{display:grid;grid-template-columns:1fr 1fr;gap:14px}.videos video{width:100%;border:1px solid var(--line);border-radius:8px;background:#000}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:12px;color:var(--mut);margin-right:5px}code{background:#0a1016;padding:1px 5px;border-radius:4px}a{color:var(--blue)}ul li{margin:5px 0}@media(max-width:780px){.grid,.videos{grid-template-columns:1fr}}
+</style>
+<main>
+<div class="sub">DriveRender · 独立复跑 · 2026-12-21 · RTX 3060 12GB · Windows · torch 2.8</div>
+<h1>main 最新版 vs 分支 New V1<br><span style="font-size:20px;color:#9bafc4;font-weight:500">同一份原始 PandaSet 001，同一个 1.3B 两步模型</span></h1>
+<p class="sub">main: <code>6aa2c54</code> · new-v1: <code>cd38513</code> · 官方基线: <code>1179cbd</code> · 37帧 · 832×480 · seed 0 · Euler · 2 steps · 固定黑车提示 · 无额外参考图</p>
+<div class="lead"><strong>结论：New V1 是首帧交付优化，不是画质升级。</strong> New V1 与同一配置的官方/纯 main 输出<strong>逐字节相同</strong>；它把第一张 RGB 提前约 <strong>4.2–4.7 秒（17–18%）</strong>，但总耗时、吞吐 FPS 和显存峰值都没有实质提升。成片里第21帧左侧建筑、横向车辆和远处车辆的拉伸/重影两者完全一样。</div>
+<div class="grid">
+ <div class="card"><div class="v">20.66 s</div><div class="t">New V1 首帧交付（复跑）<br>官方同配置 24.88 s</div></div>
+ <div class="card"><div class="v">≈ 0%</div><div class="t">总耗时/吞吐变化<br>50.53 s vs 50.55 s</div></div>
+ <div class="card"><div class="v">0 像素差</div><div class="t">New V1 vs 同配置官方<br>raw RGB sha256 相同</div></div>
+</div>
+
+<h2>1. 配对计时（37帧，warm，排除加载/写文件/播放）</h2>
+<table>
+<tr><th>比较组</th><th>首帧交付</th><th>总耗时</th><th>FPS</th><th>峰值显存</th><th>输出</th></tr>
+<tr><td>New V1 自带记录：官方</td><td>25.83 s</td><td>52.83 s</td><td>0.700</td><td>7495 MiB</td><td rowspan="2">RGB 逐值相同</td></tr>
+<tr><td>New V1 自带记录：New V1</td><td class="good">21.66 s</td><td>52.66 s</td><td>0.703</td><td>7465 MiB</td></tr>
+<tr><td>本次复跑：官方（同 new-v1 配置）</td><td>24.88 s</td><td>50.55 s</td><td>0.732</td><td>7495 MiB</td><td>hash 7385abed…</td></tr>
+<tr><td>本次复跑：New V1</td><td class="good">20.66 s</td><td>50.53 s</td><td>0.732</td><td>7465 MiB</td><td>hash 7385abed…</td></tr>
+<tr><td>main 最新 <code>6aa2c54</code>，<code>channels_last</code> 与 New V1 同设置</td><td>24.96 s</td><td>50.53 s</td><td>0.732</td><td>7498 MiB</td><td class="good">hash 7385abed…（逐字节相同）</td></tr>
+<tr><td>main 最新默认（标准 VAE 布局）</td><td>24.30 s</td><td>49.11 s</td><td>0.753</td><td>8228 MiB</td><td>hash 2a635aad…（数值略不同）</td></tr>
+</table>
+<p class="sub">复跑为 new-v1 自身 <code>new_v1.py</code> 配对流程；main 为 <code>run.py v15</code> 的原生路径。首帧计时从调用生成开始，到第一张 RGB 写入调用方接口为止；总耗时到第37张收齐。独立单次 GPU 时间会有波动，结论看同轮配对差值，不把 0.1s 级差异当提速。</p>
+
+<h2>2. 画质：New V1 没改模型/几何，也没改像素</h2>
+<figure><img src="new_v1_compare/contact.jpg" alt="main vs new-v1 帧0/21/36 对比"><figcaption>上排为 main 最新版默认路径，下排为 new-v1；0、21、36帧。两者看感一致：帧21左侧建筑涂抹、横向车辆和远处车辆重影是官方 1.3B 两步基线已有的问题，不是 New V1 引入，也没有被它修掉。</figcaption></figure>
+<p>本次复跑中，new-v1 与官方基线的 raw RGB hash 同为 <code>7385abed1c96…</code>，<code>different_rgb_values=0</code>。main 切到相同 <code>channels_last</code> 后也为同一 hash、逐字节相同。</p>
+<p>main 默认路径没有开 <code>channels_last</code>，因此与 New V1 有很小的数值差：全37帧平均绝对差 <strong>0.844/255</strong>（PSNR 43.72 dB），最大单通道差 83，LPIPS <strong>0.003786</strong>。这来自 VAE 卷积布局/数值路径，不是 New V1 的算法改动；在视觉上不可分辨，也没有证据表明此差异是质量提升或退化。</p>
+<figure><img src="new_v1_compare/frame21_diff_x8.png" alt="主支默认与 New V1 第21帧差异×8"><figcaption>main默认 vs New V1 第21帧绝对差 ×8 的可视化：只是边缘与高频纹理的微小数值扰动，构图/内容一致。</figcaption></figure>
+
+<h2>3. 动图对照（10 FPS 回放）</h2>
+<div class="videos">
+<div><h3>main 最新版默认</h3><video controls preload="metadata" poster="new_v1_compare/frame21_main_latest.png" src="new_v1_compare/main_latest.mp4"></video></div>
+<div><h3>New V1</h3><video controls preload="metadata" poster="new_v1_compare/frame21_new_v1.png" src="new_v1_compare/new_v1.mp4"></video></div>
+</div>
+<p class="sub">两个视频都是同一原始场景生成的37帧，10 FPS 只是为了便于观看；生成时仍是首窗17帧、续窗20帧。</p>
+
+<h2>4. 怎么理解这两个版本</h2>
+<ul>
+<li><strong>main 最新</strong>的 V15 原生路径在原始 832×480 RealityView 数据上，实际就是官方 1.3B 两步模型基线；之前 Q/S、V21 的 320×192 拟合权重/学生头不是这条原始输入路径的默认输出。main 最近的 VAE 逐组交付优化用在自己的紧凑 <code>adapted</code> 路径，原始 native 路径仍是整窗交付。</li>
+<li><strong>New V1</strong>在官方 <code>1179cbd</code> 上加了 <code>--early-frames</code>：第一窗去噪完、VAE 解第一个 latent group 后就交付首帧；所以首帧早，但总计算量和画质没变。分层 UMT5 加载只影响首次缓存未命中时的加载流程，不改变稳态生成质量；本次加载用已有提示缓存，没有单独测试 T5+视频模型同时驻留。</li>
+<li><strong>这不是实时生成。</strong>首帧仍要整窗17帧输入与去噪，New V1 复跑首帧20.66s，10Hz下第一张到第17张本身要1.6秒；37帧约50.5s，FPS≈0.73。</li>
+<li><strong>选择：</strong>如果只关心第一张画面到达时间，New V1 的同画质提前交付有效；如果关心总吞吐或画质，它没有可测收益。若要用在 main 的原始 native 路径，应移植 <code>early_frames</code>/逐组交付逻辑并保留 main 自己的默认配置，不能直接把 new-v1 分支当质量升级。</li>
+</ul>
+<p class="sub">复现文件：<a href="../benchmarks/new_v1_comparison.json">benchmarks/new_v1_comparison.json</a> · <a href="new_v1_compare/newv1_recheck_results.json">New V1 复跑原始结果</a> · 代码 <code>rvr/experiments/compare_newv1_main.py</code> / <code>rvr/experiments/newv1_compare_assets.py</code>。未修改任何默认权重/默认路径；临时数据路径 New V1 原始场景 <code>realityview/examples/pandaset/001</code>。</p>
+</main></html>

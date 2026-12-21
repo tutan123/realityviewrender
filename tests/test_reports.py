@@ -12,7 +12,7 @@ class ReportTests(unittest.TestCase):
         reports = Path("reports")
         self.assertEqual(
             {x.name for x in reports.glob("*.html")},
-            {"02-progress.html", "09-base.html", "11-official.html", "12-atlas.html", "13-paper-code.html", "14-training-special.html", "15-training-special.html"},
+            {"02-progress.html", "09-base.html", "11-official.html", "12-atlas.html", "13-paper-code.html", "14-training-special.html", "15-training-special.html", "16-new-v1-compare.html"},
         )
         versions = [
             int(m[1])
