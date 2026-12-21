@@ -1,8 +1,10 @@
 # New V3.5 · 开发机教师验证与训练交接
 
-[总计划](NEW_V2-V6.md) · [New V1 实测](NEW_V1.md) · [对比入口](teacher_v35.py) · [官方模型配置](driverender/configs/models.json)
+[云端 Agent 预处理交接](CLOUD_PREPROCESS.md) · [总计划](NEW_V2-V6.md) · [New V1 实测](NEW_V1.md) · [对比入口](teacher_v35.py) · [官方模型配置](driverender/configs/models.json)
 
 分支已包含 [New V2 第一阶段](NEW_V2.md)。本次可执行范围包括输入检查、官方单模型或多教师推理、保存视频和运行参数。V3.5 的自动打分、训练潜变量导出、V4–V5 训练器和 V6 设备验证仍是待开发项。脚本没有调用旧项目。以下命令在开发机运行，无需在 RTX 3060 上加载 14B。
+
+**输入边界**　以下命令从预制投影开始。要复现原始六路链路，先按[预处理交接](CLOUD_PREPROCESS.md)跑 A 离线投影，把含 `frames_pc/`、`masks.npz`、`camera_pose.npz` 的场景目录传给 `--inputs`。脚本不会调用 nuScenes SDK、Pi3X、GMOS-S 或 GLB 合成。流式窗口缓存不能作为此入口的输入。nuScenes test 仅用于复现和评估，教师筛选与训练另用独立验证集和训练集。
 
 ## 1. 获取代码与预检
 

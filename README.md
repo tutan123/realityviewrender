@@ -1,8 +1,8 @@
 <h1 align="center">DriveRender: Geometry-Grounded Few-Step Generative Rendering for Driving Scenes</h1>
 
-> **Vnew · 开发机交接**　[New V2–V6 研发计划](NEW_V2-V6.md) · [V3.5 教师验证与启动命令](TEACHER_V35.md) · [New V2 诊断与实测](NEW_V2.md) · [New V1 实测](NEW_V1.md)
+> **Vnew · 云端 Agent 从这里开始**　[nuScenes 原始六路与官方预处理](CLOUD_PREPROCESS.md) · [New V2–V6 研发计划](NEW_V2-V6.md) · [V3.5 教师验证与启动命令](TEACHER_V35.md) · [New V2 诊断与实测](NEW_V2.md) · [New V1 实测](NEW_V1.md)
 >
-> 在仓库根目录运行 `python teacher_v35.py` 做 CPU 预检。准备权重后加 `--execute` 运行 1.3B 两步和 14B 四步推理。训练部分是后续计划。
+> New V1 / V2 实测从现成投影开始。复现全流程请先读上方预处理交接，分别测离线 GMOS-S、流式重建和缓存回放。`python teacher_v35.py` 默认只预检已投影样例。训练仍属后续计划。
 >
 > [Upstream source](https://github.com/XUjiayi777/DriveRender/tree/1179cbdd0229e3dc89946d66f1fa25508086a627)
 >
