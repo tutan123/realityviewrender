@@ -191,6 +191,11 @@ def add_prepared_options(parser):
     parser.add_argument("--data-root", type=Path, default=Path("data/waymo_shifts"))
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument(
+        "--early-frames",
+        action="store_true",
+        help="Send each decoded causal group to the writer before the whole window is ready",
+    )
+    parser.add_argument(
         "--max-frames",
         type=int,
         default=0,
@@ -323,6 +328,7 @@ def run_cases(parser, args, cases, *, model_config=DEFAULT_MODEL_CONFIG):
                 args.sampler,
                 args.seed,
                 writer,
+                early_frames=args.early_frames,
             )
         video.replace(dest / "generated.mp4")
         print(f"Saved {dest / 'generated.mp4'}", flush=True)

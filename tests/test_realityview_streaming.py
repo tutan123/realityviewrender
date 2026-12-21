@@ -94,7 +94,7 @@ class StreamingTest(unittest.TestCase):
 
     def test_cache_ranges_exclude_padding_and_share_av2_aliases(self):
         plan = self.plan()
-        self.assertIn("argoverse2/161/", str(plan.output))
+        self.assertIn("argoverse2/161/", plan.output.as_posix())
         self.assertEqual(plan.projections[37].path.name, "000037-000038.npz")
         uuid = plan.folder.parent.name
         self.assertNotEqual(uuid, "161")

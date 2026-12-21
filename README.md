@@ -1,5 +1,9 @@
 <h1 align="center">DriveRender: Geometry-Grounded Few-Step Generative Rendering for Driving Scenes</h1>
 
+> **Independent New V1 branch** · [中文使用说明与实测](NEW_V1.md) · [Upstream source](https://github.com/XUjiayi777/DriveRender/tree/1179cbdd0229e3dc89946d66f1fa25508086a627)
+>
+> For prepared RealityView inputs, add `--early-frames` to publish each decoded group. The original delivery mode remains the default. The upstream documentation follows.
+
 <p align="center">
   <a href="https://github.com/XUjiayi777">Jiayi Xu</a><sup>1,2,*</sup>, <a href="https://scholar.google.com/citations?user=Y8AU3RkAAAAJ&amp;hl=en">Zekai Gu</a><sup>1,*</sup>, <a href="https://heiheishuang.xyz/">Yingshuang Zou</a><sup>1</sup>, <a href="https://scholar.google.com/citations?user=cRpteW4AAAAJ&amp;hl=zh-CN">Jiahao Lu</a><sup>1</sup>, <a href="https://openreview.net/profile?id=~Li_Ziang3">Li Ziang</a><sup>1</sup>, <a href="https://scholar.google.com/citations?user=NAt3vgcAAAAJ">Tianyu Liu</a><sup>1,2</sup>,<br>
   <a href="https://hpwang-whu.github.io/">Haiping Wang</a><sup>1</sup>, <a href="https://openreview.net/profile?id=~Wei_Wu37">Wei Wu</a><sup>2</sup>, <a href="https://scholar.google.com/citations?user=16iMMwwAAAAJ&amp;hl=en">Sai-Kit Yeung</a><sup>1</sup>, <a href="https://scholar.google.com/citations?user=gg51qZYAAAAJ&amp;hl=zh-CN">Maosheng Ye</a><sup>2</sup>, <a href="https://scholar.google.com/citations?user=eLh6WMAAAAAJ&amp;hl=en">Tongyi Cao</a><sup>2</sup>, <a href="https://liuyuan-pal.github.io/">Yuan Liu</a><sup>1,‡</sup>

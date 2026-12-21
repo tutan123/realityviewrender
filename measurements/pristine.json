@@ -1,0 +1,16 @@
+{
+  "frames": 37,
+  "padded_input_frames": 0,
+  "windows": 2,
+  "denoiser_calls": 4,
+  "scheduler_timesteps": [
+    1000.0,
+    833.3333129882812
+  ],
+  "reference_indices": [
+    [],
+    []
+  ],
+  "official": "1179cbdd0229e3dc89946d66f1fa25508086a627",
+  "rgb_sha256": "7385abed1c965112657136c2732af274167bcae46de2ecbf7383e2825da6c10e"
+}

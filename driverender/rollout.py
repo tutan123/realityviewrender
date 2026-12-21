@@ -79,7 +79,7 @@ def encode_references(pipe, sample, indices, height, width):
 
 
 @torch.inference_mode()
-def generate(pipe, sample, prompt, steps, sampler, seed, writer):
+def generate(pipe, sample, prompt, steps, sampler, seed, writer, *, early_frames=False):
     """Stream exactly the input frame count to the caller's video writer."""
     height, width = 480, 832
     frame_count = len(sample["point_cloud_video"])
@@ -115,6 +115,7 @@ def generate(pipe, sample, prompt, steps, sampler, seed, writer):
         writer,
         references=references,
         prefetch=True,
+        early_frames=early_frames,
         point_paths=getattr(sample["point_cloud_video"], "paths", None),
     )
     result["reference_indices"] = indices
@@ -135,6 +136,7 @@ def generate_windows(
     *,
     references=None,
     prefetch=False,
+    early_frames=False,
     point_paths=None,
 ):
     """Request each padded window on demand, keeping VAE state and history alive."""
@@ -195,15 +197,25 @@ def generate_windows(
             valid = min(p1, frame_count) - p0
             head = 3 if first else 0
             groups = (valid + head + 3) // 4
-            decoded = pipe.vae.streaming_decode(output[:, :, :groups])
+            latents = output[:, :, :groups]
+            chunks = (
+                pipe.vae.streaming_decode_chunks(latents)
+                if early_frames
+                else (pipe.vae.streaming_decode(latents),)
+            )
+            decoded_count = 0
+            for decoded in chunks:
+                count = min(decoded.shape[2], valid - decoded_count)
+                if count > 0:
+                    for frame in video_frames(decoded[:, :, :count]):
+                        writer.append_data(frame)
+                        written += 1
+                decoded_count += decoded.shape[2]
             expected = groups * 4 - head
-            if decoded.shape[2] != expected:
+            if decoded_count != expected:
                 raise RuntimeError(
-                    f"Window {index}: decoded {decoded.shape[2]} frames, expected {expected}"
+                    f"Window {index}: decoded {decoded_count} frames, expected {expected}"
                 )
-            for frame in video_frames(decoded[:, :, :valid]):
-                writer.append_data(frame)
-                written += 1
             if cache is not None and cache.latents is None:
                 cache.chunks.append(points.cpu())
             print(

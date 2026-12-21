@@ -301,13 +301,14 @@ class VideoVAE_(nn.Module):
 
     def decode_streaming(self, z, scale):
         """Decode one frame for the initial latent and four for each later latent."""
+        return torch.cat(list(self.decode_chunks(z, scale)), dim=2)
+
+    def decode_chunks(self, z, scale):
+        """Keep the original full-window post-quant convolution, publish causal groups early."""
         mean, inv_std = (s.to(z).view(1, -1, 1, 1, 1) for s in scale)
         z = z / inv_std + mean
-        frames = [
-            self._decode(self.decoder, frame, self._feat_map)
-            for frame in self.conv2(z).split(1, dim=2)
-        ]
-        return torch.cat(frames, dim=2)
+        for frame in self.conv2(z).split(1, dim=2):
+            yield self._decode(self.decoder, frame, self._feat_map)
 
     def encode_streaming(self, x, scale, include_head=False):
         """Consume an optional single head frame followed by groups of four."""
@@ -404,6 +405,9 @@ class WanVideoVAE(nn.Module):
 
     def streaming_encode(self, video, include_head=False):
         return self.model.encode_streaming(video, self.scale, include_head=include_head)
+
+    def streaming_decode_chunks(self, latents):
+        return self.model.decode_chunks(latents, self.scale)
 
     def streaming_decode(self, latents):
         return self.model.decode_streaming(latents, self.scale)
