@@ -1,0 +1,128 @@
+{
+  "dataset": "CARLA 1.0 pilot multi-camera clips",
+  "resolution": [
+    832,
+    480
+  ],
+  "fps_simulator": 10,
+  "fixed_delta_seconds": 0.1,
+  "carla": {
+    "version": "1.0",
+    "package": "CARLA_1.0.zip",
+    "sha256": "8463AD587DFE247EDB0B4AAD1EF4A69865E86129D09633D4924808ABDE87B51B",
+    "python_client": "carla-1.0-cp313-cp313-win_amd64.whl",
+    "map": "Town10HD_Opt",
+    "available_maps_after_pack": [
+      "Town10HD_Opt",
+      "EmptyMap",
+      "Town12",
+      "Town15",
+      "Town01_Opt",
+      "Town02_Opt",
+      "Town03_Opt",
+      "Town04_Opt",
+      "Town05_Opt",
+      "Town06_Opt",
+      "Town07_Opt",
+      "Mine_01",
+      "Town11",
+      "Town13",
+      "Town_C",
+      "Eixample"
+    ],
+    "additional_maps_pack": {
+      "name": "AdditionalMaps 1.0",
+      "archive": "G:\\\u4e0b\u8f7d\\AdditionalMaps_1.0.windows.complete.tar.gz",
+      "archive_size_bytes": 6843655261,
+      "inspect_compatible": true,
+      "installed_to": "G:\\CARLA_1.0\\Carla-1.0-Win64-Shipping\\CarlaUnreal\\Packs\\AdditionalMaps",
+      "maps": [
+        "Town01_Opt",
+        "Town02_Opt",
+        "Town03_Opt",
+        "Town04_Opt",
+        "Town05_Opt",
+        "Town06_Opt",
+        "Town07_Opt",
+        "Town11",
+        "Town13",
+        "Town_C",
+        "Mine_01",
+        "Eixample"
+      ],
+      "checksums_verified": 35
+    },
+    "note": "AdditionalMaps installed and server probed successfully after pilot; actual capture of a clip on another map was not re-run (past Town15 load failed with D3D12 OOM during concurrent memory pressure)."
+  },
+  "sensors": {
+    "rgb": [
+      "CAM_FRONT",
+      "CAM_FRONT_LEFT",
+      "CAM_FRONT_RIGHT",
+      "CAM_BACK_LEFT",
+      "CAM_BACK_RIGHT",
+      "CAM_BACK",
+      "TARGET_FOLLOW"
+    ],
+    "target_extra": [
+      "target_depth",
+      "target_semantic"
+    ]
+  },
+  "storage_note": "Each clip: 24 frames. rgb/<camera>/<index>.png = 7 x 24 RGB. target_depth/ + target_semantic/ = 24 preview PNG each. target_depth_raw/<index>.npy is raw RGBA bytes (480x832x4 uint8), not decoded metres. target_semantic_raw likewise raw RGBA bytes. labels: objects.json + trajectory.json; meta.json: intrinsics/extrinsics/setup.",
+  "clips": [
+    {
+      "id": "clip000_town10_clear_noon",
+      "map": "Town10HD_Opt",
+      "weather": "ClearNoon",
+      "seed": 7,
+      "frames": 24,
+      "wall_seconds": 27.01,
+      "observed_fps": 0.889,
+      "sim_time": [
+        195.7939,
+        198.0939
+      ],
+      "rgb": 168,
+      "depth_png": 24,
+      "semantic_png": 24,
+      "objects_avg": 9.0
+    },
+    {
+      "id": "clip001_town10_hardrain_noon",
+      "map": "Town10HD_Opt",
+      "weather": "HardRainNoon",
+      "seed": 17,
+      "frames": 24,
+      "wall_seconds": 26.71,
+      "observed_fps": 0.899,
+      "sim_time": [
+        202.9671,
+        205.2671
+      ],
+      "rgb": 168,
+      "depth_png": 24,
+      "semantic_png": 24,
+      "objects_avg": 9.0
+    },
+    {
+      "id": "clip002_town10_clear_sunset",
+      "map": "Town10HD_Opt",
+      "weather": "ClearSunset",
+      "seed": 27,
+      "frames": 24,
+      "wall_seconds": 28.83,
+      "observed_fps": 0.832,
+      "sim_time": [
+        210.4366,
+        212.7366
+      ],
+      "rgb": 168,
+      "depth_png": 24,
+      "semantic_png": 24,
+      "objects_avg": 9.0
+    }
+  ],
+  "files_count": 801,
+  "bytes": 550537427
+}

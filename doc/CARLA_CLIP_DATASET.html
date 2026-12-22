@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CARLA 1.0 多视角跟车真值 · 数据集采集方案与首轮 Pilot</title>
+<style>
+  :root{--bg:#0b1117;--panel:#141e29;--panel2:#101923;--line:#2a3b4d;--ink:#e8eef5;--muted:#9cafc3;--amber:#ffc266;--green:#76e3aa;--blue:#7ec2ff;--red:#ff8c85;--mono:ui-monospace,Consolas,monospace}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+  main{max-width:1180px;margin:auto;padding:36px 24px 80px}
+  a{color:var(--blue)}h1{font-size:35px;line-height:1.27;margin:8px 0 12px;letter-spacing:-.02em}h2{font-size:24px;margin:36px 0 12px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:18px;margin:22px 0 8px}
+  p{margin:9px 0}.kicker{font-size:13px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase}.meta,.small{color:var(--muted);font-size:14px}
+  .lead{font-size:18px;background:var(--panel);border-left:4px solid var(--amber);padding:14px 18px;margin:20px 0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 17px}.big{font-size:25px;color:var(--amber);font-weight:700;line-height:1.3}.card .small{font-size:13px}
+  table{border-collapse:collapse;background:var(--panel);width:100%;font-size:14px;margin:13px 0}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}tr:last-child td{border-bottom:0}
+  code{font-family:var(--mono);font-size:.92em;background:#081018;border-radius:4px;padding:1px 5px;color:#c8e5ff}pre{background:#081018;border:1px solid var(--line);border-radius:8px;padding:13px 15px;overflow:auto;font-size:13px;line-height:1.55}
+  .callout{border-left:4px solid var(--blue);background:var(--panel);padding:12px 16px;margin:15px 0}.warn{border-left-color:var(--amber)}.bad{border-left-color:var(--red)}
+  figure{margin:15px 0}figure img{max-width:100%;width:100%;border:1px solid var(--line);border-radius:8px;background:#000}figcaption{font-size:13px;color:var(--muted);margin-top:5px}
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.gallery figure{margin:0}.gallery img{width:100%;height:200px;object-fit:cover;border:1px solid var(--line);border-radius:8px}
+  .svgwrap{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto;margin:15px 0}.svgwrap svg{display:block;width:100%;min-width:760px;height:auto}
+  .tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--muted);font-size:12px;margin:2px 3px 2px 0}.ok{color:var(--green)}.warn-text{color:var(--amber)}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.toc a{text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:13px}
+  details{margin:10px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}summary{cursor:pointer;color:var(--blue)}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px}
+  @media(max-width:800px){.grid3,.grid2,.gallery{grid-template-columns:1fr}.gallery img{height:auto}h1{font-size:29px}}
+</style>
+</head>
+<body><main>
+<div class="kicker">DriveRender-NewPlan · CARLA 1.0 本机验证 · 2026-12-21</div>
+<h1>用 CARLA 采「六路车载输入 + 第七路高位跟车真值」<br><span style="font-size:21px;font-weight:500;color:var(--muted)">数据集采集方案 · RTX 3060 Pilot 已跑通 3 条 clip</span></h1>
+<p class="meta">采集器：<code>scripts/carla/collect_carla_pilot.py</code> · 数据（本地生成，不入库）：<code>output/carla_pilot/clips/</code> · 数据清单：<code>carla_pilot/manifest.json</code> · 模拟器：CARLA 1.0（Unreal Engine 5.8） · 默认地图：Town10HD_Opt</p>
+<div class="lead"><strong>结论先说：能做。</strong> 已在 RTX 3060 上实际跑出 3 条 10Hz 同步 clip（共 72 帧）：每条 24 帧，包含 <strong>6 路车载 RGB + 第7路高位后方跟车 RGB + 与第7路对齐的深度/语义图 + 逐帧 ego/相机/动态物体标签</strong>，单条约 174–177 MiB。它不是实时采集：7×832×480 RGB+深度+语义在 Low 画质下实测约 <strong>0.83–0.90 次/秒</strong>，适合离线生成训练集。</div>
+<div class="grid3">
+ <div class="card"><div class="big">3 clips / 72 帧</div><div class="small">ClearNoon · HardRainNoon · ClearSunset<br>每条 24 帧 × 10Hz 时间轴 = 2.4s 仿真时间</div></div>
+ <div class="card"><div class="big">7 RGB + 2 标注视角</div><div class="small">六路车周相机；第七路 TARGET_FOLLOW 只做监督<br>+ target depth + target semantic</div></div>
+ <div class="card"><div class="big">约 525 MiB</div><div class="small">801 个文件；深度/语义 PNG+raw、逐帧对象/轨迹 JSON、相机内外参</div></div>
+</div>
+<nav class="toc"><a href="#carla">CARLA 1.0 是什么</a><a href="#design">采集设计</a><a href="#svg">SVG 流程</a><a href="#pilot">Pilot 实跑</a><a href="#format">数据格式</a><a href="#next">扩展计划</a><a href="#limits">边界</a></nav>
+
+<h2 id="carla">1. CARLA 1.0：为什么用它采合成真值</h2>
+<p>CARLA 是开源自动驾驶仿真器，提供可编程世界、车辆/行人、交通流、天气时间、地图和丰富传感器。2026-11-17 发布的 <a href="https://carla.org/2026/11/17/release-1.0/">CARLA 1.0</a> 基于 <strong>Unreal Engine 5.8</strong>，加入 Lumen 全局光照、虚拟阴影图、硬件光追、路径追踪镜头、DLSS 4.5、NVIDIA NuRec/Cosmos 和标定相机 profile；它同时提供 Python client、场景脚本与 bundled skills。对本题最重要的是：它可以让<strong>同一仿真时刻</strong>同时返回多路相机、深度、语义、实例与世界状态，所以能造出实拍拿不到的「第七路跟车真值」。</p>
+<div class="gallery">
+ <figure><img src="carla_pilot/assets/official_town10.jpg" alt="CARLA 官方 Town10 画面"><figcaption>CARLA 1.0 官方图：Town10 城市街道。图片来自 <a href="https://carla.org/2026/11/17/release-1.0/">CARLA 1.0 发布页</a>。</figcaption></figure>
+ <figure><img src="carla_pilot/assets/official_lidar.jpg" alt="CARLA 官方 LiDAR on camera 图"><figcaption>官方图：传感器与车载相机同场景。CARLA 1.0 支持的传感器包括 RGB、depth、semantic、instance、normals、optics flow、LiDAR、雷达等。</figcaption></figure>
+ <figure><img src="carla_pilot/assets/official_rt_lens.jpg" alt="CARLA 官方 ray traced lens 图"><figcaption>官方图：CARLA 1.0 的 ray-traced lens 相机示例。本轮未用该镜头，先用普通 RGB camera。</figcaption></figure>
+</div>
+<h3>本机安装与实际版本</h3>
+<p>下载并解压到 <code>G:\CARLA_1.0\Carla-1.0-Win64-Shipping</code>。Windows 包 SHA256：<code>8463AD587DFE247EDB0B4AAD1EF4A69865E86129D09633D4924808ABDE87B51B</code>。匹配的 <code>carla-1.0-cp313-cp313-win_amd64.whl</code> 已装到项目本地 <code>.local\carla_py</code>，`import carla` 返回 client 1.0；服务器以 <code>-RenderOffScreen -quality-level=Low -nosound -carla-rpc-port=2000</code> 启动。</p>
+<p>首次 probe 得到：<strong>server 1.0 / client 1.0</strong>，默认地图 <code>Carla/Maps/Town10HD_Opt</code>，初始 <code>get_available_maps()</code> 为 <code>Town10HD_Opt, Town12, Town15, EmptyMap</code>，155 个 spawn points、25 个 vehicle blueprint、RGB/Depth/Semantic/Instance/Normals/OpticalFlow 等 camera blueprint。地图加载后世界初始已有 24 个 actor。随后下载并安装官方 <code>AdditionalMaps 1.0</code> Windows pack（12张地图，官方<code>carla_pack.py inspect</code>显示<code>Compatible: yes</code>）；重启后再次 probe，<code>get_available_maps()</code> 返回 16 项：上述4项加上 <code>Town01_Opt–Town07_Opt, Mine_01, Town11, Town13, Town_C, Eixample</code>。</p>
+
+<h2 id="design">2. 采集设计：六路输入与第七路监督严格分开</h2>
+<div class="grid2">
+ <div class="card"><h3>输入侧：六路车载相机（模型可见）</h3>
+  <p><span class="tag">CAM_FRONT</span><span class="tag">CAM_FRONT_LEFT</span><span class="tag">CAM_FRONT_RIGHT</span><span class="tag">CAM_BACK_LEFT</span><span class="tag">CAM_BACK_RIGHT</span><span class="tag">CAM_BACK</span></p>
+  <p class="small">全部 832×480 RGB，挂到 ego 上；fov 70–78°，前/后上下位置和 yaw 如表：</p>
+  <table><thead><tr><th>相机</th><th>x,y,z（车体坐标 m）</th><th>yaw°</th><th>pitch°</th><th>fov°</th></tr></thead><tbody>
+   <tr><td>CAM_FRONT</td><td>0.90, 0.00, 1.55</td><td>0</td><td>−3</td><td>70</td></tr>
+   <tr><td>CAM_FRONT_LEFT</td><td>0.45, −0.55, 1.50</td><td>−55</td><td>−5</td><td>78</td></tr>
+   <tr><td>CAM_FRONT_RIGHT</td><td>0.45, 0.55, 1.50</td><td>+55</td><td>−5</td><td>78</td></tr>
+   <tr><td>CAM_BACK_LEFT</td><td>−0.45, −0.55, 1.50</td><td>−140</td><td>−5</td><td>78</td></tr>
+   <tr><td>CAM_BACK_RIGHT</td><td>−0.45, 0.55, 1.50</td><td>+140</td><td>−5</td><td>78</td></tr>
+   <tr><td>CAM_BACK</td><td>−0.90, 0.00, 1.55</td><td>180</td><td>−3</td><td>70</td></tr>
+  </tbody></table>
+ </div>
+ <div class="card"><h3>监督侧：第七路高位后方跟车相机</h3>
+  <p><span class="tag">TARGET_FOLLOW</span><span class="tag">x=−6.50m, z=3.20m</span><span class="tag">yaw0° / pitch−12° / fov60°</span></p>
+  <p>同一 ego 上刚性挂载的虚拟目标相机，展示自车后部、车顶和前方道路，作为训练/验收时的<strong>第三人称 Ground Truth</strong>。<strong>它只进监督和评价，不进模型输入</strong>；同一 transform 另外挂 depth 与 semantic 两个相机，保证和 TARGET_FOLLOW 像素对齐。</p>
+  <p>每帧还保存：ego 姿态/速度/位移、全部车辆/行人的世界位姿、速度、3D bbox；每相机的外参相对矩阵 4x4、内参 3x3、每帧相机世界位姿；仿真时间/帧号/seed/weather/map；模型配置和脚本版本由 manifest 记录。</p>
+ </div>
+</div>
+
+<div class="svgwrap" aria-label="六路输入与第七路跟车真值俯视示意">
+<svg viewBox="0 0 1160 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CARLA ego 传感器布局示意图">
+ <defs>
+  <linearGradient id="g-road" x1="0" x2="1"><stop stop-color="#182531"/><stop offset="1" stop-color="#1e3040"/></linearGradient>
+  <marker id="a-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7ec2ff"/></marker>
+ </defs>
+ <rect width="1160" height="650" rx="14" fill="#0f1822"/>
+ <text x="24" y="34" fill="#e8eef5" font-size="21" font-weight="700">同名一帧：6 路车周输入 + 第 7 路高位跟车监督（CARLA 1.0，10Hz 同步）</text>
+ <!-- road -->
+ <rect x="370" y="66" width="420" height="530" rx="12" fill="url(#g-road)" stroke="#33495e"/>
+ <line x1="580" y1="80" x2="580" y2="585" stroke="#e8b34e" stroke-width="3" stroke-dasharray="20 16" opacity=".7"/>
+ <line x1="392" y1="66" x2="392" y2="596" stroke="#536679" stroke-width="3" opacity=".6"/>
+ <line x1="768" y1="66" x2="768" y2="596" stroke="#536679" stroke-width="3" opacity=".6"/>
+ <text x="394" y="92" fill="#7591a8" font-size="12">Town10HD_Opt · fixed_delta_seconds=0.1</text>
+ <!-- traffic cars -->
+ <rect x="485" y="120" width="58" height="31" rx="9" fill="#73859a"/><text x="478" y="113" fill="#9cafc3" font-size="12">NPC traffic</text>
+ <rect x="655" y="190" width="54" height="28" rx="8" fill="#c39571"/>
+ <rect x="432" y="470" width="56" height="28" rx="8" fill="#657e7b"/>
+ <rect x="700" y="525" width="48" height="25" rx="8" fill="#9b6d7e"/>
+ <!-- ego -->
+ <rect x="525" y="292" width="110" height="82" rx="20" fill="#0a0e13" stroke="#ffc266" stroke-width="2"/>
+ <path d="M552 298 L612 298 L624 320 L540 320 Z" fill="#263445" opacity=".95"/>
+ <text x="580" y="343" fill="#ffc266" font-size="19" text-anchor="middle" font-weight="700">EGO</text>
+ <text x="580" y="361" fill="#9cafc3" font-size="11" text-anchor="middle">vehicle.lincoln.mkz · autopilot</text>
+ <!-- six cams -->
+ <g font-size="13" fill="#e8eef5">
+  <circle cx="576" cy="270" r="7" fill="#76e3aa"/><text x="588" y="252">CAM_FRONT</text>
+  <circle cx="503" cy="276" r="7" fill="#76e3aa"/><text x="365" y="264" text-anchor="end">CAM_FRONT_LEFT</text>
+  <circle cx="649" cy="276" r="7" fill="#76e3aa"/><text x="664" y="264">CAM_FRONT_RIGHT</text>
+  <circle cx="500" cy="394" r="7" fill="#76e3aa"/><text x="360" y="400" text-anchor="end">CAM_BACK_LEFT</text>
+  <circle cx="660" cy="394" r="7" fill="#76e3aa"/><text x="676" y="400">CAM_BACK_RIGHT</text>
+  <circle cx="580" cy="423" r="7" fill="#76e3aa"/><text x="590" y="432">CAM_BACK</text>
+ </g>
+ <text x="372" y="306" fill="#76e3aa" font-size="14">六路 RGB 832×480</text>
+ <text x="372" y="326" fill="#9cafc3" font-size="12">模型输入只有这 6 路</text>
+ <!-- target -->
+ <polygon points="580,548 885,455 885,635" fill="#7ec2ff" opacity=".13"/>
+ <line x1="580" y1="536" x2="580" y2="451" stroke="#7ec2ff" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#a-arrow)"/>
+ <rect x="530" y="538" width="105" height="44" rx="9" fill="#132f47" stroke="#7ec2ff" stroke-width="2"/>
+ <text x="580" y="558" fill="#7ec2ff" font-size="14" text-anchor="middle" font-weight="700">TARGET_FOLLOW</text>
+ <text x="580" y="575" fill="#9cafc3" font-size="11" text-anchor="middle">第 7 路 · 仅监督</text>
+ <text x="24" y="520" fill="#9cafc3" font-size="14">监督侧还保存：</text>
+ <text x="24" y="544" fill="#e8eef5" font-size="14">· 与目标相机逐像素对齐的 depth</text>
+ <text x="24" y="565" fill="#e8eef5" font-size="14">· semantic segmentation</text>
+ <text x="24" y="586" fill="#e8eef5" font-size="14">· 3D 框 / 速度 / ego 轨迹</text>
+ <text x="1010" y="96" fill="#ffc266" font-size="14">同一 CARLA world.tick()</text>
+ <text x="1010" y="117" fill="#9cafc3" font-size="13">同一 frame id、同一时刻</text>
+ <text x="1010" y="138" fill="#9cafc3" font-size="13">、同一物理世界</text>
+ <text x="1010" y="205" fill="#9cafc3" font-size="13">不是实拍重投影伪标签，</text>
+ <text x="1010" y="225" fill="#9cafc3" font-size="13">而是仿真场景内的</text>
+ <text x="1010" y="245" fill="#e8eef5" font-size="14">配对第三人称真值。</text>
+ <text x="1010" y="330" fill="#9cafc3" font-size="13">CARLA 1.0</text>
+ <text x="1010" y="351" fill="#9cafc3" font-size="13">Unreal Engine 5.8</text>
+ <text x="1010" y="372" fill="#9cafc3" font-size="13">RTX 3060 12GB</text>
+ <text x="1010" y="393" fill="#9cafc3" font-size="13">832×480 · 10Hz sim clock</text>
+</svg>
+</div>
+<p class="small">示意为俯视图，非等比；相机真实挂载位置见上方参数表。七路相机都在同一 ego 上，随车运动；目标相机不参与生成输入。</p>
+
+<h2 id="svg">3. 采集 pipeline（SVG 流程图）</h2>
+<div class="svgwrap" aria-label="CARLA 采集 pipeline 流程图">
+<svg viewBox="0 0 1160 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从场景到监督数据的处理流程">
+ <defs><marker id="f-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc266"/></marker></defs>
+ <rect width="1160" height="310" rx="14" fill="#0f1822"/>
+ <g font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <g><rect x="20" y="78" width="180" height="128" rx="12" fill="#162737" stroke="#37617f"/><text x="110" y="106" fill="#ffc266" font-size="15" text-anchor="middle" font-weight="700">① 场景</text><text x="110" y="132" fill="#e8eef5" font-size="13" text-anchor="middle">Town / 天气 / 时间</text><text x="110" y="153" fill="#9cafc3" font-size="12" text-anchor="middle">交通流量 · 随机种子</text><text x="110" y="174" fill="#9cafc3" font-size="12" text-anchor="middle">ego autopilot / 连续路线</text></g>
+  <line x1="200" y1="141" x2="232" y2="141" stroke="#ffc266" stroke-width="3" marker-end="url(#f-arrow)"/>
+  <g><rect x="238" y="78" width="192" height="128" rx="12" fill="#162737" stroke="#37617f"/><text x="334" y="106" fill="#ffc266" font-size="15" text-anchor="middle" font-weight="700">② 同步时钟</text><text x="334" y="132" fill="#e8eef5" font-size="13" text-anchor="middle">world.tick() @10Hz</text><text x="334" y="153" fill="#9cafc3" font-size="12" text-anchor="middle">synchronous mode</text><text x="334" y="174" fill="#9cafc3" font-size="12" text-anchor="middle">每个 tick 等全部传感器</text></g>
+  <line x1="430" y1="141" x2="466" y2="141" stroke="#ffc266" stroke-width="3" marker-end="url(#f-arrow)"/>
+  <g><rect x="472" y="52" width="212" height="178" rx="12" fill="#162737" stroke="#37617f"/><text x="578" y="81" fill="#ffc266" font-size="15" text-anchor="middle" font-weight="700">③ 同一帧传感器</text><text x="578" y="108" fill="#76e3aa" font-size="13" text-anchor="middle">6× 车载 RGB（输入）</text><text x="578" y="129" fill="#7ec2ff" font-size="13" text-anchor="middle">TARGET_FOLLOW RGB（监督）</text><text x="578" y="151" fill="#e8eef5" font-size="13" text-anchor="middle">target depth · semantic</text><text x="578" y="172" fill="#9cafc3" font-size="12" text-anchor="middle">832×480 · 同 frame id</text><text x="578" y="192" fill="#9cafc3" font-size="12" text-anchor="middle">传感器回调逐帧收齐</text></g>
+  <line x1="684" y1="141" x2="720" y2="141" stroke="#ffc266" stroke-width="3" marker-end="url(#f-arrow)"/>
+  <g><rect x="726" y="78" width="192" height="128" rx="12" fill="#162737" stroke="#37617f"/><text x="822" y="106" fill="#ffc266" font-size="15" text-anchor="middle" font-weight="700">④ 逐帧世界状态</text><text x="822" y="132" fill="#e8eef5" font-size="13" text-anchor="middle">ego pose / velocity</text><text x="822" y="153" fill="#e8eef5" font-size="13" text-anchor="middle">全部车辆/行人 3D 框</text><text x="822" y="174" fill="#9cafc3" font-size="12" text-anchor="middle">相机内外参 · sim time</text></g>
+  <line x1="918" y1="141" x2="954" y2="141" stroke="#ffc266" stroke-width="3" marker-end="url(#f-arrow)"/>
+  <g><rect x="960" y="60" width="178" height="164" rx="12" fill="#162737" stroke="#37617f"/><text x="1049" y="88" fill="#ffc266" font-size="15" text-anchor="middle" font-weight="700">⑤ 数据集</text><text x="1049" y="114" fill="#e8eef5" font-size="13" text-anchor="middle">clips/…/</text><text x="1049" y="136" fill="#9cafc3" font-size="12" text-anchor="middle">RGB PNG · depth PNG</text><text x="1049" y="156" fill="#9cafc3" font-size="12" text-anchor="middle">semantic PNG · raw npy</text><text x="1049" y="176" fill="#9cafc3" font-size="12" text-anchor="middle">objects.json</text><text x="1049" y="196" fill="#9cafc3" font-size="12" text-anchor="middle">trajectory.json · meta</text></g>
+  <text x="580" y="276" fill="#9cafc3" font-size="13" text-anchor="middle">下一层消费：六路 RGB/已知标定 → 条件生成模型；TARGET_FOLLOW / 目标深度 / 3D 框 → 训练损失与评估。目标视角不进入推理输入。</text>
+ </g>
+</svg>
+</div>
+
+<h2 id="pilot">4. 已跑通的实际 Pilot</h2>
+<p>先用 2 帧 smoke 验证同步、文件类型和 target 视角，再用 24 帧/条正式采集 3 条。每条记录 18 个 warmup tick（不保存）后，再按固定 10Hz 仿真步进写 24 帧。</p>
+<table>
+ <thead><tr><th>clip</th><th>天气</th><th>帧</th><th>仿真时间</th><th>实际写盘耗时</th><th>观测速度</th><th>对象数/帧</th><th>自车位移</th></tr></thead>
+ <tbody>
+  <tr><td>clip000_town10_clear_noon</td><td>ClearNoon</td><td>24</td><td>2.30 s</td><td>27.0 s</td><td>0.889/s</td><td>9.0</td><td>14.0 m</td></tr>
+  <tr><td>clip001_town10_hardrain_noon</td><td>HardRainNoon</td><td>24</td><td>2.30 s</td><td>26.7 s</td><td>0.899/s</td><td>9.0</td><td>12.3 m</td></tr>
+  <tr><td>clip002_town10_clear_sunset</td><td>ClearSunset</td><td>24</td><td>2.30 s</td><td>28.8 s</td><td>0.832/s</td><td>9.0</td><td>10.0 m</td></tr>
+ </tbody>
+</table>
+<p class="small">观测速度 = 写入帧数 / wall time（不含 warmup、含传感器回传和 PNG 写盘）；不是显示 FPS，也不是训练 FPS。仿真时钟固定 Δt=0.1s，所以 24 帧覆盖 2.3s 仿真时间。自车由 TrafficManager autopilot 驱动，机动车道交通约8辆外加 ego，平均可见车辆/行人对象9.0个（objects.json每帧持有全部动态 actor）。</p>
+
+<figure><img src="carla_pilot/target_sequence_contact.jpg" alt="三条 CARLA clip 的目标跟车视角时序"><figcaption><strong>实际跑出的 TARGET_FOLLOW（第7路监督视角）</strong>：三行分别是 ClearNoon / HardRainNoon / ClearSunset，列是帧 0、5、11、17、23。可见同一 ego 与前方道路在连续移动；雨天的路面反光、阴天/落日光照有明显差异。这里每张图都是 CARLA 仿真实拍，不是示意图。</figcaption></figure>
+
+<h3>六路输入、第七路目标、深度、语义（真实首帧）</h3>
+<figure><img src="carla_pilot/contact_clip000_town10_clear_noon.jpg" alt="clip000 六路相机目标深度语义"><figcaption>clip000 / ClearNoon：上两行是6路输入和 TARGET_FOLLOW；最下左是 target semantic（CityScapesPalette），上一行最右是 target depth（灰色）。6路输入可见自车车身局部进入后视/侧后视边缘，这是实际挂载的结果。</figcaption></figure>
+<div class="grid2">
+ <figure><img src="carla_pilot/contact_clip001_town10_hardrain_noon.jpg" alt="clip001 雨天"><figcaption>clip001 / HardRainNoon：同一采集设置下的雨天 clip。</figcaption></figure>
+ <figure><img src="carla_pilot/contact_clip002_town10_clear_sunset.jpg" alt="clip002 落日"><figcaption>clip002 / ClearSunset：同一采集设置下的低角度日照 clip。</figcaption></figure>
+</div>
+
+<h2 id="format">5. 落盘格式与读取</h2>
+<pre>output/carla_pilot/
+  collect_carla.py                  # 采集器
+  manifest.json                     # 三条 clip 的清单/大小/传感器/统计
+  clips/
+    clip000_town10_clear_noon/
+      meta.json                     # map/weather/seed/分辨率/相机内外参/每相机local_transform
+      rgb/CAM_FRONT/0000.png ...    # 7个视角各24帧 832x480
+      rgb/CAM_FRONT_LEFT/...
+      rgb/CAM_FRONT_RIGHT/...
+      rgb/CAM_BACK_LEFT/...
+      rgb/CAM_BACK_RIGHT/...
+      rgb/CAM_BACK/...
+      rgb/TARGET_FOLLOW/...         # 第7路监督视角，非模型输入
+      target_depth/0000.png ...     # 24 张官方 Depth 转换 PNG
+      target_depth_raw/0000.npy ... # 480x832x4 uint8 raw RGB(A) bytes
+      target_semantic/0000.png ...  # 24 张 CityScapesPalette PNG
+      target_semantic_raw/0000.npy  # raw RGBA bytes
+      objects.json                  # 24帧：ego/相机世界pose、所有车辆行人3D框、速度
+      trajectory.json
+    clip001_town10_hardrain_noon/
+    clip002_town10_clear_sunset/</pre>
+<p>相机内参按理想针孔模型保存为 3×3（主点 W/2,H/2，focal=W/(2 tan(fov/2))）；每相机 local_transform 是 ego 坐标系下 4×4 位姿矩阵，另存 launch_world_pose。每帧 objects.json 中还保存相机世界 pose，方便核对坐标约定。`target_depth_raw` 是传感器原始 BGRA uint8，**不是已经解码成米的 float32**；`target_depth` PNG 是官方 ColorConverter 的可视化输出。`target_semantic_raw` 同理是 raw bytes，PNG 是 CityScapesPalette 可视化。pilot 阶段不能把这些 raw 直接当 metric depth / class-id 使用，进入训练前需补解码与校验。</p>
+<details><summary>重跑命令行（实际用过的路径）</summary><pre>$py = 'F:\anaconda\envs\echoavatar\python.exe'
+$env:PYTHONPATH = 'F:\AgenticRobot\DriveRender-NewPlan\.local\carla_py'
+&amp; $py -X utf8 'F:\AgenticRobot\DriveRender-NewPlan\output\carla_pilot\collect_carla.py' `
+  --clip clip000_town10_clear_noon --weather ClearNoon --frames 24 `
+  --traffic 8 --seed 7
+# 另两条把 weather / clip / seed 换成 HardRainNoon/17 和 ClearSunset/27</pre>
+<p class="small">服务器命令（CARLA 包根目录）：<code>.\CarlaUnreal.exe -RenderOffScreen -quality-level=Low -nosound -carla-rpc-port=2000</code>。脚本使用 CARLA synchronous mode、TrafficManager port 8000；每帧等待全部9个传感器后再读取/保存，防止跨帧混用。跑完每条恢复 world settings、销毁该条 actors。</p></details>
+
+<h2 id="next">6. 从3条 Pilot 扩成可用数据集的计划</h2>
+<table>
+ <thead><tr><th>层级</th><th>目标</th><th>规格</th><th>为什么要加</th></tr></thead>
+ <tbody>
+  <tr><td>Pilot（已做）</td><td>确认链路与数据可读</td><td>Town10HD_Opt；ClearNoon/HardRainNoon/ClearSunset；3×24帧；8辆交通</td><td>证明7路RGB、depth、semantic、对象标注、内外参都能同帧落盘</td></tr>
+  <tr><td>种子集</td><td>可训练/可验证的小数据集</td><td>建议 30–60 clips；Town10/Town12/Town15；day/rain/sunset/night；每条 48–96 帧；不同 seed/路线/交通密度</td><td>按路线+地图+天气拆分 train/val；避免同一路线连续帧泄漏</td></tr>
+  <tr><td>完整版</td><td>覆盖长尾与稳定性</td><td>不同摄像头安装偏差、传感器噪声、雨雾夜间、行人/骑行者/大车；60s连续序列；场景脚本</td><td>3D真值≠泛化；要防固定地图/固定交通分布过拟合</td></tr>
+ </tbody>
+</table>
+<p>按本次实测，1条24帧clip≈174–177MiB（≈7.2MiB/帧/7视角+标注）。因此100条24帧约17–18GiB；1000条约175GiB。若把每条加到96帧，存储和采集时间按帧数线性增加；RTX3060上当前配置约0.85帧/秒，1000帧≈20分钟纯采集（未含地图切换/warmup）。这不是大规模集群成本，但生成完整数据集前要先锁定场景分布与切分。</p>
+<p><strong>训练用途：</strong>六路 RGB + 相机内外参 + ego 位姿/历史作为输入；模型输出与 TARGET_FOLLOW RGB 做像素/感知损失。深度、semantic、3D框可作为辅助监督或评测指标。目标相机永远不作为推理输入。对实拍真值的泛化，还应在独立真实路线上做最终验收。</p>
+
+<h2 id="limits">7. 已验证边界与尚未完成</h2>
+<ul>
+  <li><strong>只采到1个地图：</strong>3条clip全部是 <code>Town10HD_Opt</code>。尝试用 <code>client.load_world('Town15')</code> 切换时RPC 180s超时；崩溃上下文显示 <code>OutOfMemory / D3D12RHI</code>，当时本机另有占用约11GB commit、9.7GB显存的 <code>japan_v3</code> 任务。它结束后，安装 AdditionalMaps 并重启，probe 确认16张地图可见；但“多地图实际采一条”尚未再验证。</li>
+  <li><strong>current pilot 不含 LiDAR、instance segmentation、normals、optical flow：</strong>本机采集器只抓了7路RGB + target depth/semantic + 对象JSON。它们可作为下一轮扩展，不能把计划中的能力写成已采到。</li>
+  <li><strong>深度/语义 raw 未转成训练标签：</strong>raw bytes与可视化PNG已落盘，但还没有解码成米制深度或class-id，也没有量化校验；请把它们当“可进一步处理的原始数据”。</li>
+  <li><strong>不是实时采集：</strong>仿真时钟是10Hz，但在RTX3060、9个传感器、832×480、Low画质下，实际写盘约0.83–0.90帧/秒；一条2.4s clip用约27–29s。用它做离线数据可以，不能宣称实时。</li>
+  <li><strong>目标相机是刚性挂载的虚拟后上方视角：</strong>便于产生同场景真值；不是实拍高位跟车，不代表真实世界的传感器噪声/遮挡。车辆设定、相机高度/FOV仍是pilot值，可再工程化。</li>
+  <li><strong>没有训练结果：</strong>目前只证明“能采到有真值的数据”，还没把新数据喂给模型，也没有验证它提升实拍跟车视频画质。</li>
+  <li><strong>下载/资源：</strong>CARLA 1.0包解压15.84GB。原线程里的 <code>AdditionalMaps_1.0.tar(1).gz</code> 来源是 Linux 包，不能当 Windows 地图；已另下并拼接校验正确的 Windows 包（6,843,655,261 bytes），用官方 <code>Tools\carla_pack.py install</code> 安装到<code>CarlaUnreal\Packs\AdditionalMaps</code>，35个文件 checksum 全部通过，重启后出现16张可用地图。</li>
+ </ul>
+<div class="callout warn"><strong>先别把“能造真值”当作“真值有用”。</strong>下一步最重要的不是马上采1万条，而是：①把depth/semantic raw解码并抽检对齐；②在Town12/Town15各采少量验证多地图；③固定 train/val 的路线/地图/天气切分；④先用几十条种子集做一个小训练/验收，确认它能改善旁车、地标和跨窗稳定性，再扩大。</div>
+<footer>实际产物：<code>output/carla_pilot/</code> · <a href="carla_pilot/manifest.json">manifest.json</a> · <code>output/carla_pilot/clips/</code>（本地生成，未入库） · 采集器 <a href="../scripts/carla/collect_carla_pilot.py">collect_carla.py</a> · CARLA 1.0 官方页面：<a href="https://carla.org/2026/11/17/release-1.0/">carla.org release-1.0</a> · 官方文档：<a href="https://carla-ue5.readthedocs.io">carla-ue5.readthedocs.io</a>。本文所有“实际图”均来自本次本机采集或上述官方页面。完整 525MiB 原始 clip 留在本地 <code>output/carla_pilot/clips/</code>，不进入 Git；仓库保存方案 HTML、预览图、manifest 与采集脚本。</footer>
+</main></body></html>

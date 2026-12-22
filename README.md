@@ -2,7 +2,7 @@
 
 > **Vnew · 云端 Agent 从这里开始**　[nuScenes 原始六路与官方预处理](CLOUD_PREPROCESS.md) · [New V2–V6 研发计划](NEW_V2-V6.md) · [V3.5 教师验证与启动命令](TEACHER_V35.md) · [New V2 诊断与实测](NEW_V2.md) · [New V1 实测](NEW_V1.md)
 >
-> [New V3 本机实验时间线](doc/NEW_V3_LOG.md) · [Japan 六路复现与评估命令](doc/NEW_V3_RUN.md)
+> [New V3 本机实验时间线](doc/NEW_V3_LOG.md) · [Japan 六路复现与评估命令](doc/NEW_V3_RUN.md) · [CARLA 合成多视角采集方案与3条clip实测](doc/CARLA_CLIP_DATASET.md)
 >
 > New V1 / V2 实测从现成投影开始。复现全流程请先读上方预处理交接，分别测离线 GMOS-S、流式重建和缓存回放。`python teacher_v35.py` 默认只预检已投影样例。训练仍属后续计划。
 >
