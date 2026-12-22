@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从 0.53 FPS 到 10 FPS · DriveRender 少步/一步视频扩散调研</title>
+<style>
+:root{
+  --bg:#f2eee5; --paper:#fffdf8; --ink:#19252b; --muted:#5e7078;
+  --line:#d8d0c2; --line2:#ebe5da; --teal:#0c756b; --teal2:#0a5c55;
+  --orange:#b94f2f; --gold:#dfad58; --navy:#102f3b; --blue:#315f8c;
+  --soft:#ece3d4; --good:#e6f3ef; --warn:#fff1df;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--orange)}
+strong{font-weight:700}
+code{font: .9em/1.5 "Cascadia Code",Consolas,"SFMono-Regular",monospace;background:#eee8dc;border-radius:4px;padding:2px 5px}
+sup.cite a{font:600 11px/1 Consolas,monospace;color:var(--orange);text-decoration:none;margin-left:2px}
+#progress{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));z-index:50}
+/* hero */
+.hero{background:
+  radial-gradient(circle at 90% 12%,#255e63 0,transparent 34%),
+  radial-gradient(circle at 8% 100%,#284b57 0,transparent 30%),
+  linear-gradient(135deg,#0d242e,#123a43 68%,#0f2a32);color:#f6f0e3;padding:56px 4.5% 46px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,transparent,#000 65%,#000)}
+.hero-inner{max-width:1370px;margin:auto;position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.72fr);gap:46px;align-items:end}
+.eyebrow,.kicker{font:700 12px/1.5 Consolas,"Cascadia Code",monospace;letter-spacing:.14em;text-transform:uppercase;color:#90d8ca}
+.hero h1{font-family:"Iowan Old Style","Palatino Linotype","Noto Serif SC","Songti SC",serif;font-size:clamp(46px,6.3vw,84px);line-height:1.05;letter-spacing:-.02em;margin:15px 0 18px;font-weight:700}
+.hero h1 em{font-style:normal;color:#e7bd69;white-space:nowrap}
+.hero .lede{font-size:clamp(19px,2vw,27px);line-height:1.5;margin:0 0 12px;color:#fff7e8}
+.hero .sub{color:#afc8ca;max-width:720px;margin:0;font-size:15px}
+.hero .meta{margin-top:25px;display:flex;gap:9px 20px;flex-wrap:wrap;color:#c0d5d2;font-size:13px}
+.hero .meta b{color:#f3cd81;font-weight:600}
+.verdict{background:#f7f0e3;color:#16282e;border-radius:6px;padding:23px 25px 22px;box-shadow:12px 12px 0 rgba(0,0,0,.16);border-top:4px solid var(--gold)}
+.verdict .kicker{color:var(--orange);margin-bottom:4px}
+.verdict h2{font:700 22px/1.35 "Noto Serif SC","Songti SC",serif;margin:0 0 10px}
+.verdict p{margin:0 0 10px;font-size:14.5px;line-height:1.7}
+.verdict .path{font-size:13px;border-top:1px solid #dbd0bd;padding-top:11px;margin:0;color:#445a62}
+.statline{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#d1c7b7;border:1px solid #d1c7b7;margin-top:26px;position:relative;z-index:1;border-radius:4px;overflow:hidden}
+.statline div{background:#fffaf0;padding:14px 16px}
+.statline b{display:block;font:700 30px/1.1 "Iowan Old Style","Palatino Linotype",serif;color:var(--navy);letter-spacing:-.02em}
+.statline span{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:4px}
+/* layout */
+.wrap{max-width:1420px;margin:0 auto;padding:34px 4.5% 70px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:47px}
+.toc{position:sticky;top:22px;align-self:start;max-height:calc(100vh - 44px);overflow:auto;border-top:3px solid var(--navy);padding-top:14px}
+.toc .th{font:700 11px/1.5 Consolas,monospace;letter-spacing:.14em;color:var(--orange);margin-bottom:7px}
+.toc a{display:block;padding:5px 0 5px 11px;border-left:2px solid transparent;color:#50656d;text-decoration:none;font-size:13px;line-height:1.45}
+.toc a:hover,.toc a.on{color:var(--teal);border-left-color:var(--teal);background:#e8eee8}
+.toc .small{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+main{min-width:0}
+section{margin-bottom:48px}
+h2{font:700 clamp(28px,3vw,39px)/1.25 "Iowan Old Style","Palatino Linotype","Noto Serif SC","Songti SC",serif;letter-spacing:-.01em;margin:0 0 15px;color:var(--navy)}
+h3{font:700 21px/1.45 "Noto Serif SC","Songti SC",serif;margin:26px 0 9px;color:var(--navy)}
+h4{font-size:16px;margin:15px 0 5px;color:var(--navy)}
+p{margin:0 0 12px}
+.num{display:inline-block;color:var(--orange);font:700 12px/1.4 Consolas,monospace;letter-spacing:.08em;margin-bottom:2px}
+.lead{font-size:18px;line-height:1.7;color:#2d424c}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:13px}.tiny{font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px 20px;box-shadow:0 2px 0 rgba(57,46,30,.03)}
+.card h4{margin-top:0}
+.card p:last-child{margin-bottom:0}
+.card .tag{display:inline-block;font:700 10px/1.5 Consolas,monospace;letter-spacing:.08em;padding:1px 7px;border-radius:3px;background:#e5efec;color:var(--teal);margin-bottom:7px}
+.card.warm{background:#fff9ef;border-color:#e4c79f}
+.card.warm .tag{background:#f6e3ca;color:#95501e}
+.card.dark{background:var(--navy);color:#dce7e6;border-color:var(--navy)}
+.card.dark h4{color:#fff2da}.card.dark .tag{background:#285a60;color:#b1ebe0}
+.card.dark a{color:#98dace}
+.keybox{background:var(--navy);color:#eef7f4;border-radius:6px;padding:21px 24px;margin:18px 0}
+.keybox h3,.keybox h4{color:#f5d798;margin-top:0}
+.keybox a{color:#a3e6d8}
+.keybox p:last-child{margin-bottom:0}
+.callout{border-left:4px solid var(--orange);background:#fff4e4;padding:13px 18px;margin:16px 0;border-radius:0 4px 4px 0}
+.callout.teal{border-color:var(--teal);background:#eaf4f0}
+.callout b{color:#6e321b}.callout.teal b{color:#07574f}
+.eq{font:500 17px/1.65 "Cambria Math","STIX Two Math","Cascadia Code",Consolas,serif;text-align:center;background:#102933;color:#eef3e9;padding:17px 22px;border-radius:5px;margin:14px 0;overflow:auto;white-space:nowrap}
+.eq small{color:#a9cdca}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;margin:13px 0 16px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6;min-width:680px}
+th{font-weight:700;text-align:left;background:#e9f0eb;color:#23444d;padding:10px 13px;border-bottom:1px solid #c8d7d2;white-space:nowrap}
+td{padding:9px 13px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.pos{color:var(--teal);font-weight:650}
+td.neg{color:var(--orange);font-weight:650}
+.tablewrap caption{caption-side:top;text-align:left;padding:10px 13px 0;font-size:12px;color:var(--muted)}
+figure{margin:18px 0}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+.barrow{display:grid;grid-template-columns:150px 1fr 95px;gap:11px;align-items:center;margin:7px 0;font-size:13px}
+.barrow .track{height:19px;background:#e6ded1;border-radius:2px;overflow:hidden}
+.barrow .fill{height:100%;background:linear-gradient(90deg,var(--teal),#65aa9e)}
+.barrow .fill.old{background:linear-gradient(90deg,#a99b85,#c7b89f)}
+.barrow .fill.warn{background:var(--orange)}
+.barrow .val{font:700 12px/1.4 Consolas,monospace;text-align:right;white-space:nowrap}
+.summarygrid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:16px 0 22px}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;vertical-align:middle}
+.b-local{background:#d9ede7;color:#075b52}.b-paper{background:#e8e2f3;color:#564287}.b-est{background:#f9e4c7;color:#8b501d}
+/* architecture diagram */
+.arch{display:grid;grid-template-columns:1.05fr .72fr 1.05fr;gap:12px;align-items:stretch;margin:18px 0}
+.arch .node{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 15px}
+.arch .node .t{font:700 12px/1.4 Consolas,monospace;color:var(--orange);letter-spacing:.06em;margin-bottom:5px}
+.arch .node b{display:block;font-size:16px;line-height:1.35;color:var(--navy)}
+.arch .node small{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:4px}
+.arch .inputs{background:#eef4f2;border-style:dashed}
+.arch .enc{background:#102f3b;color:#e5f4ee;border-color:#102f3b}
+.arch .enc b{color:#ffe2a7}.arch .enc small{color:#b6d8d4}
+.arch .den{background:#fff5e7;border-color:#e4c79f}
+.arch .decode{background:#eae7f0;border-color:#c7c0d9}
+.arch .arrow{display:none}
+.archmid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:11px 0}
+.archmid .node{background:#e7eee9;border:1px solid var(--line);border-radius:6px;padding:14px 15px}
+.archmid .node .t{font:700 12px/1.4 Consolas,monospace;color:var(--orange);letter-spacing:.06em;margin-bottom:5px}
+.archmid .node b{display:block;color:var(--navy);line-height:1.4;margin-bottom:4px}
+.archmid .node small{display:block;font-size:12px;color:var(--muted);line-height:1.6}
+.smallpill{display:inline-block;padding:2px 7px;border-radius:10px;background:#dfeae5;font:600 11px/1.6 Consolas,monospace;color:#1c5b55;margin:2px 3px 0 0}
+.trainsteps{counter-reset:step;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.trainsteps .step{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--teal);padding:13px 14px;position:relative}
+.trainsteps .step:before{counter-increment:step;content:counter(step);display:inline-flex;width:23px;height:23px;border-radius:50%;background:var(--navy);color:#fff;font:700 12px/23px Consolas,monospace;justify-content:center;margin-bottom:6px}
+.trainsteps b{display:block;color:var(--navy);font-size:14px;line-height:1.4;margin-bottom:4px}
+.trainsteps small{display:block;font-size:12px;color:var(--muted);line-height:1.6}
+details{border:1px solid var(--line);border-radius:5px;padding:10px 14px;margin:13px 0;background:#faf7f0}
+summary{cursor:pointer;color:var(--teal);font-weight:650}
+details[open] summary{margin-bottom:8px}
+ul,ol{padding-left:1.3em;margin:7px 0 14px}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+footer.foot{border-top:2px solid var(--navy);padding-top:17px;color:var(--muted);font-size:12.5px}
+.refs{font-size:13px;line-height:1.65;columns:1;margin:0;padding-left:1.45em}
+.refs li{margin:0 0 8px;break-inside:avoid}
+.refs a{word-break:break-all}
+.toplink{position:fixed;right:22px;bottom:22px;width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff!important;text-align:center;line-height:38px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.22);z-index:30;font-size:18px}
+@media(max-width:1040px){
+  .wrap{grid-template-columns:1fr;gap:15px}
+  .toc{position:static;max-height:none;columns:2;column-gap:26px;border-bottom:1px solid var(--line);padding-bottom:9px}
+  .toc .th,.toc .small{display:none}
+  .hero-inner{grid-template-columns:1fr;gap:27px}
+  .statline{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+  .wrap{padding:23px 4% 55px}
+  .grid2,.grid3,.summarygrid,.archmid{grid-template-columns:1fr}
+  .arch{grid-template-columns:1fr}
+  .trainsteps{grid-template-columns:1fr 1fr}
+  .hero{padding:35px 5% 29px}
+  .hero h1{font-size:48px}
+  .barrow{grid-template-columns:105px 1fr 80px}
+  .toplink{display:none}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .hero{background:#102f3b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{display:block;max-width:none;padding:20px 0}
+  .toc,.toplink,#progress{display:none}
+  section{break-inside:avoid;margin-bottom:24px}
+  .tablewrap{overflow:visible} table{min-width:0;font-size:9pt}
+  a{color:inherit;text-decoration:none}
+  .keybox,.card,.callout,.eq,.trainsteps .step{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">DriveRender · Research Note · 2026-12-22</div>
+      <h1>从 0.53 FPS<br><em>到 10 FPS</em></h1>
+      <p class="lede">少步 / 一步视频扩散与消费级实时生成架构调研</p>
+      <p class="sub">MeanFlow · AnyFlow 2.0 · Waypoint-2 / SCD · FLiTo · FlashRender · Self-Forcing · OneFixer<br>结合 DriveRender 的六路几何条件、1.3B 两步基线、RTX 3060 12 GB 预算</p>
+      <div class="meta"><span><b>证据</b> 论文原文 + 本机实测</span><span><b>范围</b> 截至 2026-12-22 的公开资料</span><span><b>性质</b> 调研与架构提案，不含新模型实跑</span></div>
+    </div>
+    <aside class="verdict">
+      <div class="kicker">One-page verdict</div>
+      <h2>先把条件计算<br>从每个去噪步里拿出去</h2>
+      <p>一步蒸馏应该做，但它不是第一杠杆。当前 1.3B 两步、832×480 在本机约 <strong>0.525 FPS</strong>；按 DiT 占约 69% 的理想账单，直接减到 1 NFE 也只有约 <strong>0.8 FPS</strong>，离 10 FPS 仍差一个数量级。</p>
+      <p class="path"><strong>建议主线：</strong>DR-SCD 分离式因果架构 → 轻量因果解码器 → MeanFlow / flow-map → on-policy DMD / DTR + 真实 2D 监督 → 流式显示与回退。</p>
+    </aside>
+  </div>
+</header>
+<div class="statline" aria-label="关键数字">
+  <div><b>18.9×</b><span>当前到 10 张新 RGB 帧/秒的吞吐差距</span></div>
+  <div><b>11.72</b><span>Waypoint-2 在 RTX 3060 720p 含解码 FPS（论文，4 NFE）</span></div>
+  <div><b>4.2×</b><span>SCD 每潜帧 6.0 vs 25.2 TFLOPs（Waypoint-2 论文）</span></div>
+  <div><b>1 NFE</b><span>目标，不是免费午餐：还要解决轨迹曲率与曝光偏差</span></div>
+</div>
+<div class="wrap">
+  <nav class="toc" aria-label="目录">
+    <div class="th">CONTENTS</div>
+    <a class="on" href="#summary">00 一页结论</a>
+    <a href="#baseline">01 本机基线：差多少</a>
+    <a href="#map">02 加速的四个杠杆</a>
+    <a href="#onestep">03 一步蒸馏</a>
+    <a href="#meanflow">04 MeanFlow</a>
+    <a href="#anyflow">05 AnyFlow 2.0 / DTR</a>
+    <a href="#waypoint">06 Waypoint-2 / SCD</a>
+    <a href="#flito">07 FLiTo：2D 监督</a>
+    <a href="#landscape">08 快速视频 / 世界模型地图</a>
+    <a href="#architecture">09 DR-SCD 架构提案</a>
+    <a href="#training">10 后训练课程</a>
+    <a href="#experiments">11 实验阶梯与红线</a>
+    <a href="#risk">12 风险与判断</a>
+    <a href="#refs">参考资料</a>
+    <div class="small">相关本机材料<br><a href="eight/Tokyo-3525-8s.html">东京 3525 · 8 秒对照</a><br><a href="Japan-local.md">Japan 本地预处理记录</a></div>
+  </nav>
+  <main>
+
+  <section id="summary">
+    <div class="num">00 / EXECUTIVE SUMMARY</div>
+    <h2>结论先行：一步是最后一段，<br>不是全部答案</h2>
+    <p class="lead">把 2 步改成 1 步最多只砍掉一半去噪；而 DriveRender 的主要成本还包含每步都在重算的 13,800+ 条件 token、历史、参考图、相机射线和 VAE。真正接近 10 FPS 的核心，是让“重的事情每潜帧只算一次、轻的事情才在去噪步里重复”，再用更好的蒸馏把步数压到 1–2。</p>
+    <div class="summarygrid">
+      <div class="card warm"><span class="tag">01 · 现实</span><h4>“一步”在现有 1.3B 上不是即插即用</h4><p>官方 1.3B 两步表是 1 → 0.75 → 0；只走第一步会停在 0.75，不是 0。必须重训目标。本机 V21 一步在 <strong>320×192</strong> 达到 8.95 FPS，但相对两步教师的 MAE 15.98／255、边缘 F1 0.795，尚不能作为高分辨率默认。</p><a href="#baseline">看本机账单 →</a></div>
+      <div class="card"><span class="tag">02 · 架构</span><h4>SCD 是目前最贴近 3060 的证据</h4><p>Waypoint-2 用 1.49B、4 NFE、720p，在 <strong>3060 上含解码 11.72 FPS</strong>。不是 1 步，而是把 30 层上下文编码器每潜帧跑一次，只让 16 层轻量解码器每步去噪。</p><a href="#waypoint">拆 SCD →</a></div>
+      <div class="card warm"><span class="tag">03 · 监督</span><h4>一步模型需要 2D 信号兜底</h4><p>FLiTo 用图像重建、特征分布、语义一致性和人类偏好，把 3D 一步蒸馏的 FID 压下来。DriveRender 可借它的“2D supervision backpack”：源视角重投影、LPIPS、DINO/SigLIP 分布、运动补偿时序一致性。</p><a href="#flito">看 FLiTo →</a></div>
+      <div class="card"><span class="tag">04 · 取舍</span><h4>AnyFlow 2.0 强，但官方是 4 步</h4><p>DTR（Distributional Trajectory Regression）把轨迹监督与分布匹配绑在同一批学生中间状态上。公开 Wan2.1-14B LoRA 默认 4 NFE，训练配置为 16×GB200；它不是可以挂到本机 1.3B 上的 1 步补丁。</p><a href="#anyflow">看 DTR →</a></div>
+    </div>
+    <div class="keybox">
+      <h3>我建议押注的路线</h3>
+      <p><strong>DR-SCD</strong>（条件编码器 E + 当前潜帧去噪器 D）→ <strong>2 步 SCD</strong> 先追平现版本 → <strong>MeanFlow / flow-map 把 D 压到 1 步</strong> → <strong>on-policy DMD / One-Forcing / DTR</strong> 稳分布 → <strong>2D 源视角和遮挡感知监督</strong>保细节 → <strong>轻量因果 VAE + 流式调度</strong>补最后一段。每一步都有独立的 go / no-go，不把多个未验证变化混在一起。</p>
+      <p class="small" style="color:#a9cdca">目标不是“让 NFE 从 2 变 1”，而是“在 3060 上、832×480、可接受的旁车/路沿/牌面保真度下，持续产出 ≥10 张新 RGB 帧/秒”。两者不是同一件事。</p>
+    </div>
+  </section>
+
+  <section id="baseline">
+    <div class="num">01 / BASELINE</div>
+    <h2>先把本机的现实账单<br>拆开来看</h2>
+    <p>下面只使用 DriveRender 已有、可复核的测量。论文里的 FPS 来自不同硬件、不同任务、不同分辨率和不同定义，不能与本表横比；它们后面只作为方向证据。</p>
+    <div class="tablewrap"><table>
+      <caption>东京 3525 · 80 帧 / 8 s · 832×480 · RTX 3060 12 GB · 1.3B · seed 72367。纯生成计时，不含采集、几何、加载与编码。来源：<a href="eight/summary.json">eight/summary.json</a> 与 <a href="eight/Tokyo-3525-8s.html">交互对照页</a>。</caption>
+      <thead><tr><th>方案</th><th>NFE</th><th class="n">生成 FPS</th><th class="n">首个窗口</th><th class="n">最长交付间隔</th><th class="n">投影覆盖</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td>V3.0 复现（clip context）</td><td class="n">2</td><td class="n">0.529</td><td class="n">30.43 s</td><td class="n">31.66 s</td><td class="n">72.31%</td><td>画质基线；不采用流式</td></tr>
+        <tr><td>当前离线版（extended context）</td><td class="n">2</td><td class="n">0.525</td><td class="n">31.47 s</td><td class="n">31.65 s</td><td class="n">72.32%</td><td>没有整体胜过 V3.0；差异集中在片头</td></tr>
+        <tr><td>V3.3 流式版</td><td class="n">逐帧/窗口</td><td class="n">0.518</td><td class="n">33.36 s</td><td class="n">31.88 s</td><td class="n">55.09%</td><td>覆盖明显下降，有闪变；不合入</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2">
+      <div>
+        <h3>为什么“减一步”离实时还很远</h3>
+        <p>当前 <strong>0.525 FPS = 1.90 s / RGB 帧</strong>。10 FPS 的等吞吐预算是 <strong>100 ms / 帧</strong>，差 <strong>18.9×</strong>；24 FPS 差约 46×。而 New V2 的四场景原生 832×480 剖析显示 DiT 约占 69%、VAE 编解码约占 30%。<sup class="cite"><a href="#r1">[1]</a></sup></p>
+        <div class="eq">1 NFE 理想上限：1 / (0.31 + 0.69/2) ≈ 1.53× → <strong>0.80 FPS</strong><br><small>即使 DiT 免费：0.525 / 0.31 ≈ 1.69 FPS。远不是 10 FPS。</small></div>
+        <p class="small muted">这是按已有剖析做的算术上界，不是实测；但它解释为什么不能把实时希望全押在 NFE=1。当前 8 秒实验的“首窗 30 s”还包含整窗 17 帧等待：10 Hz 输入先等 1.6 s，再开始烧算力。</p>
+      </div>
+      <div class="card warm">
+        <span class="tag">本机已经试过的一步</span>
+        <h4>小屏能跑快，不代表分辨率能放大</h4>
+        <ul>
+          <li><b>V21 一步</b>（320×192）：8.95 FPS，10Hz 首帧 2.08 s；对两步教师 MAE <b>15.98/255</b>、边缘 F1 0.795。同条件官方两步 7.29 FPS。</li>
+          <li><b>V10 一步</b>（320×192，TAEW2.1 轻量编解码、稀疏条件）：24.16 FPS，首帧 0.94 s；但像素差 16.60、LPIPS 0.1868，侧边与远车变软。</li>
+          <li><b>结论：</b>一步只在 320×192 这种低分辨率和轻量编解码下“看起来很快”；这些不是 832×480 部署结果。</li>
+        </ul>
+        <p class="small muted">来源：<a href="../../DriveRender/docs/one_step.md">one_step.md</a>、<a href="../../DriveRender/docs/versions/V9-V10.md">V9-V10.md</a>、<a href="../../DriveRender/docs/versions/V21.md">V21.md</a>。</p>
+      </div>
+    </div>
+    <figure>
+      <div class="barrow"><span>当前 8 s 当前离线</span><div class="track"><div class="fill old" style="width:2.1%"></div></div><span class="val">0.525 FPS</span></div>
+      <div class="barrow"><span>理想 1 NFE 上限</span><div class="track"><div class="fill" style="width:3.2%"></div></div><span class="val">≈0.80 FPS</span></div>
+      <div class="barrow"><span>若 DiT 免费（上界）</span><div class="track"><div class="fill" style="width:6.7%"></div></div><span class="val">≈1.69 FPS</span></div>
+      <div class="barrow"><span>第一档目标</span><div class="track"><div class="fill warn" style="width:40%"></div></div><span class="val">10 FPS</span></div>
+      <div class="barrow"><span>24 FPS 全生成</span><div class="track"><div class="fill warn" style="width:96%"></div></div><span class="val">24 FPS</span></div>
+      <figcaption>条形图为相对 24 FPS 的示意（0.525 → 2.1%）。前三条来自本机测量/上界；目标是“新生成的 RGB 帧”，不含插帧或重复显示。</figcaption>
+    </figure>
+  </section>
+
+  <section id="map">
+    <div class="num">02 / THE FOUR LEVERS</div>
+    <h2>别把所有加速都叫“一步”</h2>
+    <p class="lead">看这几年的方法，可以再把“快速扩散”拆成四根独立的杠杆。它们可以叠加，但只有第一根和第三根直接改变 NFE；另外两根决定“每个 NFE 到底多贵”。</p>
+    <div class="grid2">
+      <div class="card"><span class="tag">LEVER A</span><h4>少采样：1→2→4→many NFE</h4><p>用端点回归、一致性、MeanFlow、flow-map、DMD、DTR 把 25–50 步的教师压成 1–4 步。主要改变算子调用次数。</p><p class="small muted">代表：MeanFlow、AnyFlow 2.0、FlashRender、CausVid、V-PAE。</p></div>
+      <div class="card"><span class="tag">LEVER B</span><h4>结构复用：把条件计算摊到每潜帧</h4><p>SCD、KV cache、rolling window：让“历史/几何/动作”只在需要时更新，去噪步只做当前潜帧的小网络。</p><p class="small muted">代表：Waypoint-2、Separable Causal Diffusion。<a href="#waypoint">详见 06</a></p></div>
+      <div class="card"><span class="tag">LEVER C</span><h4>因果自回放：在部署状态上训练</h4><p>教师强制用真历史，推理却用自己生成的坏历史——曝光偏差。Self-Forcing、Rolling Forcing、One-Forcing、OneFixer 都以不同方式把训练对齐到自己的 rollout。</p><p class="small muted">代表：Self-Forcing、Rolling Forcing、Causal-rCM。<a href="#landscape">详见 08</a></p></div>
+      <div class="card"><span class="tag">LEVER D</span><h4>更贵的部分别每步重算</h4><p>轻量因果 VAE、更小的 token、分窗注意力、将高分辨率几何旁路化。Waypoint-2 的延迟拆分里，解码仍占约 10%、编码器 63–66%、四个去噪步 25%。</p><p class="small muted">代表：TAEW2.1、SwiftVR 的轻量解码。<a href="#landscape">详见 08</a></p></div>
+    </div>
+    <div class="callout teal"><b>关键判断：</b>在 832×480 下，仅做 A 的“1 步”几乎必然触顶在 1 FPS 量级；A+B+C 才有机会把账做到 10 FPS。对 DriveRender 最缺的不是再试一个 LoRA 输出头，而是 B/C 的因果结构与数据。</div>
+  </section>
+
+  <section id="onestep">
+    <div class="num">03 / ONE-STEP DISTILLATION</div>
+    <h2>一步蒸馏：<br>把一条分布压成一个向量</h2>
+    <p>设干净潜变量 <code>x₀</code>，噪声 <code>x₁~N(0,I)</code>，条件 <code>c</code>（DriveRender 的几何、掩码、参考、相机、文本、历史都在里面）。一步生成器只学映射 <code>x₀ = x₁ − uθ(x₁,c)</code>；教师的多步轨迹给出 teacher endpoint。最朴素的终点回归是：</p>
+    <div class="eq">L<sub>end</sub> = ‖ u<sub>θ</sub>(x₁,c) − (x₁ − x₀<sup>teacher</sup>) ‖²</div>
+    <p>它之所以不够，是因为一步目标不是“沿着某条多步轨迹走完”，而是直接从噪声分布跳回条件数据分布。多峰目标下的平方损失会平均掉两辆可能出现的车；低置信区域变糊，或者 GAN 为了“锐”画出不存在的细节。这就是为什么所有更强的方法都要么换监督（MeanFlow）、要么换分布目标（DMD/GAN）、要么把轨迹上的多个中间状态一起约束（DTR）。</p>
+    <div class="tablewrap"><table>
+      <caption>一步/少步蒸馏的五种主要监督信号</caption>
+      <thead><tr><th>路线</th><th>监督什么</th><th>优点</th><th>主要风险</th><th>代表</th></tr></thead>
+      <tbody>
+        <tr><td>端点 / 速度回归</td><td>同一噪声下，学生预测教师 endpoint 或速度差</td><td>最简单，可利用现有2步教师缓存；先筛数据/条件</td><td>多峰平均→模糊；教师错误照抄；分布漂移不纠正</td><td>本机 V9/V10/V21 的线性/LoRA 端点</td></tr>
+        <tr><td>一致性 / 平均速度</td><td>任意两时刻 <code>(r,t)</code> 之间的平均速度；用 JVP 或流图</td><td>无需额外教师；1 NFE；保留轨迹几何</td><td>JVP 训练贵；高曲率段难；1 步质量需多项正则</td><td>MeanFlow、FlashRender、AnyFlow</td></tr>
+        <tr><td>分布匹配（DMD）</td><td>学生样本加噪后，比较真实/教师分布与学生的 score</td><td>增强细节与多样性；少步效果好</td><td>需可训练 fake score；训练不稳；显存重</td><td>DMD2、CausVid、Causal-rCM</td></tr>
+        <tr><td>对抗 + 分布</td><td>在 DMD 上再加真实/生成判别器</td><td>1 步视频画面更锐；对抗稳定自回归</td><td>GAN 幻觉；真实/安全指标要单独盯；调参难</td><td>One-Forcing、V-PAE</td></tr>
+        <tr><td>轨迹 + 分布（DTR）</td><td>同一条学生轨迹上的连续中间状态：既回归速度，又匹配分布</td><td>统一 AnyFlow；保持任意步数；细节与稳定兼顾</td><td>连续曲率头 + 参数化 fake score；大模型高成本</td><td>AnyFlow 2.0 <a href="#anyflow">见 05</a></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><b>一步的两个隐藏难点：</b>① <b>曝光偏差</b>——教师用真历史，学生推理时用自己生成的坏历史，误差跨窗滚动；② <b>条件控制漂移</b>——相机/几何条件在粗步长下可能被弱化，出现“镜头跟着步数走”。对应解法分别是自回放（Self-Forcing/Rolling Forcing）和几何特征对齐（FlashRender RETA）。</div>
+  </section>
+
+  <section id="meanflow">
+    <div class="num">04 / MEANFLOW</div>
+    <h2>MeanFlow：<br>从学“此刻的速度”到学“整段的平均速度”</h2>
+    <p><strong>问题意识：</strong>Flow Matching 学瞬时速度 <code>v(zₜ,t)</code>，推理时用很多小步积分；MeanFlow 直接学区间平均速度 <code>u(zₜ,r,t)</code>，因此可以用大步，一步从 <code>t</code> 跳到 <code>r</code>。它不是又一个 GAN 或对抗蒸馏，而是一条自洽的训练恒等式。<sup class="cite"><a href="#r2">[2]</a></sup></p>
+    <div class="eq">u(zₜ,r,t) = 1/(t−r) ∫<sub>r</sub><sup>t</sup> v(z<sub>s</sub>,s) ds</div>
+    <p>对 <code>t</code> 求导，得到论文的 MeanFlow Identity：</p>
+    <div class="eq">u(zₜ,r,t) = v(zₜ,t) − (t−r) · d/dt u(zₜ,r,t)</div>
+    <p>对神经网络 <code>uθ(zₜ,r,t)</code>，右边全导数用 Jacobian-vector product（JVP）计算，再做 stop-gradient 回归：</p>
+    <div class="eq">L<sub>MF</sub> = E ‖ u<sub>θ</sub>(zₜ,r,t) − sg[ vₜ − (t−r)(vₜ·∂<sub>z</sub>u<sub>θ</sub> + ∂<sub>t</sub>u<sub>θ</sub>) ] ‖²</div>
+    <div class="grid2">
+      <div>
+        <h3>它强在哪里</h3>
+        <ul>
+          <li><b>不需要预训练教师：</b>论文在 ImageNet 256×256 上从头训练，1-NFE 达到 <strong>FID 3.43</strong>；CIFAR-10 同样报告良好结果。</li>
+          <li><b>采样极简：</b>没有多步循环；把 time/guidance 融进 <code>uθ</code> 后，classifier-free guidance 也可以单次前向完成。</li>
+          <li><b>可无缝接到 flow-map：</b>它是 AnyFlow / FlashRender 这条线的共同语言。</li>
+        </ul>
+      </div>
+      <div class="card warm">
+        <span class="tag">对 DriveRender 的边界</span>
+        <h4>原始结果不是视频结果</h4>
+        <p>MeanFlow 原论文主战场是 ImageNet/CIFAR；它没有证明 1.3B 多相机视频、遮挡补全、复杂条件在 1 NFE 下不掉车。直接拿原论文 FID 3.43 推道路场景是过度外推。</p>
+      </div>
+    </div>
+    <h3>为什么训练端更贵</h3>
+    <p>采样端一个 NFE；训练端要算 <code>∂<sub>z</sub>uθ, ∂<sub>t</sub>uθ</code> 的 JVP（PyTorch <code>torch.func.jvp</code>）。Attention、精度、显存都要验证；连续时间采样 <code>(r,t)</code> 也要重做。对本机来说，这比现有“固定 1→0 端点回归”复杂得多，但比加一整个 fake-score 网络轻，值得作为 SCD 后的主候选。</p>
+    <div class="callout teal"><b>落地位置：</b>在 DR-SCD 的轻量当前帧解码器 D 上，给 D 增加 <code>(r,t)</code> 条件并训练 MeanFlow；上下文编码器 E 仍每潜帧一次。这样 JVP 只作用在 D 的少量层，而不是 30 层全窗口。先测 2 NFE 的 MeanFlow 是否优于端点回归，再试 1 NFE。</div>
+  </section>
+
+  <section id="anyflow">
+    <div class="num">05 / ANYFLOW 2.0</div>
+    <h2>AnyFlow 2.0：<br>让轨迹与分布在同一批学生状态上相遇</h2>
+    <p>AnyFlow 1 已经是“任意步 flow-map”：学习任意两个时刻的转移，而不只学 <code>xₜ→x₀</code>。它解决一致性蒸馏在增加步数时反而变差的问题。AnyFlow 2.0 继续追问：为什么“轨迹 + 分布”联合蒸馏会损失多样性？作者归咎于两件事——中间区间缺少足够指导，以及轨迹监督和分布监督作用在不同状态上。<sup class="cite"><a href="#r3">[3]</a></sup></p>
+    <div class="grid2">
+      <div class="card"><span class="tag">CORE 1</span><h4>连续曲率头</h4><p>不只在一步端点预测速度，而是用一个连续基/曲率头描述这段大跳跃内部的轨迹；同一段轨迹可算出多个中间状态和对应速度。</p></div>
+      <div class="card"><span class="tag">CORE 2</span><h4>DTR</h4><p><strong>Distributional Trajectory Regression</strong>：对这些同一批 on-policy 中间状态，同时做速度回归和分布匹配；用参数化 fake score 区分来自不同区间的加噪样本，避免标准 fake-score 把不同步的分布混在一起。</p></div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>项目</th><th>公开发布的事实</th><th>对 DriveRender 的含义</th></tr></thead>
+      <tbody>
+        <tr><td>版本时间</td><td>arXiv 2612.05524v1，2026-12-03；NVIDIA 等。代码在 <a href="https://github.com/NVlabs/AnyFlow/tree/main/AnyFlow2.0">NVlabs/AnyFlow/AnyFlow2.0</a>，有 LoRA collection。</td><td>不是闭源；但模型/配置是为大规模通用生成准备的，不是驾驶多相机条件包。</td></tr>
+        <tr><td>主结果</td><td>T2I FLUX 5.6B/12B、T2V Wan2.1-14B、音视频 H3 33B、视频世界模型与流式渲染；论文称 5.6B–33B 的 data-free SOTA。<sup class="cite"><a href="#r3">[3]</a></sup></td><td>DTR 是通用蒸馏目标；可作为“从 2 步到 1 步”的分布校正层，但不能直接挂载其 Wan LoRA。</td></tr>
+        <tr><td>公开步数</td><td>Wan2.1-14B LoRA 默认/评测 <strong>4 NFE</strong>；配置 <code>rollout_step_choices: [4]</code>，tuning 1000 iter，global batch 16，LoRA rank 256，16×GB200。<sup class="cite"><a href="#r3">[3]</a></sup></td><td>不是 1 步证据。若论文没有任何 1 NFE 结果，就应把“DTR 是否适用 1 步”作为新研究假设。</td></tr>
+        <tr><td>与 MeanFlow 的关系</td><td>MeanFlow 监督平均速度；AnyFlow 2.0 更进一步：在一条连续参数化轨迹上同时对速度与分布做 on-policy 监督。</td><td>先 MeanFlow 把轨迹压到 1–2 步；之后若还有分布漂移/多样性问题，再上 DTR。</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><b>成本判断：</b>AnyFlow 2.0 完整训练要学生、教师、参数化 fake score（再加可能的判别器）同时站在训练图里，并且示例是 16×GB200。它适合“云上研究对照”，不适合作为本机 3060 的第一项实验。先做 MeanFlow / 端点回归与真实 2D 监督；只有在取得多步教师和稳定2步 SCD 后，才值得实现 DTR。</div>
+  </section>
+
+  <section id="waypoint">
+    <div class="num">06 / WAYPOINT-2 &amp; SCD</div>
+    <h2>Waypoint-2：<br>不是 1 步，是把“重上下文”只算一次</h2>
+    <p>Waypoint-2 是 Overworld 的 1.49B 世界模型：720p、文本/键盘/鼠标条件、在单张消费级 GPU 上实时。<sup class="cite"><a href="#r4">[4]</a></sup> 它最值得 DriveRender 借的不是“更小”，而是 <strong>Separable Causal Diffusion（SCD）</strong>：先把时序因果推理和单帧去噪拆成两个模块。<sup class="cite"><a href="#r5">[5]</a></sup></p>
+    <div class="eq">h<sub>t</sub> = E(x<sub>&lt;t</sub>, a<sub>≤t</sub>, c<sub>≤t</sub>)<br>v̂<sub>t</sub> = D(x<sub>t</sub><sup>σ</sup>, σ, h<sub>t</sub>)</div>
+    <p>编码器 E 每潜帧只跑一次，消化历史、控制、提示、位置等全部上下文；轻量的解码器 D 才在每个去噪步运行，并且只在当前帧内做注意力，通过交叉注意力读取 E 的上下文。Waypoint-2 论文发现（也引用 Self-Forcing 系工作）：<b>浅层特征跨去噪步高度相似，深层特征跨帧注意力稀疏、主要是帧内渲染</b>——所以“把因果和去噪拆开”在计算上划算。</p>
+    <div class="tablewrap"><table>
+      <caption>Waypoint-2 论文报告的架构/吞吐（720p，BF16，满上下文，含解码的最后一列）</caption>
+      <thead><tr><th>指标</th><th>数值</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td>模型参数</td><td><strong>1.49B</strong></td><td>不包括冻结文本编码器和自动编码器；编码器 0.78B/30层，解码器 0.45B/16层</td></tr>
+        <tr><td>每潜帧计算量</td><td>编码器一次 <strong>4.08 TFLOPs</strong>；解码器每步 0.49</td><td>4 步共 6.0 TFLOPs；全层单流要 25.2，约 <strong>4.2×</strong></td></tr>
+        <tr><td>延迟构成</td><td>编码器 63–66%；4 个解码步约 25%；自动编码器约 10%</td><td>把容量放在只跑一次的编码器，D 保持浅</td></tr>
+        <tr><td>RTX 3060 12 GB</td><td>生成 14.28；含解码 <strong>11.72 FPS</strong></td><td>不是 4 步 × 30 层，而是 SCD 后的 4 步；每潜帧对应 4 个 RGB 帧</td></tr>
+        <tr><td>RTX 5090</td><td>生成 89.80；含解码 74.62 FPS</td><td>相对 3090 28.58、4090 59.08，3060 证明档位</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2">
+      <div>
+        <h3>训练怎么走到这里</h3>
+        <p>Waypoint-2：先用 T2I 数据预训解码器 → 双向视频联合训编码器、解码器 → 因果化 → 长上下文 + pinned frames 维护 → 用 MeanFlow 蒸馏训练一个 4 步学生（把 CFG 融进去）→ 用自回归 rollout 的 DMD 精修（冻结因果教师 + 可训练 critic）。</p>
+        <p class="small muted">也就是说，它同时用了 <b>SCD 结构 + 自回放 + 蒸馏</b>，不是只靠一个想法。论文的 4 步也说明：即使最成熟的消费级实时世界模型，也没有靠“1 NFE 大网络”过关。</p>
+      </div>
+      <div class="card warm">
+        <span class="tag">开源状态 &amp; 迁移边界</span>
+        <h4>截至 2026-12-22：未见官方训练代码/权重</h4>
+        <p>论文和项目页有架构、指标与演示；论文正文没有官方 repo 链接。你能借的是公开的方法与结构，不是可下载的 SCD checkpoint。领域是游戏/第一人称世界模型，<b>键盘鼠标控制 ≠ 六路相机+点云几何</b>，但“上下文一次、当前帧多步轻量解码”正是 DriveRender 需要的计算形态。</p>
+      </div>
+    </div>
+    <figure>
+      <div class="barrow"><span>30层×4步全量</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="val">25.2 T</span></div>
+      <div class="barrow"><span>SCD：E一次</span><div class="track"><div class="fill" style="width:16%"></div></div><span class="val">4.08 T</span></div>
+      <div class="barrow"><span>SCD：D×4步</span><div class="track"><div class="fill warn" style="width:8%"></div></div><span class="val">1.96 T</span></div>
+      <figcaption>Waypoint-2 论文的每潜帧前向 FLOPs（矩阵乘，满64帧+4 pinned）。这是论文架构的数字，不是 DriveRender 1.3B 的实测；它展示“少做几次大网络”可以比“少采样一次”更值。</figcaption>
+    </figure>
+    <div class="callout teal"><b>对 DriveRender 的启示：</b>我们的 30 层 DiT 把 3 组历史、5 组目标、5 组投影、2 组参考拼成约 13,800 个 token，每一步都在 30 层里重新混合；而条件与噪声是联合注意的，不能直接复用上一轮 K/V。正确做法是<b>另训条件编码器 E</b>：历史/几何/射线只在 E 中处理一次，当前帧 D 用局部注意 + 交叉注意读取 E，保留高分辨率几何旁路。</div>
+  </section>
+
+  <section id="flito">
+    <div class="num">07 / FLITO</div>
+    <h2>苹果的一步 3D 模型是 FLiTo；<br>它的“2D 监督”训练法比架构更值得借</h2>
+    <p>你说的“弗利”应是 <strong>FLiTo</strong>（Apple，2026-12-17，arXiv 2612.29504）：“one-step image-to-3D”，从单张图生成 LiTo 的 3D 潜变量，再解码成带视角相关外观的 3D Gaussians（也可转 mesh）。<sup class="cite"><a href="#r7">[7]</a></sup> 它不是视频模型，也不是直接给 DriveRender 用的权重；但它的核心问题与一步视频相同：<b>一步生成器的容量被挤压时，仅靠潜变量目标不够，要直接监督“最终会被看到的东西”。</b></p>
+    <div class="grid3">
+      <div class="card"><span class="tag">SPEED</span><h4>67.5 ms / B200</h4><p>到 3D latent 的一步前向；到 3D Gaussians 约 0.2 s（同一 GPU）。MacBook M5 Max 约 2.4 s（latent）/3.2 s（Gaussians）。</p></div>
+      <div class="card"><span class="tag">QUALITY</span><h4>FID 降 47%</h4><p>相对最强单步基线；论文报告输入视角 FID 27.11（25 步 LiTo 25.90），新视角 FID 13.14（LiTo 10.06）。</p></div>
+      <div class="card"><span class="tag">OPEN</span><h4>代码 + 权重公开</h4><p><a href="https://github.com/apple-aiml-research/ml-flito">apple-aiml-research/ml-flito</a>、<a href="https://huggingface.co/apple/FLiTo">apple/FLiTo</a>；训练配方含 MeanFlow LiTo teacher 两条蒸馏路线。</p></div>
+    </div>
+    <h3>FLiTo 的 2D 监督背包</h3>
+    <div class="eq">L = λ<sub>rec</sub>L<sub>rec</sub> + λ<sub>FD</sub>L<sub>FD</sub> + λ<sub>pref</sub>L<sub>pref</sub> + λ<sub>sem</sub>L<sub>sem</sub> + λ<sub>KL</sub>D<sub>KL</sub></div>
+    <ul>
+      <li><b>输入视角重建 <code>Lrec</code></b>：微分渲染回输入相机，RGB＋alpha 的 L1、LPIPS、mask 损失，要求生成物从该视角看真的像原图。</li>
+      <li><b>特征分布匹配 <code>LFD</code></b>：在 MAE、SigLIP2、CLIP 特征上比较生成与真实分布的均值/协方差；只比较分布，不逐像素要求。</li>
+      <li><b>语义一致性 / 人类偏好</b>：用冻结特征/奖励约束关键语义与人类观感；并非主监督。</li>
+      <li><b>KL 正则</b>：把学生 3D latent 拉向教师 3D 生成器的先验，防止只画“2D 广告牌”。</li>
+    </ul>
+    <div class="callout"><b>怎样移植到 DriveRender（不改任何评测真值）：</b>一步学生生成目标视角 RGB 后，用已知深度/相机把生成画面反投影回<b>可见源相机</b>，只在静态且可见的像素上算 L1+LPIPS；用多路真实源图提取 DINOv2/SigLIP 特征，做画面块的 feature distribution matching；用 flow-warp 对齐后考核时序一致性。真实留出前摄只作验证，绝不作为训练目标或条件。<b>2D 监督在 FLiTo 里证明的是“一步状态下格外有效”，不是“应拿 PIL 图像指标代替安全指标”。</b></div>
+  </section>
+
+  <section id="landscape">
+    <div class="num">08 / LANDSCAPE</div>
+    <h2>快速视频 / 世界模型地图：<br>真的 1 步，还是“看起来是实时”？</h2>
+    <p>下表统一把“步骤”写作 NFE（模型前向次数），因为论文里的“step”经常不等于端到端延迟。FPS 全部是论文报告；有些是生成吞吐、有些含解码、有些只测 denoiser——<b>不能横向排名</b>。</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>系统（时间）</th><th>任务 / 骨干</th><th>步数 / 速度（论文）</th><th>关键机制</th><th>代码 / 权重</th></tr></thead>
+      <tbody>
+        <tr><td><b>MeanFlow</b><br>2025</td><td>图像 ImageNet 256 从零训练</td><td><strong>1 NFE</strong>，FID 3.43</td><td>平均速度恒等式 + JVP；无教师</td><td>论文 / 多实现</td></tr>
+        <tr><td><b>AnyFlow 2.0</b><br>2026-12</td><td>T2I / T2V / AV / WM；Wan14B 等</td><td>官方 Wan LoRA <strong>4 NFE</strong></td><td>连续曲率头、DTR、参数化 fake score；on-policy 中间状态</td><td><a href="https://github.com/NVlabs/AnyFlow/tree/main/AnyFlow2.0">NVlabs/AnyFlow</a> + LoRA</td></tr>
+        <tr><td><b>Waypoint-2</b><br>2026-12</td><td>1.49B 交互世界模型，720p，键鼠条件</td><td><strong>4 NFE</strong>；3060 含解码 <b>11.72 FPS</b></td><td>SCD：30层编码器一次/潜帧 + 16层当前帧解码器/步；MeanFlow→DMD</td><td>未见官方码/权重</td></tr>
+        <tr><td><b>FLiTo</b><br>2026-12</td><td>苹果，image→3DGS / mesh</td><td><strong>1 NFE</strong>；67.5 ms B200 到 latent</td><td>2D 重建 + 特征分布 + 语义/偏好监督；蒸馏 LiTo</td><td><a href="https://github.com/apple-aiml-research/ml-flito">ml-flito</a> + <a href="https://huggingface.co/apple/FLiTo">HF</a></td></tr>
+        <tr><td><b>FlashRender</b><br>2026-09</td><td>1.3B 相机可控视频重渲染（Wan2.1-CamCtrl）</td><td><strong>4 NFE</strong>；较教师 <b>25×</b> 采样成本</td><td>RETA 对齐源→目标几何特征，MeanFlow，on-policy flow-map</td><td><a href="https://github.com/byeongjun-park/FlashRender">code</a> + HF</td></tr>
+        <tr><td><b>CausVid</b><br>CVPR 2025</td><td>1.3B 因果视频生成</td><td>50→<strong>4 步</strong>；9.4 FPS（单 GPU）</td><td>DMD + 因果 AR + KV cache + ODE 初始化</td><td><a href="https://github.com/tianweiy/CausVid">code</a></td></tr>
+        <tr><td><b>Self-Forcing</b><br>NeurIPS 2025</td><td>1.3B 自回归视频</td><td>4 步；<strong>17 FPS / H100</strong>，亚秒延迟</td><td>自生成历史上的 rollout；随机梯度截断；rolling KV</td><td>项目页 / 权重</td></tr>
+        <tr><td><b>Rolling Forcing</b><br>2025 / ICLR 2026</td><td>实时长视频生成</td><td>5 步；<strong>16 FPS</strong> 单 GPU，数分钟</td><td>rolling 去噪窗口、注意力 sink、对齐训练减少漂移</td><td><a href="https://github.com/TencentARC/RollingForcing">code</a></td></tr>
+        <tr><td><b>One-Forcing</b><br>2026-05</td><td>1 步自回归视频</td><td><strong>1 步</strong>；VBench 83.76</td><td>DMD + 额外 GAN；逐帧 AR 稳定对抗训练</td><td><a href="https://github.com/Aurora-edu/One-Forcing">code</a></td></tr>
+        <tr><td><b>Causal-rCM</b><br>2026-06</td><td>流式 / 交互世界模型；Wan2.1-1.3B</td><td>1–2 步；VBench-T2V <strong>84.63</strong></td><td>Teacher-forcing CM 初始化 + self-forcing DMD；定制 FlashAttention-2 JVP</td><td>“open recipe”技术报告</td></tr>
+        <tr><td><b>OneFixer</b><br>2026-09</td><td>驾驶 3DGS 的 1 步 AR fixer</td><td><strong>1 步</strong>；900 帧 rollout</td><td>“部署匹配的共享 rollout”：同一条自身预测同时做 flow matching 与像素感知监督</td><td>论文/项目页</td></tr>
+        <tr><td><b>V-PAE</b><br>AAAI 2026</td><td>Wan2.1-I2V-14B 1 步蒸馏</td><td><strong>1 步</strong>；扩散延迟 −100×</td><td>稳定性预训练 + 统一对抗均衡/复用生成器做判别器</td><td>项目页</td></tr>
+        <tr><td><b>OmniDreams</b><br>2026</td><td>NVIDIA 实时驾驶闭环世界模型</td><td>实时；未给统一 FPS</td><td>基于 Cosmos，21k 小时驾驶数据，动作条件自回归</td><td><a href="https://github.com/nv-tlabs/omni-dreams">code</a> / HF</td></tr>
+        <tr><td><b>SwiftVR</b><br>2026-06</td><td>1 步视频修复（不是生成）</td><td>1080p <strong>26 FPS / RTX 5090</strong></td><td>分窗注意力、轻量因果 VAE、chunk 流式</td><td>代码 / 权重公开</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">“实时”不代表 1 步：Waypoint-2、CausVid、Self-Forcing、Rolling Forcing 都靠因果缓存/自回放 + 少步（多为 4–5 步），而不是 1 步。真正 1 步的 One-Forcing / OneFixer / V-PAE 出现得晚，而且各自依赖强监督/大算力。</p>
+    <div class="grid3">
+      <div class="card"><span class="tag">OneFixer / 驾驶</span><h4>最贴近 DriveRender 的 1 步后训练</h4><p>它不靠多阶段 teacher-student 或 bidirectional→causal 转换：把“自己的 1 步预测”直接当后续上下文，在这个共享 rollout 上同时做 flow matching 和像素监督；再用车道几何、动态 agent 状态增强。900 帧 rollout 下 FVD/LPIPS/DISTS 优于 1 步 baseline，GPU 小时不到 DMD+Self-Forcing 的一半。<sup class="cite"><a href="#r13">[13]</a></sup></p></div>
+      <div class="card"><span class="tag">One-Forcing / 1 步 AR</span><h4>DMD 不够锐，就加一点 GAN</h4><p>作者指出一致性蒸馏会丢动态，DMD 则容易模糊；把 DMD 对抗项加到自回归训练里，并发现逐帧 AR 比 chunk 更稳。VBench 83.76，但仍是通用文本视频，不含多相机/几何控制。<sup class="cite"><a href="#r11">[11]</a></sup></p></div>
+      <div class="card"><span class="tag">OmniDreams / 工业</span><h4>实时驾驶世界模型是“数据+系统”问题</h4><p>基于 Cosmos、21k 小时驾驶场景、动作条件自回归，接入 AlpaSim 闭环。它说明实时驾驶生成可行，但其训练数据规模和算力不是本机可复刻的。<sup class="cite"><a href="#r15">[15]</a></sup></p></div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="num">09 / PROPOSAL</div>
+    <h2>DR-SCD：<br>为 DriveRender 的六路几何条件而生的<br>分离式因果实时架构</h2>
+    <p class="lead">以下是一个<strong>研究提案</strong>，不是已训练/已验证的模型。目标：832×480、RTX 3060 12 GB、第一档 10 张新 RGB 帧/秒；把“上下文算一次，当前帧才算多次”做成可测的架构红利，再在其上做 1 步。</p>
+    <figure>
+      <div class="arch">
+        <div class="node inputs"><div class="t">CONTEXT INPUTS (causal)</div><b>历史 + 几何 + 控制</b><small>最近 K 个潜帧历史（有限缓存）<br>当前目标相机位姿/射线<br>六路投影 + 点云 + 可见/动态掩码<br>固定文本嵌入</small></div>
+        <div class="node enc"><div class="t">E · CONTEXT ENCODER</div><b>重网络，每潜帧一次</b><small>24–30 层，1536 宽，约 0.65–0.78B<br>帧因果注意力；更新 rolling cache<br>输出逐层 K/V + 全局上下文 h<sub>t</sub></small></div>
+        <div class="node den"><div class="t">D · CURRENT DENOISER</div><b>轻网络，每个 NFE 运行</b><small>8–16 层，1536 宽，约 0.35–0.45B<br>只在当前潜帧做注意力<br>交叉注意读 E 的缓存；σ 条件</small></div>
+      </div>
+      <div class="archmid">
+        <div class="node decode"><div class="t">HIGH-RES GEOMETRY BYPASS</div><b>当前帧几何不进 E 的池化</b><small>投影点的有效/运动掩码、射线与高频细节通过轻量旁路直接进 D；避免把车道线磨平。</small></div>
+        <div class="node decode"><div class="t">CAUSAL LIGHTWEIGHT DECODER</div><b>4 潜帧 → 4 RGB</b><small>Wan VAE 离线作教师；部署用时长上下文/轻量因果解码器（TAEW2.1 类），把解码成本压到 ≤10–15% 预算。</small></div>
+      </div>
+      <figcaption>DR-SCD 结构示意。E/D 的层数和参数只是初始预算，不是实测最优；关键约束是“E 每潜帧一次，D 才 per-NFE”。</figcaption>
+    </figure>
+    <div class="tablewrap"><table>
+      <thead><tr><th>设计点</th><th>建议</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td>上下文编码器 E</td><td>24–30 层、1536 宽，帧因果，约 0.65–0.78B。输入历史（最近的 1.5–2 秒）、目标相机、低频几何、固定提示。</td><td>最贵的“理解历史与几何”只在每个潜帧做一次；Waypoint-2 的编码器占 63–66% 延迟，也正因此只付一次。</td></tr>
+        <tr><td>当前帧去噪器 D</td><td>8–16 层、1536 宽，约 0.35–0.45B，帧内注意力 + 对 E 的交叉注意。先 2 步，后 1 步。</td><td>把每步成本压到原来的 1/4 左右；Waypoint-2 的 D 每步仅 0.49 TFLOPs，4 步合计 1.96。</td></tr>
+        <tr><td>因果与缓存</td><td>禁止未来帧；历史只保留滚动窗口 + 少量首帧锚点；按位姿跳变、曝光突变、遮挡变化、场景切换失效。</td><td>真正的实时流不能读未来；仅复用上一轮 K/V 会改变当前 DiT 输出，必须重训因果条件接口。</td></tr>
+        <tr><td>时间压缩</td><td>先保留每潜帧 4 RGB（DriveRender 原生）；10 FPS 只需 2.5 潜帧/s，即 400 ms/潜帧。</td><td>4 帧一组是自然批大小；但小组交付的 P95 与“首帧就绪”要单独测，不能只看平均 FPS。</td></tr>
+        <tr><td>高分辨率旁路</td><td>当前帧投影、掩码、有效区不池化进 E；E 只取低频几何/历史 token。</td><td>DriveRender 的车辆/路沿/牌面都是高频；SCD 若把几何也一起压小会直接丢安全细节。</td></tr>
+        <tr><td>轻量因果 VAE</td><td>Wan VAE 保留为教师；并行训练 TAEW2.1 类因果解码器 + 轻量编码器，以帧重建 LPIPS/运动误差验收。</td><td>当前 VAE 已经占约 30%；若一步后不压 VAE，DiT 免费也只有约 1.7 FPS。</td></tr>
+        <tr><td>回退与保护</td><td>保留原 1.3B 两步作为永久影子路径；高不确定/遮挡/新目标时回退并在同一注意力状态上切回。</td><td>任何 1 步模型都可能在遮挡/新目标失效；回退必须无闪烁、无历史断裂。</td></tr>
+      </tbody>
+    </table></div>
+    <div class="keybox">
+      <h3>为什么是 SCD，而不是直接训一个更小的 1 步模型</h3>
+      <p>把模型压小会同时削弱历史理解、几何理解和生成质量；SCD 把“理解上下文”保留在大网络、只把“当前帧去噪”做小，在相同参数预算下把时间给了 E 而不是每个 NFE。Waypoint-2 的 1.49B 在 3060 上含解码 11.72 FPS，足够证明计算形态可行——<b>但它是游戏世界，不是汽车多相机几何；可行性需要在 DriveRender 重测，而不是引用数字当承诺。</b></p>
+    </div>
+  </section>
+
+  <section id="training">
+    <div class="num">10 / POST-TRAINING RECIPE</div>
+    <h2>后训练课程：<br>先追平、再 1 步、最后长程</h2>
+    <p>把训练拆成可回退的阶段。每一阶段都保持相同的输入数据指纹、噪声、轨迹、种子、评价集；每次只改变一个变量。训练本身建议在云上 80GB 级 GPU 完成；3060 只做推理/验收，不用它硬撑 1.3B 全参训练。</p>
+    <div class="trainsteps">
+      <div class="step"><b>0 · 基线与数据</b><small>冻结当前两步教师；补齐连续 60 秒、转弯、遮挡、夜间。按行程隔离；做“未来帧禁止”审计。</small></div>
+      <div class="step"><b>1 · SCD-2步</b><small>把 30 层拆为 E+D；先用教师配对做 flow matching 蒸馏，同窗口同噪声；目标：约 4–6× 每潜帧计算下降、质量不掉。</small></div>
+      <div class="step"><b>2 · 因果 + 自回放</b><small>因果掩码、滚动 KV、有限历史；学生吃自己的历史；覆盖曝光/遮挡/新目标。只看 60 秒的 P95、漂移和漏车。</small></div>
+      <div class="step"><b>3 · 压缩 NFE</b><small>先用端点回归；再 MeanFlow 在 D 上做 2→1 步；比较 1 步与 2 步在等延迟/等质量下谁更稳。</small></div>
+    </div>
+    <h3>推荐的多阶段目标</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>阶段</th><th>数据 / 条件</th><th>要优化的目标</th><th>可训练</th><th>通过门槛（建议）</th></tr></thead>
+      <tbody>
+        <tr><td>P0 重放准备</td><td>现有授权六路片段 + 两步/四步教师；同噪声对；学生自己的历史预留。</td><td>无训练：测 DiT/VAE/E/D 分项耗时；审计未来依赖。</td><td>无</td><td>同条件可复现；首帧/稳态/P95/丢帧分列</td></tr>
+        <tr><td>P1 双向 SCD</td><td>短窗视频 + 几何/参考；冻结 VAE 与文本编码器。</td><td>原 flow matching；E 先学结构，D 学当前帧去噪；附加源视角 2D 监督。</td><td>E+D 全参或分块预训；先云端</td><td>相对当前 2 步，832×480 稳态吞吐 ≥2×，旁车/路沿/牌面不下降</td></tr>
+        <tr><td>P2 因果 SCD</td><td>按时间顺序历史；只允许过去与当前；曝光/位姿因果版本。</td><td>因果 flow matching；学生自产历史；长上下文；避免 teacher-forcing gap。</td><td>E+D；滚动缓存参数</td><td>60 秒无未来依赖；P95 不跳变；重放质量与 P1 接近</td></tr>
+        <tr><td>P3 D 的 2→1 步</td><td>P2 最佳学生产生的中点/终点；条件同上。</td><td>端点 → MeanFlow 平均速度（JVP）；先 2 NFE，再 1 NFE。</td><td>仅 D 的 LoRA/全参</td><td>等延迟下 1 步更优者保留；若 2 步仍明显好，就保留 2 步</td></tr>
+        <tr><td>P4 分布 + 2D</td><td>P3 自己的 rollout；不含验证前摄；加源视角反投影/特征分布。</td><td>DMD2 / One-Forcing（DMD+GAN）/ AnyFlow DTR；2D LPIPS/DINO；OneFixer 式共享 rollout。</td><td>D + fake critic / 判别器；E 可低 LR</td><td>FVD/感知/漏车/误画车均不坏；跨窗不闪；60 秒稳定</td></tr>
+        <tr><td>P5 部署系统</td><td>同缓存、同输入；10 Hz 采集；调度队列。</td><td>轻量 VAE、显示、回退路径；不把插帧算新生成。</td><td>推理优化</td><td>3060：10 张新 RGB/s，首帧与 P95 达预算；否则按实测发布</td></tr>
+      </tbody>
+    </table></div>
+    <h3>2D supervision backpack：FLiTo 给 DriveRender 的具体版本</h3>
+    <div class="grid2">
+      <div class="card"><span class="tag">VISIBLE SOURCE RENDER</span><h4>反投影重建，不碰留出前摄</h4><p>用生成目标帧 <code>Î</code> 和已知深度/相机，把它 lift 回 3D 再投影到真正可见的源相机 <code>I_src</code>；只在被投影覆盖、非动态、静态的像素上算 L1 / LPIPS。遮挡变化、新出现的区域从损失中 mask 掉。</p></div>
+      <div class="card"><span class="tag">FEATURE + MOTION</span><h4>分布匹配 + 运动补偿一致性</h4><p>用冻结 DINOv2 / SigLIP2 特征在相同 patch 上做 feature distribution matching（不直接用 FID 优化）；用光流/相机流 warp 后比较相邻生成帧的运动误差；用动态掩码防止对运动物体强制“静态一致”。</p></div>
+      <div class="card"><span class="tag">SEMANTIC</span><h4>道路语义，不是分数漂亮</h4><p>车辆/行人/骑行者/车道线/路标用冻结视觉模型或检测器做 semantic consistency。只有语义正确、几何位置对的 1 步模型才替换 2 步；低置信时回退。</p></div>
+      <div class="card"><span class="tag">WHY</span><h4>为什么值得加</h4><p>FLiTo 的消融显示，单步状态下 2D 渲染监督远比继续加同等算力的纯潜变量目标有效；但它只在“可被真实渲染/可见”的区域可靠。对 DriveRender，这些区域正好是静态路沿、牌面、旁车轮廓。</p></div>
+    </div>
+    <div class="callout teal"><b>训练预算的现实：</b>AnyFlow 2.0 的 Wan14B 用 16×GB200、1000 iter、batch16、LoRA rank256；FLiTo 相关训练也在 H100/B200 级别。对 1.3B DriveRender，可在云上用 1–2 张 80GB 卡先做 LoRA / 轻量 D、离线缓存教师特征；<b>不可能把 1.3B 全参多阶段后训练塞进 3060 12GB</b>。3060 是部署目标，不是训练目标。</div>
+  </section>
+
+  <section id="experiments">
+    <div class="num">11 / EXPERIMENT LADDER</div>
+    <h2>先做能杀死错误方向的实验</h2>
+    <p>按“改动一个变量、能得到什么证据”排序。优先级不是按论文热度，而是按它对 3060 上真实 FPS 的乘数与验证成本。</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>优先级 / 实验</th><th>目的</th><th>最小实现</th><th>成功判据 / 停止线</th></tr></thead>
+      <tbody>
+        <tr><td><b>E0</b> 分解现有 0.53 FPS</td><td>确认 8s/832×480 下 DiT、VAE、投影、参考、历史、解码各占多少；验证 1 步只影响哪一段。</td><td>复用 <code>eight</code> 与 V2 trace，固定输入，重复 3 次；建 60 秒评测窗口。</td><td>得到稳定的分项曲线；若 DiT<50%，先做 VAE/条件缓存。</td></tr>
+        <tr><td><b>E1</b> SCD 诊断</td><td>在现有 30 层 DiT 中测“每层特征随去噪步变化”与“跨帧注意强度”，判断 SCD 的先验是否成立。</td><td>取 2 步教师中间点做逐层相似度；不做训练。对照 Waypoint-2 的发现。</td><td>若浅层不相似/深层仍依赖历史，SCD 方案需重设计或放弃。</td></tr>
+        <tr><td><b>E2</b> SCD-2步原型</td><td>把 E/D 拆开；同噪声、同数据、同条件比较 2 步全窗口 vs 2 步 SCD。</td><td>先云端：E 24–30 层、D 8–16 层；Distill 自 2 步教师；同 832×480。</td><td>E2 目标：至少 2× 吞吐，视觉指标/漏车不超过基线；否则先不前移。</td></tr>
+        <tr><td><b>E3</b> 轻量因果 VAE</td><td>消除 30% 的固定成本；验证 4 潜帧→4 RGB 的流式解码。</td><td>TAEW2.1 或同类轻量因果解码器，保留 Wan VAE 作质量参照。</td><td>总延迟至少减 20%，LPIPS/运动误差不显著退化。</td></tr>
+        <tr><td><b>E4</b> D 的 1 步：端点→MeanFlow</td><td>隔离“1 NFE”在轻量 D 上的真实代价。</td><td>固定 E、VAE、数据；先端点头，再 MeanFlow；同延迟比较 1 NFE vs 2 NFE。</td><td>1 step 若仍明显差于 2 step（同延迟），保留 2 步；不为了 NFE 数字上线。</td></tr>
+        <tr><td><b>E5</b> 2D 监督 + 自回放</td><td>解决 1 步糊、曝光偏差和旁车细节弱。</td><td>源视角反投影 + 特征分布 + 运动一致性；OneFixer 式共享 rollout。先 LoRA，后全参。</td><td>遮挡/新目标/故障场景有提升；不是只在 FID 上。</td></tr>
+        <tr><td><b>E6</b> 大法对照：DMD / DTR</td><td>只有在 E4/E5 有可靠 2 步后才尝试，确认分布校正能否稳定 1 步。</td><td>One-Forcing（DMD+GAN）→ AnyFlow2 DTR；同训练预算。</td><td>若 GAN/DTR 引入假车/闪烁，停止。</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><b>验收必须分成四层，不要混：</b>①纯 DiT；②含 VAE 的生成；③从真实相机采集到显示的端到端；④安全/语义（旁车漏检、重复车、车道线/路沿位置、遮挡是否合理）。8 秒只是回归片，至少要 60 秒并覆盖夜间、转弯、遮挡、恢复。显示 30 Hz 的几何重投影不是“新生成 30 张/秒”。</div>
+  </section>
+
+  <section id="risk">
+    <div class="num">12 / UNCERTAINTY</div>
+    <h2>这份调研里哪些是事实，<br>哪些是判断</h2>
+    <div class="grid2">
+      <div class="card"><span class="tag b-local badge">本机实测</span><h4>可当作已知</h4><ul><li>当前 8 秒、832×480、两步：0.525–0.529 FPS，首窗30–31秒，五窗口无相邻重复帧。</li><li>8 秒 V3.3 流式覆盖55.1%、画面闪变；不能当默认。</li><li>V21 1 步320×192 8.95 FPS，但质量差距大；V10 24.16 FPS 靠 tiny+稀疏，非832。</li><li>当前 VAE 约30%、DiT 约69% 来自 V2 四场景；不同输入会变。</li></ul></div>
+      <div class="card"><span class="tag b-paper badge">论文报告</span><h4>可当参考方向</h4><ul><li>Waypoint-2 3060含解码11.72 FPS：4步SCD+1.49B，不是DriveRender。</li><li>FLiTo一步3D：2D监督让FID显著下降；不是视频。</li><li>MeanFlow 1NFE ImageNet FID3.43：从零图像，不是视频长序列。</li><li>CausVid/Self-Forcing/Rolling/One-Forcing/OneFixer/OmniDreams均为不同领域硬件。</li></ul></div>
+      <div class="card warm"><span class="tag b-est badge">我的推断</span><h4>要在 DriveRender 实测</h4><ul><li>SCD 能解决“30层×多条件每步重算”是合理的工程假设，但 SCD 先验需在我们 30 层 DiT 上验证；不是引用 3060 数字就能保证。</li><li>按 DiT 69% 的1步上界约0.8 FPS是粗略算术，不代表真实模型。</li><li>10 FPS 目标应视为研究 gate，不是承诺；先做2步SCD，不行就保留2步。</li></ul></div>
+      <div class="card"><span class="tag b-est badge">未知 / 不要假装知道</span><h4>关键空白</h4><ul><li>Waypoint-2 官方代码、训练配方与数据未公开；当前只能按论文结构重做。</li><li>无足够长、经授权的多视角真实数据证明60秒稳定性。</li><li>MeanFlow/AnyFlow/FLiTo 的指标不能直接预测 DriveRender 的旁车/路沿安全。</li><li>Night/rain/遮挡/新目标上的1步效果未知；8秒样本不能代表长尾。</li></ul></div>
+    </div>
+    <h3>最终建议（按性价比）</h3>
+    <ol>
+      <li><b>先做 E0/E1 + 60秒评测集</b>：没有分项账单和因果审计，后续训练都是在猜。</li>
+      <li><b>把 DR-SCD 的2步结构作为主架构实验</b>，而不是直接训1步：这是唯一可能同时保住上下文理解与大分辨率细节的路线；以 Waypoint-2 的数字作天花板指引，不作保证。</li>
+      <li><b>把 MeanFlow 放到 D 上、在2步稳定后做</b>；AnyFlow 2.0 DTR 留给已有连续教师/多卡训练后的第二阶段。</li>
+      <li><b>1 步训练同时加2D监督</b>（FLiTo/OneFixer），不要只做 latent endpoint 回归；否则容易得到“快但软、丢车、几何漂移”的学生。</li>
+      <li><b>发布时保留两步回退</b>；无法在832×480、60秒、盲测下过质量门槛，就按实测 FPS 发布，不把数字目标当成果。</li>
+    </ol>
+    <div class="keybox"><p style="font-size:19px;line-height:1.65"><strong>一句话：</strong>如果只能先做一件事，做 <em>“把上下文编码从每个去噪步里拆出去”</em>；如果只能先做一个蒸馏，做 <em>“在轻量当前帧解码器上的 MeanFlow”</em>。一步不是起点，它是这两个决定都做好之后的加速剂。</p></div>
+  </section>
+
+  <section id="refs">
+    <div class="num">REFERENCES</div>
+    <h2>资料与来源</h2>
+    <p class="small muted">所有外部论文均以 2026-12-22 可访问版本为准；开源状态是检索日快照。数值按各自论文定义，不可直接跨表排名。</p>
+    <ol class="refs">
+      <li id="r1"><b>DriveRender</b>, arXiv:2611.40556. <a href="https://arxiv.org/abs/2611.40556">arxiv.org/abs/2611.40556</a>。本机实测：<a href="eight/Tokyo-3525-8s.html">8 秒交页</a>、<a href="eight/summary.json">summary.json</a>、<a href="../../DriveRender/docs/one_step.md">docs/one_step.md</a>、<a href="../../DriveRender/docs/versions/V9-V10.md">V9-V10.md</a>、<a href="../../DriveRender/docs/versions/V21.md">V21.md</a>。</li>
+      <li id="r2">Geng et al. <b>Mean Flows for One-step Generative Modeling.</b> arXiv:2505.13447, NeurIPS 2025. <a href="https://arxiv.org/abs/2505.13447">论文</a></li>
+      <li id="r3">Gu et al. <b>AnyFlow 2.0: Large-Scale Video Diffusion Distillation with Distributional Trajectory Regression.</b> arXiv:2612.05524, 2026. <a href="https://arxiv.org/abs/2612.05524">论文</a> · <a href="https://github.com/NVlabs/AnyFlow/tree/main/AnyFlow2.0">官方代码</a> · <a href="https://huggingface.co/dc-ai/AnyFlow2-LoRA-Collections">LoRA collection</a></li>
+      <li id="r4">Xiong et al. <b>Waypoint-2: A Separable Causal Video World Model for Real-Time Streaming on Consumer Devices.</b> arXiv:2612.08135, 2026. <a href="https://arxiv.org/abs/2612.08135">论文</a> · <a href="https://over.world/waypoint-2">项目页</a></li>
+      <li id="r5">Bai et al. <b>Causality in Video Diffusers is Separable from Denoising.</b> CVPR 2026, arXiv:2602.10095. <a href="https://arxiv.org/abs/2602.10095">论文</a></li>
+      <li id="r6">Park et al. <b>FlashRender: Few-Step Generative Rendering via Camera-Controlled Video MeanFlow.</b> arXiv:2609.03563, 2026. <a href="https://arxiv.org/abs/2609.03563">论文</a> · <a href="https://github.com/byeongjun-park/FlashRender">官方代码</a></li>
+      <li id="r7">Chan et al. <b>FLiTo: Fast High-Fidelity 3D Generation via Image Supervision.</b> arXiv:2612.29504, 2026. <a href="https://arxiv.org/abs/2612.29504">论文</a> · <a href="https://github.com/apple-aiml-research/ml-flito">官方代码</a> · <a href="https://huggingface.co/apple/FLiTo">HF 权重</a></li>
+      <li id="r8">Huang et al. <b>Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion.</b> NeurIPS 2025, arXiv:2506.08009. <a href="https://arxiv.org/abs/2506.08009">论文</a> · <a href="https://self-forcing.github.io/">项目页</a></li>
+      <li id="r9">Yin et al. <b>CausVid: From Slow Bidirectional to Fast Autoregressive Video Diffusion Models.</b> CVPR 2025, arXiv:2412.07772. <a href="https://arxiv.org/abs/2412.07772">论文</a> · <a href="https://github.com/tianweiy/CausVid">官方代码</a></li>
+      <li id="r10">Liu et al. <b>Rolling Forcing: Autoregressive Long Video Diffusion in Real Time.</b> arXiv:2509.25161, ICLR 2026. <a href="https://arxiv.org/abs/2509.25161">论文</a> · <a href="https://github.com/TencentARC/RollingForcing">官方代码</a></li>
+      <li id="r11">Feng et al. <b>One-Forcing: Towards Stable One-Step Autoregressive Video Generation.</b> arXiv:2605.23458, 2026. <a href="https://arxiv.org/abs/2605.23458">论文</a> · <a href="https://github.com/Aurora-edu/One-Forcing">官方代码</a></li>
+      <li id="r12">Zheng et al. <b>Causal-rCM: A Unified Teacher-Forcing and Self-Forcing Open Recipe for Autoregressive Diffusion Distillation in Streaming Video Generation and Interactive World Models.</b> arXiv:2606.25473, 2026. <a href="https://arxiv.org/abs/2606.25473">论文</a></li>
+      <li id="r13">Jeon et al. <b>OneFixer: High-Quality and Consistent One-Step Autoregressive 3DGS Refinement for Driving Scenes.</b> arXiv:2609.32175, 2026. <a href="https://arxiv.org/abs/2609.32175">论文</a> · <a href="https://onefixer-web.vercel.app/">项目页</a></li>
+      <li id="r14">Cheng et al. <b>Phased One-Step Adversarial Equilibrium for Video Diffusion Models (V-PAE).</b> AAAI 2026, arXiv:2508.21019. <a href="https://arxiv.org/abs/2508.21019">论文</a> · <a href="https://v-pae.github.io/">项目页</a></li>
+      <li id="r15">NVIDIA et al. <b>OmniDreams: Real-Time Generative World Model for Closed-Loop Autonomous Vehicle Simulation.</b> arXiv:2606.03159, 2026. <a href="https://arxiv.org/abs/2606.03159">论文</a> · <a href="https://github.com/nv-tlabs/omni-dreams">官方代码</a></li>
+      <li id="r16">Yang et al. <b>SwiftVR: Real-Time One-Step Generative Video Restoration.</b> arXiv:2606.09516, 2026. <a href="https://arxiv.org/abs/2606.09516">论文</a></li>
+      <li id="r17">Yin et al. <b>Improved Distribution Matching Distillation for Fast Image Synthesis (DMD2).</b> arXiv:2405.14867, NeurIPS 2024. <a href="https://arxiv.org/abs/2405.14867">论文</a></li>
+      <li id="r18">Chen et al. <b>SANA-Sprint: One-Step Diffusion with Continuous-Time Consistency Distillation.</b> ICCV 2025. <a href="https://openaccess.thecvf.com/content/ICCV2025/html/Chen_SANA-Sprint_One-Step_Diffusion_with_Continuous-Time_Consistency_Distillation_ICCV_2025_paper.html">CVF 页面</a></li>
+    </ol>
+  </section>
+  <hr>
+  <footer class="foot">DriveRender 快速扩散调研 · 2026-12-22 · 本报告为文献调研与架构提案；除明确标注“本机实测”之外，数字均来自原论文摘要/表格，属于各自任务、硬件与测量口径，不能直接推出 DriveRender 的结果。报告中的建议受当前 8 秒/60 秒证据边界限制，下一步应通过 E0–E6 的实测门决定是否前移。</footer>
+  </main>
+</div>
+<a class="toplink" href="#" aria-label="回到顶部">↑</a>
+<script>
+const links=[...document.querySelectorAll('.toc a[href^="#"]')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const bar=document.getElementById('progress');
+let raf=false;
+function update(){
+  raf=false;
+  const h=document.documentElement;
+  bar.style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%';
+  let active=secs[0];
+  for(const s of secs){if(s.getBoundingClientRect().top<=150)active=s;}
+  if(h.scrollTop+h.clientHeight>=h.scrollHeight-2)active=secs[secs.length-1];
+  links.forEach(a=>a.classList.toggle('on',active&&a.getAttribute('href')==='#'+active.id));
+}
+addEventListener('scroll',()=>{if(!raf){raf=true;requestAnimationFrame(update)}},{passive:true});
+update();
+</script>
+</body>
+</html>
