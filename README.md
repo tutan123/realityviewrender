@@ -1,6 +1,10 @@
 <h1 align="center">DriveRender: Geometry-Grounded Few-Step Generative Rendering for Driving Scenes</h1>
 
-> **Vnew · 云端 Agent 从这里开始**　[nuScenes 原始六路与官方预处理](CLOUD_PREPROCESS.md) · [New V2–V6 研发计划](NEW_V2-V6.md) · [V3.5 教师验证与启动命令](TEACHER_V35.md) · [New V2 诊断与实测](NEW_V2.md) · [New V1 实测](NEW_V1.md)
+> **Vnew · 云端 Agent 从这里开始（2026-12-23）**　[01 数据合成与隔离](doc/REALITYVIEW_DATA.md) → [02 训练计划](doc/REALITYVIEW_TRAINING.md) → [03 实验与验收](doc/REALITYVIEW_EXPERIMENTS.md)
+>
+> 先审计已有 CARLA 多机位 clips，再验证四个冻结候选。首轮直接适配 1.3B，14B 只作可选教师。
+>
+> **复现与历史**　[nuScenes 原始六路与官方预处理](CLOUD_PREPROCESS.md) · [New V2–V6 研发计划](NEW_V2-V6.md) · [V3.5 教师验证与启动命令](TEACHER_V35.md) · [New V2 诊断与实测](NEW_V2.md) · [New V1 实测](NEW_V1.md)
 >
 > [New V3 本机实验时间线](doc/NEW_V3_LOG.md) · [Japan 六路复现与评估命令](doc/NEW_V3_RUN.md) · [CARLA 合成多视角采集方案与3条clip实测](doc/CARLA_CLIP_DATASET.md)
 >

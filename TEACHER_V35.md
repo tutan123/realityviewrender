@@ -1,5 +1,7 @@
 # New V3.5 · 开发机教师验证与训练交接
 
+**2026-12-23 更新**　[01 数据合成与隔离](doc/REALITYVIEW_DATA.md) → [02 训练计划](doc/REALITYVIEW_TRAINING.md) → [03 实验与验收](doc/REALITYVIEW_EXPERIMENTS.md)。四步小模型使用独立命令，原有三组脚本参数不变。
+
 > **2026-12-21 执行位置**　14B 推理与后续训练放到另一集群的云端开发机。本机 RTX 3060 12 GB 显存不足以常驻当前完整 14B 权重，只做输入预检和 1.3B 对照。待云端 Agent 回填实际命令、指标及失败案例，详见 [New V3 日志](doc/NEW_V3_LOG.md)。
 
 [云端 Agent 预处理交接](CLOUD_PREPROCESS.md) · [总计划](NEW_V2-V6.md) · [New V1 实测](NEW_V1.md) · [对比入口](teacher_v35.py) · [官方模型配置](driverender/configs/models.json)
@@ -49,6 +51,7 @@ python teacher_v35.py --inputs realityview/examples/pandaset/001 realityview/exa
 | 名称 | 教师候选 | 采样器 | WOD FID ↓ | WOD FVD ↓ |
 | --- | --- | --- | ---: | ---: |
 | small | 1.3B 两步 | Euler | 16.84 | 159.86 |
+| four（[独立入口](doc/REALITYVIEW_EXPERIMENTS.md)） | 1.3B 四步 | Euler | 15.78 | 147.46 |
 | large | 14B 四步 | DMD | 14.88 | 135.89 |
 | cost | 14B 两步 | DMD | 18.61 | 183.70 |
 
@@ -69,8 +72,8 @@ python teacher_v35.py --inputs realityview/examples/pandaset/001 realityview/exa
 | 监督 | 最终干净潜变量、可用的真实留出目标、可见区域和动态物体标注 |
 | 校验 | 输入与标签摘要、形状、非有限值检查、相同条件重放差异、是否含未来信息 |
 
-**V4.0**　14B 四步通过后，先冻结教师、Wan 和 UMT5，在已有 1.3B 两步上做 LoRA。优先配对终点回归，分别报告真实目标和教师一致性。不要直接把 14B 的 DMD 中间更新当作 1.3B 的 Euler 速度。V4.1 再训练当前与过去观测限定的学生，V4.2 单独比较上下文编码与轻量去噪架构。
+**V4.0**　先适配通过验证的 1.3B，优先四步，保留两步。V4.1–4.2 做因果短窗和计算复用。V4.3 再测试冻结 14B 辅助监督，不能把 DMD 采样中间更新直接当作 Euler 速度。
 
-**V5**　先做 1.3B 两步 → 一步 PSR，再以学生自产历史训练，保留 14B 四步 → 1.3B 一步直接迁移对照。记录三窗以上滚动误差。官方几何约束 rollout 使用双向教师和辅助去噪器，已发布的四步推理权重不能直接假定具备这些能力。[AnyFlow 2.0](https://arxiv.org/abs/2612.05524) 的 DTR 还需要在学生实际访问的连续中间状态上获得可靠监督。通过中间速度验证后才进入这一项，不能仅靠离线终点缓存复现。
+**V5**　同容量四步到两步、两步到一步分开验证，记录三个以上窗口的滚动误差。端点缓存无法替代 DMD 的双向教师与辅助去噪器，也无法满足 DTR 的连续时间查询。
 
 **开发机应交回**　代码提交号、环境版本、运行命令、每个候选的结果表、首帧和稳态测量、显存峰值、失败帧和视频对照、教师选择依据。完成 D1 后再决定是否投入大规模推理和训练。后续按[总计划](NEW_V2-V6.md)分别验收。
