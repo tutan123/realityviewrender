@@ -6,6 +6,10 @@ Vnew · 2026-12-23 · V3.4 / V3.6　｜　[训练计划](REALITYVIEW_TRAINING.md
 
 开发机已有多角度、多距离素材，用户说明兼容 nuScenes 和 DriveRender。其数量、分布和逐帧对齐尚待开发机核验。[本地试采](CARLA_CLIP_DATASET.md)仅验证了 Town10 三段各 24 帧的采集链路。[采集脚本](../scripts/carla/collect_carla_pilot.py)是参考实现，以下字段和检查是拟采用的规范，可用旁路索引适配已有布局，不要求重写原始数据。
 
+**Waymo 抽检后的决定**　保留六路同步采集、多机位跟车 GT 和 G0/G1/G2 三种投影。已有 clips 先补索引、导出和检查，只有缺少同步观测、目标真值或长时情景时才安排补采。优先交付与官方读取器兼容的输入、投影缺陷统计和真实场景回归结果，再单独验证横移辅助任务。
+
+[横移辅助任务](#shift-task) · [投影质量统计](#coverage) · [官方兼容导出](#export) · [Waymo 实测与复核脚本](#waymo) · [真实场景回归](#regression)
+
 ## 1 · 源、目标与禁止泄漏的边界
 
 | 角色 | 内容 | 用法 |
@@ -45,6 +49,24 @@ Vnew · 2026-12-23 · V3.4 / V3.6　｜　[训练计划](REALITYVIEW_TRAINING.md
 - 动态轨迹用平滑插值产生拉近、升降、横移、环绕或转弯跟随，记录速度、加速度和实际位姿。只改变观察机位的实验必须保持场景时钟、交通演员和自车轨迹一致。分次回放采集时逐帧核对演员状态，随机种子相同不足以保证配对。
 - 场景矩阵覆盖城镇与郊区、坡道、隧道、不同车身、逆光、雨夜、急转弯、公交遮挡、横穿行人和两轮车。使用不同源相机布置与曝光，测对真实相机标定误差的敏感性。
 
+<a name="shift-task"></a>
+
+### 3.1 增加固定横移辅助任务（P1）
+
+[Waymo 样本](#waymo)中，目标相机随车前进，始终相对源前摄横移固定距离。复现时在源相机光学系令 `T_world_target(t) = T_world_front(t) @ Trans(shift_x, 0, 0)`。向左为负，向右为正，保持方向和 K 不变。CARLA 局部系的右向为 y，不能把光学系 x 直接写进 CARLA 的前向 x。该试验控制的是相机位置，车辆本身无需变道。
+
+| 建议顺序 | 目标机位 | 检查重点 |
+|---|---|---|
+| 1 | 原位与小幅偏移 | 用原位检查标定、时间和色彩。避免将目标原图作为输入的简单复制计入泛化结果 |
+| 2 | 左右各 1、2、3、4 m，优先复现 ±3、±4 m | 同步渲染虚拟相机 GT，检查近平面视差、路沿、旁车和新显露区域 |
+| 3 | 逐步升高、后移和俯视 | 单独改变一个量，检查自车进入画面时的尺度与遮挡 |
+| 4 | 标准第三人称跟车 | 车身轮廓、道路结构、车辆身份、四角补全 |
+| 5 | 斜视、变焦、连续运镜 | 检查机位插值、快速转弯和跨窗漂移 |
+
+**消融设计**　保持[训练计划](REALITYVIEW_TRAINING.md)中 A–E 主实验不变。另从相同初始化比较横移样本占 CARLA 有效抽样的 0%、10%、20%。剩余样本沿用本节的跟车比例，固定总更新数、事件划分、几何配方和参考图策略。横移样本与同一事件的跟车样本放入同一切分。兼顾标准跟车、未见机位和实拍回归后再决定比例。上述顺序与比例是本项目的候选方案，作者未在这个数据包中提供训练配比。
+
+已有录像缺少偏移机位的同步 GT 时，可以用源几何生成投影做无 GT 诊断。要做像素监督需回放同一仿真事件并核对动态演员，或另采同步机位。第 5 节的双重重投影以原相机为标签，单独记账。
+
 ## 4 · 三种几何输入，共用同一目标
 
 | 版本 | 初始抽样占比 | 生成条件 |
@@ -54,6 +76,22 @@ Vnew · 2026-12-23 · V3.4 / V3.6　｜　[训练计划](REALITYVIEW_TRAINING.md
 | G2 扰动 | 25% | 在 G1 上分别注入局部深度误差、标定偏移、曝光变化、压缩、分割漏检、时间偏差、掉相机。保留原始时钟与 GT，记录扰动种子和幅度 |
 
 比例仅用于仿真部分，实验 B/C 先分别跑单独条件。无真值深度时跳过 G0 并记录，优先用 G1。扰动幅度按真实开发集误差分布定，先单因素再组合。把目标像素分成当前源可见、仅历史可见、无观测三类，另附动态、边界与自车掩码。训练标签可用目标深度判可见性，在线输入置信度只能从源观测估计。无观测处单列补全质量，防止把猜中的遮挡后物体当成可靠重建。
+
+<a name="coverage"></a>
+
+### 4.1 投影缺陷统计（P0）
+
+对每个事件、目标机位、G 版本、源相机集合分别统计，保留逐帧记录和片段摘要。令 A 为有效投影 `alpha`，D 为有效动态投影 `dynamic`。空洞按掩码统计，深色物体和 JPEG 压缩残差会干扰按颜色判空。
+
+| 指标 | 计算与检查 |
+|---|---|
+| 覆盖率、空洞率 | 每帧 `c_t = mean(A_t)`，空洞率为 `1 − c_t`。另报最大连通空洞占全图的比例，注明连通规则 |
+| 动态占比 | `mean(D_t)` 的分母是全图像素数。另报 `sum(D_t) / sum(A_t)`，有效像素为零时填 N/A。`D & ~A` 非空则检查几何导出 |
+| 四角与语义区域 | 建议固定取各角宽、高各 20% 的矩形。另按天空、道路、车辆、建筑、车身和动态边界分区。缺少可信标签时分区填 N/A，不由黑色区域推断类别 |
+| 帧间波动 | 记录相邻时刻覆盖率之差的绝对值、均值、P95、最大值及帧号。在转弯、遮挡和切窗处回看源图、投影及掩码 |
+| 分布与失效样本 | 片段报覆盖率的均值、P05、P50、P95。按域、机位与 G 版本汇总，列出最低覆盖帧和持续空洞时段，保留失败样本用于诊断 |
+
+首轮可按覆盖率 <40%、40%–<60%、60%–<80%、≥80% 分桶，对比同一事件的 G0、G1、G2 以及可见区和补全区误差。分桶只用于诊断。Waymo 固定横移实测的 44.52%–64.31% 是 11 个场景均值的范围，不能据此筛掉第三人称样本，也无需人为挖洞凑比例。即使 A 为真，仍可能有错投、树木拉伸或动态残影，需与同步 GT 或独立可观测证据交叉核查。
 
 ## 5 · 混入真实驾驶视频
 
@@ -65,7 +103,7 @@ Vnew · 2026-12-23 · V3.4 / V3.6　｜　[训练计划](REALITYVIEW_TRAINING.md
 
 ## 6 · 交付清单与放行
 
-建议生成 `manifest.jsonl`，每行一个事件的一个目标机位，引用逐帧索引。下面仅为格式示例，路径不指向仓库样本。
+建议生成 `manifest.jsonl`，每行对应一个事件、一个目标机位和一种几何版本，引用逐帧索引。下面仅为格式示例，路径不指向仓库样本。
 
 ```json
 {"episode_id":"run07","group_id":"townA_route12_event7","split":"train","target_id":"rear_high_02","rig_id":"rig01","source_ids":["front","front_left","front_right","back","back_left","back_right"],"fps":10,"frames":81,"index":"run07/rear_high_02/frames.jsonl","geometry":"G1","causal":false,"label":"sim_gt","seed":42}
@@ -76,4 +114,126 @@ Vnew · 2026-12-23 · V3.4 / V3.6　｜　[训练计划](REALITYVIEW_TRAINING.md
 - [ ] 切窗前按场景事件分组。相同路线重叠片段、同次行驶不同机位和天气重放放同一组。先封存未知地图与独立实拍，再对其他组按约 80/10/10 划分训练、验证、测试。校验重复帧、近重复路线和组交集。
 - [ ] 生成机位覆盖直方图、每域有效时长、缺帧统计、可见比例、动态占比和拒绝清单。时间错配、无效矩阵、输入混入标签、跨集重复和穿模样本隔离复核。
 - [ ] 抽 32 个事件，逐帧核查六路、目标、投影、遮挡与轨迹。用同一事件的两个不同目标验证重投影确实改变。短于窗口的片段仅用于适合的任务，不跨事件拼接。
+- [ ] 按[官方格式](#export)导出并验证两种输入分支。对同一事件的不同 G 版本复核 GT 一致性，保存[覆盖率与空洞统计](#coverage)。
+- [ ] 固定 [Waymo 回归集](#regression)，排除训练集交叉。横移辅助任务单独立项，保留 0% 对照组。
 - [ ] 冻结索引和切分哈希后进入 [V3.5 与首轮实验](REALITYVIEW_EXPERIMENTS.md)。报告缺失项，不自动把未核验数据标成合格。
+
+<a name="export"></a>
+
+## 7 · 官方兼容导出（P0）
+
+保留已有目录，使用索引引用原始数据。以下为**建议导出布局**。一次导出对应一个事件、一个目标和一种几何版本。每次切换目标都要重新投影，并保留目标专属的标签和位姿。多个 G 版本共用同一份 GT。
+
+```text
+clip_000001/
+├── raw/                         # 六路原始 RGB，沿用已有 camera_id
+├── calibration/                 # 六路 K、畸变、外参、ego 轨迹、时间戳
+├── targets/                     # 各目标 K、世界轨迹、逐帧索引
+├── prepared/
+│   ├── follow_standard/G1/      # type = realityview
+│   │   ├── meta.json
+│   │   ├── camera_pose.npz
+│   │   ├── masks.npz
+│   │   └── frames_pc/
+│   └── shift_left_3m/G1/        # type = lanechange
+│       ├── meta.json
+│       ├── camera_pose.npz
+│       ├── masks.npz
+│       ├── frames_pc/
+│       └── frames_src/
+├── labels/<target_id>/          # frames_gt/、depth/、semantic/、instance/、visibility/
+└── quality/<target_id>/         # 各几何版本的逐帧统计和异常记录
+```
+
+将 `prepared/<target_id>/<geometry>/` 传给[输入读取器](../driverender/dataset.py)。第 6 节的 `manifest.jsonl` 按事件、目标和几何版本索引这些目录。建议显式保存 `meta.json`，其中列出 `type`、`scene`、`num_frames`、`height`、`width`、`frames_pc`、`cameras` 和 `masks`。下表给出与当前读取器对齐的规则。
+
+| 文件或字段 | 格式和约束 |
+|---|---|
+| `frames_pc/` | 目标网格下逐帧点云投影 RGB。官方入口要求 832×480、T ≥ 17。导出统一用从 0000 开始的连续帧号，保留原始时间戳映射。训练用其他分辨率另走训练入口 |
+| `frames_src/` | 固定横移分支提供一路前摄参考，与投影文件逐帧同号。元数据另存 `frames_src`、`camera`、`shift_x`、`trajectory_frame`、`prompts`。兼容案例清单中相应的 `shift_m` 以米为单位 |
+| `camera_pose.npz` | `cam_c2w_world` 为目标，`cam_c2w_src_world` 为横移分支的源，均为 FP32 [T,4,4]。`intrinsics` 为目标 FP32 [T,4]，顺序 fx、fy、cx、cy。世界系计算与求逆先用 FP64，另存高精度原始位姿 |
+| `masks.npz` | `shape` 为 int64 [T,H,W] 三个尺寸值。`alpha`、`dynamic` 各为一维 uint8 位流，长度 `ceil(T×H×W/8)`。对二值数组按 C 顺序展平后分别用 `np.packbits(..., bitorder="big")`，解包指定实际像素数并检查与原数组相同 |
+| `labels/<target_id>/` | 独立保存 GT 及可选标签，不放进模型输入目录。索引记录 `label`、可用标签、时间对齐和切分。未采集的标签标缺失 |
+
+**两个分支的差别**　Reality View 默认不传 `frames_src` 和源相机位姿给 DiT，六路用于生成投影，续窗仍使用生成历史。横移分支会从 `frames_src` 选取参考，源位姿与目标共用首帧目标坐标锚点。当前 [encode_references](../driverender/rollout.py) 会复用目标 K。源与目标内参不同时，先为参考图接入独立 K，或按共同虚拟内参完成重映射并验证。保留实际主点，不能默认位于图像中心。
+
+**验收步骤**　先用 `inspect_input(folder)` 检查文件、分辨率、编号与矩阵，再用 `load_sample(info)` 解包并复核掩码和相对位姿。有配套案例清单时再调 `validate_case(case, info["meta"])`。读取通过后，仍需做第 1 节的标签替换检查和第 2 节的投影叠图。训练建议保留 17、37、57、77、97、197 等完整窗长度，长片按[窗口规则](REALITYVIEW_TRAINING.md)切分。原始片段保留全部帧，不强制裁成固定长度。
+
+<a name="waymo"></a>
+
+## 8 · 作者发布的 Waymo 横移输入实测
+
+2026-12-23 核查 [DriveRender-Waymo-Shifts](https://huggingface.co/datasets/jxugl777/DriveRender-Waymo-Shifts)。两份 tar 均通过发布清单 `waymo_shifts_release.json` 的 SHA-256 校验。按 [3 m 清单](../examples/shift_3m.json)和 [4 m 清单](../examples/shift_4m.json)逐场景检查目录、帧数、尺寸、相机和掩码。共 11 个场景、2,184 个时刻。每个时刻的源图与投影配对计一次。以下是本地抽检记录，未运行生成模型。
+
+| 核查项 | 作者发布的 Waymo 输入 | 本项目的 CARLA 数据 |
+|---|---|---|
+| 用途 | Waymo 验证集上的固定横移推理输入，未披露完整训练配方 | 同步生成跟车 GT，支持监督、蒸馏与定量评估 |
+| 源与目标 | 包内有一路前摄和目标视角投影，无偏移机位 GT，也没有完整六路原始观测 | 本机试采含六路和 `TARGET_FOLLOW`，开发机多机位素材需逐项审计 |
+| 采样 | 832×480，每段 198 或 199 帧，未提供逐帧采集时间戳 | 本机三段各 24 帧，832×480、10 Hz，保存模拟时钟与轨迹 |
+| 几何 | 源和目标 c2w、一组逐帧 K、投影与两种掩码，无目标深度与语义 GT | 试采有目标深度、语义原始数据，需验证解码。投影及掩码按第 7 节导出 |
+
+抽看 001 和 139 的 `0099.jpg` 源图与投影。001 的路沿、树冠和停放车辆附近有破碎边缘，139 的天空、树木及远处道路有大块空洞。投影覆盖率衡量输入证据的范围，不能直接推算模型补全难度。天空缺少点云、参考图提供纹理、已有投影发生错位都会改变实际难度。
+
+| 场景 | 横移 m | 帧数 | 有效投影 / 全图 | 动态投影 / 全图 |
+|---|---:|---:|---:|---:|
+| 001 | −3 | 198 | 59.28% | 1.80% |
+| 074 | +3 | 199 | 60.31% | 3.80% |
+| 087 | −3 | 199 | 44.52% | 4.27% |
+| 123 | −3 | 198 | 52.80% | 3.86% |
+| 178 | −3 | 198 | 53.62% | 2.33% |
+| 183 | −3 | 199 | 56.09% | 2.62% |
+| 025 | −4 | 199 | 51.19% | 2.07% |
+| 093 | −4 | 198 | 50.43% | 1.76% |
+| 139 | +4 | 198 | 54.94% | 1.46% |
+| 152 | +4 | 199 | 64.31% | 0.48% |
+| 155 | +4 | 199 | 58.13% | 0.46% |
+| **合计 / 场景等权均值** | — | **2,184** | **55.06%** | **2.26%** |
+
+逐帧计算 `inv(T_world_src) @ T_world_target`，所有场景的相对旋转接近单位矩阵，平移与清单约定的横移一致。11 个场景均满足动态掩码是有效掩码的子集。表中占比先对每个片段全部像素求均值，再用未舍入结果对 11 个场景等权平均。
+
+<details>
+<summary>展开 CPU 复核脚本（从仓库根目录运行，按实际解压位置调整 root）</summary>
+
+```python
+import json
+from pathlib import Path
+import numpy as np
+from driverender.dataset import inspect_input, validate_case, load_sample
+
+root = Path("output/carla_pilot/DriveRender-Waymo-Shifts/waymo_shifts")
+rows = []
+for offset in (3, 4):
+    cases = json.loads(Path(f"examples/shift_{offset}m.json").read_text("utf8"))["cases"]
+    for case in cases:
+        info = inspect_input(root / case["input_dir"])
+        validate_case(case, info["meta"])
+        sample = load_sample(info)
+        a = sample["point_cloud_alpha_mask"]
+        d = sample["point_cloud_motion_mask"]
+        assert not (d & ~a).any()
+        poses = info["folder"] / info["meta"]["cameras"]
+        with np.load(poses, allow_pickle=False) as cam:
+            src = cam["cam_c2w_src_world"].astype(np.float64)
+            tgt = cam["cam_c2w_world"].astype(np.float64)
+            rel = np.linalg.inv(src) @ tgt
+            expected = np.eye(4)
+            expected[0, 3] = case["shift_m"]
+            assert np.max(np.abs(rel - expected)) < 1e-3
+        rows.append((len(a), a.mean() * 100, d.mean() * 100))
+        print(case["scene"], case["shift_m"], len(a), f"{a.mean():.2%}", f"{d.mean():.2%}")
+        del a, d, sample
+print(len(rows), int(np.sum(rows, axis=0)[0]), np.mean(rows, axis=0)[1:])
+```
+
+脚本中的固定相对位姿断言只适用于这组横移案例。检查可变跟车轨迹时，改用目标控制轨迹逐帧核对。
+
+</details>
+
+<a name="regression"></a>
+
+### 8.1 固定真实场景回归（P0）
+
+1. 将 11 个案例单列为外部回归集，排除在训练、伪标签回灌和超参选择之外。原始文件、解压帧、渲染样片保留在本地，按[作者数据卡](https://huggingface.co/datasets/jxugl777/DriveRender-Waymo-Shifts)的使用说明管理。仓库仅记录流程与汇总统计。
+2. 固定输入、提示、种子、参考帧索引、分辨率与时间轴。每版并排比较官方 1.3B 两步、上一版和候选版。按需要加入 14B 教师、同结构两步和一步。优先复查 001、139 及最低覆盖率的 087，正式回归跑全 11 例。
+3. 记录路沿、树木、护栏、旁车身份、漏车、色偏、跨窗跳变和游戏化纹理的变化，保留失败时间码。缺少偏移视角 GT 时不拿原始前摄或投影做全图 PSNR、SSIM、LPIPS 真值。用同步 CARLA GT 和独立实拍跟车任务补足评价。
+4. 已准备的投影仅支持生成环节的速度回归。分别记录生成 FPS、每窗 P50/P95、首图和显存。缺少原始采集链路与连续 60 秒输入，无法由这些片段证明端到端实时性或长时漂移。另按[实验与验收](REALITYVIEW_EXPERIMENTS.md)验证。
